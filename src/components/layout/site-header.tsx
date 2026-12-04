@@ -7,22 +7,36 @@ import { buttonStyles } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { LocaleSwitcher } from "./locale-switcher";
 
+const NAV = [
+  { href: "/programs", label: "programs" },
+  { href: "/certifications", label: "certifications" },
+  { href: "/corporate", label: "corporate" },
+  { href: "/knowledge", label: "knowledge" },
+  { href: "/contact", label: "contact" },
+] as const;
+
 export async function SiteHeader() {
   const [t, locale, user] = await Promise.all([getTranslations("Nav"), getLocale(), getCurrentUser()]);
 
   return (
     <header className="border-b border-line bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-3 px-4 py-3 sm:px-6">
         <Logo />
         <nav
           aria-label={t("main")}
-          className="order-3 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto"
+          className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto pb-1 xl:order-2 xl:mx-0 xl:w-auto xl:pb-0"
         >
-          <Link href="/programs" className="rounded-lg px-3 py-2 text-ink no-underline hover:bg-brand-light">
-            {t("programs")}
-          </Link>
+          {NAV.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="whitespace-nowrap rounded-lg px-3 py-2 text-ink no-underline hover:bg-brand-light"
+            >
+              {t(item.label)}
+            </Link>
+          ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="order-2 flex items-center gap-1 sm:gap-2 xl:order-3">
           <LocaleSwitcher />
           {user ? (
             <>
@@ -38,7 +52,10 @@ export async function SiteHeader() {
             </>
           ) : (
             <>
-              <Link href="/auth/login" className={buttonStyles.ghost}>
+              <Link
+                href="/auth/login"
+                className={buttonStyles.ghost.replace("px-5", "px-2.5 text-sm sm:px-5 sm:text-base")}
+              >
                 {t("login")}
               </Link>
               <Link

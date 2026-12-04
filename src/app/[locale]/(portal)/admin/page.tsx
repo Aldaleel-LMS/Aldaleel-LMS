@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { hasAnyRole, requireUser } from "@/lib/auth/dal";
+import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { NoAccess } from "@/components/portal/no-access";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -16,43 +15,77 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/admin">)
 export default async function AdminPage({ params }: PageProps<"/[locale]/admin">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
-  const user = await requireUser(locale as Locale, `/${locale}/admin`);
-  if (!hasAnyRole(user, ["admin"])) return <NoAccess roles={user.roles} />;
-
-  const [t, common, format, supabase] = await Promise.all([
+  const [t, a, common, format, supabase] = await Promise.all([
     getTranslations("Portal"),
+    getTranslations("Admin"),
     getTranslations("Common"),
     getFormatter(),
     createClient(),
   ]);
-  // RLS lets only admins read these; a non-admin would get zero rows.
-  const [users, roles, audit] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: true }),
-    supabase.from("roles").select("code", { count: "exact", head: true }),
+  const count = (table: "profiles" | "programs" | "courses" | "articles") =>
+    supabase.from(table).select("id", { count: "exact", head: true });
+  const newCount = (table: "contact_requests" | "registration_requests" | "quotation_requests") =>
+    supabase.from(table).select("id", { count: "exact", head: true }).eq("status", "new");
+  const [users, programs, courses, articles, contacts, interest, quotes, audit] = await Promise.all([
+    count("profiles"),
+    count("programs"),
+    count("courses"),
+    count("articles"),
+    newCount("contact_requests"),
+    newCount("registration_requests"),
+    newCount("quotation_requests"),
     supabase
       .from("audit_logs")
       .select("id, action, entity, entity_id, created_at")
       .order("created_at", { ascending: false })
       .limit(10),
   ]);
+  const tiles = [
+    { label: t("adminUsers"), value: users.count, href: null },
+    { label: a("programs"), value: programs.count, href: "/admin/programs" },
+    { label: a("courses"), value: courses.count, href: "/admin/courses" },
+    { label: a("articles"), value: articles.count, href: "/admin/articles" },
+  ];
+  const requests = [
+    { label: a("requestKinds.contact"), value: contacts.count, kind: "contact" },
+    { label: a("requestKinds.registration"), value: interest.count, kind: "registration" },
+    { label: a("requestKinds.quotation"), value: quotes.count, kind: "quotation" },
+  ];
 
   return (
     <>
-      <div>
-        <span className="text-sm text-muted">{t("admin")}</span>
-        <h1 className="text-2xl font-bold text-brand">{t("admin")}</h1>
-        <p className="mt-1 max-w-3xl text-muted">{t("adminIntro")}</p>
-      </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-line bg-white p-4">
-          <span className="text-sm text-muted">{t("adminUsers")}</span>
-          <div className="font-latin text-2xl font-semibold text-brand">{users.count ?? "—"}</div>
+      <h1 className="text-2xl font-bold text-brand">{t("admin")}</h1>
+      <section aria-label={a("overviewCatalog")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {tiles.map((tile) => (
+          <div key={tile.label} className="rounded-xl border border-line bg-white p-4">
+            <span className="text-sm text-muted">{tile.label}</span>
+            <div className="font-latin text-2xl font-semibold text-brand">
+              {tile.href ? (
+                <Link href={tile.href} className="no-underline">
+                  {tile.value ?? "—"}
+                </Link>
+              ) : (
+                (tile.value ?? "—")
+              )}
+            </div>
+          </div>
+        ))}
+      </section>
+      <section aria-label={a("overviewRequests")} className="flex flex-col gap-2">
+        <h2 className="text-lg font-bold text-brand">{a("overviewRequests")}</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {requests.map((r) => (
+            <Link
+              key={r.kind}
+              href={`/admin/requests?kind=${r.kind}`}
+              className="rounded-xl border border-line bg-white p-4 no-underline"
+            >
+              <span className="text-sm text-muted">{r.label}</span>
+              <div className="font-latin text-2xl font-semibold text-brand">{r.value ?? "—"}</div>
+            </Link>
+          ))}
         </div>
-        <div className="rounded-xl border border-line bg-white p-4">
-          <span className="text-sm text-muted">{t("adminRoles")}</span>
-          <div className="font-latin text-2xl font-semibold text-brand">{roles.count ?? "—"}</div>
-        </div>
-      </div>
+      </section>
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-brand">{t("adminAudit")}</h2>
         {audit.data && audit.data.length > 0 ? (

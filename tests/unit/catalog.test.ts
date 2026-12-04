@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import { isFallback, pick } from "@/lib/i18n/pick";
+import { articleSchema, courseSchema, priceSchema, programSchema } from "@/lib/validation/catalog";
+import { contactSchema, interestSchema, quotationSchema } from "@/lib/validation/requests";
+
+const id = "6f1c3c1e-8a7b-4c39-9f43-2d1f0a5b7e10";
+const issues = (r: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) =>
+  Object.fromEntries((r.error?.issues ?? []).map((i) => [i.path.join("."), i.message]));
+
+describe("pick", () => {
+  it("reads the visitor's language", () => {
+    expect(pick({ title_ar: "مرحبا", title_en: "Hello" }, "title", "ar")).toBe("مرحبا");
+    expect(pick({ title_ar: "مرحبا", title_en: "Hello" }, "title", "en")).toBe("Hello");
+  });
+  it("falls back to the other language and flags it", () => {
+    const row = { title_ar: "مرحبا", title_en: "  " };
+    expect(pick(row, "title", "en")).toBe("مرحبا");
+    expect(isFallback(row, "title", "en")).toBe(true);
+    expect(isFallback(row, "title", "ar")).toBe(false);
+  });
+  it("returns null when neither language has text", () => {
+    expect(pick({ title_ar: null, title_en: "" }, "title", "ar")).toBeNull();
+  });
+});
+
+describe("catalog schemas", () => {
+  it("normalises a program and rejects a bad slug", () => {
+    const ok = programSchema.safeParse({
+      slug: "PMP-Prep",
+      title_ar: "أ",
+      title_en: "A",
+      status: "draft",
+      level: "",
+      category_id: "",
+    });
+    expect(ok.success && ok.data).toMatchObject({
+      slug: "pmp-prep",
+      level: null,
+      category_id: null,
+      sort_order: 0,
+    });
+    const bad = programSchema.safeParse({ slug: "pmp prep!", title_ar: "أ", title_en: "A", status: "draft" });
+    expect(issues(bad).slug).toBe("slug");
+  });
+  it("requires a course program id and a valid status", () => {
+    const r = courseSchema.safeParse({
+      program_id: "x",
+      slug: "a",
+      title_ar: "أ",
+      title_en: "A",
+      status: "live",
+    });
+    expect(issues(r)).toMatchObject({ program_id: "invalid", status: "invalid" });
+  });
+  it("requires a price amount and orders the dates", () => {
+    expect(issues(priceSchema.safeParse({}))["amount_lyd"]).toBe("required");
+    const r = priceSchema.safeParse({
+      amount_lyd: "1,500",
+      valid_from: "2027-02-01",
+      valid_to: "2027-01-01",
+    });
+    expect(issues(r).valid_to).toBe("dateOrder");
+    const ok = priceSchema.safeParse({ amount_lyd: "1,500", is_published: "on" });
+    expect(ok.success && ok.data).toMatchObject({
+      amount_lyd: 1500,
+      is_published: true,
+      delivery_option_id: null,
+    });
+  });
+  it("accepts the three article types only", () => {
+    const base = { slug: "a", title_ar: "أ", title_en: "A", status: "draft" };
+    expect(articleSchema.safeParse({ ...base, type: "news" }).success).toBe(true);
+    expect(articleSchema.safeParse({ ...base, type: "blog" }).success).toBe(false);
+  });
+});
+
+describe("request schemas", () => {
+  const contact = { name: "Ali", email: " Ali@Example.COM ", message: "I would like to know more." };
+  it("normalises a contact request", () => {
+    const r = contactSchema.safeParse({ ...contact, phone: "+218 91-123-4567", locale: "fr" });
+    expect(r.success && r.data).toMatchObject({
+      email: "ali@example.com",
+      phone: "+218 911234567",
+      locale: "ar",
+      subject: null,
+    });
+  });
+  it("rejects short messages, bad emails and a filled honeypot", () => {
+    const r = contactSchema.safeParse({ name: "A", email: "nope", message: "hi", website: "http://spam" });
+    expect(issues(r)).toMatchObject({
+      name: "tooShort",
+      email: "email",
+      message: "tooShort",
+      website: "spam",
+    });
+  });
+  it("checks interest and quotation fields", () => {
+    expect(interestSchema.safeParse({ ...contact, course_id: id, preferred_mode: "" }).success).toBe(true);
+    expect(
+      issues(interestSchema.safeParse({ ...contact, course_id: id, preferred_mode: "radio" })).preferred_mode,
+    ).toBeDefined();
+    const q = quotationSchema.safeParse({
+      organization_name: "Org",
+      contact_name: "Ali",
+      email: "a@b.ly",
+      participants_count: "0",
+    });
+    expect(issues(q).participants_count).toBe("number");
+  });
+});
+
+describe("checkbox fields", () => {
+  it("treat a missing (unchecked) box as false", () => {
+    const r = priceSchema.safeParse({ amount_lyd: "10" });
+    expect(r.success && r.data.is_published).toBe(false);
+  });
+});

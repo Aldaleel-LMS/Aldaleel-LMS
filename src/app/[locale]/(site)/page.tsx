@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { listPublishedCourseOptions } from "@/lib/catalog/queries";
+import { pick } from "@/lib/i18n/pick";
 
 // The four exam tracks named in the brief. Course details come from the catalog (phase 2).
 const TRACKS = [
@@ -15,7 +17,7 @@ const TRACKS = [
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
-  const t = await getTranslations("Home");
+  const [t, courses] = await Promise.all([getTranslations("Home"), listPublishedCourseOptions()]);
 
   return (
     <>
@@ -65,7 +67,24 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <h2 id="upcoming" className="text-2xl font-bold text-brand">
             {t("upcomingTitle")}
           </h2>
-          <EmptyState>{t("upcomingEmpty")}</EmptyState>
+          {courses.length === 0 ? (
+            <EmptyState>{t("upcomingEmpty")}</EmptyState>
+          ) : (
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {courses.slice(0, 6).map((c) => (
+                <li key={c.id}>
+                  <Card className="h-full">
+                    <Link
+                      href={`/courses/${c.slug}`}
+                      className="text-lg font-bold text-brand no-underline hover:underline"
+                    >
+                      {pick(c, "title", locale as Locale)}
+                    </Link>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
     </>

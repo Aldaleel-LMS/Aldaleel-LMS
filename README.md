@@ -23,7 +23,7 @@ pnpm dev                      # http://localhost:3000 → /ar
 | `pnpm test` | Unit tests (vitest) |
 | `pnpm test:db` | Migrations + pgTAP RLS tests on a throwaway local Postgres (no Docker) |
 | `pnpm test:db:supabase` | Same tests through `supabase test db` (needs the local Supabase stack) |
-| `pnpm e2e` | Playwright tests against a production build (`pnpm build` first) |
+| `pnpm e2e` | Playwright tests against a production build (`pnpm build` first). Set `E2E_LIVE_DATA=1` to also run tests that read seeded data from Supabase |
 | `pnpm check` | Type check, lint, unit tests and build |
 
 ## Database
@@ -33,6 +33,7 @@ each with permission tests in `supabase/tests/database/`. Every table has RLS.
 
 - First administrator: [docs/FIRST_ADMIN.md](docs/FIRST_ADMIN.md)
 - Auth dashboard settings: [docs/SUPABASE_AUTH_SETUP.md](docs/SUPABASE_AUTH_SETUP.md)
+- Regenerate `src/lib/supabase/database.types.ts`: `python3 scripts/db/gen-types.py` (or the Supabase CLI)
 - Progress by phase: [docs/EXECUTION_LOG.md](docs/EXECUTION_LOG.md)
 
 ## Rules this codebase follows

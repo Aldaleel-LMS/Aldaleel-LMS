@@ -1,0 +1,67 @@
+"""Fallback type generator used when the live schema can't be introspected.
+Prefer: pnpm supabase gen types typescript --project-id <ref> > src/lib/supabase/database.types.ts"""
+S, SN, N, B, BN, I, IN, J, A = "string", "string | null", "number", "boolean", "boolean | null", "number", "number | null", "Json | null", "string[]"
+# table: [(col, type, insert_mode)] where insert_mode: 'r' required, 'o' optional, 'n' never
+T = {
+ "audit_logs": [("action",S,"r"),("actor_id",SN,"o"),("after",J,"o"),("before",J,"o"),("created_at",S,"o"),("entity",S,"r"),("entity_id",SN,"o"),("id",N,"n")],
+ "permissions": [("code",S,"r"),("created_at",S,"o"),("description_ar",S,"r"),("description_en",S,"r"),("module",S,"r")],
+ "profiles": [("avatar_path",SN,"o"),("created_at",S,"o"),("full_name_ar",SN,"o"),("full_name_en",SN,"o"),("id",S,"r"),("is_active",B,"o"),("locale",S,"o"),("phone",SN,"o"),("updated_at",S,"o")],
+ "role_permissions": [("permission_code",S,"r"),("role_code",S,"r")],
+ "roles": [("code",S,"r"),("created_at",S,"o"),("name_ar",S,"r"),("name_en",S,"r")],
+ "site_settings": [("is_public",B,"o"),("key",S,"r"),("updated_at",S,"o"),("updated_by",SN,"o"),("value_ar",SN,"o"),("value_en",SN,"o")],
+ "user_roles": [("granted_at",S,"o"),("granted_by",SN,"o"),("role_code",S,"r"),("user_id",S,"r")],
+ "program_categories": [("id",S,"o"),("slug",S,"r"),("name_ar",S,"r"),("name_en",S,"r"),("sort_order",N,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "professional_certifications": [("code",S,"r"),("name_ar",S,"r"),("name_en",S,"r"),("description_ar",SN,"o"),("description_en",SN,"o"),("sort_order",N,"o"),("is_active",B,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "programs": [("id",S,"o"),("slug",S,"r"),("category_id",SN,"o"),("certification_code",SN,"o"),("title_ar",S,"r"),("title_en",S,"r"),("summary_ar",SN,"o"),("summary_en",SN,"o"),("audience_ar",SN,"o"),("audience_en",SN,"o"),("level",SN,"o"),("status",S,"o"),("sort_order",N,"o"),("published_at",SN,"o"),("created_by",SN,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "courses": [("id",S,"o"),("program_id",S,"r"),("slug",S,"r"),("title_ar",S,"r"),("title_en",S,"r"),("description_ar",SN,"o"),("description_en",SN,"o"),("objectives_ar",SN,"o"),("objectives_en",SN,"o"),("prerequisites_ar",SN,"o"),("prerequisites_en",SN,"o"),("duration_hours",IN,"o"),("status",S,"o"),("sort_order",N,"o"),("published_at",SN,"o"),("created_by",SN,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "course_delivery_options": [("id",S,"o"),("course_id",S,"r"),("mode",S,"r"),("notes_ar",SN,"o"),("notes_en",SN,"o"),("created_at",S,"o")],
+ "course_pricing": [("id",S,"o"),("course_id",S,"r"),("delivery_option_id",SN,"o"),("amount_lyd",N,"r"),("valid_from",SN,"o"),("valid_to",SN,"o"),("is_published",B,"o"),("approved_by",SN,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "course_modules": [("id",S,"o"),("course_id",S,"r"),("title_ar",S,"r"),("title_en",S,"r"),("sort_order",N,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "lessons": [("id",S,"o"),("module_id",S,"r"),("title_ar",S,"r"),("title_en",S,"r"),("type",S,"r"),("body_ar",SN,"o"),("body_en",SN,"o"),("video_ref",SN,"o"),("duration_min",IN,"o"),("is_free_preview",B,"o"),("sort_order",N,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "lesson_resources": [("id",S,"o"),("lesson_id",S,"r"),("title_ar",S,"r"),("title_en",S,"r"),("kind",S,"r"),("storage_path",SN,"o"),("url",SN,"o"),("sort_order",N,"o"),("created_at",S,"o")],
+ "articles": [("id",S,"o"),("slug",S,"r"),("type",S,"r"),("title_ar",S,"r"),("title_en",S,"r"),("excerpt_ar",SN,"o"),("excerpt_en",SN,"o"),("body_ar",SN,"o"),("body_en",SN,"o"),("cover_path",SN,"o"),("status",S,"o"),("published_at",SN,"o"),("author_id",SN,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "contact_requests": [("id",S,"o"),("name",S,"r"),("email",S,"r"),("phone",SN,"o"),("subject",SN,"o"),("message",S,"r"),("locale",S,"o"),("user_id",SN,"o"),("status",S,"o"),("handled_by",SN,"o"),("handled_at",SN,"o"),("staff_note",SN,"o"),("created_at",S,"o")],
+ "registration_requests": [("id",S,"o"),("course_id",S,"r"),("name",S,"r"),("email",S,"r"),("phone",SN,"o"),("preferred_mode",SN,"o"),("message",SN,"o"),("locale",S,"o"),("user_id",SN,"o"),("status",S,"o"),("handled_by",SN,"o"),("handled_at",SN,"o"),("staff_note",SN,"o"),("created_at",S,"o")],
+ "quotation_requests": [("id",S,"o"),("organization_name",S,"r"),("contact_name",S,"r"),("email",S,"r"),("phone",SN,"o"),("course_ids",A,"o"),("participants_count",IN,"o"),("message",SN,"o"),("locale",S,"o"),("user_id",SN,"o"),("status",S,"o"),("quoted_amount_lyd",IN,"o"),("handled_by",SN,"o"),("handled_at",SN,"o"),("staff_note",SN,"o"),("created_at",S,"o")],
+}
+# relationships needed for embedded selects: (table, fk_name, column, referenced table, referenced column)
+R = {
+ "programs": [("programs_category_id_fkey","category_id","program_categories","id"),("programs_certification_code_fkey","certification_code","professional_certifications","code")],
+ "courses": [("courses_program_id_fkey","program_id","programs","id")],
+ "course_delivery_options": [("course_delivery_options_course_id_fkey","course_id","courses","id")],
+ "course_pricing": [("course_pricing_course_id_fkey","course_id","courses","id"),("course_pricing_delivery_option_id_fkey","delivery_option_id","course_delivery_options","id")],
+ "course_modules": [("course_modules_course_id_fkey","course_id","courses","id")],
+ "lessons": [("lessons_module_id_fkey","module_id","course_modules","id")],
+ "lesson_resources": [("lesson_resources_lesson_id_fkey","lesson_id","lessons","id")],
+ "registration_requests": [("registration_requests_course_id_fkey","course_id","courses","id")],
+ "role_permissions": [("role_permissions_permission_code_fkey","permission_code","permissions","code"),("role_permissions_role_code_fkey","role_code","roles","code")],
+ "user_roles": [("user_roles_role_code_fkey","role_code","roles","code"),("user_roles_user_id_fkey","user_id","profiles","id")],
+}
+o = ['// Supabase schema types. Regenerate after each migration:',
+     '//   pnpm supabase gen types typescript --project-id dztwkupcvjkvaqauvrsx > src/lib/supabase/database.types.ts',
+     '// (scripts/db/gen-types.py writes the same shape when the live schema is not reachable.)', '',
+     'export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];', '',
+     'export type Database = {', '  __InternalSupabase: { PostgrestVersion: "17.1" };', '  public: {', '    Tables: {']
+for t in sorted(T):
+    cols = T[t]
+    o.append(f'      {t}: {{')
+    o.append('        Row: { ' + ' '.join(f'{c}: {ty};' for c, ty, _ in cols) + ' };')
+    ins = []
+    for c, ty, m in cols:
+        ins.append(f'{c}?: never;' if m == 'n' else (f'{c}: {ty};' if m == 'r' else f'{c}?: {ty};'))
+    o.append('        Insert: { ' + ' '.join(ins) + ' };')
+    o.append('        Update: { ' + ' '.join(f'{c}?: {"never" if m == "n" else ty};' for c, ty, m in cols) + ' };')
+    rels = R.get(t, [])
+    o.append('        Relationships: [' + ''.join(f' {{ foreignKeyName: "{n}"; columns: ["{c}"]; isOneToOne: false; referencedRelation: "{rt}"; referencedColumns: ["{rc}"] }},' for n, c, rt, rc in rels) + ' ];')
+    o.append('      };')
+o += ['    };', '    Views: { [_ in never]: never };', '    Functions: {',
+      '      course_outline: {',
+      '        Args: { p_course_id: string };',
+      '        Returns: { module_id: string; module_title_ar: string; module_title_en: string; module_order: number; lesson_id: string | null; lesson_title_ar: string | null; lesson_title_en: string | null; lesson_type: string | null; duration_min: number | null; is_free_preview: boolean | null; lesson_order: number | null }[];',
+      '      };', '    };',
+      '    Enums: { [_ in never]: never };', '    CompositeTypes: { [_ in never]: never };', '  };', '};', '',
+      'type PublicSchema = Database["public"];',
+      'export type Tables<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Row"];',
+      'export type TablesInsert<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Insert"];',
+      'export type TablesUpdate<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Update"];', '']
+open('src/lib/supabase/database.types.ts', 'w').write('\n'.join(o))

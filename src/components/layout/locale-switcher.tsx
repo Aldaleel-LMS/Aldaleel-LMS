@@ -18,7 +18,7 @@ export function LocaleSwitcher() {
       lang={other}
       aria-label={t("switchToLabel")}
       data-testid="locale-switcher"
-      className="inline-flex min-h-11 items-center rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink no-underline hover:border-brand-2"
+      className="inline-flex min-h-11 items-center rounded-lg border border-line bg-white px-2.5 text-sm sm:px-3 font-medium text-ink no-underline hover:border-brand-2"
     >
       {t("switchTo")}
     </Link>
