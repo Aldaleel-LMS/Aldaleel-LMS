@@ -152,3 +152,38 @@ export const getPublicSettings = cache(async () => {
     .eq("is_public", true);
   return new Map((data ?? []).map((row) => [row.key, row]));
 });
+
+/** Open groups of a public course, with seats left and (when signed in) the visitor's own registration. */
+export async function getOpenGroups(courseId: string, userId: string | null) {
+  const supabase = await createClient();
+  const { data: groups } = await supabase
+    .from("course_groups")
+    .select(
+      "id, code, starts_on, ends_on, capacity, delivery_option_id, location_ar, location_en, group_sessions(id)",
+    )
+    .eq("course_id", courseId)
+    .eq("status", "open")
+    .order("starts_on", { ascending: true, nullsFirst: false });
+  const list = groups ?? [];
+  if (list.length === 0) return [];
+  const ids = list.map((g) => g.id);
+  const [{ data: seats }, mine] = await Promise.all([
+    supabase.rpc("group_seats_left", { p_group_ids: ids }),
+    userId
+      ? supabase
+          .from("enrollments")
+          .select("id, group_id")
+          .eq("user_id", userId)
+          .neq("status", "cancelled")
+          .in("group_id", ids)
+      : Promise.resolve({ data: [] as { id: string; group_id: string }[] }),
+  ]);
+  const seatsOf = new Map((seats ?? []).map((s) => [s.group_id, s.seats_left]));
+  const mineOf = new Map((mine.data ?? []).map((e) => [e.group_id, e.id]));
+  return list.map((g) => ({
+    ...g,
+    sessionCount: g.group_sessions.length,
+    seatsLeft: seatsOf.get(g.id) ?? 0,
+    myEnrollmentId: mineOf.get(g.id) ?? null,
+  }));
+}

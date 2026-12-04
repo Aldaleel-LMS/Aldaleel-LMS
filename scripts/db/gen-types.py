@@ -3,6 +3,13 @@ Prefer: pnpm supabase gen types typescript --project-id <ref> > src/lib/supabase
 S, SN, N, B, BN, I, IN, J, A = "string", "string | null", "number", "boolean", "boolean | null", "number", "number | null", "Json | null", "string[]"
 # table: [(col, type, insert_mode)] where insert_mode: 'r' required, 'o' optional, 'n' never
 T = {
+ "course_groups": [("id",S,"o"),("course_id",S,"r"),("delivery_option_id",SN,"o"),("code",S,"r"),("starts_on",SN,"o"),("ends_on",SN,"o"),("capacity",N,"r"),("status",S,"o"),("location_ar",SN,"o"),("location_en",SN,"o"),("notes_ar",SN,"o"),("notes_en",SN,"o"),("created_by",SN,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "group_trainers": [("group_id",S,"r"),("trainer_id",S,"r"),("created_at",S,"o")],
+ "group_sessions": [("id",S,"o"),("group_id",S,"r"),("starts_at",S,"r"),("ends_at",S,"r"),("title_ar",SN,"o"),("title_en",SN,"o"),("location_ar",SN,"o"),("location_en",SN,"o"),("meeting_url",SN,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "enrollments": [("id",S,"o"),("user_id",S,"r"),("group_id",S,"r"),("status",S,"o"),("amount_due_lyd",IN,"o"),("staff_note",SN,"o"),("confirmed_at",SN,"o"),("cancelled_at",SN,"o"),("created_by",SN,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "payments": [("id",S,"o"),("enrollment_id",S,"r"),("amount_lyd",N,"r"),("method",S,"r"),("provider",S,"o"),("reference",SN,"o"),("paid_on",SN,"o"),("payer_note",SN,"o"),("status",S,"o"),("review_note",SN,"o"),("recorded_by",SN,"o"),("reviewed_by",SN,"o"),("reviewed_at",SN,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "notifications": [("id",S,"o"),("user_id",S,"r"),("kind",S,"r"),("title_ar",S,"r"),("title_en",S,"r"),("body_ar",SN,"o"),("body_en",SN,"o"),("link",SN,"o"),("read_at",SN,"o"),("created_at",S,"o")],
+
  "audit_logs": [("action",S,"r"),("actor_id",SN,"o"),("after",J,"o"),("before",J,"o"),("created_at",S,"o"),("entity",S,"r"),("entity_id",SN,"o"),("id",N,"n")],
  "permissions": [("code",S,"r"),("created_at",S,"o"),("description_ar",S,"r"),("description_en",S,"r"),("module",S,"r")],
  "profiles": [("avatar_path",SN,"o"),("created_at",S,"o"),("full_name_ar",SN,"o"),("full_name_en",SN,"o"),("id",S,"r"),("is_active",B,"o"),("locale",S,"o"),("phone",SN,"o"),("updated_at",S,"o")],
@@ -26,6 +33,13 @@ T = {
 }
 # relationships needed for embedded selects: (table, fk_name, column, referenced table, referenced column)
 R = {
+ "course_groups": [("course_groups_course_id_fkey","course_id","courses","id"),("course_groups_delivery_option_id_fkey","delivery_option_id","course_delivery_options","id")],
+ "group_trainers": [("group_trainers_group_id_fkey","group_id","course_groups","id"),("group_trainers_trainer_id_fkey","trainer_id","profiles","id")],
+ "group_sessions": [("group_sessions_group_id_fkey","group_id","course_groups","id")],
+ "enrollments": [("enrollments_user_id_fkey","user_id","profiles","id"),("enrollments_group_id_fkey","group_id","course_groups","id")],
+ "payments": [("payments_enrollment_id_fkey","enrollment_id","enrollments","id")],
+ "notifications": [("notifications_user_id_fkey","user_id","profiles","id")],
+
  "programs": [("programs_category_id_fkey","category_id","program_categories","id"),("programs_certification_code_fkey","certification_code","professional_certifications","code")],
  "courses": [("courses_program_id_fkey","program_id","programs","id")],
  "course_delivery_options": [("course_delivery_options_course_id_fkey","course_id","courses","id")],
@@ -58,7 +72,13 @@ o += ['    };', '    Views: { [_ in never]: never };', '    Functions: {',
       '      course_outline: {',
       '        Args: { p_course_id: string };',
       '        Returns: { module_id: string; module_title_ar: string; module_title_en: string; module_order: number; lesson_id: string | null; lesson_title_ar: string | null; lesson_title_en: string | null; lesson_type: string | null; duration_min: number | null; is_free_preview: boolean | null; lesson_order: number | null }[];',
-      '      };', '    };',
+      '      };',
+      '      enroll_in_group: { Args: { p_group_id: string }; Returns: string };',
+      '      group_seats_left: { Args: { p_group_ids: string[] }; Returns: { group_id: string; seats_left: number }[] };',
+      '      group_session_links: { Args: { p_group_id: string }; Returns: { session_id: string; meeting_url: string }[] };',
+      '      admin_user_email: { Args: { p_user: string }; Returns: string };',
+      '      admin_list_users: { Args: { p_search?: string; p_limit?: number; p_offset?: number }; Returns: { id: string; email: string; full_name_ar: string | null; full_name_en: string | null; phone: string | null; is_active: boolean; roles: string[]; created_at: string; total: number }[] };',
+      '    };',
       '    Enums: { [_ in never]: never };', '    CompositeTypes: { [_ in never]: never };', '  };', '};', '',
       'type PublicSchema = Database["public"];',
       'export type Tables<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Row"];',

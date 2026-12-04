@@ -59,7 +59,7 @@
 - Signed-in flows (login, portal role checks with real accounts) are covered by
   pgTAP at the database level but not yet end-to-end; that needs a test project
   or local Supabase stack in CI.
-- Admins cannot yet deactivate users or grant roles from the UI (phase 3).
+- Admins cannot yet deactivate users or grant roles from the UI (done in phase 3).
 
 ### Next step
 Phase 2: catalog (programs, courses, units, lessons) with public pages and admin management.
@@ -125,4 +125,75 @@ phase 1 "multiple permissive policies" note.
 - No email notification to staff when a request arrives yet.
 
 ### Next step
-Phase 3: user and role management in the admin, organizations and groups.
+Phase 3: registration and payment (groups, sessions, enrollments, payments, notifications, user management).
+
+## Phase 3 · Registration and payment (2026-12-04)
+
+### What was done
+- **Groups.** A group is one scheduled run of a course, with a code, dates, seats, delivery mode,
+  location, sessions (with an online link shown only to confirmed trainees and the group's
+  trainers) and assigned trainers.
+- **Enrollment.** Signed-in trainees register from the course page through `enroll_in_group()`.
+  The database copies the published, currently valid price (the group's mode first, then an
+  all-modes price) and enforces seats under a row lock on the group, so two people can't take
+  the last seat. If no price is published, the amount stays empty and staff set it.
+- **Payment.** Trainees report a bank transfer (amount, reference, date) for their own pending
+  enrollment. Staff confirm or reject it, and a rejection needs a reason. Staff record cash
+  payments as already confirmed. Once confirmed payments cover the amount due, the enrollment is
+  confirmed automatically. A trainee can never change a payment's or an enrollment's status.
+- **PaymentProvider layer** (`src/lib/payments/provider.ts`) with the manual provider; an online
+  gateway can be added later without touching the data model.
+- **Notifications.** In-app notifications are written by database triggers (enrollment received,
+  confirmed, cancelled; payment confirmed or rejected) and listed on the learner dashboard. Email
+  goes through Resend when `RESEND_API_KEY` and `EMAIL_FROM` are set; otherwise it is skipped
+  and never blocks the action.
+- **Admin screens.**
+  - Groups: list, new, edit with sessions, trainers and enrollments, plus a status, amount due
+    and note for each enrollment, cash/transfer recording and enrolling someone by email.
+  - Payments: a review queue with confirm or reject, and recent decisions.
+  - Users: search by name, email or phone; grant or remove roles; activate or deactivate. The
+    last admin stays protected and you can't change your own admin role or status.
+  - The overview shows open groups, pending payments and pending enrollments.
+  - Site content now has a "Bank details for transfers" field.
+- **Learner portal.** Real counts, my registrations, notifications, and a registration page
+  with status, amount due, bank details, the transfer form, sessions with join links once
+  confirmed, and payment history.
+
+### Database changes
+| Migration | Content | Remote |
+| --- | --- | --- |
+| `20261204100911_enrollment_and_payments` | `course_groups`, `group_trainers`, `group_sessions`, `enrollments`, `payments`, `notifications` with RLS and column grants; capacity trigger under row lock; status, review and payment-application triggers; audit triggers; RPCs `enroll_in_group`, `group_seats_left`, `group_session_links`, `admin_list_users`, `admin_user_email` | Applied |
+
+Security advisor: the new RPCs are reported as SECURITY DEFINER functions callable through the
+API. This is intentional. Each one checks the caller inside: an enrolled, trainer or staff check,
+a staff permission check, or public seat counts only. The two admin functions raise "not allowed"
+for anyone without a staff permission.
+
+### Tests and results
+- TypeScript, ESLint, build: pass
+- Unit tests: 47 passed (new: group, session, transfer schemas; Libya-time conversion)
+- Database tests: 7 files, 112 passed. The new file `060_enrollment.test.sql` has 34 tests:
+  - visitors see open groups and session dates but never meeting links or enrollments;
+  - enrolling in a draft group, twice, or directly by insert is refused;
+  - price copy, and a full group refusing another enrollment;
+  - a trainee can't confirm their own enrollment or payment, or record cash or approved payments;
+  - other trainees see nothing of yours, and trainers see their group's enrollments but not payments;
+  - approval records the reviewer and confirms the enrollment, and a cancelled seat can be taken again;
+  - meeting links go only to confirmed trainees, and only staff can list users.
+- **Last-seat race test** (`scripts/db/race-test.sh`): two real connections enroll in a one-seat
+  group at the same moment. Exactly one gets the seat and the other is refused as full. It runs in
+  `pnpm test:db` and in CI after `supabase test db`.
+- End-to-end: 52 passed, 4 skipped (unchanged; new screens need a signed-in account and data).
+
+### Remaining issues
+- The new admin and learner screens were not checked in a browser here, because this sandbox
+  can't reach Supabase and the screens need a signed-in account with data. They are covered by
+  type checks and the database tests. They need a manual pass on the deployed preview.
+- Email needs a Resend account and a sender on the company's domain (decision 10).
+- Bank details must be entered under Admin → Site content before trainees can pay by transfer.
+- A pending enrollment holds its seat until staff cancel it; there is no automatic expiry yet.
+- Uploading a transfer receipt image is not supported yet; trainees give a reference number.
+
+### Next step
+Phase 4: learner portal and learning (modules and lessons for enrolled trainees, video player,
+progress, free preview).

@@ -44,3 +44,11 @@ jobs:
           version: 2.122.1
       - run: supabase db start
       - run: supabase test db
+      - name: Last-seat race test (two concurrent connections)
+        run: scripts/db/race-test.sh
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "54322"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres

@@ -8,6 +8,7 @@ export const SETTING_KEYS = [
   "contact.email",
   "contact.phone",
   "contact.address",
+  "payment.bank_details",
 ] as const;
 
 /** Keys whose values are long texts (the rest are single lines). */
@@ -19,4 +20,5 @@ export const LONG_SETTING_KEYS = new Set<string>([
   "page.privacy",
   "page.terms",
   "contact.address",
+  "payment.bank_details",
 ]);

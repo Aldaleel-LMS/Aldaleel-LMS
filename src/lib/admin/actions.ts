@@ -68,6 +68,8 @@ export async function deleteRow(_prev: FormState, formData: FormData): Promise<F
     "course_pricing",
     "course_modules",
     "lessons",
+    "course_groups",
+    "group_sessions",
     "articles",
   ] as const;
   const table = tables.find((t) => t === raw.table);

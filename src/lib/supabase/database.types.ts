@@ -178,6 +178,75 @@ export type Database = {
           },
         ];
       };
+      course_groups: {
+        Row: {
+          id: string;
+          course_id: string;
+          delivery_option_id: string | null;
+          code: string;
+          starts_on: string | null;
+          ends_on: string | null;
+          capacity: number;
+          status: string;
+          location_ar: string | null;
+          location_en: string | null;
+          notes_ar: string | null;
+          notes_en: string | null;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          course_id: string;
+          delivery_option_id?: string | null;
+          code: string;
+          starts_on?: string | null;
+          ends_on?: string | null;
+          capacity: number;
+          status?: string;
+          location_ar?: string | null;
+          location_en?: string | null;
+          notes_ar?: string | null;
+          notes_en?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          course_id?: string;
+          delivery_option_id?: string | null;
+          code?: string;
+          starts_on?: string | null;
+          ends_on?: string | null;
+          capacity?: number;
+          status?: string;
+          location_ar?: string | null;
+          location_en?: string | null;
+          notes_ar?: string | null;
+          notes_en?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "course_groups_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "course_groups_delivery_option_id_fkey";
+            columns: ["delivery_option_id"];
+            isOneToOne: false;
+            referencedRelation: "course_delivery_options";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       course_modules: {
         Row: {
           id: string;
@@ -341,6 +410,134 @@ export type Database = {
           },
         ];
       };
+      enrollments: {
+        Row: {
+          id: string;
+          user_id: string;
+          group_id: string;
+          status: string;
+          amount_due_lyd: number | null;
+          staff_note: string | null;
+          confirmed_at: string | null;
+          cancelled_at: string | null;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          group_id: string;
+          status?: string;
+          amount_due_lyd?: number | null;
+          staff_note?: string | null;
+          confirmed_at?: string | null;
+          cancelled_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          group_id?: string;
+          status?: string;
+          amount_due_lyd?: number | null;
+          staff_note?: string | null;
+          confirmed_at?: string | null;
+          cancelled_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "enrollments_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "enrollments_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "course_groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      group_sessions: {
+        Row: {
+          id: string;
+          group_id: string;
+          starts_at: string;
+          ends_at: string;
+          title_ar: string | null;
+          title_en: string | null;
+          location_ar: string | null;
+          location_en: string | null;
+          meeting_url: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          group_id: string;
+          starts_at: string;
+          ends_at: string;
+          title_ar?: string | null;
+          title_en?: string | null;
+          location_ar?: string | null;
+          location_en?: string | null;
+          meeting_url?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          group_id?: string;
+          starts_at?: string;
+          ends_at?: string;
+          title_ar?: string | null;
+          title_en?: string | null;
+          location_ar?: string | null;
+          location_en?: string | null;
+          meeting_url?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_sessions_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "course_groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      group_trainers: {
+        Row: { group_id: string; trainer_id: string; created_at: string };
+        Insert: { group_id: string; trainer_id: string; created_at?: string };
+        Update: { group_id?: string; trainer_id?: string; created_at?: string };
+        Relationships: [
+          {
+            foreignKeyName: "group_trainers_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "course_groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "group_trainers_trainer_id_fkey";
+            columns: ["trainer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       lesson_resources: {
         Row: {
           id: string;
@@ -437,6 +634,115 @@ export type Database = {
             columns: ["module_id"];
             isOneToOne: false;
             referencedRelation: "course_modules";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          id: string;
+          user_id: string;
+          kind: string;
+          title_ar: string;
+          title_en: string;
+          body_ar: string | null;
+          body_en: string | null;
+          link: string | null;
+          read_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          kind: string;
+          title_ar: string;
+          title_en: string;
+          body_ar?: string | null;
+          body_en?: string | null;
+          link?: string | null;
+          read_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          kind?: string;
+          title_ar?: string;
+          title_en?: string;
+          body_ar?: string | null;
+          body_en?: string | null;
+          link?: string | null;
+          read_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      payments: {
+        Row: {
+          id: string;
+          enrollment_id: string;
+          amount_lyd: number;
+          method: string;
+          provider: string;
+          reference: string | null;
+          paid_on: string | null;
+          payer_note: string | null;
+          status: string;
+          review_note: string | null;
+          recorded_by: string | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          enrollment_id: string;
+          amount_lyd: number;
+          method: string;
+          provider?: string;
+          reference?: string | null;
+          paid_on?: string | null;
+          payer_note?: string | null;
+          status?: string;
+          review_note?: string | null;
+          recorded_by?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          enrollment_id?: string;
+          amount_lyd?: number;
+          method?: string;
+          provider?: string;
+          reference?: string | null;
+          paid_on?: string | null;
+          payer_note?: string | null;
+          status?: string;
+          review_note?: string | null;
+          recorded_by?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payments_enrollment_id_fkey";
+            columns: ["enrollment_id"];
+            isOneToOne: false;
+            referencedRelation: "enrollments";
             referencedColumns: ["id"];
           },
         ];
@@ -850,6 +1156,30 @@ export type Database = {
           duration_min: number | null;
           is_free_preview: boolean | null;
           lesson_order: number | null;
+        }[];
+      };
+      enroll_in_group: { Args: { p_group_id: string }; Returns: string };
+      group_seats_left: {
+        Args: { p_group_ids: string[] };
+        Returns: { group_id: string; seats_left: number }[];
+      };
+      group_session_links: {
+        Args: { p_group_id: string };
+        Returns: { session_id: string; meeting_url: string }[];
+      };
+      admin_user_email: { Args: { p_user: string }; Returns: string };
+      admin_list_users: {
+        Args: { p_search?: string; p_limit?: number; p_offset?: number };
+        Returns: {
+          id: string;
+          email: string;
+          full_name_ar: string | null;
+          full_name_en: string | null;
+          phone: string | null;
+          is_active: boolean;
+          roles: string[];
+          created_at: string;
+          total: number;
         }[];
       };
     };

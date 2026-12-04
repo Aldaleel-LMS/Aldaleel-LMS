@@ -26,3 +26,4 @@ for f in "$ROOT"/supabase/migrations/*.sql; do
   psql -q -v ON_ERROR_STOP=1 -f "$f"
 done
 pg_prove --ext .sql -r "$ROOT/supabase/tests/database"
+"$ROOT/scripts/db/race-test.sh"

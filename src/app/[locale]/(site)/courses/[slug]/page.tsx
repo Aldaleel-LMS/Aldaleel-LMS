@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { getCourseBySlug, getCourseDetails } from "@/lib/catalog/queries";
+import { getCourseBySlug, getCourseDetails, getOpenGroups } from "@/lib/catalog/queries";
+import { getCurrentUser } from "@/lib/auth/dal";
+import { CourseGroups } from "@/components/content/course-groups";
 import { pick } from "@/lib/i18n/pick";
 import { PageContainer, PageHeader } from "@/components/content/page-header";
 import { PlainText } from "@/components/content/plain-text";
@@ -28,11 +30,15 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
   const l = locale as Locale;
   const course = await getCourseBySlug(slug);
   if (!course) notFound();
-  const [t, format, details] = await Promise.all([
+  const user = await getCurrentUser();
+  const [t, g, format, details, groups] = await Promise.all([
     getTranslations("Catalog"),
+    getTranslations("Groups"),
     getFormatter(),
     getCourseDetails(course.id),
+    getOpenGroups(course.id, user?.id ?? null),
   ]);
+  const nextStart = groups.find((x) => x.starts_on)?.starts_on;
   const program = course.programs;
   const modeById = new Map(details.modes.map((m) => [m.id, m.mode]));
   const money = (n: number) => format.number(n, { maximumFractionDigits: 2 });
@@ -162,10 +168,24 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
               </div>
               <div>
                 <dt className="text-muted">{t("schedule")}</dt>
-                <dd className="text-muted">{t("noSchedule")}</dd>
+                <dd className={nextStart ? "font-semibold" : "text-muted"}>
+                  {nextStart ? (
+                    <a href="#groups">
+                      {g("starts", { date: format.dateTime(new Date(nextStart), { dateStyle: "medium" }) })}
+                    </a>
+                  ) : (
+                    t("noSchedule")
+                  )}
+                </dd>
               </div>
             </dl>
           </Card>
+          <CourseGroups
+            groups={groups}
+            modeById={modeById}
+            signedIn={Boolean(user)}
+            back={`/${locale}/courses/${slug}`}
+          />
           <Card className="flex flex-col gap-3" id="interest">
             <h2 className="text-lg font-bold text-brand">{t("interestTitle")}</h2>
             <p className="text-sm text-muted">{t("interestBody")}</p>

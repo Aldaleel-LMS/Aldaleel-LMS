@@ -19,6 +19,14 @@ const STATUS_STYLES: Record<string, string> = {
   published: "bg-teal-light text-[#0B6466]",
   draft: "bg-gold-light text-gold-text",
   archived: "bg-canvas text-muted",
+  open: "bg-teal-light text-[#0B6466]",
+  confirmed: "bg-teal-light text-[#0B6466]",
+  approved: "bg-teal-light text-[#0B6466]",
+  completed: "bg-brand-light text-brand",
+  pending: "bg-gold-light text-gold-text",
+  closed: "bg-canvas text-muted",
+  cancelled: "bg-danger-light text-danger",
+  rejected: "bg-danger-light text-danger",
 };
 
 export async function StatusBadge({ status }: { status: string }) {

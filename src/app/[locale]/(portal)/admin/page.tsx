@@ -15,9 +15,10 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/admin">)
 export default async function AdminPage({ params }: PageProps<"/[locale]/admin">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
-  const [t, a, common, format, supabase] = await Promise.all([
+  const [t, a, o, common, format, supabase] = await Promise.all([
     getTranslations("Portal"),
     getTranslations("Admin"),
+    getTranslations("Ops"),
     getTranslations("Common"),
     getFormatter(),
     createClient(),
@@ -26,7 +27,19 @@ export default async function AdminPage({ params }: PageProps<"/[locale]/admin">
     supabase.from(table).select("id", { count: "exact", head: true });
   const newCount = (table: "contact_requests" | "registration_requests" | "quotation_requests") =>
     supabase.from(table).select("id", { count: "exact", head: true }).eq("status", "new");
-  const [users, programs, courses, articles, contacts, interest, quotes, audit] = await Promise.all([
+  const [
+    users,
+    programs,
+    courses,
+    articles,
+    contacts,
+    interest,
+    quotes,
+    audit,
+    openGroups,
+    pendingPayments,
+    pendingEnrollments,
+  ] = await Promise.all([
     count("profiles"),
     count("programs"),
     count("courses"),
@@ -39,12 +52,28 @@ export default async function AdminPage({ params }: PageProps<"/[locale]/admin">
       .select("id, action, entity, entity_id, created_at")
       .order("created_at", { ascending: false })
       .limit(10),
+    supabase.from("course_groups").select("id", { count: "exact", head: true }).eq("status", "open"),
+    supabase.from("payments").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("enrollments").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
   const tiles = [
     { label: t("adminUsers"), value: users.count, href: null },
     { label: a("programs"), value: programs.count, href: "/admin/programs" },
     { label: a("courses"), value: courses.count, href: "/admin/courses" },
     { label: a("articles"), value: articles.count, href: "/admin/articles" },
+  ];
+  const ops = [
+    { label: a("groups"), value: openGroups.count, href: "/admin/groups" },
+    {
+      label: a("status.pending") + " · " + a("payments"),
+      value: pendingPayments.count,
+      href: "/admin/payments",
+    },
+    {
+      label: a("status.pending") + " · " + o("enrollments"),
+      value: pendingEnrollments.count,
+      href: "/admin/groups",
+    },
   ];
   const requests = [
     { label: a("requestKinds.contact"), value: contacts.count, kind: "contact" },
@@ -70,6 +99,21 @@ export default async function AdminPage({ params }: PageProps<"/[locale]/admin">
             </div>
           </div>
         ))}
+      </section>
+      <section aria-label={a("overviewOps")} className="flex flex-col gap-2">
+        <h2 className="text-lg font-bold text-brand">{a("overviewOps")}</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {ops.map((r) => (
+            <Link
+              key={r.label}
+              href={r.href}
+              className="rounded-xl border border-line bg-white p-4 no-underline"
+            >
+              <span className="text-sm text-muted">{r.label}</span>
+              <div className="font-latin text-2xl font-semibold text-brand">{r.value ?? "—"}</div>
+            </Link>
+          ))}
+        </div>
       </section>
       <section aria-label={a("overviewRequests")} className="flex flex-col gap-2">
         <h2 className="text-lg font-bold text-brand">{a("overviewRequests")}</h2>

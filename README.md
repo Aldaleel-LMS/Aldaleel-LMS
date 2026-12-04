@@ -34,6 +34,7 @@ each with permission tests in `supabase/tests/database/`. Every table has RLS.
 - First administrator: [docs/FIRST_ADMIN.md](docs/FIRST_ADMIN.md)
 - Auth dashboard settings: [docs/SUPABASE_AUTH_SETUP.md](docs/SUPABASE_AUTH_SETUP.md)
 - Regenerate `src/lib/supabase/database.types.ts`: `python3 scripts/db/gen-types.py` (or the Supabase CLI)
+- Email: set `RESEND_API_KEY` and `EMAIL_FROM` (server-only) to send transactional email; without them only in-app notifications are sent
 - Progress by phase: [docs/EXECUTION_LOG.md](docs/EXECUTION_LOG.md)
 
 ## Rules this codebase follows

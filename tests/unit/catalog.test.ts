@@ -115,3 +115,56 @@ describe("checkbox fields", () => {
     expect(r.success && r.data.is_published).toBe(false);
   });
 });
+
+describe("enrollment schemas", () => {
+  it("validates a group and normalises empty fields", async () => {
+    const { groupSchema } = await import("@/lib/validation/enrollment");
+    const ok = groupSchema.safeParse({
+      course_id: id,
+      code: "PMP-2027-01",
+      capacity: "20",
+      status: "open",
+      delivery_option_id: "",
+    });
+    expect(ok.success && ok.data).toMatchObject({ capacity: 20, delivery_option_id: null, starts_on: null });
+    const bad = groupSchema.safeParse({
+      course_id: id,
+      code: "pmp 1",
+      capacity: "",
+      status: "live",
+    });
+    const dates = groupSchema.safeParse({
+      course_id: id,
+      code: "G-1",
+      capacity: "5",
+      status: "draft",
+      starts_on: "2027-02-01",
+      ends_on: "2027-01-01",
+    });
+    expect(issues(dates).ends_on).toBe("dateOrder");
+    expect(issues(bad)).toMatchObject({
+      code: "code",
+      capacity: "required",
+      status: "invalid",
+    });
+  });
+  it("requires secure meeting links and ordered session times", async () => {
+    const { sessionSchema } = await import("@/lib/validation/enrollment");
+    const r = sessionSchema.safeParse({
+      group_id: id,
+      starts_at: "2027-01-10T10:00",
+      ends_at: "2027-01-10T09:00",
+      meeting_url: "http://x.y",
+    });
+    expect(issues(r)).toMatchObject({ meeting_url: "https", ends_at: "dateOrder" });
+  });
+  it("reads datetime-local values as Libya time", async () => {
+    const { libyaLocalToIso } = await import("@/lib/validation/enrollment");
+    expect(libyaLocalToIso("2027-01-10T09:00")).toBe("2027-01-10T07:00:00.000Z");
+  });
+  it("requires a reference and positive amount for a reported transfer", async () => {
+    const { transferSchema } = await import("@/lib/validation/enrollment");
+    const r = transferSchema.safeParse({ enrollment_id: id, amount_lyd: "0", reference: " " });
+    expect(issues(r)).toMatchObject({ amount_lyd: "number", reference: "required" });
+  });
+});
