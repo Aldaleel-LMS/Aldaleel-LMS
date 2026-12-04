@@ -39,6 +39,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Pinned to the version in package.json: "latest" calls the GitHub API
+          # unauthenticated and fails when the runner's IP is rate limited.
+          version: 2.122.1
       - run: supabase db start
       - run: supabase test db
