@@ -63,9 +63,9 @@ export type Database = {
         Relationships: [ { foreignKeyName: "courses_program_id_fkey"; columns: ["program_id"]; isOneToOne: false; referencedRelation: "programs"; referencedColumns: ["id"] }, ];
       };
       enrollments: {
-        Row: { id: string; user_id: string; group_id: string; status: string; amount_due_lyd: number | null; staff_note: string | null; confirmed_at: string | null; cancelled_at: string | null; created_by: string | null; created_at: string; updated_at: string; };
-        Insert: { id?: string; user_id: string; group_id: string; status?: string; amount_due_lyd?: number | null; staff_note?: string | null; confirmed_at?: string | null; cancelled_at?: string | null; created_by?: string | null; created_at?: string; updated_at?: string; };
-        Update: { id?: string; user_id?: string; group_id?: string; status?: string; amount_due_lyd?: number | null; staff_note?: string | null; confirmed_at?: string | null; cancelled_at?: string | null; created_by?: string | null; created_at?: string; updated_at?: string; };
+        Row: { id: string; user_id: string; group_id: string; status: string; amount_due_lyd: number | null; staff_note: string | null; organization_id: string | null; confirmed_at: string | null; cancelled_at: string | null; created_by: string | null; created_at: string; updated_at: string; };
+        Insert: { id?: string; user_id: string; group_id: string; status?: string; amount_due_lyd?: number | null; staff_note?: string | null; organization_id?: string | null; confirmed_at?: string | null; cancelled_at?: string | null; created_by?: string | null; created_at?: string; updated_at?: string; };
+        Update: { id?: string; user_id?: string; group_id?: string; status?: string; amount_due_lyd?: number | null; staff_note?: string | null; organization_id?: string | null; confirmed_at?: string | null; cancelled_at?: string | null; created_by?: string | null; created_at?: string; updated_at?: string; };
         Relationships: [ { foreignKeyName: "enrollments_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }, { foreignKeyName: "enrollments_group_id_fkey"; columns: ["group_id"]; isOneToOne: false; referencedRelation: "course_groups"; referencedColumns: ["id"] }, ];
       };
       exam_attempt_questions: {
@@ -145,6 +145,18 @@ export type Database = {
         Insert: { id?: string; user_id: string; kind: string; title_ar: string; title_en: string; body_ar?: string | null; body_en?: string | null; link?: string | null; read_at?: string | null; created_at?: string; };
         Update: { id?: string; user_id?: string; kind?: string; title_ar?: string; title_en?: string; body_ar?: string | null; body_en?: string | null; link?: string | null; read_at?: string | null; created_at?: string; };
         Relationships: [ { foreignKeyName: "notifications_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }, ];
+      };
+      organization_members: {
+        Row: { id: string; organization_id: string; user_id: string | null; employee_name: string; employee_email: string; employee_no: string | null; is_manager: boolean; created_at: string; updated_at: string; };
+        Insert: { id?: string; organization_id: string; user_id?: string | null; employee_name: string; employee_email: string; employee_no?: string | null; is_manager?: boolean; created_at?: string; updated_at?: string; };
+        Update: { id?: string; organization_id?: string; user_id?: string | null; employee_name?: string; employee_email?: string; employee_no?: string | null; is_manager?: boolean; created_at?: string; updated_at?: string; };
+        Relationships: [ { foreignKeyName: "organization_members_organization_id_fkey"; columns: ["organization_id"]; isOneToOne: false; referencedRelation: "organizations"; referencedColumns: ["id"] }, { foreignKeyName: "organization_members_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }, ];
+      };
+      organizations: {
+        Row: { id: string; name_ar: string; name_en: string; type: string; contact_email: string | null; status: string; created_by: string | null; created_at: string; updated_at: string; };
+        Insert: { id?: string; name_ar: string; name_en: string; type: string; contact_email?: string | null; status?: string; created_by?: string | null; created_at?: string; updated_at?: string; };
+        Update: { id?: string; name_ar?: string; name_en?: string; type?: string; contact_email?: string | null; status?: string; created_by?: string | null; created_at?: string; updated_at?: string; };
+        Relationships: [ ];
       };
       payments: {
         Row: { id: string; enrollment_id: string; amount_lyd: number; method: string; provider: string; reference: string | null; paid_on: string | null; payer_note: string | null; status: string; review_note: string | null; recorded_by: string | null; reviewed_by: string | null; reviewed_at: string | null; created_at: string; updated_at: string; };
@@ -254,6 +266,8 @@ export type Database = {
       issue_certificate: { Args: { p_enrollment_id: string; p_type: string; p_holder_name_ar?: string; p_holder_name_en?: string }; Returns: string };
       revoke_certificate: { Args: { p_certificate_id: string; p_reason: string }; Returns: undefined };
       verify_certificate: { Args: { p_code: string }; Returns: { holder_name_ar: string | null; holder_name_en: string | null; course_title_ar: string; course_title_en: string; type: string; issued_at: string; revoked_at: string | null }[] };
+      my_organizations: { Args: Record<PropertyKey, never>; Returns: { id: string; name_ar: string; name_en: string; type: string; status: string }[] };
+      org_employee_progress: { Args: { p_org_id: string }; Returns: { member_id: string; employee_name: string; employee_email: string; employee_no: string | null; registered: boolean; is_manager: boolean; enrollment_id: string | null; enrollment_status: string | null; course_id: string | null; course_title_ar: string | null; course_title_en: string | null; group_code: string | null; starts_on: string | null; ends_on: string | null; lessons_done: number | null; lessons_total: number | null; present: number | null; late: number | null; absent: number | null; excused: number | null; exams_taken: number | null; exams_passed: number | null; certificates: number | null }[] };
       admin_user_email: { Args: { p_user: string }; Returns: string };
       admin_list_users: { Args: { p_search?: string; p_limit?: number; p_offset?: number }; Returns: { id: string; email: string; full_name_ar: string | null; full_name_en: string | null; phone: string | null; is_active: boolean; roles: string[]; created_at: string; total: number }[] };
     };

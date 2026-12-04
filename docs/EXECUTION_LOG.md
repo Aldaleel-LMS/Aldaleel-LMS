@@ -445,3 +445,56 @@ Phase 7: certificates and verification.
 
 ### Next step
 Phase 8: organizations portal.
+
+## Phase 8 — Organizations portal (2026-12-04)
+
+### What was built
+- Migration `20261204130125_organizations.sql`: `organizations` and `organization_members`
+  (employee list with name, email, employee number and a manager flag), and a new
+  `enrollments.organization_id` for sponsored training.
+  - Emails are trimmed and lower-cased. An employee row links to the account with the same
+    **confirmed** email, now or when the person confirms later. A linked manager gets the
+    `org_admin` role. A row can't be moved to another organization.
+  - An enrollment can only name an organization the trainee works for (`not_org_member`).
+  - RLS: managers read only their own organization and its employees, and only while the
+    organization is active. Employees read only their own membership row. Only staff with
+    `organizations.manage` can write. Audit triggers on both tables.
+  - `my_organizations()` and `org_employee_progress(org)`: one row per employee and sponsored
+    enrollment with lessons done, attendance counts, exams taken and passed, and certificates.
+    No payment data and no exam answers. Managers can't read enrollments, payments or attempts
+    directly.
+- Admin: `/admin/organizations` (list and create), `/admin/organizations/[id]` (edit, employee
+  list, add, edit, remove, manager flag, and CSV import by paste: name, email, optional number,
+  up to 1,000 lines, known emails updated, bad lines reported by line number). On the group
+  page, an enrollment can be marked as sponsored by one of the trainee's organizations.
+- Organization portal: `/org` (seven indicators: employees, with an account, in training,
+  courses completed, average progress, attendance rate, certificates), `/org/employees`
+  (progress table, and a "not in training" tab with account status and a link to the quotation
+  form), `/org/courses` (sponsored courses and groups), `/org/reports` (CSV download with a
+  UTF-8 BOM for Excel; cells that look like formulas are defused). A switcher appears when a
+  person manages several organizations.
+
+### Tests and results
+- TypeScript, ESLint, build: pass
+- Unit tests: 91 passed (new: CSV parsing and limits, export quoting and formula guard,
+  indicators, form validation)
+- Database tests: 12 files, 254 passed. New `110_organizations.test.sql` (28 tests), including:
+  email normalising and linking, unconfirmed accounts not linked, managers get the role, a
+  manager sees only their organization, can't read another organization's progress, can't read
+  enrollments, payments or attempts, can't add or promote employees; employees and visitors see
+  nothing; an inactive organization loses access.
+- End-to-end: 104 passed, 4 skipped (new: sign-in redirect on all organization and admin
+  organization pages, the report download, the quotation anchor).
+- Checked at 390px in Arabic and English with sample data on a temporary page (then deleted):
+  no horizontal page scroll; wide tables scroll inside their frame.
+- Supabase advisors: only the expected SECURITY DEFINER notices.
+
+### Remaining issues
+- Signed-in pages weren't clicked through against live data here. Manual pass on the preview:
+  create an organization, import a list, sign up as a listed manager, check `/org`, sponsor an
+  enrollment from the group page, download the CSV.
+- Quotation requests from managers go through the public corporate form; they are not yet tied
+  to the organization record.
+
+### Next step
+Phase 9: admin dashboard and AI tutor.

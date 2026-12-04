@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { optionalDate, optionalNumber, optionalText, requiredText, uuid } from "./common";
+import { optionalDate, optionalNumber, optionalText, optionalUuid, requiredText, uuid } from "./common";
 
 export const GROUP_STATUSES = ["draft", "open", "closed", "completed", "cancelled"] as const;
 export const ENROLLMENT_STATUSES = ["pending", "confirmed", "cancelled", "completed"] as const;
@@ -62,6 +62,7 @@ export const enrollmentUpdateSchema = z.object({
   status: z.enum(ENROLLMENT_STATUSES, { error: "invalid" }),
   amount_due_lyd: optionalNumber(0, 10_000_000),
   staff_note: optionalText(2000),
+  organization_id: optionalUuid,
 });
 
 export const transferSchema = z.object({

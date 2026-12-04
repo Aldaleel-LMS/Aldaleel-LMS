@@ -64,6 +64,17 @@ export default async function EditGroupPage({
     .select("id, mode")
     .eq("course_id", group.course_id);
   const { data: links } = await supabase.rpc("group_session_links", { p_group_id: id });
+  const enrolledIds = (enrollments.data ?? []).map((e) => e.user_id);
+  const { data: memberships } = enrolledIds.length
+    ? await supabase
+        .from("organization_members")
+        .select("user_id, organization_id, organizations(name_ar, name_en)")
+        .in("user_id", enrolledIds)
+    : { data: [] };
+  const orgsOf = (userId: string) =>
+    (memberships ?? [])
+      .filter((x) => x.user_id === userId && x.organizations)
+      .map((x) => ({ value: x.organization_id, label: pick(x.organizations!, "name", l) ?? "" }));
 
   const assigned = new Set((trainers.data ?? []).map((t) => t.trainer_id));
   const trainerOptions = (people.data ?? [])
@@ -178,7 +189,7 @@ export default async function EditGroupPage({
                   ))}
                 </ul>
               ) : null}
-              <EnrollmentForm enrollment={e} />
+              <EnrollmentForm enrollment={e} orgs={orgsOf(e.user_id)} />
               {e.status !== "cancelled" ? (
                 <details>
                   <summary className="cursor-pointer text-sm font-semibold text-brand">

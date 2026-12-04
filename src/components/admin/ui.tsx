@@ -33,6 +33,8 @@ const STATUS_STYLES: Record<string, string> = {
   failed: "bg-danger-light text-danger",
   valid: "bg-teal-light text-[#0B6466]",
   revoked: "bg-danger-light text-danger",
+  active: "bg-teal-light text-[#0B6466]",
+  inactive: "bg-canvas text-muted",
   att_present: "bg-teal-light text-[#0B6466]",
   att_late: "bg-gold-light text-gold-text",
   att_absent: "bg-danger-light text-danger",

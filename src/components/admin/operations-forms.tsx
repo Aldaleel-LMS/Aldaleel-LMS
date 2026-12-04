@@ -201,13 +201,30 @@ export function TrainerRemoveButton({ groupId, trainerId }: { groupId: string; t
   );
 }
 
-export function EnrollmentForm({ enrollment }: { enrollment: Tables<"enrollments"> }) {
+export function EnrollmentForm({
+  enrollment,
+  orgs = [],
+}: {
+  enrollment: Tables<"enrollments">;
+  /** Organizations the trainee belongs to; shown as the sponsor choice. */
+  orgs?: Option[];
+}) {
   const t = useTranslations("Ops");
   const s = useTranslations("Admin.status");
   const id = enrollment.id;
+  const showSponsor = orgs.length > 0 || enrollment.organization_id !== null;
   return (
     <ActionForm action={updateEnrollment}>
       <input type="hidden" name="id" value={id} />
+      {showSponsor ? (
+        <SelectInput
+          name="organization_id"
+          id={`org-${id}`}
+          label={t("fields.sponsor")}
+          defaultValue={enrollment.organization_id ?? ""}
+          options={[{ value: "", label: t("noSponsor") }, ...orgs]}
+        />
+      ) : null}
       <div className="grid gap-3 md:grid-cols-[10rem_10rem_1fr_auto] md:items-end">
         <SelectInput
           name="status"

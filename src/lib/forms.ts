@@ -48,6 +48,7 @@ export function dbErrorKey(error: { code?: string; hint?: string | null; message
   if (error.hint === "certificate_exists") return "certificateExists";
   if (error.hint === "revoke_reason_required") return "required";
   if (error.hint === "certificate_revoked") return "certificateRevoked";
+  if (error.hint === "not_org_member") return "notOrgMember";
   if (error.code === "23505") return "duplicate";
   if (error.code === "23503") return "inUse";
   if (error.code === "42501") return "notAllowed";

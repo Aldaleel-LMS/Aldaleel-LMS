@@ -32,11 +32,13 @@ export default async function CorporatePage({ params }: PageProps<"/[locale]/cor
           <PlainText text={text} />
         </Card>
       ) : null}
-      <Card>
-        <QuotationForm
-          courses={courses.map((c) => ({ id: c.id, label: pick(c, "title", locale as Locale) ?? "" }))}
-        />
-      </Card>
+      <section id="quote" className="scroll-mt-24">
+        <Card>
+          <QuotationForm
+            courses={courses.map((c) => ({ id: c.id, label: pick(c, "title", locale as Locale) ?? "" }))}
+          />
+        </Card>
+      </section>
     </PageContainer>
   );
 }

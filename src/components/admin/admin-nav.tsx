@@ -12,6 +12,7 @@ const ITEMS = [
   { href: "/admin/questions", label: "questions" },
   { href: "/admin/exams", label: "exams" },
   { href: "/admin/certificates", label: "certificates" },
+  { href: "/admin/organizations", label: "organizations" },
   { href: "/admin/users", label: "users" },
   { href: "/admin/categories", label: "categories" },
   { href: "/admin/certifications", label: "certifications" },

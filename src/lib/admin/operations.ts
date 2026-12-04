@@ -109,7 +109,9 @@ export async function updateEnrollment(_prev: FormState, formData: FormData): Pr
   if (!ctx) return { error: "notAllowed" };
   const parsed = enrollmentUpdateSchema.safeParse(formToObject(formData));
   if (!parsed.success) return zodToState(parsed.error);
-  const { id, ...row } = parsed.data;
+  const { id, organization_id, ...rest } = parsed.data;
+  // The sponsor field is only shown when the trainee belongs to an organization.
+  const row = formData.has("organization_id") ? { ...rest, organization_id } : rest;
   const { error } = await ctx.supabase.from("enrollments").update(row).eq("id", id);
   if (error) return { error: dbErrorKey(error) };
   refresh();
