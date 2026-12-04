@@ -295,7 +295,7 @@ Phase 5: exams (question bank entered by staff, practice and final exams, attemp
 | Migration | Content | Remote |
 | --- | --- | --- |
 | `20261204104033_exams` | `question_bank`, `question_answers`, `exams`, `exam_questions`, `exam_attempts`, `exam_attempt_questions`, `exam_responses` with RLS; approval, lock and validation triggers; audit triggers on questions, answers and exams; `questions.propose` permission for trainers; functions `start_exam_attempt`, `attempt_questions`, `save_exam_response`, `submit_exam_attempt`, `attempt_review`, `my_exams` | Applied |
-| `20261204130000_exam_attempt_items` | `attempt_items()`: the same as `attempt_questions()` plus how many answers to choose. Added as a new function so nothing is dropped. | **Waiting**: Supabase asked for a confirmation on the first version of this change (it dropped a function), and nobody answered in time. The new version drops nothing. |
+| `20261204120039_exam_attempt_items` | `attempt_items()`: the same as `attempt_questions()` plus how many answers to choose. Added as a new function so nothing is dropped. | Applied (the first version dropped a function and needed a confirmation; this one drops nothing) |
 
 ### Tests and results
 - TypeScript, ESLint, build: pass
@@ -325,13 +325,13 @@ Phase 6: trainer portal (groups, trainees, attendance, materials, reports, exam 
 
 ### Phase 5 follow-up · Auto-submit (2026-12-04)
 Reported: the exam didn't submit itself when time ran out.
-- `attempt_items` (migration `20261204130000`) is now applied, so the player loads.
+- `attempt_items` (migration `20261204120039`) is now applied, so the player loads.
 - Player: when the clock reaches zero a "Time is up" screen covers the exam and the answers are
   submitted. If that request fails or doesn't move on within 8 seconds, the page loads the result
   directly. The server grades an expired attempt whenever it is read, so the result is the same.
   The clock is also re-checked the moment a background tab comes back to the front. Checked in a
   browser with a 4-second exam: the screen appeared at zero and the page moved to the result.
-- Database: migration `20261204140000_exam_auto_close` adds `private.close_all_expired_attempts()`
+- Database: migration `20261204120412_exam_auto_close` adds `private.close_all_expired_attempts()`
   and a pg_cron job that runs it every minute. Attempts are then closed even when the trainee
-  closed the tab or the phone went to sleep. 2 new pgTAP tests (170 in total). **Not applied yet:**
-  turning on pg_cron and scheduling a job on the live database needs the person's go-ahead.
+  closed the tab or the phone went to sleep. 2 new pgTAP tests (170 in total). Applied after the
+  person approved it; the job `close-expired-exam-attempts` is active.
