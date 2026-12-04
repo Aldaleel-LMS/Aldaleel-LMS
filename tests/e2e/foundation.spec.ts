@@ -1,0 +1,77 @@
+import { expect, test } from "@playwright/test";
+
+test("root redirects to Arabic, RTL by default", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/ar$/);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+});
+
+test("English is LTR", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("project management");
+});
+
+test("language switch keeps the current page", async ({ page }) => {
+  await page.goto("/ar/auth/login");
+  await page.getByTestId("locale-switcher").click();
+  await expect(page).toHaveURL(/\/en\/auth\/login$/);
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await page.getByTestId("locale-switcher").click();
+  await expect(page).toHaveURL(/\/ar\/auth\/login$/);
+});
+
+for (const portal of ["learn", "trainer", "org", "admin", "account"]) {
+  test(`signed-out visitor is sent to sign in from /${portal}`, async ({ page }) => {
+    await page.goto(`/en/${portal}`);
+    await expect(page).toHaveURL(new RegExp(`/en/auth/login\\?next=%2Fen%2F${portal}$`));
+  });
+}
+
+test("home shows empty states, never invented courses", async ({ page }) => {
+  await page.goto("/ar");
+  await expect(page.getByText("لا توجد دورات منشورة بعد.")).toBeVisible();
+  await expect(page.getByTestId("pmi-disclaimer")).toContainText("ليست شهادات PMI");
+});
+
+test("register form validates on the server", async ({ page }) => {
+  await page.goto("/en/auth/register");
+  await page.getByLabel("Email").fill("not-an-email");
+  await page.getByLabel("Password").fill("short");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
+  await expect(page.getByText("Password must be at least 8 characters.")).toBeVisible();
+  await expect(page.getByText("Enter your full name.")).toBeVisible();
+});
+
+test("login rejects an off-site next parameter", async ({ page }) => {
+  await page.goto("/en/auth/login?next=//evil.com");
+  await expect(page.locator('input[name="next"]')).toHaveValue("/en/learn");
+});
+
+test("confirm link without a token goes back to sign in with an error", async ({ page }) => {
+  await page.goto("/auth/confirm?next=/en/learn");
+  await expect(page).toHaveURL(/\/en\/auth\/login\?error=link$/);
+  await expect(page.getByText("This link is invalid or has expired.")).toBeVisible();
+});
+
+test("unknown pages return 404 in the right language", async ({ page }) => {
+  const res = await page.goto("/en/does-not-exist");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+});
+
+test("portals are excluded from robots", async ({ request }) => {
+  const body = await (await request.get("/robots.txt")).text();
+  expect(body).toContain("Disallow: /ar/admin");
+  expect(body).toContain("Disallow: /en/learn");
+});
+
+test("no horizontal scroll", async ({ page }) => {
+  for (const path of ["/ar", "/en", "/ar/auth/register"]) {
+    await page.goto(path);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+});
