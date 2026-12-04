@@ -5,8 +5,8 @@ import { ActionForm } from "@/components/ui/action-form";
 import { Checkbox, SelectInput, TextArea, TextInput } from "@/components/ui/form-fields";
 import { Button } from "@/components/ui/button";
 import {
-  addLesson,
   addModule,
+  addResource,
   addPrice,
   deleteRow,
   handleRequest,
@@ -15,6 +15,7 @@ import {
   saveCertification,
   saveCourse,
   saveDeliveryModes,
+  saveLesson,
   saveProgram,
   saveSettings,
   setPricePublished,
@@ -350,35 +351,151 @@ export function ModuleForm({ courseId, nextOrder }: { courseId: string; nextOrde
   );
 }
 
-export function LessonForm({ moduleId, nextOrder }: { moduleId: string; nextOrder: number }) {
+export function LessonForm({
+  moduleId,
+  nextOrder,
+  lesson,
+}: {
+  moduleId: string;
+  nextOrder?: number;
+  lesson?: Tables<"lessons">;
+}) {
   const t = useTranslations("Admin.fields");
   const c = useTranslations("Admin.course");
+  const f = useTranslations("Forms");
   const lt = useTranslations("Catalog.lessonTypes");
+  const key = lesson?.id ?? moduleId;
   return (
-    <ActionForm action={addLesson} resetOnSuccess>
+    <ActionForm action={saveLesson} resetOnSuccess={!lesson}>
       <input type="hidden" name="module_id" value={moduleId} />
+      {lesson ? <input type="hidden" name="id" value={lesson.id} /> : null}
       <Pair>
-        <TextInput name="title_ar" label={t("titleAr")} dir="rtl" required maxLength={200} />
-        <TextInput name="title_en" label={t("titleEn")} dir="ltr" required maxLength={200} />
+        <TextInput
+          name="title_ar"
+          id={`lesson-title_ar-${key}`}
+          label={t("titleAr")}
+          dir="rtl"
+          required
+          maxLength={200}
+          defaultValue={lesson?.title_ar}
+        />
+        <TextInput
+          name="title_en"
+          id={`lesson-title_en-${key}`}
+          label={t("titleEn")}
+          dir="ltr"
+          required
+          maxLength={200}
+          defaultValue={lesson?.title_en}
+        />
       </Pair>
       <div className="grid gap-4 md:grid-cols-4">
         <SelectInput
           name="type"
+          id={`lesson-type-${key}`}
           label={t("lessonType")}
-          defaultValue="video"
+          defaultValue={lesson?.type ?? "video"}
           options={LESSON_TYPES.map((x) => ({ value: x, label: lt(x) }))}
         />
-        <TextInput name="video_ref" label={t("videoRef")} dir="ltr" maxLength={500} />
-        <TextInput name="duration_min" type="number" min={1} label={t("durationMin")} />
-        <TextInput name="sort_order" type="number" min={0} label={t("sortOrder")} defaultValue={nextOrder} />
+        <TextInput
+          name="video_ref"
+          id={`lesson-video_ref-${key}`}
+          label={t("videoRef")}
+          hint={t("videoHint")}
+          dir="ltr"
+          maxLength={500}
+          defaultValue={lesson?.video_ref ?? ""}
+        />
+        <TextInput
+          name="duration_min"
+          id={`lesson-duration-${key}`}
+          type="number"
+          min={1}
+          label={t("durationMin")}
+          defaultValue={lesson?.duration_min ?? ""}
+        />
+        <TextInput
+          name="sort_order"
+          id={`lesson-sort-${key}`}
+          type="number"
+          min={0}
+          label={t("sortOrder")}
+          defaultValue={lesson?.sort_order ?? nextOrder}
+        />
       </div>
       <Pair>
-        <TextArea name="body_ar" label={t("bodyAr")} hint={t("bodyHint")} dir="rtl" rows={3} />
-        <TextArea name="body_en" label={t("bodyEn")} hint={t("bodyHint")} dir="ltr" rows={3} />
+        <TextArea
+          name="body_ar"
+          id={`lesson-body_ar-${key}`}
+          label={t("bodyAr")}
+          hint={t("bodyHint")}
+          dir="rtl"
+          rows={lesson ? 10 : 3}
+          defaultValue={lesson?.body_ar ?? ""}
+        />
+        <TextArea
+          name="body_en"
+          id={`lesson-body_en-${key}`}
+          label={t("bodyEn")}
+          hint={t("bodyHint")}
+          dir="ltr"
+          rows={lesson ? 10 : 3}
+          defaultValue={lesson?.body_en ?? ""}
+        />
       </Pair>
-      <Checkbox name="is_free_preview" label={t("freePreview")} />
+      <Checkbox name="is_free_preview" label={t("freePreview")} defaultChecked={lesson?.is_free_preview} />
+      <Button type="submit" variant={lesson ? "primary" : "secondary"} className="self-start">
+        {lesson ? f("save") : c("addLesson")}
+      </Button>
+    </ActionForm>
+  );
+}
+
+export function ResourceForm({ lessonId, nextOrder }: { lessonId: string; nextOrder: number }) {
+  const t = useTranslations("Admin.fields");
+  const c = useTranslations("Admin.course");
+  return (
+    <ActionForm action={addResource} resetOnSuccess>
+      <input type="hidden" name="lesson_id" value={lessonId} />
+      <Pair>
+        <TextInput
+          name="title_ar"
+          id="res-title_ar"
+          label={t("titleAr")}
+          dir="rtl"
+          required
+          maxLength={200}
+        />
+        <TextInput
+          name="title_en"
+          id="res-title_en"
+          label={t("titleEn")}
+          dir="ltr"
+          required
+          maxLength={200}
+        />
+      </Pair>
+      <div className="grid gap-4 md:grid-cols-[1fr_8rem]">
+        <TextInput
+          name="url"
+          id="res-url"
+          type="url"
+          label={t("resourceUrl")}
+          dir="ltr"
+          required
+          maxLength={1000}
+        />
+        <TextInput
+          name="sort_order"
+          id="res-sort"
+          type="number"
+          min={0}
+          label={t("sortOrder")}
+          defaultValue={nextOrder}
+        />
+      </div>
       <Button type="submit" variant="secondary" className="self-start">
-        {c("addLesson")}
+        {c("addResource")}
       </Button>
     </ActionForm>
   );

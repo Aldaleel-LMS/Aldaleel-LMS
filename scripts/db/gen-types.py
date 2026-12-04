@@ -8,6 +8,7 @@ T = {
  "group_sessions": [("id",S,"o"),("group_id",S,"r"),("starts_at",S,"r"),("ends_at",S,"r"),("title_ar",SN,"o"),("title_en",SN,"o"),("location_ar",SN,"o"),("location_en",SN,"o"),("meeting_url",SN,"o"),("created_at",S,"o"),("updated_at",S,"o")],
  "enrollments": [("id",S,"o"),("user_id",S,"r"),("group_id",S,"r"),("status",S,"o"),("amount_due_lyd",IN,"o"),("staff_note",SN,"o"),("confirmed_at",SN,"o"),("cancelled_at",SN,"o"),("created_by",SN,"o"),("created_at",S,"o"),("updated_at",S,"o")],
  "payments": [("id",S,"o"),("enrollment_id",S,"r"),("amount_lyd",N,"r"),("method",S,"r"),("provider",S,"o"),("reference",SN,"o"),("paid_on",SN,"o"),("payer_note",SN,"o"),("status",S,"o"),("review_note",SN,"o"),("recorded_by",SN,"o"),("reviewed_by",SN,"o"),("reviewed_at",SN,"o"),("created_at",S,"o"),("updated_at",S,"o")],
+ "lesson_progress": [("user_id",S,"r"),("lesson_id",S,"r"),("completed_at",SN,"o"),("last_position_sec",IN,"o"),("created_at",S,"o"),("updated_at",S,"o")],
  "notifications": [("id",S,"o"),("user_id",S,"r"),("kind",S,"r"),("title_ar",S,"r"),("title_en",S,"r"),("body_ar",SN,"o"),("body_en",SN,"o"),("link",SN,"o"),("read_at",SN,"o"),("created_at",S,"o")],
 
  "audit_logs": [("action",S,"r"),("actor_id",SN,"o"),("after",J,"o"),("before",J,"o"),("created_at",S,"o"),("entity",S,"r"),("entity_id",SN,"o"),("id",N,"n")],
@@ -38,6 +39,7 @@ R = {
  "group_sessions": [("group_sessions_group_id_fkey","group_id","course_groups","id")],
  "enrollments": [("enrollments_user_id_fkey","user_id","profiles","id"),("enrollments_group_id_fkey","group_id","course_groups","id")],
  "payments": [("payments_enrollment_id_fkey","enrollment_id","enrollments","id")],
+ "lesson_progress": [("lesson_progress_lesson_id_fkey","lesson_id","lessons","id"),("lesson_progress_user_id_fkey","user_id","profiles","id")],
  "notifications": [("notifications_user_id_fkey","user_id","profiles","id")],
 
  "programs": [("programs_category_id_fkey","category_id","program_categories","id"),("programs_certification_code_fkey","certification_code","professional_certifications","code")],
@@ -76,6 +78,7 @@ o += ['    };', '    Views: { [_ in never]: never };', '    Functions: {',
       '      enroll_in_group: { Args: { p_group_id: string }; Returns: string };',
       '      group_seats_left: { Args: { p_group_ids: string[] }; Returns: { group_id: string; seats_left: number }[] };',
       '      group_session_links: { Args: { p_group_id: string }; Returns: { session_id: string; meeting_url: string }[] };',
+      '      my_course_progress: { Args: { p_course_ids: string[] }; Returns: { course_id: string; total: number; completed: number }[] };',
       '      admin_user_email: { Args: { p_user: string }; Returns: string };',
       '      admin_list_users: { Args: { p_search?: string; p_limit?: number; p_offset?: number }; Returns: { id: string; email: string; full_name_ar: string | null; full_name_en: string | null; phone: string | null; is_active: boolean; roles: string[]; created_at: string; total: number }[] };',
       '    };',

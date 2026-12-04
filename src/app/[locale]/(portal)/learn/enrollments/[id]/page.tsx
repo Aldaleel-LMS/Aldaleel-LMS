@@ -83,6 +83,11 @@ export default async function EnrollmentPage({ params }: PageProps<"/[locale]/le
       </div>
 
       {e.status === "confirmed" ? <Alert tone="success">{lt("confirmedBody")}</Alert> : null}
+      {(e.status === "confirmed" || e.status === "completed") && g?.courses ? (
+        <Link href={`/learn/courses/${g.courses.slug}`} className={`${buttonStyles.primary} self-start`}>
+          {lt("openCourse")}
+        </Link>
+      ) : null}
       {e.status === "cancelled" ? <Alert tone="error">{lt("cancelledBody")}</Alert> : null}
 
       <div className="grid gap-6 lg:grid-cols-3">

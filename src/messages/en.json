@@ -386,7 +386,9 @@
       "videoRef": "Video link or ID",
       "durationMin": "Duration (minutes)",
       "freePreview": "Free preview for visitors",
-      "module": "Module"
+      "module": "Module",
+      "resourceUrl": "Link (https)",
+      "videoHint": "A YouTube, Vimeo or Bunny Stream link plays inside the lesson."
     },
     "articleTypes": {
       "article": "Article",
@@ -411,7 +413,13 @@
       "saveModes": "Save delivery modes",
       "createFirst": "Save the course first to add prices and content.",
       "viewPublic": "View public page",
-      "approvedBy": "Approved by"
+      "approvedBy": "Approved by",
+      "editLesson": "Edit lesson",
+      "resources": "Lesson resources",
+      "noResources": "No resources yet.",
+      "addResource": "Add link",
+      "backToCourse": "Back to the course",
+      "videoAsLink": "This video link isn't from YouTube, Vimeo or Bunny Stream, so trainees will see it as a link instead of a player."
     },
     "requestKinds": {
       "contact": "Contact messages",
@@ -584,6 +592,38 @@
     "back": "My registrations",
     "reviewNote": "Note from our team: {note}",
     "upcomingCount": "Upcoming sessions",
-    "location": "Location"
+    "location": "Location",
+    "openCourse": "Go to the course"
+  },
+  "Learning": {
+    "myCourses": "My courses",
+    "noCourses": "Your courses appear here once a registration is confirmed.",
+    "openCourse": "Go to the course",
+    "start": "Start the course",
+    "continue": "Continue where you left off",
+    "progress": "{percent}% complete",
+    "lessonsDone": "{done} of {total} lessons completed",
+    "contents": "Course contents",
+    "noLessons": "Lessons haven't been added to this course yet.",
+    "noContent": "This lesson has no content yet.",
+    "completed": "Completed",
+    "lockedShort": "Locked",
+    "markComplete": "Mark as complete",
+    "markIncomplete": "undo",
+    "prev": "Previous lesson",
+    "next": "Next lesson",
+    "resources": "Resources",
+    "fileFromTrainer": "ask your trainer for this file",
+    "watchVideo": "Watch the video",
+    "openLink": "Open the link",
+    "previewBadge": "Free preview",
+    "previewNote": "This is a free preview. Register in a group to open the full course.",
+    "registerCta": "See groups and register",
+    "noAccessTitle": "This course isn't open for you yet",
+    "lockedTitle": "This lesson is for registered trainees",
+    "noAccessBody": "You can open every lesson once your registration in one of the course's groups is confirmed.",
+    "back": "My dashboard",
+    "upcoming": "Upcoming sessions",
+    "noUpcoming": "No upcoming sessions."
   }
 }

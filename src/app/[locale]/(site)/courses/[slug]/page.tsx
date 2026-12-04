@@ -7,6 +7,9 @@ import { getCourseBySlug, getCourseDetails, getOpenGroups } from "@/lib/catalog/
 import { getCurrentUser } from "@/lib/auth/dal";
 import { CourseGroups } from "@/components/content/course-groups";
 import { pick } from "@/lib/i18n/pick";
+import { groupOutline } from "@/lib/learning/outline";
+import { hasCourseAccess } from "@/lib/learning/queries";
+import { buttonStyles } from "@/components/ui/button";
 import { PageContainer, PageHeader } from "@/components/content/page-header";
 import { PlainText } from "@/components/content/plain-text";
 import { InterestForm } from "@/components/content/request-forms";
@@ -31,32 +34,21 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
   const course = await getCourseBySlug(slug);
   if (!course) notFound();
   const user = await getCurrentUser();
-  const [t, g, format, details, groups] = await Promise.all([
+  const [t, g, lt, format, details, groups, access] = await Promise.all([
     getTranslations("Catalog"),
     getTranslations("Groups"),
+    getTranslations("Learning"),
     getFormatter(),
     getCourseDetails(course.id),
     getOpenGroups(course.id, user?.id ?? null),
+    hasCourseAccess(user, course.id),
   ]);
   const nextStart = groups.find((x) => x.starts_on)?.starts_on;
   const program = course.programs;
   const modeById = new Map(details.modes.map((m) => [m.id, m.mode]));
   const money = (n: number) => format.number(n, { maximumFractionDigits: 2 });
 
-  // Group the outline rows (one per lesson) into modules.
-  const modules: { id: string; title: string; lessons: typeof details.outline }[] = [];
-  for (const row of details.outline) {
-    let m = modules.find((x) => x.id === row.module_id);
-    if (!m) {
-      m = {
-        id: row.module_id,
-        title: (l === "ar" ? row.module_title_ar : row.module_title_en) || row.module_title_ar,
-        lessons: [],
-      };
-      modules.push(m);
-    }
-    if (row.lesson_id) m.lessons.push(row);
-  }
+  const modules = groupOutline(details.outline, l);
 
   const sections = [
     { key: "description", text: pick(course, "description", l) },
@@ -92,20 +84,18 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
                     <ul className="flex flex-col divide-y divide-line rounded-lg border border-line text-sm">
                       {m.lessons.map((ls) => (
                         <li
-                          key={ls.lesson_id}
+                          key={ls.id}
                           className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
                         >
-                          <span>
-                            {(l === "ar" ? ls.lesson_title_ar : ls.lesson_title_en) || ls.lesson_title_ar}
-                          </span>
+                          {ls.free ? (
+                            <Link href={`/courses/${slug}/preview/${ls.id}`}>{ls.title}</Link>
+                          ) : (
+                            <span>{ls.title}</span>
+                          )}
                           <span className="flex items-center gap-2 text-xs text-muted">
-                            {ls.lesson_type
-                              ? t(`lessonTypes.${ls.lesson_type}` as "lessonTypes.video")
-                              : null}
-                            {ls.duration_min ? (
-                              <span>· {t("minutes", { count: ls.duration_min })}</span>
-                            ) : null}
-                            {ls.is_free_preview ? (
+                            {ls.type ? t(`lessonTypes.${ls.type}` as "lessonTypes.video") : null}
+                            {ls.duration ? <span>· {t("minutes", { count: ls.duration })}</span> : null}
+                            {ls.free ? (
                               <span className="rounded-full bg-teal-light px-2 py-0.5 text-[#0B6466]">
                                 {t("freePreview")}
                               </span>
@@ -122,6 +112,11 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
         </div>
 
         <aside className="flex flex-col gap-6">
+          {access ? (
+            <Link href={`/learn/courses/${slug}`} className={buttonStyles.primary}>
+              {lt("openCourse")}
+            </Link>
+          ) : null}
           <Card className="flex flex-col gap-3">
             <dl className="flex flex-col gap-3 text-sm">
               {course.duration_hours ? (

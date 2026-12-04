@@ -16,6 +16,7 @@ import {
   moduleSchema,
   priceSchema,
   programSchema,
+  resourceSchema,
 } from "@/lib/validation/catalog";
 import { handleRequestSchema, REQUEST_STATUSES } from "@/lib/validation/requests";
 import { uuid } from "@/lib/validation/common";
@@ -68,6 +69,7 @@ export async function deleteRow(_prev: FormState, formData: FormData): Promise<F
     "course_pricing",
     "course_modules",
     "lessons",
+    "lesson_resources",
     "course_groups",
     "group_sessions",
     "articles",
@@ -219,12 +221,34 @@ export async function addModule(_prev: FormState, formData: FormData): Promise<F
   return { ok: true };
 }
 
-export async function addLesson(_prev: FormState, formData: FormData): Promise<FormState> {
+/** Adds a lesson, or updates it when an id is given. */
+export async function saveLesson(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await guard();
   if (!ctx) return { error: "notAllowed" };
-  const parsed = lessonSchema.safeParse(formToObject(formData));
+  const raw = formToObject(formData);
+  const parsed = lessonSchema.safeParse(raw);
   if (!parsed.success) return zodToState(parsed.error);
-  const { error } = await ctx.supabase.from("lessons").insert(parsed.data);
+  if (raw.id !== undefined) {
+    const id = uuid.safeParse(raw.id);
+    if (!id.success) return { error: "invalid" };
+    const { module_id: _moduleId, ...fields } = parsed.data;
+    const { error } = await ctx.supabase.from("lessons").update(fields).eq("id", id.data);
+    if (error) return { error: dbErrorKey(error) };
+  } else {
+    const { error } = await ctx.supabase.from("lessons").insert(parsed.data);
+    if (error) return { error: dbErrorKey(error) };
+  }
+  refreshPublic();
+  return { ok: true };
+}
+
+/** Adds a link resource to a lesson. (File uploads come with storage in a later phase.) */
+export async function addResource(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const parsed = resourceSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return zodToState(parsed.error);
+  const { error } = await ctx.supabase.from("lesson_resources").insert({ ...parsed.data, kind: "link" });
   if (error) return { error: dbErrorKey(error) };
   refreshPublic();
   return { ok: true };

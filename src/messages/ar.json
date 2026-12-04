@@ -386,7 +386,9 @@
       "videoRef": "رابط أو معرّف الفيديو",
       "durationMin": "المدة بالدقائق",
       "freePreview": "معاينة مجانية للزوار",
-      "module": "الوحدة"
+      "module": "الوحدة",
+      "resourceUrl": "الرابط (https)",
+      "videoHint": "رابط يوتيوب أو فيميو أو Bunny Stream يُعرض داخل الدرس."
     },
     "articleTypes": {
       "article": "مقال",
@@ -411,7 +413,13 @@
       "saveModes": "حفظ طرق التقديم",
       "createFirst": "احفظ الدورة أولاً لإضافة الأسعار والمحتوى.",
       "viewPublic": "عرض الصفحة العامة",
-      "approvedBy": "اعتمده"
+      "approvedBy": "اعتمده",
+      "editLesson": "تعديل الدرس",
+      "resources": "مرفقات الدرس",
+      "noResources": "لا توجد مرفقات بعد.",
+      "addResource": "إضافة رابط",
+      "backToCourse": "العودة إلى الدورة",
+      "videoAsLink": "رابط الفيديو هذا ليس من يوتيوب أو فيميو أو Bunny Stream، لذلك سيظهر للمتدربين كرابط بدل مشغّل."
     },
     "requestKinds": {
       "contact": "رسائل التواصل",
@@ -584,6 +592,38 @@
     "back": "تسجيلاتي",
     "reviewNote": "ملاحظة من فريقنا: {note}",
     "upcomingCount": "الجلسات القادمة",
-    "location": "المكان"
+    "location": "المكان",
+    "openCourse": "الدخول إلى الدورة"
+  },
+  "Learning": {
+    "myCourses": "دوراتي",
+    "noCourses": "ستظهر دوراتك هنا بعد تأكيد تسجيلك.",
+    "openCourse": "الدخول إلى الدورة",
+    "start": "ابدأ الدورة",
+    "continue": "تابع من حيث توقفت",
+    "progress": "أنجزت {percent}٪",
+    "lessonsDone": "{done} من {total} دروس مكتملة",
+    "contents": "محتوى الدورة",
+    "noLessons": "لم تُضف دروس لهذه الدورة بعد.",
+    "noContent": "لا يوجد محتوى لهذا الدرس بعد.",
+    "completed": "مكتمل",
+    "lockedShort": "مقفل",
+    "markComplete": "تحديد كمكتمل",
+    "markIncomplete": "تراجع",
+    "prev": "الدرس السابق",
+    "next": "الدرس التالي",
+    "resources": "المرفقات",
+    "fileFromTrainer": "اطلب هذا الملف من مدربك",
+    "watchVideo": "مشاهدة الفيديو",
+    "openLink": "فتح الرابط",
+    "previewBadge": "معاينة مجانية",
+    "previewNote": "هذه معاينة مجانية. سجّل في إحدى المجموعات لفتح الدورة كاملة.",
+    "registerCta": "عرض المجموعات والتسجيل",
+    "noAccessTitle": "هذه الدورة غير متاحة لك بعد",
+    "lockedTitle": "هذا الدرس للمتدربين المسجلين",
+    "noAccessBody": "يمكنك فتح جميع الدروس بعد تأكيد تسجيلك في إحدى مجموعات الدورة.",
+    "back": "لوحتي",
+    "upcoming": "الجلسات القادمة",
+    "noUpcoming": "لا توجد جلسات قادمة."
   }
 }

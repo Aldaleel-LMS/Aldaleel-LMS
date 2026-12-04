@@ -107,6 +107,14 @@ export const lessonSchema = z.object({
   sort_order: optionalInt(0, 1000).transform((v) => v ?? 0),
 });
 
+export const resourceSchema = z.object({
+  lesson_id: uuid,
+  title_ar: requiredText(200),
+  title_en: requiredText(200),
+  url: requiredText(1000).refine((v) => /^https:\/\/[^\s]+$/.test(v), "https"),
+  sort_order: optionalInt(0, 1000).transform((v) => v ?? 0),
+});
+
 export const articleSchema = z.object({
   slug: slug.max(120, "tooLong"),
   type: z.enum(ARTICLE_TYPES, { error: "invalid" }),

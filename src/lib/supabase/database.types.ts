@@ -538,6 +538,48 @@ export type Database = {
           },
         ];
       };
+      lesson_progress: {
+        Row: {
+          user_id: string;
+          lesson_id: string;
+          completed_at: string | null;
+          last_position_sec: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          lesson_id: string;
+          completed_at?: string | null;
+          last_position_sec?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          lesson_id?: string;
+          completed_at?: string | null;
+          last_position_sec?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_progress_lesson_id_fkey";
+            columns: ["lesson_id"];
+            isOneToOne: false;
+            referencedRelation: "lessons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_progress_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       lesson_resources: {
         Row: {
           id: string;
@@ -1166,6 +1208,10 @@ export type Database = {
       group_session_links: {
         Args: { p_group_id: string };
         Returns: { session_id: string; meeting_url: string }[];
+      };
+      my_course_progress: {
+        Args: { p_course_ids: string[] };
+        Returns: { course_id: string; total: number; completed: number }[];
       };
       admin_user_email: { Args: { p_user: string }; Returns: string };
       admin_list_users: {

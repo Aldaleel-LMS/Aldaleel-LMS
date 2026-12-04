@@ -6,7 +6,9 @@ import { displayName, hasAnyRole, requireUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { markNotificationsRead } from "@/lib/enrollment/actions";
 import { pick } from "@/lib/i18n/pick";
-import { countUpcoming } from "@/lib/enrollment/sessions";
+import { countUpcoming, nextSessions } from "@/lib/enrollment/sessions";
+import { progressPercent } from "@/lib/learning/outline";
+import { ProgressBar } from "@/components/learning/progress-bar";
 import { NoAccess } from "@/components/portal/no-access";
 import { StatTiles } from "@/components/portal/stat-tiles";
 import { StatusBadge } from "@/components/admin/ui";
@@ -26,9 +28,10 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
   const l = locale as Locale;
   const user = await requireUser(l, `/${locale}/learn`);
   if (!hasAnyRole(user, ["student"])) return <NoAccess roles={user.roles} />;
-  const [t, lt, format, supabase] = await Promise.all([
+  const [t, lt, lg, format, supabase] = await Promise.all([
     getTranslations("Portal"),
     getTranslations("Learn"),
+    getTranslations("Learning"),
     getFormatter(),
     createClient(),
   ]);
@@ -37,7 +40,7 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
     supabase
       .from("enrollments")
       .select(
-        "id, status, created_at, course_groups(id, code, starts_on, courses(slug, title_ar, title_en), group_sessions(starts_at))",
+        "id, status, created_at, course_groups(id, code, starts_on, courses(id, slug, title_ar, title_en), group_sessions(id, starts_at, ends_at, title_ar, title_en))",
       )
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }),
@@ -51,6 +54,28 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
   const rows = enrollments ?? [];
   const active = rows.filter((e) => e.status === "confirmed");
   const upcoming = countUpcoming(active.flatMap((e) => e.course_groups?.group_sessions ?? []));
+  // Courses the trainee can open: confirmed or completed registrations, one entry per course.
+  const courses = new Map<string, { id: string; slug: string; title: string }>();
+  for (const e of rows) {
+    const c = e.course_groups?.courses;
+    if (c && (e.status === "confirmed" || e.status === "completed") && !courses.has(c.id)) {
+      courses.set(c.id, { id: c.id, slug: c.slug, title: pick(c, "title", l) ?? "" });
+    }
+  }
+  const { data: progress } = courses.size
+    ? await supabase.rpc("my_course_progress", { p_course_ids: [...courses.keys()] })
+    : { data: [] };
+  const progressBy = new Map((progress ?? []).map((p) => [p.course_id, p]));
+  const sessions = nextSessions(
+    active.flatMap((e) =>
+      (e.course_groups?.group_sessions ?? []).map((s) => ({
+        ...s,
+        course: e.course_groups?.courses ? pick(e.course_groups.courses, "title", l) : null,
+        enrollmentId: e.id,
+      })),
+    ),
+    5,
+  );
   const unread = (notifications ?? []).some((n) => !n.read_at);
 
   return (
@@ -69,6 +94,65 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
           { key: "certificates", value: null },
         ]}
       />
+      <div className="grid gap-6 lg:grid-cols-3">
+        <section className="flex flex-col gap-3 lg:col-span-2">
+          <h2 className="text-lg font-bold text-brand">{lg("myCourses")}</h2>
+          {courses.size === 0 ? (
+            <EmptyState>{lg("noCourses")}</EmptyState>
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {[...courses.values()].map((c) => {
+                const p = progressBy.get(c.id);
+                const percent = progressPercent(p?.completed ?? 0, p?.total ?? 0);
+                return (
+                  <li key={c.id}>
+                    <Link
+                      href={`/learn/courses/${c.slug}`}
+                      className="flex h-full flex-col gap-3 rounded-xl border border-line bg-white p-4 no-underline hover:border-brand-2"
+                    >
+                      <span className="font-semibold text-brand">{c.title}</span>
+                      {p && p.total > 0 ? (
+                        <>
+                          <ProgressBar percent={percent} label={lg("progress", { percent })} />
+                          <span className="text-xs text-muted">
+                            {lg("lessonsDone", { done: p.completed, total: p.total })}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-xs text-muted">{lg("noLessons")}</span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+        <Card className="flex flex-col gap-3 self-start">
+          <h2 className="text-lg font-bold text-brand">{lg("upcoming")}</h2>
+          {sessions.length === 0 ? (
+            <p className="text-sm text-muted">{lg("noUpcoming")}</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-line text-sm">
+              {sessions.map((s) => (
+                <li key={s.id} className="py-2">
+                  <Link
+                    href={`/learn/enrollments/${s.enrollmentId}`}
+                    className="flex flex-col gap-0.5 text-ink no-underline"
+                  >
+                    <span className="font-semibold">{pick(s, "title", l) ?? s.course}</span>
+                    {pick(s, "title", l) && s.course ? <span className="text-muted">{s.course}</span> : null}
+                    <time dateTime={s.starts_at} className="text-xs text-muted">
+                      {format.dateTime(new Date(s.starts_at), { dateStyle: "medium", timeStyle: "short" })}
+                    </time>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="flex flex-col gap-3 lg:col-span-2">
           <h2 className="text-lg font-bold text-brand">{lt("myEnrollments")}</h2>

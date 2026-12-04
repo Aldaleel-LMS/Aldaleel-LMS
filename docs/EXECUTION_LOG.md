@@ -197,3 +197,57 @@ for anyone without a staff permission.
 ### Next step
 Phase 4: learner portal and learning (modules and lessons for enrolled trainees, video player,
 progress, free preview).
+
+## Phase 4 · Learner portal and learning (2026-12-04)
+
+### What was built
+- **Course player** (`/learn/courses/[slug]`): progress bar, "start" or "continue where you left
+  off" (the first lesson not yet completed), and the module and lesson list with ticks. Lessons the
+  reader can't open are shown locked.
+- **Lesson page** (`/learn/courses/[slug]/lessons/[lessonId]`): video, text, resources, "mark as
+  complete" (and undo), previous and next lesson, and the course contents beside it.
+- **Video embeds**: only YouTube (privacy-enhanced `youtube-nocookie.com`), Vimeo (keeps the
+  unlisted hash) and Bunny Stream (`iframe.mediadelivery.net`) play inside the page. Any other
+  https link is shown as a "watch the video" link, so staff can't place arbitrary pages in an iframe.
+  The admin lesson page warns when a video link will show as a link.
+- **Free preview**: lessons marked free preview are linked from the public course page and open
+  at `/courses/[slug]/preview/[lessonId]` for any visitor, with a call to register.
+- **Learner dashboard**: "My courses" with the percentage and lessons completed per course, and
+  the next five sessions. The registration page and the public course page show "Go to the course"
+  once a registration is confirmed.
+- **Admin**: each lesson has an edit page (all fields, including free preview) with its link
+  resources (add and delete). File resources wait for storage in a later phase; existing file rows
+  show as "ask your trainer for this file".
+
+### Database changes
+| Migration | Content | Remote |
+| --- | --- | --- |
+| `20261204102012_learning` | `private.has_course_access` (confirmed or completed registration in any group of the course, trainer of one of its groups, or catalog manager); extra read policies on `course_modules`, `lessons`, `lesson_resources` (existing manager and free-preview policies untouched); `lesson_progress` table with own-row RLS and column grants; RPC `my_course_progress` | Applied |
+
+Security advisor: one new expected entry, `my_course_progress`, which only counts the caller's own
+progress on courses they can open. No other findings changed.
+
+### Tests and results
+- TypeScript, ESLint, build: pass
+- Unit tests: 62 passed (new: video embed parser incl. look-alike hosts, http and `javascript:`
+  links; outline grouping, previous/next across modules; progress rounding; resource links)
+- Database tests: 8 files, 130 passed. New `070_learning.test.sql` (18 tests):
+  - **a visitor, a signed-in stranger and a trainee whose payment is pending can't read a paid
+    lesson** or its resources; they see free previews only;
+  - a confirmed trainee reads their course's lessons and resources, but not another course's;
+  - progress is recorded and counted, and refused on another course's lesson or for another user;
+  - a group's trainer reads the course content.
+- End-to-end: 56 passed, 4 skipped (new: course player sends a signed-out visitor to sign in;
+  malformed or unknown preview links are 404).
+- "Progress survives a reload": progress is stored in `lesson_progress`, never in the browser,
+  so it is the same after a reload or on another device (covered by the database tests).
+
+### Remaining issues
+- As in phase 3, signed-in screens weren't clicked through in a browser here (no Supabase access
+  from this sandbox). They need a manual pass on the deployed preview with a confirmed trainee.
+- The video position isn't saved (`last_position_sec` exists for later); cross-site players don't
+  report it without each provider's player script.
+- No file uploads for lesson resources yet.
+
+### Next step
+Phase 5: exams (question bank entered by staff, practice and final exams, attempts and results).

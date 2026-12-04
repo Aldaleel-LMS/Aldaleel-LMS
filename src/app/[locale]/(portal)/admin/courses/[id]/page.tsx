@@ -129,9 +129,9 @@ export default async function EditCoursePage({
               <ul className="flex flex-col divide-y divide-line text-sm">
                 {mod.lessons.map((lesson) => (
                   <li key={lesson.id} className="flex items-center justify-between gap-2 py-1.5">
-                    <span>
+                    <Link href={`/admin/courses/${c.id}/lessons/${lesson.id}`}>
                       {lesson.sort_order}. {pick(lesson, "title", l)}
-                    </span>
+                    </Link>
                     <DeleteButton table="lessons" id={lesson.id} redirectTo={back} />
                   </li>
                 ))}
