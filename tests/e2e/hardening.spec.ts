@@ -22,12 +22,27 @@ test.describe("security headers", () => {
       expect(h["content-security-policy"], path).toContain("frame-ancestors 'none'");
       expect(h["content-security-policy"], path).toContain("object-src 'none'");
       expect(h["content-security-policy"], path).not.toContain("unsafe-eval");
+      const script = h["content-security-policy"]!.split(";").find((d) => d.trim().startsWith("script-src"))!;
+      expect(script, path).toMatch(/'nonce-[A-Za-z0-9+/=]+'/);
+      expect(script, path).not.toContain("unsafe-inline");
       expect(h["strict-transport-security"], path).toContain("max-age=");
       expect(h["x-frame-options"], path).toBe("DENY");
       expect(h["x-content-type-options"], path).toBe("nosniff");
       expect(h["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
       expect(h["x-powered-by"], path).toBeUndefined();
     }
+  });
+
+  test("each response gets a fresh nonce that the page's scripts carry", async ({ request }) => {
+    const nonces: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      const res = await request.get("/en/about");
+      const nonce = /'nonce-([^']+)'/.exec(res.headers()["content-security-policy"]!)![1];
+      const html = await res.text();
+      expect(html).toContain(`nonce="${nonce}"`);
+      nonces.push(nonce);
+    }
+    expect(nonces[0]).not.toBe(nonces[1]);
   });
 
   test("portal pages are not indexed or cached", async ({ request }) => {

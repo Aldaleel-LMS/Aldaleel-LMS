@@ -2,12 +2,20 @@ import createIntlMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "@/i18n/routing";
 import { refreshSession } from "@/lib/supabase/proxy";
+import { buildCsp, newNonce } from "@/lib/security/csp";
 import { isProtectedPath, splitLocale } from "@/lib/auth/paths";
 
 const intl = createIntlMiddleware(routing);
 
 export async function proxy(request: NextRequest) {
+  // One nonce per request. Next.js reads it from the request's CSP header and stamps
+  // it on the scripts it renders; the browser enforces the same policy from the response.
+  const nonce = newNonce();
+  const csp = buildCsp(nonce);
+  request.headers.set("x-nonce", nonce);
+  request.headers.set("content-security-policy", csp);
   const response = intl(request);
+  response.headers.set("Content-Security-Policy", csp);
 
   // next-intl redirected (e.g. "/" -> "/ar"): let the browser follow it first.
   if (response.headers.get("location")) return response;

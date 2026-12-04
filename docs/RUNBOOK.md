@@ -28,7 +28,7 @@ Dashboard settings are in `docs/SUPABASE_AUTH_SETUP.md`. The first administrator
 
 ## Security checks
 - Headers (CSP, HSTS, frame, referrer, permissions) are set in `next.config.ts` and tested in `tests/e2e/hardening.spec.ts`.
-- The CSP allows inline scripts because Next.js streams them. A nonce-based CSP is a possible later improvement.
+- The CSP is built per request in `src/proxy.ts` (`src/lib/security/csp.ts`) with a fresh nonce and `'strict-dynamic'`; scripts have no `'unsafe-inline'`. Styles keep `'unsafe-inline'`. API routes and `/auth/confirm` get a deny-all CSP from `next.config.ts`. Pages must stay dynamically rendered: a statically prerendered page cannot carry a per-request nonce.
 - Dependabot opens weekly update pull requests. `pnpm audit --audit-level=critical` fails CI on a critical vulnerability.
 - Rotate a leaked key at once: Supabase (Settings, API Keys) or Resend or Anthropic console, then update Vercel and redeploy.
 

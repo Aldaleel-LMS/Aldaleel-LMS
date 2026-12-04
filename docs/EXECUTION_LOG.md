@@ -561,7 +561,7 @@ Phase 10: hardening and launch.
 ## Phase 10 · Hardening and launch (2026-12-04)
 
 **Security**
-- `next.config.ts`: Content-Security-Policy (self, Supabase origin, video embeds, `frame-ancestors 'none'`, `object-src 'none'`, no `unsafe-eval` in production), Cross-Origin-Opener-Policy, wider Permissions-Policy. Scripts keep `'unsafe-inline'` because Next streams inline scripts; a nonce CSP is a later improvement.
+- `next.config.ts`: Content-Security-Policy (self, Supabase origin, video embeds, `frame-ancestors 'none'`, `object-src 'none'`, no `unsafe-eval` in production), Cross-Origin-Opener-Policy, wider Permissions-Policy. Follow-up: the CSP is nonce-based (per request, `strict-dynamic`, no script `'unsafe-inline'`).
 - Session cookies: Secure in production and SameSite=Lax (`src/lib/supabase/cookie-options.ts`). Not HttpOnly because the Supabase browser client reads them.
 - CI: `pnpm audit --audit-level=critical` job, `scripts/security/scan-secrets.sh` (tracked files, `NEXT_PUBLIC_` names, `.next/static`), Dependabot for npm and GitHub Actions.
 
@@ -576,3 +576,8 @@ Phase 10: hardening and launch.
 **Checks**: typecheck, lint, 103 unit tests, build, 288 pgTAP plus the seat race test, 146 e2e passed (4 live-data skipped).
 
 **Not done here (needs the owner)**: restore drill, preview LCP measurement, domain, Auth dashboard settings, Resend, AI key, real content.
+
+### Phase 10 follow-up (2026-12-04)
+- CSP is now nonce-based: built per request in `src/proxy.ts` (`src/lib/security/csp.ts`), `script-src 'self' 'nonce-…' 'strict-dynamic'`. API and `/auth/confirm` get `default-src 'none'`. New test checks a fresh nonce per response and that scripts carry it. Constraint: pages must remain dynamic (all are today).
+- CI audit job no longer uses the pnpm cache (its post-step failed with nothing installed).
+- Dependabot: major updates ignored (done by hand) and `supabase` ignored (pinned to the CI version); the first run could not update six packages.

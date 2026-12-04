@@ -8,6 +8,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # Major upgrades (Next, React, Tailwind, TypeScript) are done by hand with the full
+    # test suite; Dependabot could not resolve them with this pnpm setup.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Supabase CLI is pinned to the version the CI database job uses.
+      - dependency-name: "supabase"
   - package-ecosystem: github-actions
     directory: /
     schedule:
