@@ -35,7 +35,7 @@
 | --- | --- | --- |
 | `20261204003554_identity_and_access` | `private` schema and helpers; `roles`, `permissions`, `role_permissions`, `profiles`, `user_roles`, `site_settings`, `audit_logs`; RLS on every table; signup trigger (profile + student role); last-admin protection; audit triggers; column-level grants | Applied |
 | `20261204003607_reference_roles_permissions` | 4 roles, 17 permissions, default role matrix | Applied |
-| `20261204010000_advisor_fixes` | Indexes on two foreign keys; revoke API execute on Supabase's `rls_auto_enable()` event-trigger function | **Pending**: Supabase asked for confirmation and it timed out |
+| `20261204044653_advisor_fixes` | Indexes on two foreign keys; revoke API execute on Supabase's `rls_auto_enable()` event-trigger function | Applied; security advisor now reports no issues |
 
 ### Tests and results
 - TypeScript (`pnpm typecheck`): pass
@@ -52,7 +52,6 @@
   confirm-link failure, localized 404, robots exclusions and no horizontal scroll.
 
 ### Remaining issues
-- Apply migration `20261204010000_advisor_fixes` to the remote project.
 - The "multiple permissive policies" performance advisor warning is deferred
   (needs DROP POLICY; harmless at current scale).
 - Supabase Auth URL configuration and email templates must be set in the
