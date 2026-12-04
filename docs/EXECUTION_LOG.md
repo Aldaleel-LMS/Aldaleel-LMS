@@ -335,3 +335,56 @@ Reported: the exam didn't submit itself when time ran out.
   and a pg_cron job that runs it every minute. Attempts are then closed even when the trainee
   closed the tab or the phone went to sleep. 2 new pgTAP tests (170 in total). Applied after the
   person approved it; the job `close-expired-exam-attempts` is active.
+
+## Phase 6 · Trainer portal (2026-12-04)
+
+### Built
+- **Database** (migration `20261204121429_trainer_portal`, applied):
+  - `attendance`: one row per session and enrollment, status present / late / absent / excused,
+    an optional note. The database stamps who recorded it and when. A trigger refuses trainees who
+    aren't confirmed members of the session's group, and sessions more than 15 minutes in the
+    future. Audit trigger.
+  - `group_materials`: https links per group, with a "visible to trainees" switch. Audit trigger.
+  - RLS: trainers read and write only for groups they are assigned to (`private.can_manage_group`);
+    staff with `groups.manage` can do the same everywhere. Trainees read their own attendance and
+    the visible materials of their groups. Only staff can delete attendance.
+  - Read models: `trainer_groups()`, `trainer_group_roster(group)` (names, lesson progress,
+    attendance counts, exam summary) and `trainer_group_exam_results(group)`. Each one checks the
+    assignment and raises "not allowed" for any other group.
+  - Trainers get no new rights on enrollments, attempts or grades.
+- **Trainer portal** `/trainer`:
+  - dashboard: active groups, active trainees, today's and upcoming sessions;
+  - my groups, and a group page with trainees (progress, attendance, exams), sessions, exam
+    results and materials;
+  - sessions (today, coming up, earlier) and an attendance sheet with "mark the rest present";
+  - materials across groups; reports per group (average progress, attendance rate, pass rate);
+  - question proposals: trainers write drafts with answers and send them to review. Approval stays
+    with the training team (the existing trigger enforces it).
+- **Trainee side**: the course page now lists group materials and the trainee's attendance.
+- Numbers show "—" when nothing is recorded; nothing is estimated or seeded.
+
+### Tests and results
+- TypeScript, ESLint, build: pass
+- Unit tests: 73 passed (new: Tripoli calendar days, session split, attendance window, rates and
+  group summary, attendance sheet parsing, material links)
+- Database tests: 10 files, 200 passed. New `090_trainer.test.sql` (30 tests), including:
+  - a trainer sees only their assigned group; the roster and results of another group are refused;
+  - attendance for another group, a pending enrollment or a future session is refused;
+  - the recorder is stamped by the database; trainers can correct but not delete;
+  - a trainer can't change an enrollment status or write exam attempts;
+  - trainees read their own attendance and visible materials, and can't record attendance.
+- End-to-end: 76 passed, 4 skipped (new: every trainer page sends signed-out visitors to sign in).
+- Browser check at phone width (390px), Arabic and English: the attendance sheet, session list,
+  figures and material form render without horizontal scroll, and "mark the rest present" fills
+  only empty rows. Rendered with sample props on a temporary page that was then deleted.
+- Supabase advisors: only the expected notices (SECURITY DEFINER RPCs callable by signed-in users,
+  unused indexes on empty tables).
+
+### Remaining issues
+- Signed-in trainer pages weren't clicked through against live data here (no Supabase access from
+  this sandbox). Manual pass on the preview: assign a trainer to a group with a confirmed trainee
+  and a session, take attendance, add a material, and check the trainee's course page.
+- Materials are links only; file uploads need a storage bucket (later phase if wanted).
+
+### Next step
+Phase 7: certificates and verification.

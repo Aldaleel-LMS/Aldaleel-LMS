@@ -206,7 +206,10 @@
       "examClosed": "This exam isn't open right now.",
       "noAttemptsLeft": "You've used all the attempts for this exam.",
       "examEmpty": "This exam has no questions yet.",
-      "attemptClosed": "This attempt is closed."
+      "attemptClosed": "This attempt is closed.",
+      "attendanceInvalid": "One of the trainees is not an active member of this session's group.",
+      "sessionNotStarted": "Attendance opens 15 minutes before the session starts.",
+      "attendanceEmpty": "Choose a status for at least one trainee."
     },
     "remove": "Remove"
   },
@@ -641,7 +644,11 @@
     "back": "My dashboard",
     "upcoming": "Upcoming sessions",
     "noUpcoming": "No upcoming sessions.",
-    "myExams": "My exams"
+    "myExams": "My exams",
+    "materials": "Group materials",
+    "noMaterials": "Your trainer has not shared materials yet.",
+    "myAttendance": "My attendance",
+    "attendanceRate": "Attendance rate: {rate}"
   },
   "Exams": {
     "questionBank": "Question bank",
@@ -815,5 +822,111 @@
     "correctAnswer": "Correct answer",
     "explanation": "Explanation",
     "noReview": "This exam doesn't show answers after submitting."
+  },
+  "Trainer": {
+    "nav": {
+      "label": "Trainer sections",
+      "overview": "Overview",
+      "groups": "My groups",
+      "sessions": "Sessions",
+      "materials": "Materials",
+      "reports": "Reports",
+      "questions": "Question proposals"
+    },
+    "noGroups": "No groups are assigned to you yet. The training team assigns trainers to groups.",
+    "noUpcoming": "No sessions today or coming up.",
+    "schedule": "Today and coming up",
+    "myGroups": "Active groups",
+    "traineesCount": "{count, plural, =0 {no trainees} one {# trainee} other {# trainees}}",
+    "sessionsDone": "{done} of {total} sessions held",
+    "unnamed": "Name not added yet",
+    "stat": {
+      "activeGroups": "Active groups",
+      "trainees": "Active trainees",
+      "sessionsToday": "Sessions today",
+      "upcoming": "Upcoming sessions"
+    },
+    "col": {
+      "group": "Group",
+      "course": "Course",
+      "dates": "Dates",
+      "trainees": "Trainees",
+      "sessions": "Sessions",
+      "next": "Next session",
+      "status": "Status",
+      "name": "Trainee",
+      "progress": "Lesson progress",
+      "attendance": "Attendance",
+      "exams": "Exams passed",
+      "best": "Best score",
+      "attempts": "Attempts",
+      "result": "Result",
+      "lastSubmitted": "Last submitted",
+      "updated": "Updated"
+    },
+    "group": {
+      "trainees": "Trainees",
+      "noTrainees": "No confirmed trainees in this group yet.",
+      "marks": "Present {present} · Late {late} · Absent {absent} · Excused {excused}",
+      "passedOf": "{passed} of {taken}",
+      "examResults": "Exam results",
+      "noResults": "No submitted exam attempts yet.",
+      "passMark": "pass mark {score}%",
+      "gradesNote": "Scores are graded by the system. Trainers can view them but not change them."
+    },
+    "sessions": {
+      "today": "Today",
+      "upcoming": "Coming up",
+      "past": "Earlier",
+      "none": "No sessions are scheduled for your groups yet.",
+      "noneHere": "Nothing here.",
+      "recorded": "{done}/{total} recorded",
+      "takeAttendance": "Take attendance",
+      "editAttendance": "Edit attendance",
+      "details": "Details",
+      "untitled": "Session"
+    },
+    "attendance": {
+      "hint": "Choose a status for each trainee. Rows you leave empty are not recorded.",
+      "markRestPresent": "Mark the rest present",
+      "note": "Note (optional)",
+      "save": "Save attendance",
+      "saved": "Attendance saved.",
+      "notOpen": "Attendance opens 15 minutes before the session starts.",
+      "status": {
+        "present": "Present",
+        "late": "Late",
+        "absent": "Absent",
+        "excused": "Excused"
+      }
+    },
+    "materials": {
+      "intro": "Links you add here appear to the confirmed trainees of the group, unless you hide them.",
+      "none": "No materials added yet.",
+      "add": "Add a material",
+      "group": "Group",
+      "titleAr": "Title (Arabic)",
+      "titleEn": "Title (English)",
+      "url": "Link",
+      "urlHint": "A secure link starting with https://, for example a shared drive file.",
+      "descriptionAr": "Description (Arabic)",
+      "descriptionEn": "Description (English)",
+      "visible": "Visible to trainees",
+      "hidden": "Hidden from trainees"
+    },
+    "report": {
+      "intro": "Figures for each of your groups, calculated from recorded attendance, lesson progress and graded exams.",
+      "avgProgress": "Average lesson progress",
+      "attendanceRate": "Attendance rate",
+      "passRate": "Exam pass rate",
+      "definitions": "Attendance rate counts present and late out of all marks except excused. Pass rate counts exams passed out of exams taken. A dash means there is nothing recorded yet."
+    },
+    "questions": {
+      "intro": "Draft questions and send them for review. The training team checks and approves them before they can be used in an exam.",
+      "none": "You have not proposed any questions yet.",
+      "untitled": "Question without text yet",
+      "proposeNote": "Add 2 to 6 answers and mark the correct one, then send it to review. Only the training team can approve it.",
+      "lockedNote": "This question has been approved or archived by the training team and can no longer be changed."
+    }
   }
 }

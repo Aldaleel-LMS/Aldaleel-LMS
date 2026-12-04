@@ -41,6 +41,8 @@ export function dbErrorKey(error: { code?: string; hint?: string | null; message
   if (error.hint === "no_attempts_left") return "noAttemptsLeft";
   if (error.hint === "exam_empty") return "examEmpty";
   if (error.hint === "attempt_closed") return "attemptClosed";
+  if (error.hint === "attendance_invalid") return "attendanceInvalid";
+  if (error.hint === "session_not_started") return "sessionNotStarted";
   if (error.code === "23505") return "duplicate";
   if (error.code === "23503") return "inUse";
   if (error.code === "42501") return "notAllowed";

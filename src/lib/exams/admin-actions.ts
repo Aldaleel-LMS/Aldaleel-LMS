@@ -26,6 +26,16 @@ async function guard() {
   }
 }
 
+/** Trainers may draft and propose questions; the triggers keep approval for exam managers. */
+async function questionGuard() {
+  try {
+    return await requireRoleForAction(["trainer"]);
+  } catch (e) {
+    if (e instanceof NotAllowedError) return null;
+    throw e;
+  }
+}
+
 function localeFrom(raw: Record<string, unknown>): Locale {
   const v = raw.locale;
   return typeof v === "string" && hasLocale(routing.locales, v) ? v : routing.defaultLocale;
@@ -34,11 +44,12 @@ function localeFrom(raw: Record<string, unknown>): Locale {
 function refresh() {
   revalidatePath("/[locale]/admin", "layout");
   revalidatePath("/[locale]/learn", "layout");
+  revalidatePath("/[locale]/trainer", "layout");
 }
 
 /** Creates a question (then opens it to add answers) or updates one. */
 export async function saveQuestion(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
+  const ctx = await questionGuard();
   if (!ctx) return { error: "notAllowed" };
   const raw = formToObject(formData);
   const parsed = questionSchema.safeParse(raw);
@@ -54,11 +65,12 @@ export async function saveQuestion(_prev: FormState, formData: FormData): Promis
   const { data, error } = await ctx.supabase.from("question_bank").insert(parsed.data).select("id").single();
   if (error || !data) return { error: error ? dbErrorKey(error) : "generic" };
   refresh();
-  redirect(`/${localeFrom(raw)}/admin/questions/${data.id}`);
+  const base = raw.base === "trainer" ? "trainer" : "admin";
+  redirect(`/${localeFrom(raw)}/${base}/questions/${data.id}`);
 }
 
 export async function addAnswer(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
+  const ctx = await questionGuard();
   if (!ctx) return { error: "notAllowed" };
   const parsed = answerSchema.safeParse(formToObject(formData));
   if (!parsed.success) return zodToState(parsed.error);
@@ -70,7 +82,7 @@ export async function addAnswer(_prev: FormState, formData: FormData): Promise<F
 
 /** Marks an answer right or wrong (only while the question is not approved). */
 export async function setAnswerCorrect(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
+  const ctx = await questionGuard();
   if (!ctx) return { error: "notAllowed" };
   const raw = formToObject(formData);
   const id = uuid.safeParse(raw.id);
@@ -85,7 +97,7 @@ export async function setAnswerCorrect(_prev: FormState, formData: FormData): Pr
 }
 
 export async function setQuestionStatus(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
+  const ctx = await questionGuard();
   if (!ctx) return { error: "notAllowed" };
   const raw = formToObject(formData);
   const id = uuid.safeParse(raw.id);

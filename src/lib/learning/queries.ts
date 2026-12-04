@@ -61,3 +61,30 @@ export async function getLesson(lessonId: string) {
     .maybeSingle();
   return data;
 }
+
+/** Visible materials of the trainee's groups in this course (RLS filters to their groups). */
+export async function groupMaterials(courseId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("group_materials")
+    .select("id, title_ar, title_en, description_ar, description_en, url, course_groups!inner(course_id)")
+    .eq("course_groups.course_id", courseId)
+    .eq("is_visible", true)
+    .order("created_at", { ascending: false });
+  return data ?? [];
+}
+
+/** The trainee's own attendance marks in this course, newest session first. */
+export async function myAttendance(userId: string, courseId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("attendance")
+    .select(
+      "status, note, group_sessions!inner(starts_at, title_ar, title_en), enrollments!inner(user_id, course_groups!inner(course_id))",
+    )
+    .eq("enrollments.user_id", userId)
+    .eq("enrollments.course_groups.course_id", courseId);
+  return (data ?? []).sort(
+    (a, b) => Date.parse(b.group_sessions.starts_at) - Date.parse(a.group_sessions.starts_at),
+  );
+}

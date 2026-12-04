@@ -27,9 +27,11 @@ function Pair({ children }: { children: React.ReactNode }) {
 export function QuestionForm({
   question,
   certifications,
+  base = "admin",
 }: {
   question?: Tables<"question_bank">;
   certifications: Option[];
+  base?: "admin" | "trainer";
 }) {
   const t = useTranslations("Exams.fields");
   const d = useTranslations("Exams.difficulty");
@@ -38,6 +40,7 @@ export function QuestionForm({
   return (
     <ActionForm action={saveQuestion}>
       <input type="hidden" name="locale" value={useLocale()} />
+      <input type="hidden" name="base" value={base} />
       {question ? <input type="hidden" name="id" value={question.id} /> : null}
       <div className="grid gap-4 md:grid-cols-4">
         <SelectInput
@@ -150,10 +153,24 @@ export function AnswerCorrectToggle({ id, correct }: { id: string; correct: bool
   );
 }
 
-export function QuestionStatusButtons({ id, status }: { id: string; status: string }) {
+export function QuestionStatusButtons({
+  id,
+  status,
+  proposer = false,
+}: {
+  id: string;
+  status: string;
+  /** Trainers only move their own drafts between draft and review. */
+  proposer?: boolean;
+}) {
   const t = useTranslations("Exams.actions");
-  const next: { status: string; label: string; primary?: boolean }[] =
-    status === "draft"
+  const next: { status: string; label: string; primary?: boolean }[] = proposer
+    ? status === "draft"
+      ? [{ status: "review", label: t("sendToReview"), primary: true }]
+      : status === "review"
+        ? [{ status: "draft", label: t("backToDraft") }]
+        : []
+    : status === "draft"
       ? [
           { status: "review", label: t("sendToReview") },
           { status: "approved", label: t("approve"), primary: true },

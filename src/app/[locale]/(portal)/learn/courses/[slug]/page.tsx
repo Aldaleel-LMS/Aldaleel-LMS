@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/dal";
 import { getCourseBySlug } from "@/lib/catalog/queries";
 import { pick } from "@/lib/i18n/pick";
-import { getCompleted, getOutline, hasCourseAccess } from "@/lib/learning/queries";
+import {
+  getCompleted,
+  getOutline,
+  groupMaterials,
+  hasCourseAccess,
+  myAttendance,
+} from "@/lib/learning/queries";
+import { attendanceRate, TRIPOLI } from "@/lib/trainer/stats";
+import { StatusBadge } from "@/components/admin/ui";
 import { groupOutline, progressPercent } from "@/lib/learning/outline";
 import { LessonNav } from "@/components/learning/lesson-nav";
 import { ProgressBar } from "@/components/learning/progress-bar";
@@ -45,6 +53,14 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
   const percent = progressPercent(completed.size, lessons.length);
   const resume = lessons.find((x) => !completed.has(x.id)) ?? lessons[0];
   const base = `/learn/courses/${slug}/lessons`;
+  const [format, ta, materials, marks] = await Promise.all([
+    getFormatter(),
+    getTranslations("Trainer.attendance"),
+    access ? groupMaterials(course.id) : Promise.resolve([]),
+    access ? myAttendance(user.id, course.id) : Promise.resolve([]),
+  ]);
+  const count = (s: string) => marks.filter((m) => m.status === s).length;
+  const rate = attendanceRate({ present: count("present"), late: count("late"), absent: count("absent") });
 
   return (
     <>
@@ -97,6 +113,56 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
           />
         )}
       </section>
+
+      {access ? (
+        <section className="flex flex-col gap-3" aria-labelledby="materials">
+          <h2 id="materials" className="text-lg font-bold text-brand">
+            {t("materials")}
+          </h2>
+          {materials.length === 0 ? (
+            <EmptyState>{t("noMaterials")}</EmptyState>
+          ) : (
+            <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-white text-sm">
+              {materials.map((m) => (
+                <li key={m.id} className="flex flex-col p-3">
+                  <a href={m.url} target="_blank" rel="noopener noreferrer" className="font-semibold">
+                    {pick(m, "title", l)}
+                  </a>
+                  {pick(m, "description", l) ? (
+                    <span className="text-muted">{pick(m, "description", l)}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
+
+      {access && marks.length > 0 ? (
+        <section className="flex flex-col gap-3" aria-labelledby="attendance">
+          <h2 id="attendance" className="text-lg font-bold text-brand">
+            {t("myAttendance")}
+          </h2>
+          <p className="text-sm text-muted">
+            {t("attendanceRate", { rate: rate === null ? "—" : `${rate}%` })}
+          </p>
+          <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-white text-sm">
+            {marks.map((m, i) => (
+              <li key={i} className="flex flex-wrap items-center justify-between gap-2 p-3">
+                <span>
+                  {format.dateTime(new Date(m.group_sessions.starts_at), {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: TRIPOLI,
+                  })}
+                  {pick(m.group_sessions, "title", l) ? ` · ${pick(m.group_sessions, "title", l)}` : ""}
+                </span>
+                <StatusBadge status={`att_${m.status}`} label={ta(`status.${m.status as "present"}`)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </>
   );
 }
