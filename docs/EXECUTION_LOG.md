@@ -557,3 +557,22 @@ Phase 9: admin dashboard and AI tutor.
 
 ### Next step
 Phase 10: hardening and launch.
+
+## Phase 10 · Hardening and launch (2026-12-04)
+
+**Security**
+- `next.config.ts`: Content-Security-Policy (self, Supabase origin, video embeds, `frame-ancestors 'none'`, `object-src 'none'`, no `unsafe-eval` in production), Cross-Origin-Opener-Policy, wider Permissions-Policy. Scripts keep `'unsafe-inline'` because Next streams inline scripts; a nonce CSP is a later improvement.
+- Session cookies: Secure in production and SameSite=Lax (`src/lib/supabase/cookie-options.ts`). Not HttpOnly because the Supabase browser client reads them.
+- CI: `pnpm audit --audit-level=critical` job, `scripts/security/scan-secrets.sh` (tracked files, `NEXT_PUBLIC_` names, `.next/static`), Dependabot for npm and GitHub Actions.
+
+**Accessibility and performance**
+- `tests/e2e/hardening.spec.ts`: header checks, plus axe (WCAG 2.2 AA) and console-error checks on 10 public pages, desktop and mobile.
+- Fixes found by axe: language switcher accessible name now contains its visible text (tooltip instead of aria-label), muted text colour darkened to #5b6676 for 4.5:1, links inside running text are underlined.
+- `Admin.settingKeys` message keys no longer contain dots (next-intl INVALID_KEY in dev).
+- Lighthouse (phone profile, local production build): accessibility 100, best practices 100. LCP 3.0 to 3.9 s, but the sandbox cannot reach Supabase so first byte is slow; re-measure on the preview (listed in the launch checklist).
+
+**Docs**: `docs/DATABASE.md`, `docs/RUNBOOK.md` (env, deploy, incidents, backup and restore plan), `docs/USER_GUIDES.md` (Arabic and English, four roles), `docs/LAUNCH_CHECKLIST.md` (24 criteria and owner actions).
+
+**Checks**: typecheck, lint, 103 unit tests, build, 288 pgTAP plus the seat race test, 146 e2e passed (4 live-data skipped).
+
+**Not done here (needs the owner)**: restore drill, preview LCP measurement, domain, Auth dashboard settings, Resend, AI key, real content.

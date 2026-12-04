@@ -1,3 +1,4 @@
+import { hardenCookie } from "./cookie-options";
 import { createServerClient } from "@supabase/ssr";
 import type { NextRequest, NextResponse } from "next/server";
 import { publicEnv } from "@/lib/env";
@@ -18,7 +19,7 @@ export async function refreshSession(request: NextRequest, response: NextRespons
         },
         setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, hardenCookie(options)));
           Object.entries(headers ?? {}).forEach(([key, value]) => response.headers.set(key, value));
         },
       },

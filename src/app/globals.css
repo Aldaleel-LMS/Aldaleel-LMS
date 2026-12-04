@@ -12,7 +12,7 @@
   --color-gold-text: #8a6516;
   --color-gold-light: #fbf6ec;
   --color-ink: #263445;
-  --color-muted: #687789;
+  --color-muted: #5b6676;
   --color-line: #e1e7ef;
   --color-canvas: #f6f7f9;
   --color-danger: #b42318;
@@ -40,6 +40,12 @@
   }
   a:hover {
     color: var(--color-brand);
+  }
+  /* Links inside running text need more than colour to stand out (WCAG 1.4.1). */
+  p a:not([class]),
+  li a:not([class]) {
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
   }
   :focus-visible {
     outline: 3px solid var(--color-brand-2);

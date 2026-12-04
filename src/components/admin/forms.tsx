@@ -786,7 +786,7 @@ export function SettingsForm({
     <ActionForm action={saveSettings}>
       {SETTING_KEYS.map((key) => {
         const Long = LONG_SETTING_KEYS.has(key);
-        const label = t(key as "page.about");
+        const label = t(key.replace(/\./g, "_") as "page_about");
         const v = values[key];
         return (
           <fieldset key={key} className="flex flex-col gap-2 rounded-lg border border-line p-4">

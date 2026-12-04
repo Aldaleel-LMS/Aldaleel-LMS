@@ -29,8 +29,22 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      - name: Secret scan (source and public bundle)
+        run: scripts/security/scan-secrets.sh
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
+
+  security:
+    name: Dependency audit (critical vulnerabilities fail the build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm audit --audit-level=critical
 
   database:
     name: Migrations and RLS tests (pgTAP)
