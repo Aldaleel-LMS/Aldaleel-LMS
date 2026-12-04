@@ -229,7 +229,7 @@ progress on courses they can open. No other findings changed.
 
 ### Tests and results
 - TypeScript, ESLint, build: pass
-- Unit tests: 62 passed (new: video embed parser incl. look-alike hosts, http and `javascript:`
+- Unit tests: 55 passed (new: video embed parser incl. look-alike hosts, http and `javascript:`
   links; outline grouping, previous/next across modules; progress rounding; resource links)
 - Database tests: 8 files, 130 passed. New `070_learning.test.sql` (18 tests):
   - **a visitor, a signed-in stranger and a trainee whose payment is pending can't read a paid
@@ -251,3 +251,74 @@ progress on courses they can open. No other findings changed.
 
 ### Next step
 Phase 5: exams (question bank entered by staff, practice and final exams, attempts and results).
+
+## Phase 5 · Exams (2026-12-04)
+
+### What was built
+- **Question bank** (Admin → Questions): questions in Arabic and/or English with track, domain,
+  topic, difficulty, explanation, source and an internal note; 2 to 6 answers with one or more
+  correct. Statuses draft → review → approved → archived. Approval checks the answers and records
+  who approved. An approved question is locked (text and answer key); to change it, archive it and
+  write a new one, so past attempts keep their meaning. Trainers can propose questions as drafts in
+  the database already (decision 6); their screen comes with the trainer portal in phase 6.
+  Nothing is seeded: the bank is empty until your team writes questions.
+- **Exams** (Admin → Exams): course (and optionally one group), type (practice, quiz, final, mock),
+  questions per attempt (drawn from the exam's pool), time limit, pass mark, attempts allowed,
+  open and close times (Libya time), shuffling of questions and answers, and whether answers and
+  explanations are shown after submitting. Only approved questions can be added. The exam page
+  lists every attempt with score and result.
+- **Trainee**: "My exams" lists the published exams of their confirmed courses with attempts used,
+  best score and start, resume or last-result buttons.
+- **Exam player**: one question per screen, a countdown based on the server's deadline (corrected
+  for a wrong device clock), each answer saved as soon as it changes (with a retry every 5 seconds
+  on a bad connection and a warning before leaving with unsaved answers), "mark for review", a
+  question map whose states use symbols as well as colour (● answered, ○ not answered, ⚑ marked),
+  "choose N" on questions with several correct answers, and a confirmation step before submitting.
+  At zero it submits by itself.
+- **Result page**: score, pass or not, pass mark, and (when the exam allows review) each question
+  with the trainee's answer, the correct answer and the explanation.
+
+### How the rules are enforced
+- Answer keys live in `question_answers.is_correct`, readable by exam managers only. Trainees get
+  questions through `attempt_items()`, which returns labels and how many to choose, never which are
+  correct.
+- Trainees have no insert or update rights on attempts or responses. Starting, saving and
+  submitting go through database functions that check the caller, the registration, the exam
+  window and the attempt limit.
+- The deadline is set by the database when the attempt starts. Saves are refused after it (with
+  15 seconds' grace for the network). An attempt past its deadline is graded on the next call that
+  touches it, so a trainee who closes the tab still gets their saved answers marked.
+- A question counts as right only when the chosen answers are exactly the correct ones. The score
+  is the weighted share of right questions; pass is score ≥ pass mark.
+
+### Database changes
+| Migration | Content | Remote |
+| --- | --- | --- |
+| `20261204104033_exams` | `question_bank`, `question_answers`, `exams`, `exam_questions`, `exam_attempts`, `exam_attempt_questions`, `exam_responses` with RLS; approval, lock and validation triggers; audit triggers on questions, answers and exams; `questions.propose` permission for trainers; functions `start_exam_attempt`, `attempt_questions`, `save_exam_response`, `submit_exam_attempt`, `attempt_review`, `my_exams` | Applied |
+| `20261204130000_exam_attempt_items` | `attempt_items()`: the same as `attempt_questions()` plus how many answers to choose. Added as a new function so nothing is dropped. | **Waiting**: Supabase asked for a confirmation on the first version of this change (it dropped a function), and nobody answered in time. The new version drops nothing. |
+
+### Tests and results
+- TypeScript, ESLint, build: pass
+- Unit tests: 63 passed (new: timer and clock format, exam window, question/answer/exam schemas,
+  Libya-time round trip)
+- Database tests: 9 files, 168 passed. New `080_exams.test.sql` (38 tests), including:
+  - visitors can't touch answer keys or exams; trainees can't read the bank or the keys;
+  - the questions sent to a trainee carry no answer key;
+  - incomplete questions can't be approved, approved keys can't change, drafts can't go in exams;
+  - a trainer proposes but can't approve, and sees only their own proposals;
+  - a stranger or a trainee with a pending payment can't start; draft exams can't be started;
+  - a trainee can't write responses or change their score directly;
+  - grading on the server (1 of 2 right = 50%, below a 70% pass mark);
+  - **an attempt past its deadline is submitted automatically**; the attempt limit holds;
+  - no review when the exam doesn't allow it; another user can't open an attempt.
+- End-to-end: 60 passed, 4 skipped (new: exam pages send signed-out visitors to sign in).
+
+### Remaining issues
+- The exam player and admin screens weren't clicked through in a browser here (no Supabase access
+  from this sandbox). They need a manual pass on the deployed preview: write two questions,
+  approve them, build a short exam with a 2-minute limit, and take it as a confirmed trainee.
+- The trainer view of results and question proposals comes in phase 6.
+- Correction to phase 4: that phase ended with 55 unit tests, not 62 as first written.
+
+### Next step
+Phase 6: trainer portal (groups, trainees, attendance, materials, reports, exam results).

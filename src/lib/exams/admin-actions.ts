@@ -1,0 +1,164 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { routing, type Locale } from "@/i18n/routing";
+import { NotAllowedError, requireRoleForAction } from "@/lib/auth/guard";
+import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
+import { uuid } from "@/lib/validation/common";
+import {
+  answerSchema,
+  examQuestionsSchema,
+  examSchema,
+  QUESTION_STATUSES,
+  questionSchema,
+} from "@/lib/validation/exams";
+
+// Every action re-checks the caller; RLS and the triggers check again (exams.manage).
+
+async function guard() {
+  try {
+    return await requireRoleForAction(["admin"]);
+  } catch (e) {
+    if (e instanceof NotAllowedError) return null;
+    throw e;
+  }
+}
+
+function localeFrom(raw: Record<string, unknown>): Locale {
+  const v = raw.locale;
+  return typeof v === "string" && hasLocale(routing.locales, v) ? v : routing.defaultLocale;
+}
+
+function refresh() {
+  revalidatePath("/[locale]/admin", "layout");
+  revalidatePath("/[locale]/learn", "layout");
+}
+
+/** Creates a question (then opens it to add answers) or updates one. */
+export async function saveQuestion(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const parsed = questionSchema.safeParse(raw);
+  if (!parsed.success) return zodToState(parsed.error);
+  if (raw.id !== undefined) {
+    const id = uuid.safeParse(raw.id);
+    if (!id.success) return { error: "invalid" };
+    const { error } = await ctx.supabase.from("question_bank").update(parsed.data).eq("id", id.data);
+    if (error) return { error: dbErrorKey(error) };
+    refresh();
+    return { ok: true };
+  }
+  const { data, error } = await ctx.supabase.from("question_bank").insert(parsed.data).select("id").single();
+  if (error || !data) return { error: error ? dbErrorKey(error) : "generic" };
+  refresh();
+  redirect(`/${localeFrom(raw)}/admin/questions/${data.id}`);
+}
+
+export async function addAnswer(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const parsed = answerSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return zodToState(parsed.error);
+  const { error } = await ctx.supabase.from("question_answers").insert(parsed.data);
+  if (error) return { error: dbErrorKey(error) };
+  refresh();
+  return { ok: true };
+}
+
+/** Marks an answer right or wrong (only while the question is not approved). */
+export async function setAnswerCorrect(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const id = uuid.safeParse(raw.id);
+  if (!id.success) return { error: "invalid" };
+  const { error } = await ctx.supabase
+    .from("question_answers")
+    .update({ is_correct: raw.is_correct === "true" })
+    .eq("id", id.data);
+  if (error) return { error: dbErrorKey(error) };
+  refresh();
+  return { ok: true };
+}
+
+export async function setQuestionStatus(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const id = uuid.safeParse(raw.id);
+  const status = QUESTION_STATUSES.find((s) => s === raw.status);
+  if (!id.success || !status) return { error: "invalid" };
+  const { error } = await ctx.supabase.from("question_bank").update({ status }).eq("id", id.data);
+  if (error) return { error: dbErrorKey(error) };
+  refresh();
+  return { ok: true };
+}
+
+export async function saveExam(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const parsed = examSchema.safeParse(raw);
+  if (!parsed.success) return zodToState(parsed.error);
+  const fields = { ...parsed.data, pass_score: parsed.data.pass_score as number };
+  if (raw.id !== undefined) {
+    const id = uuid.safeParse(raw.id);
+    if (!id.success) return { error: "invalid" };
+    const { error } = await ctx.supabase.from("exams").update(fields).eq("id", id.data);
+    if (error) return { error: dbErrorKey(error) };
+    refresh();
+    return { ok: true };
+  }
+  const { data, error } = await ctx.supabase.from("exams").insert(fields).select("id").single();
+  if (error || !data) return { error: error ? dbErrorKey(error) : "generic" };
+  refresh();
+  redirect(`/${localeFrom(raw)}/admin/exams/${data.id}`);
+}
+
+/** Adds the ticked approved questions to an exam, after the ones already in it. */
+export async function addExamQuestions(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const ids = raw.question_ids === undefined ? [] : ([] as string[]).concat(raw.question_ids);
+  const parsed = examQuestionsSchema.safeParse({ exam_id: raw.exam_id, question_ids: ids });
+  if (!parsed.success) return zodToState(parsed.error);
+  const { data: last } = await ctx.supabase
+    .from("exam_questions")
+    .select("sort_order")
+    .eq("exam_id", parsed.data.exam_id)
+    .order("sort_order", { ascending: false })
+    .limit(1);
+  const start = (last?.[0]?.sort_order ?? 0) + 1;
+  const { error } = await ctx.supabase.from("exam_questions").upsert(
+    parsed.data.question_ids.map((question_id, i) => ({
+      exam_id: parsed.data.exam_id,
+      question_id,
+      sort_order: start + i,
+    })),
+    { onConflict: "exam_id,question_id", ignoreDuplicates: true },
+  );
+  if (error) return { error: dbErrorKey(error) };
+  refresh();
+  return { ok: true };
+}
+
+export async function removeExamQuestion(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const examId = uuid.safeParse(raw.exam_id);
+  const questionId = uuid.safeParse(raw.question_id);
+  if (!examId.success || !questionId.success) return { error: "invalid" };
+  const { error } = await ctx.supabase
+    .from("exam_questions")
+    .delete()
+    .eq("exam_id", examId.data)
+    .eq("question_id", questionId.data);
+  if (error) return { error: dbErrorKey(error) };
+  refresh();
+  return { ok: true };
+}

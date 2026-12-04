@@ -27,3 +27,21 @@ export function personName(
   if (!p) return null;
   return (locale === "ar" ? p.full_name_ar || p.full_name_en : p.full_name_en || p.full_name_ar) || null;
 }
+
+export async function certificationOptions(locale: Locale) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("professional_certifications")
+    .select("code, name_ar, name_en")
+    .order("sort_order");
+  return (data ?? []).map((c) => ({ value: c.code, label: `${c.code} · ${pick(c, "name", locale) ?? ""}` }));
+}
+
+/** Groups of the given course (or all groups), labelled by code. */
+export async function groupOptions(courseId?: string) {
+  const supabase = await createClient();
+  let q = supabase.from("course_groups").select("id, code").order("code");
+  if (courseId) q = q.eq("course_id", courseId);
+  const { data } = await q;
+  return (data ?? []).map((g) => ({ value: g.id, label: g.code }));
+}

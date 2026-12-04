@@ -33,6 +33,14 @@ export function dbErrorKey(error: { code?: string; hint?: string | null; message
   if (error.hint === "group_full") return "groupFull";
   if (error.hint === "group_closed") return "groupClosed";
   if (error.hint === "already_enrolled") return "alreadyEnrolled";
+  if (error.hint === "question_incomplete") return "questionIncomplete";
+  if (error.hint === "question_locked") return "questionLocked";
+  if (error.hint === "too_many_answers") return "tooManyAnswers";
+  if (error.hint === "question_not_approved") return "questionNotApproved";
+  if (error.hint === "exam_closed") return "examClosed";
+  if (error.hint === "no_attempts_left") return "noAttemptsLeft";
+  if (error.hint === "exam_empty") return "examEmpty";
+  if (error.hint === "attempt_closed") return "attemptClosed";
   if (error.code === "23505") return "duplicate";
   if (error.code === "23503") return "inUse";
   if (error.code === "42501") return "notAllowed";

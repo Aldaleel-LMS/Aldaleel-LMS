@@ -73,6 +73,9 @@ export async function deleteRow(_prev: FormState, formData: FormData): Promise<F
     "course_groups",
     "group_sessions",
     "articles",
+    "question_bank",
+    "question_answers",
+    "exams",
   ] as const;
   const table = tables.find((t) => t === raw.table);
   const id = uuid.safeParse(raw.id);

@@ -14,3 +14,10 @@ test("preview pages for unknown courses or malformed lesson ids are 404", async 
     expect(res?.status()).toBe(404);
   }
 });
+
+for (const path of ["/en/learn/exams", "/ar/learn/exams/attempt/6f1c3c1e-8a7b-4c39-9f43-2d1f0a5b7e10"]) {
+  test(`a signed-out visitor is sent to sign in from ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/auth\/login\?next=/);
+  });
+}

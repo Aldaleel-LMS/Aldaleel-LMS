@@ -27,6 +27,10 @@ const STATUS_STYLES: Record<string, string> = {
   closed: "bg-canvas text-muted",
   cancelled: "bg-danger-light text-danger",
   rejected: "bg-danger-light text-danger",
+  review: "bg-brand-light text-brand",
+  in_progress: "bg-gold-light text-gold-text",
+  passed: "bg-teal-light text-[#0B6466]",
+  failed: "bg-danger-light text-danger",
 };
 
 export async function StatusBadge({ status }: { status: string }) {

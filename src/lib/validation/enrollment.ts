@@ -92,3 +92,10 @@ export function libyaLocalToIso(value: string): string {
     ? new Date(value).toISOString()
     : new Date(`${value}:00+02:00`).toISOString();
 }
+
+/** The reverse of libyaLocalToIso: an ISO time as a datetime-local value in Libya time. */
+export function isoToLibyaLocal(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(Date.parse(iso) + 2 * 60 * 60 * 1000);
+  return d.toISOString().slice(0, 16);
+}

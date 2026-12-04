@@ -467,6 +467,257 @@ export type Database = {
           },
         ];
       };
+      exam_attempt_questions: {
+        Row: {
+          attempt_id: string;
+          question_id: string;
+          position: number;
+          answer_order: string[];
+          weight: number;
+        };
+        Insert: {
+          attempt_id: string;
+          question_id: string;
+          position: number;
+          answer_order: string[];
+          weight?: number;
+        };
+        Update: {
+          attempt_id?: string;
+          question_id?: string;
+          position?: number;
+          answer_order?: string[];
+          weight?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exam_attempt_questions_attempt_id_fkey";
+            columns: ["attempt_id"];
+            isOneToOne: false;
+            referencedRelation: "exam_attempts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exam_attempt_questions_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "question_bank";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      exam_attempts: {
+        Row: {
+          id: string;
+          exam_id: string;
+          user_id: string;
+          attempt_no: number;
+          started_at: string;
+          deadline_at: string | null;
+          submitted_at: string | null;
+          auto_submitted: boolean;
+          score: number | null;
+          passed: boolean | null;
+          status: string;
+        };
+        Insert: {
+          id?: string;
+          exam_id: string;
+          user_id: string;
+          attempt_no: number;
+          started_at?: string;
+          deadline_at?: string | null;
+          submitted_at?: string | null;
+          auto_submitted?: boolean;
+          score?: number | null;
+          passed?: boolean | null;
+          status?: string;
+        };
+        Update: {
+          id?: string;
+          exam_id?: string;
+          user_id?: string;
+          attempt_no?: number;
+          started_at?: string;
+          deadline_at?: string | null;
+          submitted_at?: string | null;
+          auto_submitted?: boolean;
+          score?: number | null;
+          passed?: boolean | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exam_attempts_exam_id_fkey";
+            columns: ["exam_id"];
+            isOneToOne: false;
+            referencedRelation: "exams";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exam_attempts_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      exam_questions: {
+        Row: { exam_id: string; question_id: string; sort_order: number; weight: number; created_at: string };
+        Insert: {
+          exam_id: string;
+          question_id: string;
+          sort_order?: number;
+          weight?: number;
+          created_at?: string;
+        };
+        Update: {
+          exam_id?: string;
+          question_id?: string;
+          sort_order?: number;
+          weight?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exam_questions_exam_id_fkey";
+            columns: ["exam_id"];
+            isOneToOne: false;
+            referencedRelation: "exams";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exam_questions_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "question_bank";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      exam_responses: {
+        Row: {
+          attempt_id: string;
+          question_id: string;
+          selected_answer_ids: string[];
+          flagged: boolean;
+          answered_at: string;
+          is_correct: boolean | null;
+        };
+        Insert: {
+          attempt_id: string;
+          question_id: string;
+          selected_answer_ids?: string[];
+          flagged?: boolean;
+          answered_at?: string;
+          is_correct?: boolean | null;
+        };
+        Update: {
+          attempt_id?: string;
+          question_id?: string;
+          selected_answer_ids?: string[];
+          flagged?: boolean;
+          answered_at?: string;
+          is_correct?: boolean | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exam_responses_attempt_id_question_id_fkey";
+            columns: ["attempt_id"];
+            isOneToOne: false;
+            referencedRelation: "exam_attempt_questions";
+            referencedColumns: ["attempt_id"];
+          },
+        ];
+      };
+      exams: {
+        Row: {
+          id: string;
+          course_id: string;
+          group_id: string | null;
+          title_ar: string;
+          title_en: string;
+          instructions_ar: string | null;
+          instructions_en: string | null;
+          type: string;
+          question_count: number | null;
+          duration_min: number | null;
+          pass_score: number;
+          max_attempts: number | null;
+          shuffle_questions: boolean;
+          shuffle_answers: boolean;
+          allow_review: boolean;
+          opens_at: string | null;
+          closes_at: string | null;
+          status: string;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          course_id: string;
+          group_id?: string | null;
+          title_ar: string;
+          title_en: string;
+          instructions_ar?: string | null;
+          instructions_en?: string | null;
+          type?: string;
+          question_count?: number | null;
+          duration_min?: number | null;
+          pass_score?: number;
+          max_attempts?: number | null;
+          shuffle_questions?: boolean;
+          shuffle_answers?: boolean;
+          allow_review?: boolean;
+          opens_at?: string | null;
+          closes_at?: string | null;
+          status?: string;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          course_id?: string;
+          group_id?: string | null;
+          title_ar?: string;
+          title_en?: string;
+          instructions_ar?: string | null;
+          instructions_en?: string | null;
+          type?: string;
+          question_count?: number | null;
+          duration_min?: number | null;
+          pass_score?: number;
+          max_attempts?: number | null;
+          shuffle_questions?: boolean;
+          shuffle_answers?: boolean;
+          allow_review?: boolean;
+          opens_at?: string | null;
+          closes_at?: string | null;
+          status?: string;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exams_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exams_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "course_groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       group_sessions: {
         Row: {
           id: string;
@@ -990,6 +1241,112 @@ export type Database = {
           },
         ];
       };
+      question_answers: {
+        Row: {
+          id: string;
+          question_id: string;
+          label_ar: string | null;
+          label_en: string | null;
+          is_correct: boolean;
+          sort_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          question_id: string;
+          label_ar?: string | null;
+          label_en?: string | null;
+          is_correct?: boolean;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          question_id?: string;
+          label_ar?: string | null;
+          label_en?: string | null;
+          is_correct?: boolean;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_answers_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "question_bank";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      question_bank: {
+        Row: {
+          id: string;
+          certification_code: string | null;
+          domain: string | null;
+          topic: string | null;
+          difficulty: string | null;
+          stem_ar: string | null;
+          stem_en: string | null;
+          explanation_ar: string | null;
+          explanation_en: string | null;
+          author_note: string | null;
+          source: string | null;
+          status: string;
+          created_by: string | null;
+          approved_by: string | null;
+          approved_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          certification_code?: string | null;
+          domain?: string | null;
+          topic?: string | null;
+          difficulty?: string | null;
+          stem_ar?: string | null;
+          stem_en?: string | null;
+          explanation_ar?: string | null;
+          explanation_en?: string | null;
+          author_note?: string | null;
+          source?: string | null;
+          status?: string;
+          created_by?: string | null;
+          approved_by?: string | null;
+          approved_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          certification_code?: string | null;
+          domain?: string | null;
+          topic?: string | null;
+          difficulty?: string | null;
+          stem_ar?: string | null;
+          stem_en?: string | null;
+          explanation_ar?: string | null;
+          explanation_en?: string | null;
+          author_note?: string | null;
+          source?: string | null;
+          status?: string;
+          created_by?: string | null;
+          approved_by?: string | null;
+          approved_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_bank_certification_code_fkey";
+            columns: ["certification_code"];
+            isOneToOne: false;
+            referencedRelation: "professional_certifications";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
       quotation_requests: {
         Row: {
           id: string;
@@ -1208,6 +1565,72 @@ export type Database = {
       group_session_links: {
         Args: { p_group_id: string };
         Returns: { session_id: string; meeting_url: string }[];
+      };
+      start_exam_attempt: { Args: { p_exam_id: string }; Returns: string };
+      submit_exam_attempt: { Args: { p_attempt_id: string }; Returns: string };
+      save_exam_response: {
+        Args: { p_attempt_id: string; p_question_id: string; p_selected: string[]; p_flagged: boolean };
+        Returns: undefined;
+      };
+      attempt_questions: {
+        Args: { p_attempt_id: string };
+        Returns: {
+          pos: number;
+          question_id: string;
+          stem_ar: string | null;
+          stem_en: string | null;
+          answers: Json;
+          selected: string[];
+          flagged: boolean;
+        }[];
+      };
+      attempt_items: {
+        Args: { p_attempt_id: string };
+        Returns: {
+          pos: number;
+          question_id: string;
+          stem_ar: string | null;
+          stem_en: string | null;
+          answers: Json;
+          choose: number;
+          selected: string[];
+          flagged: boolean;
+        }[];
+      };
+      attempt_review: {
+        Args: { p_attempt_id: string };
+        Returns: {
+          pos: number;
+          question_id: string;
+          stem_ar: string | null;
+          stem_en: string | null;
+          explanation_ar: string | null;
+          explanation_en: string | null;
+          answers: Json;
+          selected: string[];
+          is_correct: boolean;
+        }[];
+      };
+      my_exams: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          exam_id: string;
+          course_id: string;
+          title_ar: string;
+          title_en: string;
+          type: string;
+          duration_min: number | null;
+          question_count: number | null;
+          pass_score: number;
+          max_attempts: number | null;
+          opens_at: string | null;
+          closes_at: string | null;
+          attempts_used: number;
+          best_score: number | null;
+          passed: boolean;
+          open_attempt: string | null;
+          last_attempt: string | null;
+        }[];
       };
       my_course_progress: {
         Args: { p_course_ids: string[] };

@@ -72,11 +72,16 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
             </span>
           </div>
           <ProgressBar percent={percent} label={t("progress", { percent })} />
-          {resume ? (
-            <Link href={`${base}/${resume.id}`} className={`${buttonStyles.primary} self-start`}>
-              {completed.size === 0 ? t("start") : t("continue")}
+          <div className="flex flex-wrap gap-2">
+            {resume ? (
+              <Link href={`${base}/${resume.id}`} className={buttonStyles.primary}>
+                {completed.size === 0 ? t("start") : t("continue")}
+              </Link>
+            ) : null}
+            <Link href="/learn/exams" className={buttonStyles.secondary}>
+              {t("myExams")}
             </Link>
-          ) : null}
+          </div>
         </Card>
       ) : null}
 
