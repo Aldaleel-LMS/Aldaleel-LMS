@@ -446,7 +446,7 @@ Phase 7: certificates and verification.
 ### Next step
 Phase 8: organizations portal.
 
-## Phase 8 — Organizations portal (2026-12-04)
+## Phase 8 · Organizations portal (2026-12-04)
 
 ### What was built
 - Migration `20261204130125_organizations.sql`: `organizations` and `organization_members`
