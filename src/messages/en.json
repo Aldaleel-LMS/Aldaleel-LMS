@@ -43,7 +43,8 @@
     "faq": "FAQ",
     "privacy": "Privacy policy",
     "terms": "Terms and conditions",
-    "consulting": "Consulting"
+    "consulting": "Consulting",
+    "verify": "Verify a certificate"
   },
   "Home": {
     "eyebrow": "Project management exam preparation",
@@ -209,7 +210,11 @@
       "attemptClosed": "This attempt is closed.",
       "attendanceInvalid": "One of the trainees is not an active member of this session's group.",
       "sessionNotStarted": "Attendance opens 15 minutes before the session starts.",
-      "attendanceEmpty": "Choose a status for at least one trainee."
+      "attendanceEmpty": "Choose a status for at least one trainee.",
+      "certificateNotEligible": "Only a confirmed or completed registration can receive a certificate.",
+      "holderNameMissing": "Type the trainee's name in at least one language.",
+      "certificateExists": "This trainee already holds a valid certificate of this type.",
+      "certificateRevoked": "This certificate was already revoked."
     },
     "remove": "Remove"
   },
@@ -359,7 +364,9 @@
       "in_progress": "In progress",
       "submitted": "Submitted",
       "passed": "Passed",
-      "failed": "Not passed"
+      "failed": "Not passed",
+      "valid": "Valid",
+      "revoked": "Revoked"
     },
     "fields": {
       "slug": "URL identifier",
@@ -483,7 +490,8 @@
     "users": "Users",
     "overviewOps": "Registration and payments",
     "questions": "Questions",
-    "exams": "Exams"
+    "exams": "Exams",
+    "certificates": "Certificates"
   },
   "Ops": {
     "newGroup": "New group",
@@ -648,7 +656,8 @@
     "materials": "Group materials",
     "noMaterials": "Your trainer has not shared materials yet.",
     "myAttendance": "My attendance",
-    "attendanceRate": "Attendance rate: {rate}"
+    "attendanceRate": "Attendance rate: {rate}",
+    "myCertificates": "My certificates"
   },
   "Exams": {
     "questionBank": "Question bank",
@@ -928,5 +937,96 @@
       "proposeNote": "Add 2 to 6 answers and mark the correct one, then send it to review. Only the training team can approve it.",
       "lockedNote": "This question has been approved or archived by the training team and can no longer be changed."
     }
+  },
+  "CertificateSheet": {
+    "company": "Aldaleel Raqamee for Information Technology and GIS",
+    "title": {
+      "completion": "Certificate of Completion",
+      "attendance": "Certificate of Attendance"
+    },
+    "certifies": "This is to certify that",
+    "body": {
+      "completion": "has successfully completed the training course",
+      "attendance": "has attended the training course"
+    },
+    "hours": "{hours} training hours",
+    "issued": "Date of issue",
+    "signature": "Authorized signature",
+    "verify": "Verify at",
+    "qr": "QR code to verify this certificate",
+    "revoked": "REVOKED",
+    "disclaimer": "Issued by Aldaleel Raqamee for Information Technology and GIS. This is not a PMI certification. PMI, PMP, CAPM, PMI-RMP and PMI-ACP are registered marks of the Project Management Institute, Inc."
+  },
+  "Certificates": {
+    "mine": "My certificates",
+    "back": "Back to my dashboard",
+    "none": "You have no certificates yet. The training team issues them when you complete a course.",
+    "types": {
+      "completion": "Completion",
+      "attendance": "Attendance"
+    },
+    "print": "Print or save as PDF",
+    "printHint": "Use \"Print or save as PDF\" and choose \"Save as PDF\" to download it. The page is set to A4 landscape.",
+    "revokedNote": "This certificate has been revoked and is no longer valid.",
+    "adminTitle": "Certificates",
+    "adminIntro": "Certificates are issued by Aldaleel, not PMI. Pick a group to see each trainee's attendance, lesson progress and final exam result, then issue by hand.",
+    "issueFromGroup": "Issue from a group",
+    "noGroups": "No group has confirmed trainees yet.",
+    "issuedList": "Issued certificates",
+    "search": "Search by name or verification code",
+    "searchButton": "Search",
+    "noMatch": "No certificate matches this search.",
+    "noneIssued": "No certificates issued yet.",
+    "holder": "Holder",
+    "course": "Course",
+    "type": "Type",
+    "issuedOn": "Issued",
+    "code": "Code",
+    "status": "Status",
+    "criteriaNote": "No pass thresholds are set yet, so the figures below are for your judgement only. Nothing is issued automatically.",
+    "noTrainees": "This group has no confirmed trainees.",
+    "unnamed": "Name not added yet",
+    "attendance": "Attendance",
+    "progress": "Lesson progress",
+    "finalExam": "Final exam",
+    "registration": "Registration",
+    "issue": "Issue a certificate",
+    "issued": "Certificate issued. The trainee has been notified.",
+    "nameRequired": "The trainee has no name on their profile. Type it as it should appear.",
+    "nameOverride": "Change the name printed on the certificate (optional)",
+    "nameAr": "Name in Arabic",
+    "nameEn": "Name in English",
+    "validShort": "valid",
+    "revokedShort": "revoked",
+    "certificate": "Certificate",
+    "revokedOn": "Revoked on {date}. Reason: {reason}",
+    "openVerify": "Open the public verification page",
+    "revoke": "Revoke certificate",
+    "revokeReason": "Reason",
+    "revokeHint": "Required. Kept in the record; the public page shows only that it was revoked and when.",
+    "revokedDone": "Certificate revoked."
+  },
+  "Verify": {
+    "title": "Verify a certificate",
+    "intro": "Enter the code printed on an Aldaleel Raqamee certificate, or scan its QR code, to check that it is genuine.",
+    "codeLabel": "Verification code",
+    "check": "Check",
+    "badShape": "That doesn't look like a verification code. It has 16 letters and numbers, for example ABCD-EFGH-JKLM-NPQR.",
+    "privacy": "The check shows only the holder's name, the course, the type of certificate, the issue date and whether it is still valid.",
+    "resultTitle": "Certificate check",
+    "notFound": "No certificate found",
+    "notFoundBody": "No certificate has this code. Check that it was typed correctly, or contact us.",
+    "valid": "Valid certificate",
+    "revoked": "Revoked on {date}",
+    "holder": "Holder",
+    "course": "Course",
+    "type": "Type",
+    "types": {
+      "completion": "Certificate of completion",
+      "attendance": "Certificate of attendance"
+    },
+    "issued": "Issued on",
+    "issuer": "Issued by Aldaleel Raqamee for Information Technology and GIS. This is not a PMI certification.",
+    "another": "Check another code"
   }
 }

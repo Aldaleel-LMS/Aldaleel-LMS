@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/admin/payments", label: "payments" },
   { href: "/admin/questions", label: "questions" },
   { href: "/admin/exams", label: "exams" },
+  { href: "/admin/certificates", label: "certificates" },
   { href: "/admin/users", label: "users" },
   { href: "/admin/categories", label: "categories" },
   { href: "/admin/certifications", label: "certifications" },

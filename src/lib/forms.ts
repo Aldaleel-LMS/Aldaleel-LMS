@@ -43,6 +43,11 @@ export function dbErrorKey(error: { code?: string; hint?: string | null; message
   if (error.hint === "attempt_closed") return "attemptClosed";
   if (error.hint === "attendance_invalid") return "attendanceInvalid";
   if (error.hint === "session_not_started") return "sessionNotStarted";
+  if (error.hint === "certificate_not_eligible") return "certificateNotEligible";
+  if (error.hint === "holder_name_missing") return "holderNameMissing";
+  if (error.hint === "certificate_exists") return "certificateExists";
+  if (error.hint === "revoke_reason_required") return "required";
+  if (error.hint === "certificate_revoked") return "certificateRevoked";
   if (error.code === "23505") return "duplicate";
   if (error.code === "23503") return "inUse";
   if (error.code === "42501") return "notAllowed";

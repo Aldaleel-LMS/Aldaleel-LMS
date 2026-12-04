@@ -116,6 +116,12 @@ export type Database = {
         Update: { group_id?: string; trainer_id?: string; created_at?: string; };
         Relationships: [ { foreignKeyName: "group_trainers_group_id_fkey"; columns: ["group_id"]; isOneToOne: false; referencedRelation: "course_groups"; referencedColumns: ["id"] }, { foreignKeyName: "group_trainers_trainer_id_fkey"; columns: ["trainer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }, ];
       };
+      issued_certificates: {
+        Row: { id: string; enrollment_id: string; type: string; verification_code: string; holder_name_ar: string | null; holder_name_en: string | null; course_title_ar: string; course_title_en: string; duration_hours: number | null; issued_at: string; issued_by: string | null; revoked_at: string | null; revoked_by: string | null; revoke_reason: string | null; };
+        Insert: { id?: string; enrollment_id: string; type: string; verification_code: string; holder_name_ar?: string | null; holder_name_en?: string | null; course_title_ar: string; course_title_en: string; duration_hours?: number | null; issued_at?: string; issued_by?: string | null; revoked_at?: string | null; revoked_by?: string | null; revoke_reason?: string | null; };
+        Update: { id?: string; enrollment_id?: string; type?: string; verification_code?: string; holder_name_ar?: string | null; holder_name_en?: string | null; course_title_ar?: string; course_title_en?: string; duration_hours?: number | null; issued_at?: string; issued_by?: string | null; revoked_at?: string | null; revoked_by?: string | null; revoke_reason?: string | null; };
+        Relationships: [ { foreignKeyName: "issued_certificates_enrollment_id_fkey"; columns: ["enrollment_id"]; isOneToOne: false; referencedRelation: "enrollments"; referencedColumns: ["id"] }, ];
+      };
       lesson_progress: {
         Row: { user_id: string; lesson_id: string; completed_at: string | null; last_position_sec: number | null; created_at: string; updated_at: string; };
         Insert: { user_id: string; lesson_id: string; completed_at?: string | null; last_position_sec?: number | null; created_at?: string; updated_at?: string; };
@@ -245,6 +251,9 @@ export type Database = {
       trainer_groups: { Args: { p_all?: boolean }; Returns: { group_id: string; code: string; status: string; starts_on: string | null; ends_on: string | null; course_id: string; course_slug: string; course_title_ar: string; course_title_en: string; active_trainees: number; sessions_total: number; sessions_done: number; next_session_at: string | null }[] };
       trainer_group_roster: { Args: { p_group_id: string }; Returns: { enrollment_id: string; user_id: string; full_name_ar: string | null; full_name_en: string | null; status: string; lessons_done: number; lessons_total: number; present: number; late: number; absent: number; excused: number; exams_taken: number; exams_passed: number; best_score: number | null }[] };
       trainer_group_exam_results: { Args: { p_group_id: string }; Returns: { exam_id: string; title_ar: string; title_en: string; type: string; pass_score: number; enrollment_id: string; attempts: number; best_score: number | null; passed: boolean; last_submitted_at: string | null }[] };
+      issue_certificate: { Args: { p_enrollment_id: string; p_type: string; p_holder_name_ar?: string; p_holder_name_en?: string }; Returns: string };
+      revoke_certificate: { Args: { p_certificate_id: string; p_reason: string }; Returns: undefined };
+      verify_certificate: { Args: { p_code: string }; Returns: { holder_name_ar: string | null; holder_name_en: string | null; course_title_ar: string; course_title_en: string; type: string; issued_at: string; revoked_at: string | null }[] };
       admin_user_email: { Args: { p_user: string }; Returns: string };
       admin_list_users: { Args: { p_search?: string; p_limit?: number; p_offset?: number }; Returns: { id: string; email: string; full_name_ar: string | null; full_name_en: string | null; phone: string | null; is_active: boolean; roles: string[]; created_at: string; total: number }[] };
     };

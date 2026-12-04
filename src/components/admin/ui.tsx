@@ -31,6 +31,8 @@ const STATUS_STYLES: Record<string, string> = {
   in_progress: "bg-gold-light text-gold-text",
   passed: "bg-teal-light text-[#0B6466]",
   failed: "bg-danger-light text-danger",
+  valid: "bg-teal-light text-[#0B6466]",
+  revoked: "bg-danger-light text-danger",
   att_present: "bg-teal-light text-[#0B6466]",
   att_late: "bg-gold-light text-gold-text",
   att_absent: "bg-danger-light text-danger",

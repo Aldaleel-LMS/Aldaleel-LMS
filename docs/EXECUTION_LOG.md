@@ -388,3 +388,60 @@ Reported: the exam didn't submit itself when time ran out.
 
 ### Next step
 Phase 7: certificates and verification.
+
+## Phase 7 · Certificates and verification (2026-12-04)
+
+### Built
+- **Database** (migration `20261204123951_certificates`, applied):
+  - `issued_certificates`: type (completion / attendance), a random 16-character verification
+    code (80 bits, no 0/O/1/I), the holder's name and the course title and hours copied at issue
+    time, issued by / at, revoked by / at and reason. One valid certificate of each type per
+    registration. Audit trigger.
+  - Nobody writes the table directly. `issue_certificate()` and `revoke_certificate()` check
+    `certificates.manage`. Issuing needs a confirmed or completed registration and a name; staff
+    can type the printed name when the profile has none. The holder is notified. Revoking needs a
+    reason.
+  - `verify_certificate(code)` is public. It returns only the name, course, type, issue date and
+    revoked date, and ignores case, spaces and dashes in the code.
+  - RLS: holders read their own certificates; staff read all; trainers and others read none.
+- **Admin** `/admin/certificates`: issued list with search by name or code; per group, each
+  trainee's attendance rate, lesson progress and final exam result next to an issue form (plan
+  decision 7: issued by hand, no automatic thresholds because no pass rates are approved yet);
+  certificate page with print and revoke.
+- **Trainee** `/learn/certificates`: list and the certificate itself, with "Print or save as PDF".
+  The dashboard's certificate count is now real.
+- **Public** `/verify` and `/verify/[code]` (opened by the QR code): valid, revoked with its date,
+  or not found. Results are marked noindex. Linked from the footer and listed in the sitemap.
+- **Certificate sheet**: bilingual A4 landscape, Arabic and English on the same page, QR code
+  (`qrcode` 1.5.4, rendered as SVG on the server) and the code printed under it, an
+  "authorized signature" line without any invented name, and the statement that it is issued by
+  Aldaleel and is not a PMI certification. A revoked certificate shows a "revoked" watermark.
+
+### Tests and results
+- TypeScript, ESLint, build: pass
+- Unit tests: 80 passed (new: code normalising, shape and formatting, verification link,
+  issue and revoke schemas)
+- Database tests: 11 files, 226 passed. New `100_certificates.test.sql` (26 tests), including:
+  direct writes refused even for admins; the name, title and hours are copied; one valid
+  certificate per type; pending registrations and missing names refused; trainers and trainees
+  can't issue; a trainee reads only their own and can't edit; visitors can't list but can verify
+  by code; revoking needs a reason; **a revoked certificate shows as revoked with its date**.
+- End-to-end: 86 passed, 4 skipped (new: the verification form in both languages, bad and good
+  codes, noindex on results, sign-in on the portal pages).
+- Print check: the sheet printed to PDF from Chrome is exactly one A4 landscape page, with the
+  Arabic text shaped correctly. Checked on screen in Arabic (desktop) and English (390px phone)
+  with no horizontal scroll, and with the revoked watermark. Rendered with sample data on a
+  temporary page that was then deleted.
+- Supabase advisors: only the expected notices (`verify_certificate` is public on purpose).
+
+### Remaining issues
+- No pass thresholds are approved yet (plan decision 7). Staff judge from the figures shown.
+- The PDF is made by the browser's "Save as PDF". There is no server-side PDF file.
+- Set `NEXT_PUBLIC_SITE_URL` to the real domain before issuing certificates. The QR code and the
+  printed link use it.
+- Signed-in pages weren't clicked through against live data here (no Supabase access from this
+  sandbox). Manual pass on the preview: issue a certificate to a confirmed trainee, open it as the
+  trainee, scan the QR code, revoke it and scan again.
+
+### Next step
+Phase 8: organizations portal.

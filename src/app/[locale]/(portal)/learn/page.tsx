@@ -52,6 +52,19 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
       .limit(10),
   ]);
   const rows = enrollments ?? [];
+  const certCount =
+    rows.length === 0
+      ? 0
+      : ((
+          await supabase
+            .from("issued_certificates")
+            .select("id", { count: "exact", head: true })
+            .is("revoked_at", null)
+            .in(
+              "enrollment_id",
+              rows.map((e) => e.id),
+            )
+        ).count ?? 0);
   const active = rows.filter((e) => e.status === "confirmed");
   const upcoming = countUpcoming(active.flatMap((e) => e.course_groups?.group_sessions ?? []));
   // Courses the trainee can open: confirmed or completed registrations, one entry per course.
@@ -91,12 +104,15 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
           { key: "activeCourses", value: active.length },
           { key: "completedCourses", value: rows.filter((e) => e.status === "completed").length },
           { key: "upcomingSessions", value: upcoming },
-          { key: "certificates", value: null },
+          { key: "certificates", value: certCount },
         ]}
       />
       <div className="flex flex-wrap gap-2">
         <Link href="/learn/exams" className={buttonStyles.secondary}>
           {lg("myExams")}
+        </Link>
+        <Link href="/learn/certificates" className={buttonStyles.secondary}>
+          {lg("myCertificates")}
         </Link>
       </div>
       <div className="grid gap-6 lg:grid-cols-3">

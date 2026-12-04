@@ -46,3 +46,26 @@
     outline-offset: 2px;
   }
 }
+
+/* Printing a certificate: only the sheet, on one A4 landscape page. Everything
+   that is neither the sheet nor one of its ancestors is removed from layout. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+  body:has(.certificate-print) *:not(:has(.certificate-print)):not(.certificate-print):not(.certificate-print *) {
+    display: none !important;
+  }
+  body:has(.certificate-print) {
+    background: #fff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .certificate-print {
+    position: fixed;
+    inset: 0;
+    width: 297mm;
+    height: 210mm;
+  }
+}

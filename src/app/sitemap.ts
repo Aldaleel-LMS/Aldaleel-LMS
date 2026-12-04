@@ -14,6 +14,7 @@ const STATIC_PATHS = [
   "/contact",
   "/consulting",
   "/faq",
+  "/verify",
   "/privacy",
   "/terms",
 ];

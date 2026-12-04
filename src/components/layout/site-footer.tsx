@@ -16,6 +16,7 @@ export async function SiteFooter() {
         { href: "/certifications", label: nav("certifications") },
         { href: "/knowledge", label: nav("knowledge") },
         { href: "/news", label: nav("news") },
+        { href: "/verify", label: t("verify") },
       ],
     },
     {
