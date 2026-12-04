@@ -1,6 +1,6 @@
 -- Question bank, exams, attempts and grading (migration 0007).
 begin;
-select plan(38);
+select plan(40);
 
 insert into auth.users (id, email) values
   ('b1111111-1111-1111-1111-111111111111', 'x-admin@test.local'),
@@ -158,6 +158,16 @@ insert into t_att3 select public.start_exam_attempt('f1000000-0000-0000-0000-000
 select public.submit_exam_attempt((select id from t_att3));
 select throws_ok($$ select * from public.attempt_review((select id from t_att3)) $$, '42501', null,
   'no answer review when the exam does not allow it');
+
+-- an attempt left open with nobody looking is closed by the minute job
+create temp table t_att4 (id uuid) on commit drop;
+grant all on t_att4 to authenticated;
+insert into t_att4 select public.start_exam_attempt('f1000000-0000-0000-0000-000000000003');
+reset role;
+update public.exam_attempts set deadline_at = now() - interval '1 minute' where id = (select id from t_att4);
+select is(private.close_all_expired_attempts(), 1, 'the minute job closes one expired attempt');
+select results_eq($$ select status, auto_submitted from public.exam_attempts where id = (select id from t_att4) $$,
+  $$ values ('submitted', true) $$, 'and grades it as submitted automatically');
 
 -- someone else's attempt
 select pg_temp.as_user('b4444444-4444-4444-4444-444444444444');

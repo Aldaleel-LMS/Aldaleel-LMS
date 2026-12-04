@@ -322,3 +322,16 @@ Phase 5: exams (question bank entered by staff, practice and final exams, attemp
 
 ### Next step
 Phase 6: trainer portal (groups, trainees, attendance, materials, reports, exam results).
+
+### Phase 5 follow-up · Auto-submit (2026-12-04)
+Reported: the exam didn't submit itself when time ran out.
+- `attempt_items` (migration `20261204130000`) is now applied, so the player loads.
+- Player: when the clock reaches zero a "Time is up" screen covers the exam and the answers are
+  submitted. If that request fails or doesn't move on within 8 seconds, the page loads the result
+  directly. The server grades an expired attempt whenever it is read, so the result is the same.
+  The clock is also re-checked the moment a background tab comes back to the front. Checked in a
+  browser with a 4-second exam: the screen appeared at zero and the page moved to the result.
+- Database: migration `20261204140000_exam_auto_close` adds `private.close_all_expired_attempts()`
+  and a pg_cron job that runs it every minute. Attempts are then closed even when the trainee
+  closed the tab or the phone went to sleep. 2 new pgTAP tests (170 in total). **Not applied yet:**
+  turning on pg_cron and scheduling a job on the live database needs the person's go-ahead.

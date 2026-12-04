@@ -59,6 +59,9 @@ export function ExamPlayer({
   const answered = questions.filter((x) => x.selected.length > 0).length;
   const flagged = questions.filter((x) => x.flagged).length;
 
+  const [timeUp, setTimeUp] = useState(false);
+  const resultUrl = `/${locale}/learn/exams/attempt/${attemptId}/result`;
+
   const doSubmit = useCallback(() => {
     if (submitted.current) return;
     submitted.current = true;
@@ -71,6 +74,23 @@ export function ExamPlayer({
       }
     });
   }, [attemptId, locale]);
+
+  // Time is up: submit, and if that hasn't moved us to the result within a few
+  // seconds (lost connection, failed request), load the result page directly.
+  // The server grades an expired attempt whenever it is read, so the result is
+  // the same either way.
+  const autoSubmit = useCallback(() => {
+    setTimeUp(true);
+    doSubmit();
+  }, [doSubmit]);
+
+  useEffect(() => {
+    if (!timeUp) return;
+    // A full page load on purpose: it works even when client navigation is stuck.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    const id = setTimeout(() => window.location.assign(resultUrl), 8000);
+    return () => clearTimeout(id);
+  }, [timeUp, resultUrl]);
 
   const flush = useCallback(async () => {
     const items = [...pending.current.values()];
@@ -88,14 +108,14 @@ export function ExamPlayer({
         if (pending.current.get(item.id) === item) pending.current.delete(item.id);
       } else if (res.error === "attemptClosed") {
         // Time ran out on the server: show the result.
-        doSubmit();
+        autoSubmit();
         return;
       } else {
         failed = true;
       }
     }
     setSave(failed ? "error" : "saved");
-  }, [attemptId, doSubmit]);
+  }, [attemptId, autoSubmit]);
 
   const update = (next: PlayerQuestion) => {
     setQuestions((all) => all.map((x) => (x.id === next.id ? next : x)));
@@ -111,19 +131,27 @@ export function ExamPlayer({
     return () => clearInterval(id);
   }, [flush]);
 
-  // Countdown; submits by itself at zero.
+  // Countdown; submits by itself at zero. Also re-checks the moment the tab comes
+  // back to the front, because browsers slow or pause timers in background tabs.
   useEffect(() => {
     if (!deadline) return;
     if (skew.current === null) skew.current = Date.parse(serverNow) - Date.now();
     const tick = () => {
       const ms = remainingMs(deadline, Date.now() + (skew.current ?? 0));
       setLeft(ms);
-      if (ms <= 0) doSubmit();
+      if (ms <= 0) autoSubmit();
     };
     tick();
     const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [deadline, serverNow, doSubmit]);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [deadline, serverNow, autoSubmit]);
 
   // Warn before leaving with unsaved answers.
   useEffect(() => {
@@ -281,7 +309,26 @@ export function ExamPlayer({
         </aside>
       </div>
 
-      {confirming ? (
+      {timeUp ? (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="timeup-title"
+          className="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-4"
+        >
+          <div className="flex w-full max-w-sm flex-col items-center gap-3 rounded-xl bg-white p-6 text-center">
+            <h2 id="timeup-title" className="text-lg font-bold text-brand">
+              {t("timeUpTitle")}
+            </h2>
+            <p>{t("timeUpBody")}</p>
+            <a href={resultUrl} className="text-sm">
+              {t("timeUpLink")}
+            </a>
+          </div>
+        </div>
+      ) : null}
+
+      {confirming && !timeUp ? (
         <div
           role="dialog"
           aria-modal="true"

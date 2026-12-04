@@ -794,7 +794,10 @@
     "submitFailed": "Couldn't submit. Check your connection and try again.",
     "keepGoing": "Keep going",
     "submitting": "Submitting…",
-    "submit": "Submit"
+    "submit": "Submit",
+    "timeUpTitle": "Time is up",
+    "timeUpBody": "Your saved answers are being submitted. Your result opens in a moment.",
+    "timeUpLink": "Open my result"
   },
   "ExamResult": {
     "title": "Exam result",
