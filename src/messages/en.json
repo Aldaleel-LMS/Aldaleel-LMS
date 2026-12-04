@@ -216,7 +216,8 @@
       "certificateExists": "This trainee already holds a valid certificate of this type.",
       "certificateRevoked": "This certificate was already revoked.",
       "notOrgMember": "This person is not on the organization's employee list.",
-      "importEmpty": "No valid rows were found. Each line needs a name and an email."
+      "importEmpty": "No valid rows were found. Each line needs a name and an email.",
+      "ratingNotAllowed": "Only an active or completed registration can be rated."
     },
     "remove": "Remove"
   },
@@ -496,7 +497,10 @@
     "questions": "Questions",
     "exams": "Exams",
     "certificates": "Certificates",
-    "organizations": "Organizations"
+    "organizations": "Organizations",
+    "ratings": "Ratings",
+    "aiTutor": "AI tutor",
+    "audit": "Audit log"
   },
   "Ops": {
     "newGroup": "New group",
@@ -664,7 +668,8 @@
     "noMaterials": "Your trainer has not shared materials yet.",
     "myAttendance": "My attendance",
     "attendanceRate": "Attendance rate: {rate}",
-    "myCertificates": "My certificates"
+    "myCertificates": "My certificates",
+    "tutor": "AI tutor"
   },
   "Exams": {
     "questionBank": "Question bank",
@@ -847,7 +852,8 @@
       "sessions": "Sessions",
       "materials": "Materials",
       "reports": "Reports",
-      "questions": "Question proposals"
+      "questions": "Question proposals",
+      "tutor": "AI tutor"
     },
     "noGroups": "No groups are assigned to you yet. The training team assigns trainers to groups.",
     "noUpcoming": "No sessions today or coming up.",
@@ -1171,5 +1177,129 @@
       "yes": "Yes",
       "no": "No"
     }
+  },
+  "Dashboard": {
+    "from": "From",
+    "to": "To",
+    "course": "Course",
+    "allCourses": "All courses",
+    "apply": "Show",
+    "note": "Every figure counts real records in the chosen dates (Tripoli time). Pending payments and open groups show the current state. Click a figure to open the records.",
+    "error": "The figures could not be loaded. Try again.",
+    "seeAudit": "Open the audit log",
+    "sections": {
+      "registrations": "Registrations",
+      "money": "Payments",
+      "learning": "Learning and certificates",
+      "people": "Users, requests and tutor"
+    },
+    "metrics": {
+      "new_users": "New accounts",
+      "enrollments": "Registrations",
+      "enrollments_pending": "Awaiting payment",
+      "enrollments_confirmed": "Active",
+      "enrollments_completed": "Completed",
+      "enrollments_cancelled": "Cancelled",
+      "payments_pending": "Payments to review",
+      "payments_approved": "Payments approved",
+      "revenue_lyd": "Approved amount",
+      "open_groups": "Open groups",
+      "exam_attempts": "Exams submitted",
+      "exam_passed": "Exams passed",
+      "certificates": "Certificates issued",
+      "ratings": "Ratings",
+      "rating_average": "Average rating (of 5)",
+      "requests_new": "New requests",
+      "ai_messages": "Tutor messages"
+    }
+  },
+  "Audit": {
+    "title": "Audit log",
+    "intro": "Every change to roles, payments, certificates, prices, exams, organizations and other sensitive records. The log can't be edited or deleted, even by administrators.",
+    "from": "From",
+    "to": "To",
+    "entity": "Record type",
+    "action": "Action",
+    "all": "All",
+    "apply": "Show",
+    "none": "No changes in this period.",
+    "actions": {
+      "insert": "Created",
+      "update": "Changed",
+      "delete": "Deleted"
+    },
+    "by": "By",
+    "system": "System",
+    "unnamed": "Unnamed user",
+    "changed": "Fields changed",
+    "details": "Details",
+    "pages": "Pages",
+    "newer": "Newer",
+    "older": "Older"
+  },
+  "Ratings": {
+    "title": "Course ratings",
+    "intro": "Ratings from trainees with an active or completed registration. They are not published on the site.",
+    "none": "No ratings yet.",
+    "course": "Course",
+    "count": "Ratings",
+    "average": "Average",
+    "trainee": "Trainee",
+    "rating": "Rating",
+    "comment": "Comment (optional)",
+    "date": "Date",
+    "ratingOf": "{rating} of 5",
+    "rateCourse": "Rate this course",
+    "yourRating": "Your rating",
+    "commentHint": "What worked well and what could be better. Only the platform team sees it.",
+    "submit": "Send rating",
+    "update": "Update rating",
+    "thanks": "Thank you. Your rating was saved."
+  },
+  "Tutor": {
+    "title": "AI tutor",
+    "intro": "Ask about project management and PMI exam preparation. The tutor can make mistakes, so check important points with your trainer.",
+    "notEnabledYet": "The AI tutor isn't enabled yet.",
+    "notEligible": "The tutor is available once you have an active or completed registration.",
+    "remaining": "{remaining} of {limit} messages left today.",
+    "empty": "Ask your first question, for example: “What is the difference between a project and a program?”",
+    "you": "You",
+    "tutor": "Tutor",
+    "thinking": "Writing…",
+    "ask": "Your question",
+    "placeholder": "Type your question. Press Enter to send, Shift+Enter for a new line.",
+    "privacy": "Conversations are not saved. Reloading the page clears them.",
+    "clear": "Clear",
+    "send": "Send",
+    "sending": "Sending…",
+    "disclaimer": "Answers are generated by AI and may contain errors. PMI, PMP, CAPM, PMI-RMP and PMI-ACP are marks of the Project Management Institute. Aldaleel Raqamee is not affiliated with PMI.",
+    "refused": "The tutor can't help with this request. Try asking in a different way.",
+    "cutOff": "(The answer was cut short. Ask the tutor to continue.)",
+    "providerError": "The tutor couldn't answer just now. Please try again in a moment.",
+    "errors": {
+      "dailyLimit": "You've used today's 30 messages. The allowance resets at midnight Tripoli time.",
+      "notEligible": "The tutor is available once you have an active or completed registration.",
+      "notEnabled": "The AI tutor isn't enabled yet.",
+      "signIn": "Please sign in again.",
+      "invalid": "The question couldn't be sent. Shorten it and try again.",
+      "notAllowed": "The request was refused.",
+      "network": "Connection problem. Check your internet and try again.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "adminTitle": "AI tutor",
+    "status": "Status",
+    "enabled": "Enabled",
+    "notEnabled": "Not enabled yet",
+    "model": "Model",
+    "limitNote": "Each trainee or trainer can send 30 messages a day. The database refuses the 31st.",
+    "setupHint": "To turn the tutor on, add AI_PROVIDER_API_KEY (a Claude API key from the company's own Anthropic account) to the server's environment variables, then redeploy.",
+    "privacyNote": "Conversation text is never stored. This page shows daily totals only.",
+    "usageTitle": "Daily use (last 30 days)",
+    "noUsage": "No tutor messages yet.",
+    "date": "Date",
+    "users": "People",
+    "messages": "Messages",
+    "tokensIn": "Input tokens",
+    "tokensOut": "Output tokens"
   }
 }

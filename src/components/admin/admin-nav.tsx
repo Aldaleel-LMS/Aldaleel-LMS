@@ -12,13 +12,16 @@ const ITEMS = [
   { href: "/admin/questions", label: "questions" },
   { href: "/admin/exams", label: "exams" },
   { href: "/admin/certificates", label: "certificates" },
+  { href: "/admin/ratings", label: "ratings" },
   { href: "/admin/organizations", label: "organizations" },
   { href: "/admin/users", label: "users" },
   { href: "/admin/categories", label: "categories" },
   { href: "/admin/certifications", label: "certifications" },
   { href: "/admin/articles", label: "articles" },
   { href: "/admin/requests", label: "requests" },
+  { href: "/admin/ai-tutor", label: "aiTutor" },
   { href: "/admin/settings", label: "settings" },
+  { href: "/admin/audit", label: "audit" },
 ] as const;
 
 export function AdminNav() {

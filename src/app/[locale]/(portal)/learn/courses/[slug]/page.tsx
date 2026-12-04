@@ -1,3 +1,4 @@
+import { RatingForm } from "@/components/learning/rating-form";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -12,6 +13,7 @@ import {
   groupMaterials,
   hasCourseAccess,
   myAttendance,
+  myRatableEnrollment,
 } from "@/lib/learning/queries";
 import { attendanceRate, TRIPOLI } from "@/lib/trainer/stats";
 import { StatusBadge } from "@/components/admin/ui";
@@ -37,8 +39,9 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
   const user = await requireUser(l, `/${locale}/learn/courses/${slug}`);
   const course = await getCourseBySlug(slug);
   if (!course) notFound();
-  const [t, access, outline] = await Promise.all([
+  const [t, tr, access, outline] = await Promise.all([
     getTranslations("Learning"),
+    getTranslations("Ratings"),
     hasCourseAccess(user, course.id),
     getOutline(course.id),
   ]);
@@ -53,11 +56,12 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
   const percent = progressPercent(completed.size, lessons.length);
   const resume = lessons.find((x) => !completed.has(x.id)) ?? lessons[0];
   const base = `/learn/courses/${slug}/lessons`;
-  const [format, ta, materials, marks] = await Promise.all([
+  const [format, ta, materials, marks, ratable] = await Promise.all([
     getFormatter(),
     getTranslations("Trainer.attendance"),
     access ? groupMaterials(course.id) : Promise.resolve([]),
     access ? myAttendance(user.id, course.id) : Promise.resolve([]),
+    myRatableEnrollment(user.id, course.id),
   ]);
   const count = (s: string) => marks.filter((m) => m.status === s).length;
   const rate = attendanceRate({ present: count("present"), late: count("late"), absent: count("absent") });
@@ -161,6 +165,18 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+
+      {ratable ? (
+        <section
+          className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4"
+          aria-labelledby="rate"
+        >
+          <h2 id="rate" className="text-lg font-bold text-brand">
+            {tr("rateCourse")}
+          </h2>
+          <RatingForm enrollmentId={ratable.enrollmentId} current={ratable.rating} />
         </section>
       ) : null}
     </>

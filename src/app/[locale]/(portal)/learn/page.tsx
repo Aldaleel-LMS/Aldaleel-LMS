@@ -114,6 +114,9 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
         <Link href="/learn/certificates" className={buttonStyles.secondary}>
           {lg("myCertificates")}
         </Link>
+        <Link href="/learn/tutor" className={buttonStyles.secondary}>
+          {lg("tutor")}
+        </Link>
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="flex flex-col gap-3 lg:col-span-2">

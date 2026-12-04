@@ -498,3 +498,62 @@ Phase 8: organizations portal.
 
 ### Next step
 Phase 9: admin dashboard and AI tutor.
+
+## Phase 9 · Admin dashboard and AI tutor (2026-12-04)
+
+### What was built
+- Migration `20261204145813_dashboard_ratings_tutor.sql`:
+  - `course_ratings`: a trainee rates a course they are actively enrolled in or finished (1 to
+    5 stars, optional comment). A trigger stamps the rater from the registration. Owners and
+    staff read; ratings are not published on the site. Audited.
+  - `ai_usage`: one row per person and Tripoli day with message and token counts only. There is
+    no column for conversation text. `ai_claim_message()` takes one message atomically (the
+    unique row serialises concurrent requests) and refuses the 31st (`ai_daily_limit`).
+    Eligible: admins, trainers, and trainees with a confirmed or completed registration.
+    Nobody can write or reset the counter directly.
+  - `admin_dashboard(from, to, course)`: the overview figures, each a plain count or sum of
+    real rows. `admin_ai_usage(days)`: daily totals without names or text.
+- Admin:
+  - `/admin`: date range and course filters; registrations, payments and revenue, exams,
+    certificates, ratings, new requests, new accounts and tutor messages. Each figure links
+    to its records.
+  - `/admin/audit`: filter by dates, record type and action; who changed what, changed fields,
+    and the full before/after snapshot.
+  - `/admin/ratings`: average per course and every rating.
+  - `/admin/ai-tutor`: whether the tutor is enabled, the model, and daily usage.
+- AI tutor at `/learn/tutor` and `/trainer/tutor` (plan decision 5: Claude API, company
+  account). `POST /api/tutor` checks the origin, the session and the input, claims the daily
+  message in the database, then streams the answer from `claude-opus-5-5` (low effort,
+  server-side refusal fallback on). The key is `AI_PROVIDER_API_KEY`, server-only. Without it
+  the tutor shows "not enabled yet" and no message is counted. The conversation lives only in
+  the browser tab; the server neither stores nor logs it. The system prompt keeps answers on
+  project management, says Aldaleel is not PMI, and forbids guessing platform records.
+- Trainees rate a course from its learning page.
+
+### Tests and results
+- TypeScript, ESLint, build: pass
+- Unit tests: 103 passed (new: dashboard date range and figures, audit changed fields, tutor
+  request validation and history trimming, prompt boundaries, rating form)
+- Database tests: 13 files, 288 passed. New `120_dashboard_tutor.test.sql` (34 tests):
+  visitors and pending trainees can't use the tutor; **messages 1 to 30 pass and the 31st is
+  refused**; a refused message isn't counted; token counts are clamped; nobody writes or resets
+  usage; usage has no content column; ratings need an active or finished registration and stay
+  1 to 5; nobody rates someone else's registration; trainees can't read the dashboard; **every
+  overview figure equals the matching row count**, and the course filter narrows them.
+- End-to-end: 122 passed, 4 skipped (new: sign-in redirects on the new pages; the tutor
+  endpoint refuses other sites, signed-out users and GET).
+- Checked at 390px in Arabic and English with sample data on a temporary page (then deleted):
+  no horizontal scroll.
+- Supabase advisors: only the expected SECURITY DEFINER notices.
+
+### Remaining issues
+- The tutor is off until the company adds `AI_PROVIDER_API_KEY` (and optionally
+  `AI_TUTOR_MODEL`, `AI_TUTOR_EFFORT`) to Vercel. A live answer wasn't tested here.
+- In development, next-intl warns about setting keys containing "." (`Admin.settingKeys`).
+  It's harmless in production; to tidy in phase 10.
+- Signed-in pages weren't clicked through against live data here. Manual pass on the preview:
+  open `/admin` with filters, open the audit log, rate a course as a trainee, and (once the key
+  is set) ask the tutor a question.
+
+### Next step
+Phase 10: hardening and launch.

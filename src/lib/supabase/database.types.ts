@@ -8,6 +8,12 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "17.1" };
   public: {
     Tables: {
+      ai_usage: {
+        Row: { id: string; user_id: string; usage_date: string; message_count: number; tokens_in: number; tokens_out: number; };
+        Insert: { id?: string; user_id: string; usage_date?: string; message_count?: number; tokens_in?: number; tokens_out?: number; };
+        Update: { id?: string; user_id?: string; usage_date?: string; message_count?: number; tokens_in?: number; tokens_out?: number; };
+        Relationships: [ { foreignKeyName: "ai_usage_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }, ];
+      };
       articles: {
         Row: { id: string; slug: string; type: string; title_ar: string; title_en: string; excerpt_ar: string | null; excerpt_en: string | null; body_ar: string | null; body_en: string | null; cover_path: string | null; status: string; published_at: string | null; author_id: string | null; created_at: string; updated_at: string; };
         Insert: { id?: string; slug: string; type: string; title_ar: string; title_en: string; excerpt_ar?: string | null; excerpt_en?: string | null; body_ar?: string | null; body_en?: string | null; cover_path?: string | null; status?: string; published_at?: string | null; author_id?: string | null; created_at?: string; updated_at?: string; };
@@ -55,6 +61,12 @@ export type Database = {
         Insert: { id?: string; course_id: string; delivery_option_id?: string | null; amount_lyd: number; valid_from?: string | null; valid_to?: string | null; is_published?: boolean; approved_by?: string | null; created_at?: string; updated_at?: string; };
         Update: { id?: string; course_id?: string; delivery_option_id?: string | null; amount_lyd?: number; valid_from?: string | null; valid_to?: string | null; is_published?: boolean; approved_by?: string | null; created_at?: string; updated_at?: string; };
         Relationships: [ { foreignKeyName: "course_pricing_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] }, { foreignKeyName: "course_pricing_delivery_option_id_fkey"; columns: ["delivery_option_id"]; isOneToOne: false; referencedRelation: "course_delivery_options"; referencedColumns: ["id"] }, ];
+      };
+      course_ratings: {
+        Row: { id: string; enrollment_id: string; user_id: string; rating: number; comment: string | null; created_at: string; updated_at: string; };
+        Insert: { id?: string; enrollment_id: string; user_id?: string; rating: number; comment?: string | null; created_at?: string; updated_at?: string; };
+        Update: { id?: string; enrollment_id?: string; user_id?: string; rating?: number; comment?: string | null; created_at?: string; updated_at?: string; };
+        Relationships: [ { foreignKeyName: "course_ratings_enrollment_id_fkey"; columns: ["enrollment_id"]; isOneToOne: false; referencedRelation: "enrollments"; referencedColumns: ["id"] }, { foreignKeyName: "course_ratings_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }, ];
       };
       courses: {
         Row: { id: string; program_id: string; slug: string; title_ar: string; title_en: string; description_ar: string | null; description_en: string | null; objectives_ar: string | null; objectives_en: string | null; prerequisites_ar: string | null; prerequisites_en: string | null; duration_hours: number | null; status: string; sort_order: number; published_at: string | null; created_by: string | null; created_at: string; updated_at: string; };
@@ -266,6 +278,11 @@ export type Database = {
       issue_certificate: { Args: { p_enrollment_id: string; p_type: string; p_holder_name_ar?: string; p_holder_name_en?: string }; Returns: string };
       revoke_certificate: { Args: { p_certificate_id: string; p_reason: string }; Returns: undefined };
       verify_certificate: { Args: { p_code: string }; Returns: { holder_name_ar: string | null; holder_name_en: string | null; course_title_ar: string; course_title_en: string; type: string; issued_at: string; revoked_at: string | null }[] };
+      ai_usage_today: { Args: Record<PropertyKey, never>; Returns: { eligible: boolean; used: number; daily_limit: number }[] };
+      ai_claim_message: { Args: Record<PropertyKey, never>; Returns: number };
+      ai_record_tokens: { Args: { p_in: number; p_out: number }; Returns: undefined };
+      admin_ai_usage: { Args: { p_days?: number }; Returns: { usage_date: string; users: number; messages: number; tokens_in: number; tokens_out: number }[] };
+      admin_dashboard: { Args: { p_from: string | null; p_to: string | null; p_course?: string | null }; Returns: { metric: string; value: number | null }[] };
       my_organizations: { Args: Record<PropertyKey, never>; Returns: { id: string; name_ar: string; name_en: string; type: string; status: string }[] };
       org_employee_progress: { Args: { p_org_id: string }; Returns: { member_id: string; employee_name: string; employee_email: string; employee_no: string | null; registered: boolean; is_manager: boolean; enrollment_id: string | null; enrollment_status: string | null; course_id: string | null; course_title_ar: string | null; course_title_en: string | null; group_code: string | null; starts_on: string | null; ends_on: string | null; lessons_done: number | null; lessons_total: number | null; present: number | null; late: number | null; absent: number | null; excused: number | null; exams_taken: number | null; exams_passed: number | null; certificates: number | null }[] };
       admin_user_email: { Args: { p_user: string }; Returns: string };

@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/trainer/materials", label: "materials" },
   { href: "/trainer/reports", label: "reports" },
   { href: "/trainer/questions", label: "questions" },
+  { href: "/trainer/tutor", label: "tutor" },
 ] as const;
 
 export function TrainerNav() {

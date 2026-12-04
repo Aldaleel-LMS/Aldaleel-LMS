@@ -88,3 +88,24 @@ export async function myAttendance(userId: string, courseId: string) {
     (a, b) => Date.parse(b.group_sessions.starts_at) - Date.parse(a.group_sessions.starts_at),
   );
 }
+
+/** The signed-in trainee's active or finished registration for a course, with their rating. */
+export async function myRatableEnrollment(userId: string, courseId: string) {
+  const supabase = await createClient();
+  const { data: enrollment } = await supabase
+    .from("enrollments")
+    .select("id, course_groups!inner(course_id)")
+    .eq("user_id", userId)
+    .eq("course_groups.course_id", courseId)
+    .in("status", ["confirmed", "completed"])
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!enrollment) return null;
+  const { data: rating } = await supabase
+    .from("course_ratings")
+    .select("rating, comment")
+    .eq("enrollment_id", enrollment.id)
+    .maybeSingle();
+  return { enrollmentId: enrollment.id, rating };
+}

@@ -3,8 +3,13 @@ import type { Locale } from "@/i18n/routing";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { courseOptions } from "@/lib/admin/ops-queries";
+import { dashboardRange, toMetrics, type Metric } from "@/lib/admin/dashboard";
+import { requestTime, tripoliDay, TRIPOLI } from "@/lib/trainer/stats";
+import { uuid } from "@/lib/validation/common";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { buttonStyles } from "@/components/ui/button";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin">): Promise<Metadata> {
   const { locale } = await params;
@@ -12,135 +17,167 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/admin">)
   return { title: t("admin") };
 }
 
-export default async function AdminPage({ params }: PageProps<"/[locale]/admin">) {
+type Tile = { metric: Metric; href: string; money?: boolean };
+
+const SECTIONS: { key: string; tiles: Tile[] }[] = [
+  {
+    key: "registrations",
+    tiles: [
+      { metric: "enrollments", href: "/admin/groups" },
+      { metric: "enrollments_pending", href: "/admin/groups" },
+      { metric: "enrollments_confirmed", href: "/admin/groups" },
+      { metric: "enrollments_completed", href: "/admin/groups" },
+      { metric: "enrollments_cancelled", href: "/admin/groups" },
+      { metric: "open_groups", href: "/admin/groups" },
+    ],
+  },
+  {
+    key: "money",
+    tiles: [
+      { metric: "revenue_lyd", href: "/admin/payments", money: true },
+      { metric: "payments_approved", href: "/admin/payments" },
+      { metric: "payments_pending", href: "/admin/payments" },
+    ],
+  },
+  {
+    key: "learning",
+    tiles: [
+      { metric: "exam_attempts", href: "/admin/exams" },
+      { metric: "exam_passed", href: "/admin/exams" },
+      { metric: "certificates", href: "/admin/certificates" },
+      { metric: "ratings", href: "/admin/ratings" },
+      { metric: "rating_average", href: "/admin/ratings" },
+    ],
+  },
+  {
+    key: "people",
+    tiles: [
+      { metric: "new_users", href: "/admin/users" },
+      { metric: "requests_new", href: "/admin/requests" },
+      { metric: "ai_messages", href: "/admin/ai-tutor" },
+    ],
+  },
+];
+// Figures that have no meaning for a single course.
+const ALL_COURSES_ONLY: Metric[] = ["new_users", "ai_messages"];
+
+export default async function AdminPage({ params, searchParams }: PageProps<"/[locale]/admin">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
-  const [t, a, o, common, format, supabase] = await Promise.all([
+  const sp = await searchParams;
+  const range = dashboardRange(sp.from, sp.to, tripoliDay(requestTime()));
+  const course = typeof sp.course === "string" && uuid.safeParse(sp.course).success ? sp.course : null;
+  const supabase = await createClient();
+  const [t, d, common, format, courses, figures, audit] = await Promise.all([
     getTranslations("Portal"),
-    getTranslations("Admin"),
-    getTranslations("Ops"),
+    getTranslations("Dashboard"),
     getTranslations("Common"),
     getFormatter(),
-    createClient(),
-  ]);
-  const count = (table: "profiles" | "programs" | "courses" | "articles") =>
-    supabase.from(table).select("id", { count: "exact", head: true });
-  const newCount = (table: "contact_requests" | "registration_requests" | "quotation_requests") =>
-    supabase.from(table).select("id", { count: "exact", head: true }).eq("status", "new");
-  const [
-    users,
-    programs,
-    courses,
-    articles,
-    contacts,
-    interest,
-    quotes,
-    audit,
-    openGroups,
-    pendingPayments,
-    pendingEnrollments,
-  ] = await Promise.all([
-    count("profiles"),
-    count("programs"),
-    count("courses"),
-    count("articles"),
-    newCount("contact_requests"),
-    newCount("registration_requests"),
-    newCount("quotation_requests"),
+    courseOptions(locale as Locale),
+    supabase.rpc("admin_dashboard", { p_from: range.from, p_to: range.to, p_course: course }),
     supabase
       .from("audit_logs")
       .select("id, action, entity, entity_id, created_at")
       .order("created_at", { ascending: false })
-      .limit(10),
-    supabase.from("course_groups").select("id", { count: "exact", head: true }).eq("status", "open"),
-    supabase.from("payments").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("enrollments").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      .limit(8),
   ]);
-  const tiles = [
-    { label: t("adminUsers"), value: users.count, href: null },
-    { label: a("programs"), value: programs.count, href: "/admin/programs" },
-    { label: a("courses"), value: courses.count, href: "/admin/courses" },
-    { label: a("articles"), value: articles.count, href: "/admin/articles" },
-  ];
-  const ops = [
-    { label: a("groups"), value: openGroups.count, href: "/admin/groups" },
-    {
-      label: a("status.pending") + " · " + a("payments"),
-      value: pendingPayments.count,
-      href: "/admin/payments",
-    },
-    {
-      label: a("status.pending") + " · " + o("enrollments"),
-      value: pendingEnrollments.count,
-      href: "/admin/groups",
-    },
-  ];
-  const requests = [
-    { label: a("requestKinds.contact"), value: contacts.count, kind: "contact" },
-    { label: a("requestKinds.registration"), value: interest.count, kind: "registration" },
-    { label: a("requestKinds.quotation"), value: quotes.count, kind: "quotation" },
-  ];
+  const m = toMetrics(figures.data ?? []);
+  const show = (tile: Tile) => {
+    const v = m[tile.metric];
+    if (v === null || (course && ALL_COURSES_ONLY.includes(tile.metric))) return "—";
+    return tile.money ? format.number(v, { style: "currency", currency: "LYD" }) : format.number(v);
+  };
 
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{t("admin")}</h1>
-      <section aria-label={a("overviewCatalog")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((tile) => (
-          <div key={tile.label} className="rounded-xl border border-line bg-white p-4">
-            <span className="text-sm text-muted">{tile.label}</span>
-            <div className="font-latin text-2xl font-semibold text-brand">
-              {tile.href ? (
-                <Link href={tile.href} className="no-underline">
-                  {tile.value ?? "—"}
-                </Link>
-              ) : (
-                (tile.value ?? "—")
-              )}
-            </div>
+
+      <form
+        method="get"
+        className="grid gap-3 rounded-xl border border-line bg-white p-4 sm:grid-cols-[1fr_1fr_2fr_auto] sm:items-end"
+      >
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted">{d("from")}</span>
+          <input
+            type="date"
+            name="from"
+            defaultValue={range.from}
+            className="min-h-11 rounded-lg border border-line px-3"
+            dir="ltr"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted">{d("to")}</span>
+          <input
+            type="date"
+            name="to"
+            defaultValue={range.to}
+            className="min-h-11 rounded-lg border border-line px-3"
+            dir="ltr"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted">{d("course")}</span>
+          <select
+            name="course"
+            defaultValue={course ?? ""}
+            className="min-h-11 rounded-lg border border-line bg-white px-3"
+          >
+            <option value="">{d("allCourses")}</option>
+            {courses.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" className={buttonStyles.primary}>
+          {d("apply")}
+        </button>
+      </form>
+      <p className="text-sm text-muted">{d("note")}</p>
+      {figures.error ? <EmptyState>{d("error")}</EmptyState> : null}
+
+      {SECTIONS.map((s) => (
+        <section key={s.key} aria-labelledby={`dash-${s.key}`} className="flex flex-col gap-2">
+          <h2 id={`dash-${s.key}`} className="text-lg font-bold text-brand">
+            {d(`sections.${s.key}` as "sections.money")}
+          </h2>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            {s.tiles.map((tile) => (
+              <Link
+                key={tile.metric}
+                href={tile.href}
+                className="rounded-xl border border-line bg-white p-4 no-underline hover:border-brand-2"
+              >
+                <span className="text-sm text-muted">{d(`metrics.${tile.metric}`)}</span>
+                <div className="font-latin text-2xl font-semibold text-brand">{show(tile)}</div>
+              </Link>
+            ))}
           </div>
-        ))}
-      </section>
-      <section aria-label={a("overviewOps")} className="flex flex-col gap-2">
-        <h2 className="text-lg font-bold text-brand">{a("overviewOps")}</h2>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {ops.map((r) => (
-            <Link
-              key={r.label}
-              href={r.href}
-              className="rounded-xl border border-line bg-white p-4 no-underline"
-            >
-              <span className="text-sm text-muted">{r.label}</span>
-              <div className="font-latin text-2xl font-semibold text-brand">{r.value ?? "—"}</div>
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section aria-label={a("overviewRequests")} className="flex flex-col gap-2">
-        <h2 className="text-lg font-bold text-brand">{a("overviewRequests")}</h2>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {requests.map((r) => (
-            <Link
-              key={r.kind}
-              href={`/admin/requests?kind=${r.kind}`}
-              className="rounded-xl border border-line bg-white p-4 no-underline"
-            >
-              <span className="text-sm text-muted">{r.label}</span>
-              <div className="font-latin text-2xl font-semibold text-brand">{r.value ?? "—"}</div>
-            </Link>
-          ))}
-        </div>
-      </section>
+        </section>
+      ))}
+
       <Card className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-brand">{t("adminAudit")}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-brand">{t("adminAudit")}</h2>
+          <Link href="/admin/audit" className="text-sm">
+            {d("seeAudit")}
+          </Link>
+        </div>
         {audit.data && audit.data.length > 0 ? (
           <ul className="flex flex-col divide-y divide-line text-sm">
             {audit.data.map((row) => (
               <li key={row.id} className="flex flex-wrap justify-between gap-2 py-2">
                 <span dir="ltr" className="font-latin">
-                  {row.entity} · {row.action} · {row.entity_id}
+                  {row.entity} · {row.action}
                 </span>
                 <time dateTime={row.created_at} className="text-muted">
-                  {format.dateTime(new Date(row.created_at), { dateStyle: "medium", timeStyle: "short" })}
+                  {format.dateTime(new Date(row.created_at), {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: TRIPOLI,
+                  })}
                 </time>
               </li>
             ))}
