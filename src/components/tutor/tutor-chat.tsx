@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
+import { createClient } from "@/lib/supabase/server";
+import { publicEnv } from "@/lib/env";
 import { TUTOR_MAX_CHARS, trimHistory, type TutorTurn } from "@/lib/validation/tutor";
 
 /**
@@ -35,9 +37,17 @@ export function TutorChat({
     setTurns([...history, { role: "assistant", content: "" }]);
     setDraft("");
     try {
-      const res = await fetch("/api/tutor", {
+      const supabase = await createClient();
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("signed out");
+      const res = await fetch(`${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/tutor`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+          apikey: publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+        },
         body: JSON.stringify({ locale, messages: history }),
       });
       if (!res.ok || !res.body) {

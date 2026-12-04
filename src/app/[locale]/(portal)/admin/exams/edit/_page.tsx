@@ -1,0 +1,156 @@
+import type { PageProps } from "@/lib/runtime/types";
+import { notFound } from "next/navigation";
+import type { Locale } from "@/i18n/routing";
+import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
+import { Link } from "@/i18n/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { courseOptions, groupOptions, personName } from "@/lib/admin/ops-queries";
+import { pick } from "@/lib/i18n/pick";
+import { uuid } from "@/lib/validation/common";
+import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
+import { DeleteButton } from "@/components/admin/forms";
+import { ExamForm, ExamQuestionPicker, RemoveExamQuestion } from "@/components/admin/exam-forms";
+import { Alert } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
+
+export default async function ExamPage({ params }: PageProps<"/[locale]/admin/exams/[id]">) {
+  const { locale, id } = await params;
+  setRequestLocale(locale as Locale);
+  if (!uuid.safeParse(id).success) notFound();
+  const l = locale as Locale;
+  const supabase = await createClient();
+  const { data: exam } = await supabase.from("exams").select("*").eq("id", id).maybeSingle();
+  if (!exam) notFound();
+  const [t, format, courses, groups, { data: inExam }, { data: bank }, { data: attempts }] =
+    await Promise.all([
+      getTranslations("Exams"),
+      getFormatter(),
+      courseOptions(l),
+      groupOptions(exam.course_id),
+      supabase
+        .from("exam_questions")
+        .select(
+          "question_id, sort_order, weight, question_bank(stem_ar, stem_en, status, certification_code, domain)",
+        )
+        .eq("exam_id", id)
+        .order("sort_order"),
+      supabase
+        .from("question_bank")
+        .select("id, stem_ar, stem_en, certification_code, domain, topic")
+        .eq("status", "approved")
+        .order("certification_code")
+        .order("domain")
+        .limit(500),
+      supabase
+        .from("exam_attempts")
+        .select(
+          "id, attempt_no, status, score, passed, submitted_at, auto_submitted, profiles(full_name_ar, full_name_en)",
+        )
+        .eq("exam_id", id)
+        .order("started_at", { ascending: false })
+        .limit(200),
+    ]);
+  const chosen = new Set((inExam ?? []).map((q) => q.question_id));
+  const available = (bank ?? [])
+    .filter((q) => !chosen.has(q.id))
+    .map((q) => ({
+      id: q.id,
+      stem: pick(q, "stem", l) ?? "",
+      meta: [q.certification_code, q.domain, q.topic].filter(Boolean).join(" · "),
+    }));
+  const count = inExam?.length ?? 0;
+  const drawn = exam.question_count ? Math.min(exam.question_count, count) : count;
+
+  return (
+    <>
+      <div className="flex flex-col gap-1">
+        <Link href="/admin/exams" className="text-sm">
+          {t("exams")}
+        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <AdminHeader title={pick(exam, "title", l) ?? ""} />
+          <StatusBadge status={exam.status} />
+        </div>
+      </div>
+      {exam.status === "published" && count === 0 ? <Alert tone="error">{t("publishedEmpty")}</Alert> : null}
+
+      <Card className="flex flex-col gap-4">
+        <h2 className="text-lg font-bold text-brand">{t("settings")}</h2>
+        <ExamForm exam={exam} courses={courses} groups={groups} />
+      </Card>
+
+      <Card className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold text-brand">{t("examQuestions")}</h2>
+          <span className="text-sm text-muted">{t("drawnNote", { drawn, count })}</span>
+        </div>
+        {count === 0 ? (
+          <p className="text-sm text-muted">{t("noExamQuestions")}</p>
+        ) : (
+          <ol className="flex flex-col divide-y divide-line text-sm">
+            {(inExam ?? []).map((q, i) => (
+              <li key={q.question_id} className="flex items-center justify-between gap-2 py-1.5">
+                <Link href={`/admin/questions/edit?id=${q.question_id}`} className="line-clamp-2">
+                  <span className="font-latin text-muted">{i + 1}.</span>{" "}
+                  {q.question_bank ? pick(q.question_bank, "stem", l) : "—"}
+                </Link>
+                <RemoveExamQuestion examId={id} questionId={q.question_id} />
+              </li>
+            ))}
+          </ol>
+        )}
+        {available.length > 0 ? (
+          <ExamQuestionPicker examId={id} questions={available} />
+        ) : (
+          <p className="text-sm text-muted">
+            {t("noApprovedLeft")} <Link href="/admin/questions">{t("questionBank")}</Link>
+          </p>
+        )}
+      </Card>
+
+      <Card className="flex flex-col gap-4">
+        <h2 className="text-lg font-bold text-brand">{t("results")}</h2>
+        {(attempts ?? []).length === 0 ? (
+          <p className="text-sm text-muted">{t("noAttempts")}</p>
+        ) : (
+          <Table
+            head={[
+              t("fields.trainee"),
+              t("fields.attempt"),
+              t("fields.score"),
+              t("fields.result"),
+              t("fields.submitted"),
+            ]}
+          >
+            {(attempts ?? []).map((a) => (
+              <tr key={a.id}>
+                <td className="px-4 py-3">{personName(a.profiles, l) ?? "—"}</td>
+                <td className="px-4 py-3 font-latin">{a.attempt_no}</td>
+                <td className="px-4 py-3 font-latin">
+                  {a.score === null ? "—" : `${format.number(a.score)}%`}
+                </td>
+                <td className="px-4 py-3">
+                  {a.status === "in_progress" ? (
+                    <StatusBadge status="in_progress" />
+                  ) : (
+                    <StatusBadge status={a.passed ? "passed" : "failed"} />
+                  )}
+                </td>
+                <td className="px-4 py-3 text-muted">
+                  {a.submitted_at
+                    ? format.dateTime(new Date(a.submitted_at), { dateStyle: "medium", timeStyle: "short" })
+                    : "—"}
+                  {a.auto_submitted ? ` · ${t("auto")}` : ""}
+                </td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Card>
+
+      {(attempts ?? []).length === 0 ? (
+        <DeleteButton table="exams" id={id} redirectTo={`/${locale}/admin/exams`} />
+      ) : null}
+    </>
+  );
+}

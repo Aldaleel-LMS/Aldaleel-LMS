@@ -1,8 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("root redirects to Arabic, RTL by default", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/\/ar$/);
+  await expect(page).toHaveURL(/\/ar\/$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
 });
@@ -16,16 +16,16 @@ test("English is LTR", async ({ page }) => {
 test("language switch keeps the current page", async ({ page }) => {
   await page.goto("/ar/auth/login");
   await page.getByTestId("locale-switcher").click();
-  await expect(page).toHaveURL(/\/en\/auth\/login$/);
+  await expect(page).toHaveURL(/\/en\/auth\/login\/$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await page.getByTestId("locale-switcher").click();
-  await expect(page).toHaveURL(/\/ar\/auth\/login$/);
+  await expect(page).toHaveURL(/\/ar\/auth\/login\/$/);
 });
 
 for (const portal of ["learn", "trainer", "org", "admin", "account"]) {
   test(`signed-out visitor is sent to sign in from /${portal}`, async ({ page }) => {
     await page.goto(`/en/${portal}`);
-    await expect(page).toHaveURL(new RegExp(`/en/auth/login\\?next=%2Fen%2F${portal}$`));
+    await expect(page).toHaveURL(new RegExp(`/en/auth/login/\\?next=%2Fen%2F${portal}$`));
   });
 }
 
@@ -51,13 +51,13 @@ test("login rejects an off-site next parameter", async ({ page }) => {
 });
 
 test("confirm link without a token goes back to sign in with an error", async ({ page }) => {
-  await page.goto("/auth/confirm?next=/en/learn");
-  await expect(page).toHaveURL(/\/en\/auth\/login\?error=link$/);
+  await page.goto("/en/auth/confirm/?next=/en/learn");
+  await expect(page).toHaveURL(/\/en\/auth\/login\/\?error=link$/);
   await expect(page.getByText("This link is invalid or has expired.")).toBeVisible();
 });
 
 test("unknown pages return 404 in the right language", async ({ page }) => {
-  const res = await page.goto("/en/does-not-exist");
+  const res = await page.goto("/en/does-not-exist/");
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });

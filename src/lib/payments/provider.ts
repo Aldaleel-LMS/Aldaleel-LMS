@@ -1,4 +1,3 @@
-import "server-only";
 
 /**
  * Payment providers. Today only manual methods exist (bank transfer reported by

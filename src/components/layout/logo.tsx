@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 
 export async function Logo() {
@@ -10,7 +10,7 @@ export async function Logo() {
       className="flex shrink-0 items-center gap-2 text-brand no-underline sm:gap-3 hover:text-brand"
     >
       <Image
-        src="/brand/logo-mark.png"
+        src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/logo-mark.png`}
         alt=""
         width={44}
         height={30}

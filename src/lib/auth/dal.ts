@@ -1,5 +1,3 @@
-import "server-only";
-import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n/routing";
@@ -18,7 +16,7 @@ export type CurrentUser = {
  * checked by getClaims). Profile and roles are read through RLS, so a user can
  * only ever load their own rows. Cached per request.
  */
-export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+async function loadCurrentUser(): Promise<CurrentUser | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   const claims = data?.claims;
@@ -39,12 +37,27 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     profile: profile ?? null,
     roles,
   };
-});
+}
+
+// The original app cached this per request. In the browser a page and its layouts all ask
+// within the same moment, so share one lookup for a few seconds. Sign-in, sign-out and
+// every refresh start from a fresh lookup (see invalidateCurrentUser).
+let memo: { at: number; value: Promise<CurrentUser | null> } | null = null;
+const MEMO_MS = 4000;
+
+export function invalidateCurrentUser() {
+  memo = null;
+}
+
+export function getCurrentUser(): Promise<CurrentUser | null> {
+  if (!memo || Date.now() - memo.at > MEMO_MS) memo = { at: Date.now(), value: loadCurrentUser() };
+  return memo.value;
+}
 
 export async function requireUser(locale: Locale, nextPath: string): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) {
-    redirect(`/${locale}/auth/login?next=${encodeURIComponent(nextPath)}`);
+    redirect(`/${locale}/auth/login/?next=${encodeURIComponent(nextPath)}`);
   }
   return user;
 }

@@ -581,3 +581,11 @@ Phase 10: hardening and launch.
 - CSP is now nonce-based: built per request in `src/proxy.ts` (`src/lib/security/csp.ts`), `script-src 'self' 'nonce-…' 'strict-dynamic'`. API and `/auth/confirm` get `default-src 'none'`. New test checks a fresh nonce per response and that scripts carry it. Constraint: pages must remain dynamic (all are today).
 - CI audit job no longer uses the pnpm cache (its post-step failed with nothing installed).
 - Dependabot: major updates ignored (done by hand) and `supabase` ignored (pinned to the CI version); the first run could not update six packages.
+
+### GitHub Pages static version (2026-12-04)
+The owner hosts on GitHub, not Vercel, so the app is now a static export (`docs/GITHUB_PAGES.md`).
+- Pages run in the browser through `src/lib/runtime/`; the Supabase client is browser-only; dynamic routes became `?id=`/`?slug=` pages.
+- Removed: `src/proxy.ts`, nonce CSP, `/api/tutor`, `/auth/confirm` route, CSV export route. Added: meta CSP, `/auth/confirm/` client page, browser CSV export, Edge Functions `tutor` and `send-email` (written, **not deployed**).
+- Workflow `.github/workflows/pages.yml`; `scripts/static/` (post-build index/404, static server for e2e).
+- e2e now serves `out/` with Supabase mocked (`tests/e2e/fixtures.ts`): 134 passed (desktop + mobile). Header tests replaced by a meta-CSP test.
+- Not testable from the sandbox: live-data flows against the real Supabase project.

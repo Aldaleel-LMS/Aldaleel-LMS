@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { publicEnv } from "@/lib/env";
 
+export const dynamic = "force-static";
+
 export default function robots(): MetadataRoute.Robots {
   const portals = ["learn", "trainer", "org", "admin", "account", "auth"];
   return {

@@ -1,4 +1,4 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "@/lib/runtime/intl-server";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { pick } from "@/lib/i18n/pick";
@@ -52,7 +52,7 @@ export async function SessionList({
                   {t("recorded", { done, total })}
                 </span>
               ) : null}
-              <Link href={`/trainer/sessions/${s.id}`} className="text-sm font-semibold">
+              <Link href={`/trainer/sessions/view?id=${s.id}`} className="text-sm font-semibold">
                 {open ? (done > 0 ? t("editAttendance") : t("takeAttendance")) : t("details")}
               </Link>
             </div>

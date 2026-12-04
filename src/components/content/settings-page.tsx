@@ -1,4 +1,4 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "@/lib/runtime/intl-server";
 import type { Locale } from "@/i18n/routing";
 import { getPublicSettings } from "@/lib/catalog/queries";
 import { pick } from "@/lib/i18n/pick";

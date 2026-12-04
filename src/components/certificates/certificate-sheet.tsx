@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "@/lib/runtime/intl-server";
 import { formatCode } from "@/lib/certificates/code";
 import { TRIPOLI } from "@/lib/trainer/stats";
 
@@ -54,7 +54,7 @@ export async function CertificateSheet({ cert, qr, link }: { cert: SheetData; qr
             <div dir="ltr" className="font-latin text-[1.35cqw] leading-tight text-brand-deep">
               <div className="font-semibold">{en("company")}</div>
             </div>
-            <Image src="/brand/logo-mark.png" alt="" width={88} height={60} className="h-[4.5cqw] w-auto" />
+            <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/logo-mark.png`} alt="" width={88} height={60} className="h-[4.5cqw] w-auto" />
             <div dir="rtl" className="text-end text-[1.45cqw] leading-tight text-brand-deep">
               <div className="font-semibold">{ar("company")}</div>
             </div>

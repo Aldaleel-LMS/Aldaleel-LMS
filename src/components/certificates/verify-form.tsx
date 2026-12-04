@@ -1,4 +1,4 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "@/lib/runtime/intl-server";
 import { buttonStyles } from "@/components/ui/button";
 
 /** A plain GET form: works without JavaScript and keeps the code in the URL. */

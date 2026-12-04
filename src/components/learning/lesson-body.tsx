@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/lib/runtime/intl-server";
 import type { Locale } from "@/i18n/routing";
 import { pick } from "@/lib/i18n/pick";
 import { safeHttpsUrl, toEmbed } from "@/lib/learning/embed";

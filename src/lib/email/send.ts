@@ -1,24 +1,20 @@
-import "server-only";
+import { createClient } from "@/lib/supabase/server";
 
 type Email = { to: string; subject: string; text: string };
 
 /**
- * Sends a transactional email through Resend when RESEND_API_KEY and EMAIL_FROM
- * are set. Without them it does nothing: in-app notifications still reach the
- * user. Never throws, so a mail outage cannot break an enrollment or payment.
+ * Sends a transactional email through the "send-email" Supabase Edge Function, which holds
+ * the Resend key. Without the key the function does nothing and in-app notifications still
+ * reach the user. Never throws, so a mail outage cannot break an enrollment or payment.
  */
 export async function sendEmail({ to, subject, text }: Email): Promise<"sent" | "skipped" | "failed"> {
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-  if (!key || !from) return "skipped";
   try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to, subject, text }),
-      signal: AbortSignal.timeout(8000),
+    const supabase = await createClient();
+    const { data, error } = await supabase.functions.invoke<{ status?: string }>("send-email", {
+      body: { to, subject, text },
     });
-    return res.ok ? "sent" : "failed";
+    if (error) return "failed";
+    return data?.status === "sent" ? "sent" : "skipped";
   } catch {
     return "failed";
   }

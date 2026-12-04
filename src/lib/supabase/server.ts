@@ -1,29 +1,19 @@
-import { hardenCookie } from "./cookie-options";
-import "server-only";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { createBrowserClient } from "@supabase/ssr";
 import { publicEnv } from "@/lib/env";
 import type { Database } from "./database.types";
 
-export async function createClient() {
-  const cookieStore = await cookies();
+/**
+ * The static build runs everything in the browser, so the "server" client of the
+ * original app is now the browser client (same name, so callers are unchanged).
+ * The session lives in cookies written by Supabase; RLS decides what each user can read.
+ */
+let client: ReturnType<typeof createBrowserClient<Database>> | null = null;
 
-  return createServerClient<Database>(
+export async function createClient() {
+  client ??= createBrowserClient<Database>(
     publicEnv.NEXT_PUBLIC_SUPABASE_URL,
     publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, hardenCookie(options)));
-          } catch {
-            // Called from a Server Component: the proxy refreshes the session instead.
-          }
-        },
-      },
-    },
+    { cookieOptions: { sameSite: "lax", secure: typeof location !== "undefined" && location.protocol === "https:" } },
   );
+  return client;
 }

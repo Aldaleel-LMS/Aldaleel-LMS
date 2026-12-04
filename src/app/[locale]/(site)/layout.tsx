@@ -1,14 +1,6 @@
-import { SiteHeader } from "@/components/layout/site-header";
-import { SiteFooter } from "@/components/layout/site-footer";
+"use client";
 
-export default function SiteLayout({ children }: LayoutProps<"/[locale]">) {
-  return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
-      <main id="main" className="flex-1">
-        {children}
-      </main>
-      <SiteFooter />
-    </div>
-  );
-}
+import * as view from "./_layout";
+import { staticLayout } from "@/lib/runtime/static-page";
+
+export default staticLayout(view);

@@ -1,4 +1,4 @@
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "@/lib/runtime/intl-server";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { pick } from "@/lib/i18n/pick";
@@ -63,7 +63,7 @@ export async function CourseGroups({
                     .join(" · ")}
                 </span>
                 {g.myEnrollmentId ? (
-                  <Link href={`/learn/enrollments/${g.myEnrollmentId}`} className={buttonStyles.secondary}>
+                  <Link href={`/learn/enrollments/view?id=${g.myEnrollmentId}`} className={buttonStyles.secondary}>
                     {c("viewRegistration")}
                   </Link>
                 ) : g.seatsLeft === 0 ? null : signedIn ? (

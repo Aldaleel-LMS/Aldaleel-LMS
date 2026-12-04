@@ -1,11 +1,10 @@
-"use server";
-
 import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
+import { invalidateCurrentUser } from "./dal";
 import { publicEnv } from "@/lib/env";
-import { safeNextPath } from "./paths";
+import { safeNextPath, splitLocale } from "./paths";
 import { homePortal, isRole } from "./roles";
 import {
   fieldErrors,
@@ -43,7 +42,9 @@ function authErrorKey(error: { code?: string; status?: number }): string {
 }
 
 function confirmUrl(next: string) {
-  return `${publicEnv.NEXT_PUBLIC_SITE_URL}/auth/confirm?next=${encodeURIComponent(next)}`;
+  // The static site confirms the link in the browser, on /{locale}/auth/confirm/.
+  const { locale } = splitLocale(next);
+  return `${publicEnv.NEXT_PUBLIC_SITE_URL}/${locale}/auth/confirm/?next=${encodeURIComponent(next)}`;
 }
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -58,6 +59,7 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error || !data.user) return { error: error ? authErrorKey(error) : "generic", values };
+  invalidateCurrentUser();
 
   const next = str(formData, "next");
   if (next) redirect(safeNextPath(next, locale));
@@ -118,13 +120,15 @@ export async function updatePassword(_prev: AuthState, formData: FormData): Prom
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { error: authErrorKey(error) };
+  invalidateCurrentUser();
 
-  redirect(`/${locale}/learn?password=updated`);
+  redirect(`/${locale}/learn/?password=updated`);
 }
 
 export async function signOut(formData: FormData): Promise<void> {
   const locale = localeOf(formData);
   const supabase = await createClient();
   await supabase.auth.signOut();
+  invalidateCurrentUser();
   redirect(`/${locale}`);
 }

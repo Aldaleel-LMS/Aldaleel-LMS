@@ -20,7 +20,7 @@ describe("verification codes", () => {
   });
   it("builds the verification link for the QR code", () => {
     expect(verifyUrl("https://example.org/", "ar", "abcd-efgh-jklm-npqr")).toBe(
-      "https://example.org/ar/verify/ABCDEFGHJKLMNPQR",
+      "https://example.org/ar/verify/result/?code=ABCDEFGHJKLMNPQR",
     );
   });
 });

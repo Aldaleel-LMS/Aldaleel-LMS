@@ -1,9 +1,12 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
 
-export default async function NotFound() {
-  const [t, common] = await Promise.all([getTranslations("NotFound"), getTranslations("Common")]);
+export default function NotFound() {
+  const t = useTranslations("NotFound");
+  const common = useTranslations("Common");
   return (
     <main
       id="main"

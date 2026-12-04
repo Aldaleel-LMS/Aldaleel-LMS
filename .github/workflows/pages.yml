@@ -1,0 +1,66 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Public values only (they ship to every browser). Override with repository
+      # variables (Settings > Secrets and variables > Actions > Variables) if they change.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://dztwkupcvjkvaqauvrsx.supabase.co' }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_4O0d67hcxpVngWRTONVZ_w_U3-k9_fj' }}
+      NEXT_PUBLIC_TUTOR_ENABLED: ${{ vars.NEXT_PUBLIC_TUTOR_ENABLED || 'false' }}
+      NEXT_PUBLIC_AI_TUTOR_MODEL: ${{ vars.NEXT_PUBLIC_AI_TUTOR_MODEL || 'claude-opus-5-5' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Work out the site address
+        run: |
+          owner="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
+          repo="${{ github.event.repository.name }}"
+          if [ "$repo" = "$owner.github.io" ]; then base=""; else base="/$repo"; fi
+          if [ -n "${{ vars.NEXT_PUBLIC_SITE_URL }}" ]; then
+            # A custom domain, when one is set up: the project is then served from its root.
+            echo "NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}" >> "$GITHUB_ENV"
+            echo "NEXT_PUBLIC_BASE_PATH=${{ vars.NEXT_PUBLIC_BASE_PATH }}" >> "$GITHUB_ENV"
+          else
+            echo "NEXT_PUBLIC_SITE_URL=https://$owner.github.io$base" >> "$GITHUB_ENV"
+            echo "NEXT_PUBLIC_BASE_PATH=$base" >> "$GITHUB_ENV"
+          fi
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Secret scan (source and public site)
+        run: scripts/security/scan-secrets.sh
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

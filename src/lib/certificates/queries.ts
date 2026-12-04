@@ -1,4 +1,3 @@
-import "server-only";
 import { publicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { verifyUrl } from "./code";
