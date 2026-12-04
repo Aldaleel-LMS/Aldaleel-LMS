@@ -1,0 +1,61 @@
+import type { Locale } from "@/i18n/routing";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { pick } from "@/lib/i18n/pick";
+import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
+import { EmptyState } from "@/components/ui/empty-state";
+
+export default async function AdminGroupsPage({ params }: PageProps<"/[locale]/admin/groups">) {
+  const { locale } = await params;
+  setRequestLocale(locale as Locale);
+  const l = locale as Locale;
+  const [t, o, format, supabase] = await Promise.all([
+    getTranslations("Admin"),
+    getTranslations("Ops"),
+    getFormatter(),
+    createClient(),
+  ]);
+  const { data } = await supabase
+    .from("course_groups")
+    .select("id, code, status, capacity, starts_on, courses(title_ar, title_en), enrollments(status)")
+    .order("starts_on", { ascending: false, nullsFirst: true });
+  const rows = data ?? [];
+  return (
+    <>
+      <AdminHeader title={t("groups")} action={{ href: "/admin/groups/new", label: o("newGroup") }} />
+      {rows.length === 0 ? (
+        <EmptyState>{t("list.empty")}</EmptyState>
+      ) : (
+        <Table
+          head={[
+            o("fields.code"),
+            o("fields.course"),
+            o("fields.startsOn"),
+            o("enrollments"),
+            t("list.status"),
+          ]}
+        >
+          {rows.map((g) => {
+            const taken = g.enrollments.filter((e) => e.status !== "cancelled").length;
+            return (
+              <tr key={g.id}>
+                <td className="px-4 py-3 font-latin" dir="ltr">
+                  <Link href={`/admin/groups/${g.id}`}>{g.code}</Link>
+                </td>
+                <td className="px-4 py-3">{g.courses ? pick(g.courses, "title", l) : "—"}</td>
+                <td className="px-4 py-3 text-muted">
+                  {g.starts_on ? format.dateTime(new Date(g.starts_on), { dateStyle: "medium" }) : "—"}
+                </td>
+                <td className="px-4 py-3">{o("seats", { taken, capacity: g.capacity })}</td>
+                <td className="px-4 py-3">
+                  <StatusBadge status={g.status} />
+                </td>
+              </tr>
+            );
+          })}
+        </Table>
+      )}
+    </>
+  );
+}

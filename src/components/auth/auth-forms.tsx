@@ -1,0 +1,154 @@
+"use client";
+
+import { useActionState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { requestPasswordReset, signIn, signUp, updatePassword, type AuthState } from "@/lib/auth/actions";
+import { Field } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
+import { useAuthErrorText } from "./use-auth-errors";
+
+const initial: AuthState = {};
+
+function FormError({ state }: { state: AuthState }) {
+  const err = useAuthErrorText();
+  return state.error ? <Alert tone="error">{err(state.error)}</Alert> : null;
+}
+
+export function LoginForm({ next }: { next?: string }) {
+  const t = useTranslations("Auth");
+  const err = useAuthErrorText();
+  const locale = useLocale();
+  const [state, action, pending] = useActionState(signIn, initial);
+  return (
+    <form action={action} noValidate className="flex flex-col gap-4">
+      <input type="hidden" name="locale" value={locale} />
+      {next ? <input type="hidden" name="next" value={next} /> : null}
+      <FormError state={state} />
+      <Field
+        name="email"
+        type="email"
+        label={t("email")}
+        autoComplete="email"
+        dir="ltr"
+        required
+        defaultValue={state.values?.email}
+        error={err(state.fieldErrors?.email)}
+      />
+      <Field
+        name="password"
+        type="password"
+        label={t("password")}
+        autoComplete="current-password"
+        required
+        error={err(state.fieldErrors?.password)}
+      />
+      <Button type="submit" disabled={pending}>
+        {t("submitLogin")}
+      </Button>
+    </form>
+  );
+}
+
+export function RegisterForm() {
+  const t = useTranslations("Auth");
+  const err = useAuthErrorText();
+  const locale = useLocale();
+  const [state, action, pending] = useActionState(signUp, initial);
+  return (
+    <form action={action} noValidate className="flex flex-col gap-4">
+      <input type="hidden" name="locale" value={locale} />
+      <FormError state={state} />
+      <Field
+        name="fullName"
+        label={t("fullName")}
+        autoComplete="name"
+        required
+        maxLength={120}
+        defaultValue={state.values?.fullName}
+        error={err(state.fieldErrors?.fullName)}
+      />
+      <Field
+        name="email"
+        type="email"
+        label={t("email")}
+        autoComplete="email"
+        dir="ltr"
+        required
+        defaultValue={state.values?.email}
+        error={err(state.fieldErrors?.email)}
+      />
+      <Field
+        name="password"
+        type="password"
+        label={t("password")}
+        autoComplete="new-password"
+        required
+        hint={t("passwordHint")}
+        error={err(state.fieldErrors?.password)}
+      />
+      <Button type="submit" disabled={pending}>
+        {t("submitRegister")}
+      </Button>
+    </form>
+  );
+}
+
+export function ForgotPasswordForm() {
+  const t = useTranslations("Auth");
+  const err = useAuthErrorText();
+  const locale = useLocale();
+  const [state, action, pending] = useActionState(requestPasswordReset, initial);
+  return (
+    <form action={action} noValidate className="flex flex-col gap-4">
+      <input type="hidden" name="locale" value={locale} />
+      <FormError state={state} />
+      <Field
+        name="email"
+        type="email"
+        label={t("email")}
+        autoComplete="email"
+        dir="ltr"
+        required
+        defaultValue={state.values?.email}
+        error={err(state.fieldErrors?.email)}
+      />
+      <Button type="submit" disabled={pending}>
+        {t("submitForgot")}
+      </Button>
+    </form>
+  );
+}
+
+export function ResetPasswordForm() {
+  const t = useTranslations("Auth");
+  const err = useAuthErrorText();
+  const locale = useLocale();
+  const [state, action, pending] = useActionState(updatePassword, initial);
+  return (
+    <form action={action} noValidate className="flex flex-col gap-4">
+      <input type="hidden" name="locale" value={locale} />
+      <FormError state={state} />
+      <Field
+        name="password"
+        type="password"
+        label={t("newPassword")}
+        autoComplete="new-password"
+        required
+        hint={t("passwordHint")}
+        error={err(state.fieldErrors?.password)}
+      />
+      <Field
+        name="confirm"
+        type="password"
+        label={t("confirmPassword")}
+        autoComplete="new-password"
+        required
+        error={err(state.fieldErrors?.confirm)}
+      />
+      <Button type="submit" disabled={pending}>
+        {t("submitReset")}
+      </Button>
+    </form>
+  );
+}
