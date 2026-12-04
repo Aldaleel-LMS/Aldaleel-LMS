@@ -1,5 +1,3 @@
-"use server";
-
 import { createClient } from "@/lib/supabase/server";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
 import { contactSchema, interestSchema, quotationSchema } from "@/lib/validation/requests";

@@ -1,0 +1,32 @@
+import type { LayoutProps } from "@/lib/runtime/types";
+import { redirect } from "next/navigation";
+import { getTranslations } from "@/lib/runtime/intl-server";
+import type { Locale } from "@/i18n/routing";
+import { SiteHeader } from "@/components/layout/site-header";
+import { PortalNav } from "@/components/portal/portal-nav";
+import { getCurrentUser } from "@/lib/auth/dal";
+
+export const metadata = { robots: { index: false, follow: false } };
+
+export default async function PortalLayout({ children, params }: LayoutProps<"/[locale]">) {
+  const { locale } = await params;
+  const user = await getCurrentUser();
+  // The proxy already redirects signed-out visitors; this is the server-side guarantee.
+  if (!user) redirect(`/${locale as Locale}/auth/login`);
+  const t = await getTranslations("Meta");
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <SiteHeader />
+      <div className="flex flex-1 flex-col md:flex-row">
+        <aside className="bg-brand-deep p-3 text-sm md:w-60 md:shrink-0 md:p-4">
+          <span className="mb-3 hidden px-3 text-base font-bold text-white md:block">{t("siteName")}</span>
+          <PortalNav roles={user.roles} />
+        </aside>
+        <main id="main" className="min-w-0 flex-1 p-4 sm:p-8">
+          <div className="mx-auto flex max-w-5xl flex-col gap-6">{children}</div>
+        </main>
+      </div>
+    </div>
+  );
+}

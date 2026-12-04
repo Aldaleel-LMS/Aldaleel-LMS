@@ -1,4 +1,3 @@
-import "server-only";
 import QRCode from "qrcode";
 
 /** An inline SVG QR code for a verification link (error correction M). */

@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/lib/runtime/intl-server";
 import { createClient } from "@/lib/supabase/server";
 import { tutorConfigured } from "@/lib/tutor/config";
 import { EmptyState } from "@/components/ui/empty-state";

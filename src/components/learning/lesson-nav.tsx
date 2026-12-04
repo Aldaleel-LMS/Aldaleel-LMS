@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import type { OutlineModule } from "@/lib/learning/outline";
 

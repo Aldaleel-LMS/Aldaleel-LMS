@@ -17,5 +17,5 @@ export function formatCode(code: string): string {
 
 /** Absolute verification link for the QR code and the printed sheet. */
 export function verifyUrl(siteUrl: string, locale: string, code: string): string {
-  return `${siteUrl.replace(/\/+$/, "")}/${locale}/verify/${normalizeCode(code)}`;
+  return `${siteUrl.replace(/\/+$/, "")}/${locale}/verify/result/?code=${normalizeCode(code)}`;
 }

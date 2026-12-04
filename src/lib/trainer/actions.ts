@@ -1,6 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/runtime/cache";
 import { redirect } from "next/navigation";
 import { NotAllowedError, requireRoleForAction } from "@/lib/auth/guard";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";

@@ -1,6 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/runtime/cache";
 import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
@@ -121,7 +119,7 @@ export async function saveProgram(_prev: FormState, formData: FormData): Promise
   const { data, error } = await ctx.supabase.from("programs").insert(parsed.data).select("id").single();
   if (error) return { error: dbErrorKey(error) };
   refreshPublic();
-  redirect(`/${localeFrom(raw)}/admin/programs/${data.id}?created=1`);
+  redirect(`/${localeFrom(raw)}/admin/programs/view/?slug=${data.id}&created=1`);
 }
 
 // ------------------------------------------------------------------ courses
@@ -141,7 +139,7 @@ export async function saveCourse(_prev: FormState, formData: FormData): Promise<
   const { data, error } = await ctx.supabase.from("courses").insert(parsed.data).select("id").single();
   if (error) return { error: dbErrorKey(error) };
   refreshPublic();
-  redirect(`/${localeFrom(raw)}/admin/courses/${data.id}?created=1`);
+  redirect(`/${localeFrom(raw)}/admin/courses/view/?slug=${data.id}&created=1`);
 }
 
 export async function saveDeliveryModes(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -274,7 +272,7 @@ export async function saveArticle(_prev: FormState, formData: FormData): Promise
   const { data, error } = await ctx.supabase.from("articles").insert(parsed.data).select("id").single();
   if (error) return { error: dbErrorKey(error) };
   refreshPublic();
-  redirect(`/${localeFrom(raw)}/admin/articles/${data.id}?created=1`);
+  redirect(`/${localeFrom(raw)}/admin/articles/edit/?id=${data.id}&created=1`);
 }
 
 // ------------------------------------------------------------------ requests

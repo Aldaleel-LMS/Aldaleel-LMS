@@ -1,6 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/runtime/cache";
 import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
@@ -22,7 +20,7 @@ export async function enrollInGroup(_prev: FormState, formData: FormData): Promi
   const groupId = uuid.safeParse(raw.group_id);
   if (!groupId.success) return { error: "invalid" };
   const user = await getCurrentUser();
-  if (!user) redirect(`/${locale}/auth/login?next=${encodeURIComponent(String(raw.back ?? `/${locale}`))}`);
+  if (!user) redirect(`/${locale}/auth/login/?next=${encodeURIComponent(String(raw.back ?? `/${locale}`))}`);
 
   const supabase = await createClient();
   const { data: enrollmentId, error } = await supabase.rpc("enroll_in_group", { p_group_id: groupId.data });
@@ -39,7 +37,7 @@ export async function enrollInGroup(_prev: FormState, formData: FormData): Promi
     });
   }
   revalidatePath("/", "layout");
-  redirect(`/${locale}/learn/enrollments/${enrollmentId}`);
+  redirect(`/${locale}/learn/enrollments/view/?id=${enrollmentId}`);
 }
 
 /** The trainee reports a bank transfer; staff confirm it later. */
@@ -57,7 +55,7 @@ export async function reportTransfer(_prev: FormState, formData: FormData): Prom
     recorded_by: user.id,
   });
   if (error) return { error: dbErrorKey(error) };
-  revalidatePath(`/[locale]/learn/enrollments/${parsed.data.enrollment_id}`, "page");
+  revalidatePath(`/[locale]/learn/enrollments/view?id=${parsed.data.enrollment_id}`, "page");
   return { ok: true };
 }
 

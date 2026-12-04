@@ -1,6 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/runtime/cache";
 import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
@@ -127,7 +125,7 @@ export async function saveExam(_prev: FormState, formData: FormData): Promise<Fo
   const { data, error } = await ctx.supabase.from("exams").insert(fields).select("id").single();
   if (error || !data) return { error: error ? dbErrorKey(error) : "generic" };
   refresh();
-  redirect(`/${localeFrom(raw)}/admin/exams/${data.id}`);
+  redirect(`/${localeFrom(raw)}/admin/exams/edit/?id=${data.id}`);
 }
 
 /** Adds the ticked approved questions to an exam, after the ones already in it. */

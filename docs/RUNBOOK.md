@@ -1,7 +1,7 @@
 # Operations runbook
 
 ## Environment variables
-Set in Vercel (Production and Preview). Anything prefixed `NEXT_PUBLIC_` is visible to every visitor, so it must never hold a secret. CI runs `scripts/security/scan-secrets.sh` to enforce this.
+Hosting is GitHub Pages (see `docs/GITHUB_PAGES.md`); public values are repository variables, server secrets are Supabase Edge Function secrets. Anything prefixed `NEXT_PUBLIC_` is visible to every visitor, so it must never hold a secret. CI runs `scripts/security/scan-secrets.sh` to enforce this.
 
 | Variable | Public | Purpose |
 |---|---|---|
@@ -14,11 +14,11 @@ Set in Vercel (Production and Preview). Anything prefixed `NEXT_PUBLIC_` is visi
 
 ## Deploy
 1. Merge to `main`. CI must be green (type check, lint, unit, build, secret scan, e2e, dependency audit, pgTAP).
-2. Vercel builds `main` automatically. Preview deployments are built per pull request.
+2. The `Deploy to GitHub Pages` workflow builds and publishes `main` automatically.
 3. Apply any new migration to Supabase before or together with the deploy (migrations are additive, so the old app keeps working).
 4. Smoke test: `/ar`, `/en`, sign in, `/ar/verify`.
 
-Rollback: promote the previous deployment in Vercel. Migrations are not rolled back; write a new corrective migration.
+Rollback: re-run the workflow on the previous good commit (Actions → Deploy to GitHub Pages → Run workflow). Migrations are not rolled back; write a new corrective migration.
 
 ## Database
 See `docs/DATABASE.md`. `pg_cron` job `close-expired-exam-attempts` submits expired exam attempts every minute. Check it: `select * from cron.job_run_details order by start_time desc limit 5;`
@@ -30,7 +30,7 @@ Dashboard settings are in `docs/SUPABASE_AUTH_SETUP.md`. The first administrator
 - Headers (CSP, HSTS, frame, referrer, permissions) are set in `next.config.ts` and tested in `tests/e2e/hardening.spec.ts`.
 - The CSP is built per request in `src/proxy.ts` (`src/lib/security/csp.ts`) with a fresh nonce and `'strict-dynamic'`; scripts have no `'unsafe-inline'`. Styles keep `'unsafe-inline'`. API routes and `/auth/confirm` get a deny-all CSP from `next.config.ts`. Pages must stay dynamically rendered: a statically prerendered page cannot carry a per-request nonce.
 - Dependabot opens weekly update pull requests. `pnpm audit --audit-level=critical` fails CI on a critical vulnerability.
-- Rotate a leaked key at once: Supabase (Settings, API Keys) or Resend or Anthropic console, then update Vercel and redeploy.
+- Rotate a leaked key at once: Supabase (Settings, API Keys) or Resend or Anthropic console, then update the Supabase secret or repository variable and redeploy.
 
 ## Incidents
 | Symptom | Check |
@@ -38,7 +38,7 @@ Dashboard settings are in `docs/SUPABASE_AUTH_SETUP.md`. The first administrator
 | Nobody can sign in | Supabase status, auth settings (site URL and redirect URLs), `NEXT_PUBLIC_*` values |
 | Exams do not auto-submit | pg_cron job history (above) |
 | Emails missing | `RESEND_API_KEY`, `EMAIL_FROM`, Resend dashboard; in-app notifications still work |
-| Tutor says not enabled | `AI_PROVIDER_API_KEY` missing in Vercel |
+| Tutor says not enabled | `AI_PROVIDER_API_KEY` missing in Supabase secrets or `NEXT_PUBLIC_TUTOR_ENABLED` not `true` |
 | Tutor limit reached | by design: 30 messages per user per Tripoli day |
 | Certificate QR points to the wrong host | `NEXT_PUBLIC_SITE_URL`; already issued certificates keep their stored verification code, only the QR host changes after reissue |
 | Wrongly issued certificate | Admin, Certificates, revoke. Verification then shows it as revoked |

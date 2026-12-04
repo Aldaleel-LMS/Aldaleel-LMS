@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // The catalog is empty until the company adds content: every public page must
 // show an honest empty state, never placeholder programs, prices or articles.

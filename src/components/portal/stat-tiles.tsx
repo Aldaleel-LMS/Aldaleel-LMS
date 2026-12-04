@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/lib/runtime/intl-server";
 
 type StatKey = "activeCourses" | "completedCourses" | "upcomingSessions" | "certificates";
 

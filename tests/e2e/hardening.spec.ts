@@ -1,9 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 const PUBLIC_PAGES = [
-  "/ar",
-  "/en",
+  "/ar/",
+  "/en/",
   "/ar/programs",
   "/en/certifications",
   "/ar/corporate",
@@ -14,40 +14,16 @@ const PUBLIC_PAGES = [
   "/en/about",
 ];
 
-test.describe("security headers", () => {
-  test("every page sends the security headers", async ({ request }) => {
-    for (const path of ["/ar", "/en/auth/login", "/ar/verify"]) {
-      const res = await request.get(path);
-      const h = res.headers();
-      expect(h["content-security-policy"], path).toContain("frame-ancestors 'none'");
-      expect(h["content-security-policy"], path).toContain("object-src 'none'");
-      expect(h["content-security-policy"], path).not.toContain("unsafe-eval");
-      const script = h["content-security-policy"]!.split(";").find((d) => d.trim().startsWith("script-src"))!;
-      expect(script, path).toMatch(/'nonce-[A-Za-z0-9+/=]+'/);
-      expect(script, path).not.toContain("unsafe-inline");
-      expect(h["strict-transport-security"], path).toContain("max-age=");
-      expect(h["x-frame-options"], path).toBe("DENY");
-      expect(h["x-content-type-options"], path).toBe("nosniff");
-      expect(h["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
-      expect(h["x-powered-by"], path).toBeUndefined();
+test.describe("content security policy (meta tag; GitHub Pages sends no headers)", () => {
+  test("every page carries a restrictive policy", async ({ page }) => {
+    for (const path of ["/ar/", "/en/auth/login/", "/ar/verify/"]) {
+      await page.goto(path);
+      const csp = (await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content")) ?? "";
+      expect(csp, path).toContain("object-src 'none'");
+      expect(csp, path).toContain("base-uri 'self'");
+      expect(csp, path).not.toContain("unsafe-eval");
+      expect(csp, path).toContain("connect-src 'self' https://");
     }
-  });
-
-  test("each response gets a fresh nonce that the page's scripts carry", async ({ request }) => {
-    const nonces: string[] = [];
-    for (let i = 0; i < 2; i++) {
-      const res = await request.get("/en/about");
-      const nonce = /'nonce-([^']+)'/.exec(res.headers()["content-security-policy"]!)![1];
-      const html = await res.text();
-      expect(html).toContain(`nonce="${nonce}"`);
-      nonces.push(nonce);
-    }
-    expect(nonces[0]).not.toBe(nonces[1]);
-  });
-
-  test("portal pages are not indexed or cached", async ({ request }) => {
-    const res = await request.get("/ar/learn", { maxRedirects: 0 });
-    expect(res.status()).toBe(307);
   });
 });
 

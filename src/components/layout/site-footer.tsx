@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 
 export async function SiteFooter() {

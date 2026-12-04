@@ -1,11 +1,33 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { hasLocale } from "next-intl";
+import { IntlProvider } from "@/lib/runtime/intl-provider";
+import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { localeDirection, routing } from "@/i18n/routing";
 import { publicEnv } from "@/lib/env";
 import "../globals.css";
+
+/**
+ * GitHub Pages cannot send HTTP headers, so the policy is a <meta> tag. A meta policy
+ * cannot carry frame-ancestors, and Next's inline bootstrap scripts need 'unsafe-inline'.
+ */
+function contentSecurityPolicy() {
+  const api = publicEnv.NEXT_PUBLIC_SUPABASE_URL;
+  const ws = api.replace(/^http/, "ws");
+  return [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    `connect-src 'self' ${api} ${ws}`,
+    "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://iframe.mediadelivery.net",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ");
+}
 
 const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
@@ -15,6 +37,9 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 });
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+
+// Only /ar and /en exist; anything else is a 404 page.
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -43,6 +68,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     <html lang={locale} dir={localeDirection[locale]} className={`${plexArabic.variable} ${inter.variable}`}>
+      <head>
+        <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy()} />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
+      </head>
       <body className="min-h-dvh antialiased">
         <a
           href="#main"
@@ -50,7 +79,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         >
           {t("skipToContent")}
         </a>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <IntlProvider locale={locale}>{children}</IntlProvider>
       </body>
     </html>
   );

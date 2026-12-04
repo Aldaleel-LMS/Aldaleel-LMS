@@ -1,4 +1,3 @@
-import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "./dal";
 import type { Role } from "./roles";

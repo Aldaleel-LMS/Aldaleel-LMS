@@ -1,4 +1,3 @@
-import "server-only";
 import { createClient } from "@/lib/supabase/server";
 
 // Admin reads. RLS returns every row only to staff with the matching permission.

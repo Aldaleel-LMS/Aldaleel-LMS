@@ -106,7 +106,9 @@
       "emailNotConfirmed": "Your email is not confirmed yet. Open the confirmation link in your inbox.",
       "rateLimited": "Too many attempts. Try again shortly.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "confirmingTitle": "Confirming your link",
+    "confirmingBody": "Confirming your link, one moment…"
   },
   "Portal": {
     "nav": "Portal menu",
@@ -1176,7 +1178,8 @@
       "certificates": "Certificates",
       "yes": "Yes",
       "no": "No"
-    }
+    },
+    "exportFailed": "The file could not be created. Try again."
   },
   "Dashboard": {
     "from": "From",

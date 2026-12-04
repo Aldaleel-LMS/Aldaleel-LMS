@@ -1,5 +1,3 @@
-"use server";
-
 import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { z } from "zod";
@@ -24,7 +22,7 @@ export async function startExam(_prev: FormState, formData: FormData): Promise<F
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("start_exam_attempt", { p_exam_id: examId.data });
   if (error || !data) return { error: error ? dbErrorKey(error) : "generic" };
-  redirect(`/${locale}/learn/exams/attempt/${data}`);
+  redirect(`/${locale}/learn/exams/attempt/?attemptId=${data}`);
 }
 
 const responseSchema = z.object({
@@ -57,5 +55,5 @@ export async function submitAttempt(attemptId: string, locale: string): Promise<
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_exam_attempt", { p_attempt_id: id.data });
   if (error) return { ok: false, error: dbErrorKey(error) };
-  redirect(`/${localeOf(locale)}/learn/exams/attempt/${id.data}/result`);
+  redirect(`/${localeOf(locale)}/learn/exams/result/?attemptId=${id.data}`);
 }

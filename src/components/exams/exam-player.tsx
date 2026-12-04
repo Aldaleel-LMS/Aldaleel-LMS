@@ -60,7 +60,7 @@ export function ExamPlayer({
   const flagged = questions.filter((x) => x.flagged).length;
 
   const [timeUp, setTimeUp] = useState(false);
-  const resultUrl = `/${locale}/learn/exams/attempt/${attemptId}/result`;
+  const resultUrl = `/${locale}/learn/exams/result?attemptId=${attemptId}`;
 
   const doSubmit = useCallback(() => {
     if (submitted.current) return;

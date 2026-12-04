@@ -37,14 +37,14 @@ Status key: ✅ done and tested in the repository · 🟡 needs an action from t
 - ✅ Secret scan of tracked files and the public bundle; `NEXT_PUBLIC_` names checked.
 - ✅ `pnpm audit --audit-level=critical` and Dependabot.
 - ✅ Lighthouse (phone profile, local build): accessibility 100, best practices 100 on three pages.
-- ⏳ Performance: Lighthouse on the sandbox build reports LCP of 3.0 to 3.9 s with performance scores of 78 to 87, but the first byte took several seconds because the sandbox cannot reach Supabase. Re-run against the Vercel preview (`npx lighthouse https://<preview>/ar --preset=perf --form-factor=mobile`) and check LCP under 2.5 s. The Arabic font loads four weights; if LCP is still above target, reduce them.
+- ⏳ Performance: Lighthouse on the sandbox build reports LCP of 3.0 to 3.9 s with performance scores of 78 to 87, but the first byte took several seconds because the sandbox cannot reach Supabase. Re-run against the GitHub Pages site (`npx lighthouse https://<preview>/ar --preset=perf --form-factor=mobile`) and check LCP under 2.5 s. The Arabic font loads four weights; if LCP is still above target, reduce them.
 
 ## C. Actions only the owner can do
-1. 🟡 Buy the domain and add it in Vercel; set `NEXT_PUBLIC_SITE_URL` to it **before** issuing any certificate (the QR uses it).
+1. 🟡 Buy the domain and add it in Settings → Pages and set the `NEXT_PUBLIC_SITE_URL` variable (empty `NEXT_PUBLIC_BASE_PATH`); set `NEXT_PUBLIC_SITE_URL` to it **before** issuing any certificate (the QR uses it).
 2. 🟡 Switch the GitHub default branch to `main` after merging the pull request.
 3. 🟡 Supabase Auth settings from `docs/SUPABASE_AUTH_SETUP.md`: site URL, redirect URLs, email confirmation, leaked-password protection, SMTP.
-4. 🟡 Resend: `RESEND_API_KEY` and `EMAIL_FROM` in Vercel (verify the sending domain).
-5. 🟡 AI tutor: `AI_PROVIDER_API_KEY` in Vercel, and a spending limit in the Anthropic console.
+4. 🟡 Resend: `RESEND_API_KEY` and `EMAIL_FROM` as Supabase secrets for the `send-email` function (verify the sending domain).
+5. 🟡 AI tutor: `AI_PROVIDER_API_KEY` as a Supabase secret, deploy the `tutor` function, set `NEXT_PUBLIC_TUTOR_ENABLED=true`, and a spending limit in the Anthropic console.
 6. 🟡 Promote the first administrator (`docs/FIRST_ADMIN.md`).
 7. 🟡 Enter real content: bank details (`payment.bank_details`), about and contact pages, categories, certifications, programs, courses, trainers, prices and dates. Nothing is invented by the system; empty states show until you publish.
 8. 🟡 Decide pass thresholds for certificates (plan decision 7).
@@ -57,4 +57,4 @@ Status key: ✅ done and tested in the repository · 🟡 needs an action from t
 - [ ] Environment variables present in Production (section C).
 - [ ] Smoke test: `/ar`, `/en`, register, sign in, verify page, one admin action.
 - [ ] Backup taken immediately before launch and its location written down.
-- [ ] Someone watches Supabase logs and Vercel for the first day.
+- [ ] Someone watches Supabase logs and the Pages workflow for the first day.

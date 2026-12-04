@@ -1,4 +1,3 @@
-import "server-only";
 import type { Locale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";

@@ -16,9 +16,9 @@ if git ls-files | xargs grep -hoE 'NEXT_PUBLIC_[A-Z0-9_]+' 2>/dev/null | sort -u
   echo "FAIL: a NEXT_PUBLIC_ variable looks like a secret"; fail=1
 fi
 
-echo "3/3 Public bundle (.next/static)"
-if [ -d .next/static ]; then
-  if grep -rEIl "$PATTERNS" .next/static 2>/dev/null; then
+echo "3/3 Public site (out/)"
+if [ -d out ]; then
+  if grep -rEIl "$PATTERNS" out 2>/dev/null; then
     echo "FAIL: secret-looking value in the public bundle"; fail=1
   fi
 else

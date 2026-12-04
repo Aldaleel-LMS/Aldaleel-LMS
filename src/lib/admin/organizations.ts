@@ -1,6 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/runtime/cache";
 import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
@@ -48,7 +46,7 @@ export async function saveOrganization(_prev: FormState, formData: FormData): Pr
   if (error) return { error: dbErrorKey(error) };
   refresh();
   const locale = typeof raw.locale === "string" && hasLocale(routing.locales, raw.locale) ? raw.locale : "ar";
-  redirect(`/${locale}/admin/organizations/${data.id}?created=1`);
+  redirect(`/${locale}/admin/organizations/edit/?id=${data.id}&created=1`);
 }
 
 export async function addMember(_prev: FormState, formData: FormData): Promise<FormState> {

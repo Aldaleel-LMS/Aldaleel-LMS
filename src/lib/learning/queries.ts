@@ -1,4 +1,3 @@
-import "server-only";
 import { cache } from "react";
 import type { CurrentUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
