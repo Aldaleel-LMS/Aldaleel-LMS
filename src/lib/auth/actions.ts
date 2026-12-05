@@ -18,6 +18,8 @@ import {
 
 export type AuthState = { error?: string; fieldErrors?: FieldErrors; values?: Record<string, string> };
 
+type AuthErrorLike = { code?: string; status?: number; name?: string };
+
 function localeOf(formData: FormData): Locale {
   const v = formData.get("locale");
   return typeof v === "string" && hasLocale(routing.locales, v) ? v : routing.defaultLocale;
@@ -28,8 +30,13 @@ function str(formData: FormData, key: string): string {
   return typeof v === "string" ? v : "";
 }
 
-/** Map Supabase auth errors to translation keys without leaking whether an account exists. */
-function authErrorKey(error: { code?: string; status?: number }): string {
+/** True when the request never got an answer from Supabase (offline, DNS, CORS, timeout). */
+function isNetworkError(error: AuthErrorLike): boolean {
+  return error.name === "AuthRetryableFetchError" || error.name === "TypeError" || error.status === 0;
+}
+
+/** Map Supabase auth errors to translation keys under "Auth.errors". */
+export function authErrorKey(error: AuthErrorLike): string {
   if (error.code === "email_not_confirmed") return "emailNotConfirmed";
   if (
     error.status === 429 ||
@@ -38,8 +45,24 @@ function authErrorKey(error: { code?: string; status?: number }): string {
   )
     return "rateLimited";
   if (error.code === "invalid_credentials") return "invalidCredentials";
+  if (error.code === "user_already_exists" || error.code === "email_exists") return "emailTaken";
+  if (error.code === "email_address_invalid") return "emailRejected";
+  if (error.code === "weak_password") return "passwordRejected";
+  if (error.code === "signup_disabled") return "signupDisabled";
+  // The Email provider is switched off in Supabase (Authentication → Sign In / Providers → Email).
+  if (error.code === "email_provider_disabled") return "emailLoginDisabled";
+  if (isNetworkError(error)) return "network";
+  // 5xx, e.g. "unexpected_failure" when Auth cannot send the confirmation email (SMTP settings).
+  if (error.status !== undefined && error.status >= 500) return "server";
   return "generic";
 }
+
+/** Errors that belong under one field rather than in the banner above the form. */
+const FIELD_OF: Record<string, string> = {
+  emailTaken: "email",
+  emailRejected: "email",
+  passwordRejected: "password",
+};
 
 function confirmUrl(next: string) {
   // The static site confirms the link in the browser, on /{locale}/auth/confirm/.
@@ -57,7 +80,13 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+  let result;
+  try {
+    result = await supabase.auth.signInWithPassword(parsed.data);
+  } catch {
+    return { error: "network", values };
+  }
+  const { data, error } = result;
   if (error || !data.user) return { error: error ? authErrorKey(error) : "generic", values };
   invalidateCurrentUser();
 
@@ -76,17 +105,25 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
-    email: parsed.data.email,
-    password: parsed.data.password,
-    options: {
-      // The database trigger validates and stores these; role is always "student".
-      data: { ...splitName(parsed.data.fullName), locale },
-      emailRedirectTo: confirmUrl(`/${locale}/learn`),
-    },
-  });
-  // An already-registered email gets the same answer, so accounts can't be enumerated.
-  if (error && error.code !== "user_already_exists") return { error: authErrorKey(error), values };
+  let error: AuthErrorLike | null;
+  try {
+    ({ error } = await supabase.auth.signUp({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      options: {
+        // The database trigger validates and stores these; role is always "student".
+        data: { ...splitName(parsed.data.fullName), locale },
+        emailRedirectTo: confirmUrl(`/${locale}/learn`),
+      },
+    }));
+  } catch {
+    return { error: "network", values };
+  }
+  if (error) {
+    const key = authErrorKey(error);
+    const field = FIELD_OF[key];
+    return field ? { fieldErrors: { [field]: key }, values } : { error: key, values };
+  }
 
   redirect(`/${locale}/auth/check-email`);
 }
@@ -98,10 +135,19 @@ export async function requestPasswordReset(_prev: AuthState, formData: FormData)
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: confirmUrl(`/${locale}/auth/reset-password`),
-  });
-  if (error && authErrorKey(error) === "rateLimited") return { error: "rateLimited", values };
+  let error: AuthErrorLike | null;
+  try {
+    ({ error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+      redirectTo: confirmUrl(`/${locale}/auth/reset-password`),
+    }));
+  } catch {
+    return { error: "network", values };
+  }
+  if (error) {
+    const key = authErrorKey(error);
+    // Unknown emails still go to "check your email", so accounts can't be enumerated here.
+    if (key === "rateLimited" || key === "network" || key === "server") return { error: key, values };
+  }
 
   redirect(`/${locale}/auth/check-email`);
 }
@@ -119,7 +165,10 @@ export async function updatePassword(_prev: AuthState, formData: FormData): Prom
   if (!data?.claims?.sub) return { error: "linkExpired" };
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return { error: authErrorKey(error) };
+  if (error) {
+    const key = authErrorKey(error);
+    return key === "passwordRejected" ? { fieldErrors: { password: key } } : { error: key };
+  }
   invalidateCurrentUser();
 
   redirect(`/${locale}/learn/?password=updated`);
