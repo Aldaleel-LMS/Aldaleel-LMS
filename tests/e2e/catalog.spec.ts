@@ -9,7 +9,7 @@ const emptyPages: [string, string, string][] = [
   ["/en/knowledge", "Knowledge centre", "No articles published yet."],
   ["/en/news", "News", "No articles published yet."],
   ["/en/about", "About us", "The company will add this page's content soon."],
-  ["/en/faq", "Frequently asked questions", "The company will add this page's content soon."],
+  ["/en/faq", "Frequently asked questions", "Does training guarantee passing?"],
 ];
 
 for (const [path, heading, empty] of emptyPages) {
