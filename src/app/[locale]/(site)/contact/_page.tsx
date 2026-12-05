@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { getPublicSettings } from "@/lib/catalog/queries";
+import { safeHttpsUrl, SOCIAL_ACCOUNTS } from "@/lib/site/content";
 import { pick } from "@/lib/i18n/pick";
 import { PageContainer, PageHeader } from "@/components/content/page-header";
 import { ContactForm } from "@/components/content/request-forms";
@@ -32,6 +33,11 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
     },
     { label: t("address"), value: value("contact.address"), href: null, ltr: false },
   ].filter((d) => d.value);
+  const whatsapp = value("contact.whatsapp")?.replace(/\D/g, "");
+  const links = [
+    { label: "WhatsApp", href: whatsapp ? `https://wa.me/${whatsapp}` : null },
+    ...SOCIAL_ACCOUNTS.map(([key, label]) => ({ label, href: safeHttpsUrl(value(key)) })),
+  ].filter((x) => x.href);
 
   return (
     <PageContainer>
@@ -40,7 +46,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
         <Card className="lg:col-span-2">
           <ContactForm />
         </Card>
-        {details.length > 0 ? (
+        {details.length + links.length > 0 ? (
           <Card className="flex flex-col gap-3 self-start">
             <h2 className="text-lg font-bold text-brand">{t("contactDetails")}</h2>
             <dl className="flex flex-col gap-3 text-sm">
@@ -56,6 +62,11 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
                 </div>
               ))}
             </dl>
+            {links.map((x) => (
+              <a key={x.label} href={x.href!} target="_blank" rel="noopener noreferrer" className="text-sm">
+                {x.label}
+              </a>
+            ))}
           </Card>
         ) : null}
       </div>
