@@ -64,7 +64,7 @@ export async function saveQuestion(_prev: FormState, formData: FormData): Promis
   if (error || !data) return { error: error ? dbErrorKey(error) : "generic" };
   refresh();
   const base = raw.base === "trainer" ? "trainer" : "admin";
-  redirect(`/${localeFrom(raw)}/${base}/questions/${data.id}`);
+  redirect(`/${localeFrom(raw)}/${base}/questions/edit/?id=${data.id}`);
 }
 
 export async function addAnswer(_prev: FormState, formData: FormData): Promise<FormState> {

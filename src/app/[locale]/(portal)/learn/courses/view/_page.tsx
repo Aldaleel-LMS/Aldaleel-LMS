@@ -56,7 +56,7 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
     : new Set<string>();
   const percent = progressPercent(completed.size, lessons.length);
   const resume = lessons.find((x) => !completed.has(x.id)) ?? lessons[0];
-  const base = `/learn/courses/view?slug=${slug}/lessons`;
+  const base = `/learn/courses/lesson?slug=${slug}&lessonId=`;
   const [format, ta, materials, marks, ratable] = await Promise.all([
     getFormatter(),
     getTranslations("Trainer.attendance"),
@@ -95,7 +95,7 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
           <ProgressBar percent={percent} label={t("progress", { percent })} />
           <div className="flex flex-wrap gap-2">
             {resume ? (
-              <Link href={`${base}/${resume.id}`} className={buttonStyles.primary}>
+              <Link href={`${base}${resume.id}`} className={buttonStyles.primary}>
                 {completed.size === 0 ? t("start") : t("continue")}
               </Link>
             ) : null}
@@ -114,7 +114,7 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
           <LessonNav
             modules={modules}
             completed={completed}
-            hrefFor={(id, free) => (access || free ? `${base}/${id}` : null)}
+            hrefFor={(id, free) => (access || free ? `${base}${id}` : null)}
           />
         )}
       </section>

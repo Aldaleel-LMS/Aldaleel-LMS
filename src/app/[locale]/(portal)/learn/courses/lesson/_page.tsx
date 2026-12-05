@@ -48,7 +48,7 @@ export default async function LessonPage({ params }: Props) {
   const completed = access ? await getCompleted(user.id, ids) : new Set<string>();
   const done = completed.has(lessonId);
   const { prev, next } = neighbours(modules, lessonId);
-  const base = `/learn/courses/view?slug=${slug}/lessons`;
+  const base = `/learn/courses/lesson?slug=${slug}&lessonId=`;
   const canOpen = (id: string | null) =>
     id && (access || modules.some((m) => m.lessons.some((x) => x.id === id && x.free))) ? id : null;
   const prevId = canOpen(prev);
@@ -92,12 +92,12 @@ export default async function LessonPage({ params }: Props) {
             )}
             <div className="flex gap-2">
               {prevId ? (
-                <Link href={`${base}/${prevId}`} className={buttonStyles.ghost}>
+                <Link href={`${base}${prevId}`} className={buttonStyles.ghost}>
                   {t("prev")}
                 </Link>
               ) : null}
               {nextId ? (
-                <Link href={`${base}/${nextId}`} className={buttonStyles.secondary}>
+                <Link href={`${base}${nextId}`} className={buttonStyles.secondary}>
                   {t("next")}
                 </Link>
               ) : null}
@@ -109,7 +109,7 @@ export default async function LessonPage({ params }: Props) {
             modules={modules}
             currentId={lessonId}
             completed={completed}
-            hrefFor={(id, free) => (access || free ? `${base}/${id}` : null)}
+            hrefFor={(id, free) => (access || free ? `${base}${id}` : null)}
           />
         </aside>
       </div>
