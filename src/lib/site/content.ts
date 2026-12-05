@@ -55,3 +55,12 @@ export function parseQuiz(text: string): QuizQuestion[] {
       return [{ q, options, answer: marked.indexOf(correct[0]!), why }];
     });
 }
+
+/** Company accounts staff can link in Admin → Site content. */
+export const SOCIAL_ACCOUNTS = [
+  ["social.linkedin", "LinkedIn"],
+  ["social.facebook", "Facebook"],
+  ["social.youtube", "YouTube"],
+  ["social.instagram", "Instagram"],
+  ["social.x", "X"],
+] as const;

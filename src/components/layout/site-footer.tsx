@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { getPublicSettings } from "@/lib/catalog/queries";
 import { pick } from "@/lib/i18n/pick";
 import { AtpSeal } from "@/components/content/atp-section";
-import { safeHttpsUrl } from "@/lib/site/content";
+import { safeHttpsUrl, SOCIAL_ACCOUNTS } from "@/lib/site/content";
 import { Link } from "@/i18n/navigation";
 
 export async function SiteFooter() {
@@ -22,10 +22,9 @@ export async function SiteFooter() {
   const phone = value("contact.phone");
   const whatsapp = value("contact.whatsapp")?.replace(/\D/g, "");
   const address = value("contact.address");
-  const social = [
-    { label: "LinkedIn", href: safeHttpsUrl(value("social.linkedin")) },
-    { label: "Facebook", href: safeHttpsUrl(value("social.facebook")) },
-  ].filter((s) => s.href);
+  const social = SOCIAL_ACCOUNTS.map(([key, label]) => ({ label, href: safeHttpsUrl(value(key)) })).filter(
+    (s) => s.href,
+  );
   const columns = [
     {
       title: t("explore"),
@@ -35,6 +34,7 @@ export async function SiteFooter() {
         { href: "/knowledge", label: nav("knowledge") },
         { href: "/news", label: nav("news") },
         { href: "/verify", label: t("verify") },
+        { href: "/auth/login", label: nav("login") },
       ],
     },
     {
