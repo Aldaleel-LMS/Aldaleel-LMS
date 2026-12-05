@@ -95,9 +95,9 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
 
       <form
         method="get"
-        className="grid gap-3 rounded-xl border border-line bg-white p-4 sm:grid-cols-[1fr_1fr_2fr_auto] sm:items-end"
+        className="grid gap-3 rounded-xl border border-line bg-white p-4 sm:grid-cols-2 sm:items-end lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)_auto]"
       >
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex min-w-0 flex-col gap-1 text-sm">
           <span className="text-muted">{d("from")}</span>
           <input
             type="date"
@@ -107,7 +107,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
             dir="ltr"
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex min-w-0 flex-col gap-1 text-sm">
           <span className="text-muted">{d("to")}</span>
           <input
             type="date"
@@ -117,7 +117,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
             dir="ltr"
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex min-w-0 flex-col gap-1 text-sm">
           <span className="text-muted">{d("course")}</span>
           <select
             name="course"
