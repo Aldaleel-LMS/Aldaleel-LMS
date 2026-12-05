@@ -59,7 +59,7 @@ export async function SiteFooter() {
   ];
   return (
     <footer className="mt-16 border-t border-line bg-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 text-sm text-muted sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 text-[0.9375rem] text-muted sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col items-start gap-3">
             <p className="font-semibold leading-7 text-ink">{meta("companyName")}</p>

@@ -6,15 +6,20 @@ import { signOut } from "@/lib/auth/actions";
 import { buttonStyles } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { LocaleSwitcher } from "./locale-switcher";
+import { NavMore } from "./nav-more";
 
-const NAV = [
+const PRIMARY = [
   { href: "/programs", label: "programs" },
   { href: "/about", label: "about" },
+  { href: "/contact", label: "contact" },
   { href: "/atp", label: "atp" },
+] as const;
+
+// In the scrolling row on small screens, under "More" on wide ones.
+const SECONDARY = [
   { href: "/certifications", label: "certifications" },
   { href: "/corporate", label: "corporate" },
   { href: "/knowledge", label: "knowledge" },
-  { href: "/contact", label: "contact" },
 ] as const;
 
 export async function SiteHeader() {
@@ -22,13 +27,13 @@ export async function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-3 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-3 px-4 py-3 sm:px-6">
         <Logo />
         <nav
           aria-label={t("main")}
-          className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto pb-1 xl:order-2 xl:mx-0 xl:w-auto xl:pb-0"
+          className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto pb-1 xl:order-2 xl:mx-0 xl:w-auto xl:overflow-visible xl:pb-0"
         >
-          {NAV.map((item) => (
+          {PRIMARY.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -37,6 +42,16 @@ export async function SiteHeader() {
               {t(item.label)}
             </Link>
           ))}
+          {SECONDARY.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="whitespace-nowrap rounded-lg px-3 py-2 text-ink no-underline hover:bg-brand-light xl:hidden"
+            >
+              {t(item.label)}
+            </Link>
+          ))}
+          <NavMore items={SECONDARY.map((item) => ({ href: item.href, label: t(item.label) }))} />
         </nav>
         <div className="order-2 flex items-center gap-1 sm:gap-2 xl:order-3">
           <LocaleSwitcher />

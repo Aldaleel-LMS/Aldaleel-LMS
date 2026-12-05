@@ -98,3 +98,18 @@ test("pathway interest can be submitted", async ({ page }) => {
   await form.getByRole("button", { name: "Register my interest" }).click();
   await expect(page.getByText("Your interest is registered.")).toBeVisible();
 });
+
+test("a link to #register lands on the interest form", async ({ page }) => {
+  await page.goto("/en/#register");
+  await expect(page.getByRole("button", { name: "Register my interest" })).toBeInViewport();
+});
+
+test("the desktop header fits on one line", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const path of ["/ar/", "/en/"]) {
+    await page.goto(path);
+    await expect(page.getByRole("navigation").first()).toBeVisible();
+    const height = await page.locator("header").evaluate((el) => el.getBoundingClientRect().height);
+    expect(height, path).toBeLessThan(90);
+  }
+});

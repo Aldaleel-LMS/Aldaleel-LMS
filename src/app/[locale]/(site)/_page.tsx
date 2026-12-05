@@ -12,7 +12,7 @@ import { AboutPlatform } from "@/components/content/about-platform";
 import { InterestSection } from "@/components/content/interest-section";
 import { FaqList } from "@/components/content/faq-list";
 import { PlainText } from "@/components/content/plain-text";
-import { PATHWAYS } from "@/lib/site/content";
+import { atpIsActive, PATHWAYS } from "@/lib/site/content";
 
 const STEPS = ["i1", "i2", "i3", "i4", "i5"] as const;
 const INCLUDES = [
@@ -58,6 +58,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <span className="font-medium text-[#C9CBEF]">{t("eyebrow")}</span>
             <h1 className="text-3xl font-bold leading-snug sm:text-4xl">{t("heroTitle")}</h1>
             <p className="text-lg text-[#DCDDF2]">{t("heroBody")}</p>
+            {atpIsActive() ? (
+              <Link href="/atp" className="self-start font-semibold text-white underline hover:text-white">
+                {s("atpTitle")}
+              </Link>
+            ) : null}
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/programs"

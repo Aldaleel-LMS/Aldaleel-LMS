@@ -40,9 +40,9 @@ export async function AtpSection({ certificate = false }: { certificate?: boolea
             {t("atpName")}
           </p>
           <p>{t("atpBody")}</p>
-          <p className="text-sm text-muted">{t("atpPeriod")}</p>
+          <p className="text-muted">{t("atpPeriod")}</p>
           {certificate ? (
-            <p className="text-sm text-muted">{t("atpHolder")}</p>
+            <p className="text-muted">{t("atpHolder")}</p>
           ) : (
             <Link href="/atp" className="font-semibold">
               {t("atpMore")}
