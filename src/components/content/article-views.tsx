@@ -39,7 +39,7 @@ export async function ArticleList({ section }: { section: Section }) {
                   </time>
                 ) : null}
                 <Link
-                  href={`/${section}/${a.slug}`}
+                  href={`/${section}/view?slug=${a.slug}`}
                   className="text-lg font-bold text-brand no-underline hover:underline"
                 >
                   {pick(a, "title", l)}

@@ -27,7 +27,7 @@ export default async function AdminCoursesPage({ params }: PageProps<"/[locale]/
           {rows.map((c) => (
             <tr key={c.id}>
               <td className="px-4 py-3">
-                <Link href={`/admin/courses/view?slug=${c.id}`}>{pick(c, "title", l)}</Link>
+                <Link href={`/admin/courses/edit?id=${c.id}`}>{pick(c, "title", l)}</Link>
               </td>
               <td className="px-4 py-3">{c.programs ? pick(c.programs, "title", l) : "—"}</td>
               <td className="px-4 py-3">

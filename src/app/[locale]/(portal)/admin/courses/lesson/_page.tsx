@@ -38,7 +38,7 @@ export default async function EditLessonPage({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <Link href={`/admin/courses/view?slug=${id}`} className="text-sm">
+        <Link href={`/admin/courses/edit?id=${id}`} className="text-sm">
           {pick(mod, "title", l)}
         </Link>
         <AdminHeader title={pick(row, "title", l) ?? ""} />
@@ -69,7 +69,7 @@ export default async function EditLessonPage({
         )}
         <ResourceForm lessonId={lessonId} nextOrder={(sorted.at(-1)?.sort_order ?? 0) + 1} />
       </Card>
-      <Link href={`/admin/courses/view?slug=${id}`} className="text-sm">
+      <Link href={`/admin/courses/edit?id=${id}`} className="text-sm">
         {t("course.backToCourse")}
       </Link>
     </>

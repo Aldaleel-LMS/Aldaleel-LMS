@@ -58,7 +58,7 @@ export default async function EditCoursePage({
     ...mod,
     lessons: [...mod.lessons].sort((a, b) => a.sort_order - b.sort_order),
   }));
-  const back = `/${locale}/admin/courses/view?slug=${c.id}`;
+  const back = `/${locale}/admin/courses/edit?id=${c.id}`;
   const money = (n: number) => format.number(n, { style: "currency", currency: "LYD" });
   const day = (d: string | null) => (d ? format.dateTime(new Date(d), { dateStyle: "medium" }) : "—");
 

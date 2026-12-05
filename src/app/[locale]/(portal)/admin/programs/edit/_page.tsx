@@ -56,7 +56,7 @@ export default async function EditProgramPage({
           <ul className="flex flex-col divide-y divide-line text-sm">
             {courses.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-2 py-2">
-                <Link href={`/admin/courses/view?slug=${c.id}`}>{pick(c, "title", l)}</Link>
+                <Link href={`/admin/courses/edit?id=${c.id}`}>{pick(c, "title", l)}</Link>
                 <StatusBadge status={c.status} />
               </li>
             ))}

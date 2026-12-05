@@ -28,7 +28,7 @@ export default async function AdminProgramsPage({ params }: PageProps<"/[locale]
           {rows.map((p) => (
             <tr key={p.id}>
               <td className="px-4 py-3">
-                <Link href={`/admin/programs/view?slug=${p.id}`}>{pick(p, "title", locale as Locale)}</Link>
+                <Link href={`/admin/programs/edit?id=${p.id}`}>{pick(p, "title", locale as Locale)}</Link>
               </td>
               <td className="px-4 py-3 font-latin" dir="ltr">
                 <span className="flex items-center gap-2">

@@ -32,7 +32,7 @@ export default async function EditArticlePage({
       <AdminHeader title={pick(article, "title", locale as Locale) ?? ""} />
       {sp.created ? <Alert tone="success">{f("saved")}</Alert> : null}
       {article.status === "published" ? (
-        <Link href={`/${base}/${article.slug}`} className="text-sm">
+        <Link href={`/${base}/view?slug=${article.slug}`} className="text-sm">
           {t("course.viewPublic")}
         </Link>
       ) : null}
