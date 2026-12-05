@@ -10,6 +10,7 @@ import { PageContainer, PageHeader } from "@/components/content/page-header";
 import { PlainText } from "@/components/content/plain-text";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
+import { CertificationBadge } from "@/components/content/certification-badge";
 
 export async function generateMetadata({
   params,
@@ -45,13 +46,16 @@ export default async function ProgramPage({ params }: PageProps<"/[locale]/progr
           <div>
             <dt className="text-muted">{t("track")}</dt>
             <dd>
-              <Link
-                href={`/certifications/view?code=${program.certification_code}`}
-                dir="ltr"
-                className="font-latin font-semibold"
-              >
-                {program.certification_code}
-              </Link>
+              <div className="flex items-center gap-3">
+                <CertificationBadge code={program.certification_code} size={64} />
+                <Link
+                  href={`/certifications/view?code=${program.certification_code}`}
+                  dir="ltr"
+                  className="font-latin font-semibold"
+                >
+                  {program.certification_code}
+                </Link>
+              </div>
             </dd>
           </div>
         ) : null}

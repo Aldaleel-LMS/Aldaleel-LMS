@@ -10,6 +10,7 @@ import { PageContainer, PageHeader } from "@/components/content/page-header";
 import { PlainText } from "@/components/content/plain-text";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CertificationBadge } from "@/components/content/certification-badge";
 
 async function findCert(code: string) {
   return (await getCertifications()).find((c) => c.code === code.toUpperCase()) ?? null;
@@ -35,10 +36,13 @@ export default async function CertificationPage({ params }: PageProps<"/[locale]
 
   return (
     <PageContainer>
-      <PageHeader
-        eyebrow={<Link href="/certifications">{t("title")}</Link>}
-        title={`${cert.code} · ${pick(cert, "name", l)}`}
-      />
+      <div className="flex items-center gap-3">
+        <CertificationBadge code={cert.code} size={112} />
+        <PageHeader
+          eyebrow={<Link href="/certifications">{t("title")}</Link>}
+          title={`${cert.code} · ${pick(cert, "name", l)}`}
+        />
+      </div>
       <Card>
         {description ? <PlainText text={description} /> : <p className="text-muted">{t("noDescription")}</p>}
       </Card>

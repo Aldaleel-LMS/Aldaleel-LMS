@@ -7,6 +7,7 @@ import { pick } from "@/lib/i18n/pick";
 import { QUESTION_STATUSES } from "@/lib/validation/exams";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CertificationBadge } from "@/components/content/certification-badge";
 
 export default async function QuestionsPage({
   params,
@@ -84,7 +85,10 @@ export default async function QuestionsPage({
                 </Link>
               </td>
               <td className="px-4 py-3 font-latin text-muted">
-                {[r.certification_code, r.domain].filter(Boolean).join(" · ") || "—"}
+                <span className="flex items-center gap-2">
+                  <CertificationBadge code={r.certification_code} size={32} />
+                  {[r.certification_code, r.domain].filter(Boolean).join(" · ") || "—"}
+                </span>
               </td>
               <td className="px-4 py-3 font-latin">{r.question_answers[0]?.count ?? 0}</td>
               <td className="px-4 py-3">
