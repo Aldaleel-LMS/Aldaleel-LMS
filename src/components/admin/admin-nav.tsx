@@ -5,6 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 
 const ITEMS = [
   { href: "/admin", label: "overview" },
+  { href: "/admin/pathways", label: "pathways" },
   { href: "/admin/programs", label: "programs" },
   { href: "/admin/courses", label: "courses" },
   { href: "/admin/groups", label: "groups" },

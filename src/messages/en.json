@@ -520,7 +520,23 @@
     "organizations": "Organizations",
     "ratings": "Ratings",
     "aiTutor": "AI tutor",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "pathways": "Pathways",
+    "pathwaysIntro": "What you write here replaces the built-in text on the site. Leave a field empty to keep it. For learning objectives, write one per line.",
+    "allPathways": "All pathways",
+    "resultCount": "Requests: {count}",
+    "pathwayFields": {
+      "summary": "Overview",
+      "audience": "Target audience",
+      "eligibility": "Prerequisites and eligibility",
+      "outcomes": "Learning objectives",
+      "goal": "Objective",
+      "content": "Course content",
+      "delivery": "Delivery methodology",
+      "duration": "Expected duration",
+      "trainingFormat": "Training format",
+      "price": "Fees"
+    }
   },
   "Ops": {
     "newGroup": "New group",
