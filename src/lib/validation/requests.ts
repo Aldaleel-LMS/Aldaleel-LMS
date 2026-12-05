@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { email, locale, optionalInt, optionalPhone, optionalText, requiredText, uuid } from "./common";
 import { DELIVERY_MODES } from "./catalog";
+import { PATHWAYS } from "@/lib/site/content";
 
 const honeypot = z.string().max(0, "spam").optional();
 
@@ -29,6 +30,17 @@ export const interestSchema = z.object({
   website: honeypot,
 });
 
+export const pathwayInterestSchema = z.object({
+  name: requiredText(120, 2),
+  email,
+  phone: optionalPhone.refine((v) => v !== null, "required"),
+  pathway: z.enum(PATHWAYS, { error: "required" }),
+  preferred_mode: z.enum(DELIVERY_MODES).or(z.literal("")).optional(),
+  consent: z.literal("on", { error: "required" }),
+  locale,
+  website: honeypot,
+});
+
 export const quotationSchema = z.object({
   organization_name: requiredText(200, 2),
   contact_name: requiredText(120, 2),
@@ -43,12 +55,13 @@ export const quotationSchema = z.object({
 
 export const REQUEST_STATUSES = {
   contact: ["new", "in_progress", "closed"],
+  interest: ["new", "in_progress", "closed"],
   registration: ["new", "contacted", "converted", "closed"],
   quotation: ["new", "quoted", "won", "lost", "closed"],
 } as const;
 
 export const handleRequestSchema = z.object({
-  kind: z.enum(["contact", "registration", "quotation"]),
+  kind: z.enum(["contact", "interest", "registration", "quotation"]),
   id: uuid,
   status: z.string(),
   staff_note: optionalText(2000),

@@ -11,6 +11,8 @@ import { PlainText } from "@/components/content/plain-text";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CertificationBadge } from "@/components/content/certification-badge";
+import { PathwayDetails } from "@/components/content/pathway-details";
+import { isPathway } from "@/lib/site/content";
 
 async function findCert(code: string) {
   return (await getCertifications()).find((c) => c.code === code.toUpperCase()) ?? null;
@@ -47,6 +49,7 @@ export default async function CertificationPage({ params }: PageProps<"/[locale]
         {description ? <PlainText text={description} /> : <p className="text-muted">{t("noDescription")}</p>}
       </Card>
       <p className="text-sm text-muted">{t("intro")}</p>
+      {isPathway(cert.code) ? <PathwayDetails code={cert.code} /> : null}
       <section className="flex flex-col gap-4" aria-labelledby="track-programs">
         <h2 id="track-programs" className="text-2xl font-bold text-brand">
           {t("programsForTrack")}

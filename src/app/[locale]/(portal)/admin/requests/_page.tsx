@@ -4,6 +4,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/i
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
+import { INTEREST_PREFIX } from "@/lib/site/content";
 import { REQUEST_STATUSES } from "@/lib/validation/requests";
 import { AdminHeader } from "@/components/admin/ui";
 import { RequestForm } from "@/components/admin/forms";
@@ -44,13 +45,16 @@ export default async function AdminRequestsPage({
     message: string | null;
   };
   let items: Item[] = [];
-  if (kind === "contact") {
+  if (kind === "contact" || kind === "interest") {
     const { data } = await supabase
       .from("contact_requests")
       .select("*")
       .order("created_at", { ascending: false })
-      .limit(100);
-    items = (data ?? []).map((r) => ({
+      .limit(500);
+    const rows = (data ?? []).filter(
+      (r) => (r.subject?.startsWith(INTEREST_PREFIX) ?? false) === (kind === "interest"),
+    );
+    items = rows.map((r) => ({
       ...r,
       from: r.name,
       lines: r.subject ? [r.subject] : [],

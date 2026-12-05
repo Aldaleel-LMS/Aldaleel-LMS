@@ -2,7 +2,8 @@ import type { PageProps } from "@/lib/runtime/types";
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
-import { SettingsPage } from "@/components/content/settings-page";
+import { PageContainer, PageHeader } from "@/components/content/page-header";
+import { FaqList } from "@/components/content/faq-list";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/faq">): Promise<Metadata> {
   const { locale } = await params;
@@ -14,5 +15,10 @@ export default async function Page({ params }: PageProps<"/[locale]/faq">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const t = await getTranslations("Pages");
-  return <SettingsPage settingKey="page.faq" title={t("faqTitle")} />;
+  return (
+    <PageContainer>
+      <PageHeader title={t("faqTitle")} />
+      <FaqList />
+    </PageContainer>
+  );
 }

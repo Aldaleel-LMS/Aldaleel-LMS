@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { atpIsActive, parseFaq, safeHttpsUrl } from "@/lib/site/content";
+import { pathwayInterestSchema } from "@/lib/validation/requests";
+
+const valid = {
+  name: "Test Learner",
+  email: "learner@example.com",
+  phone: "+218 91 000 0000",
+  pathway: "PMP",
+  consent: "on",
+  locale: "ar",
+};
+
+describe("pathway interest", () => {
+  it("accepts a complete request", () => {
+    expect(pathwayInterestSchema.safeParse(valid).success).toBe(true);
+  });
+  it.each(["phone", "email", "pathway", "consent"])("requires %s", (key) => {
+    expect(pathwayInterestSchema.safeParse({ ...valid, [key]: "" }).success).toBe(false);
+  });
+});
+
+describe("site content helpers", () => {
+  it("reads question and answer blocks", () => {
+    expect(parseFaq("Q1\r\nA1\r\n\r\nQ2\nA2\nmore")).toEqual([
+      { q: "Q1", a: "A1" },
+      { q: "Q2", a: "A2\nmore" },
+    ]);
+    expect(parseFaq("")).toEqual([]);
+  });
+  it("hides the ATP material after the certificate expires", () => {
+    expect(atpIsActive(new Date("2027-05-04T12:00:00Z"))).toBe(true);
+    expect(atpIsActive(new Date("2027-05-05T00:00:00Z"))).toBe(false);
+  });
+  it("only links https addresses", () => {
+    expect(safeHttpsUrl("https://example.com/a")).toBe("https://example.com/a");
+    expect(safeHttpsUrl("javascript:alert(1)")).toBeNull();
+  });
+});

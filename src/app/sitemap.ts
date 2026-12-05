@@ -9,6 +9,8 @@ const STATIC_PATHS = [
   "/knowledge",
   "/news",
   "/about",
+  "/atp",
+  "/refund",
   "/contact",
   "/consulting",
   "/faq",

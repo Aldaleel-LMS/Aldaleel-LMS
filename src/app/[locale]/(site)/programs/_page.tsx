@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { buttonStyles } from "@/components/ui/button";
 import { CertificationBadge } from "@/components/content/certification-badge";
+import { PathwayCards } from "@/components/content/pathway-cards";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/programs">): Promise<Metadata> {
   const { locale } = await params;
@@ -82,7 +83,10 @@ export default async function ProgramsPage({ params, searchParams }: PageProps<"
       </form>
 
       {programs.length === 0 ? (
-        <EmptyState>{filtered ? t("noResults") : t("empty")}</EmptyState>
+        <>
+          <EmptyState>{filtered ? t("noResults") : t("empty")}</EmptyState>
+          {filtered ? null : <PathwayCards />}
+        </>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {programs.map((p) => (
@@ -105,7 +109,10 @@ export default async function ProgramsPage({ params, searchParams }: PageProps<"
                   ) : null}
                 </div>
                 <h2 className="text-lg font-bold">
-                  <Link href={`/programs/view?slug=${p.slug}`} className="text-brand no-underline hover:underline">
+                  <Link
+                    href={`/programs/view?slug=${p.slug}`}
+                    className="text-brand no-underline hover:underline"
+                  >
                     {pick(p, "title", l)}
                   </Link>
                 </h2>

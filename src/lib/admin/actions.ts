@@ -290,7 +290,7 @@ export async function handleRequest(_prev: FormState, formData: FormData): Promi
           .update({ status, staff_note, quoted_amount_lyd })
           .eq("id", id)
       : await ctx.supabase
-          .from(kind === "contact" ? "contact_requests" : "registration_requests")
+          .from(kind === "registration" ? "registration_requests" : "contact_requests")
           .update({ status, staff_note })
           .eq("id", id);
   if (error) return { error: dbErrorKey(error) };
