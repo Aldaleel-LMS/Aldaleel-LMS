@@ -101,7 +101,17 @@ test("pathway interest can be submitted", async ({ page }) => {
 
 test("a link to #register lands on the interest form", async ({ page }) => {
   await page.goto("/en/#register");
-  await expect(page.getByRole("button", { name: "Register my interest" })).toBeInViewport();
+  const heading = page.locator("#register-title");
+  await expect(heading).toBeInViewport();
+  // The sticky header must not cover the form's heading.
+  await expect
+    .poll(() =>
+      heading.evaluate(
+        (el) =>
+          el.getBoundingClientRect().top - document.querySelector("header")!.getBoundingClientRect().bottom,
+      ),
+    )
+    .toBeGreaterThanOrEqual(0);
 });
 
 test("the desktop header fits on one line", async ({ page }) => {
