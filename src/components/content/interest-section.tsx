@@ -6,7 +6,7 @@ import { ScrollToHash } from "@/components/content/scroll-to-hash";
 export async function InterestSection({ pathway }: { pathway?: string }) {
   const t = await getTranslations("Site");
   return (
-    <section id="register" aria-labelledby="register-title" className="flex scroll-mt-28 flex-col gap-4">
+    <section id="register" aria-labelledby="register-title" className="flex scroll-mt-36 flex-col gap-4">
       <ScrollToHash id="register" />
       <h2 id="register-title" className="text-2xl font-bold text-brand">
         {t("formTitle")}

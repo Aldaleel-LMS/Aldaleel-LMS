@@ -4,7 +4,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/i
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
-import { INTEREST_PREFIX } from "@/lib/site/content";
+import { INTEREST_PREFIX, PATHWAYS } from "@/lib/site/content";
 import { REQUEST_STATUSES } from "@/lib/validation/requests";
 import { AdminHeader } from "@/components/admin/ui";
 import { RequestForm } from "@/components/admin/forms";
@@ -24,6 +24,7 @@ export default async function AdminRequestsPage({
   const l = locale as Locale;
   const sp = await searchParams;
   const kind: Kind = KINDS.find((k) => k === sp.kind) ?? "contact";
+  const pathway = PATHWAYS.find((c) => c === sp.pathway);
   const [t, m, format, supabase] = await Promise.all([
     getTranslations("Admin"),
     getTranslations("Catalog.modes"),
@@ -52,7 +53,9 @@ export default async function AdminRequestsPage({
       .order("created_at", { ascending: false })
       .limit(500);
     const rows = (data ?? []).filter(
-      (r) => (r.subject?.startsWith(INTEREST_PREFIX) ?? false) === (kind === "interest"),
+      (r) =>
+        (r.subject?.startsWith(INTEREST_PREFIX) ?? false) === (kind === "interest") &&
+        (kind !== "interest" || !pathway || r.subject === `${INTEREST_PREFIX} ${pathway}`),
     );
     items = rows.map((r) => ({
       ...r,
@@ -118,6 +121,21 @@ export default async function AdminRequestsPage({
           </Link>
         ))}
       </nav>
+      {kind === "interest" ? (
+        <nav aria-label={t("pathways")} className="flex flex-wrap items-center gap-2">
+          {[undefined, ...PATHWAYS].map((c) => (
+            <Link
+              key={c ?? "all"}
+              href={c ? `/admin/requests?kind=interest&pathway=${c}` : "/admin/requests?kind=interest"}
+              aria-current={c === pathway ? "page" : undefined}
+              className={`rounded-full border px-3 py-1 text-sm no-underline ${c === pathway ? "border-brand bg-brand-light font-semibold text-brand" : "border-line bg-white text-ink"}`}
+            >
+              {c ?? t("allPathways")}
+            </Link>
+          ))}
+          <span className="text-sm text-muted">{t("resultCount", { count: items.length })}</span>
+        </nav>
+      ) : null}
       {items.length === 0 ? (
         <EmptyState>{t("noRequests")}</EmptyState>
       ) : (

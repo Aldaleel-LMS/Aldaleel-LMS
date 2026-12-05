@@ -19,6 +19,8 @@ import {
 import { handleRequestSchema, REQUEST_STATUSES } from "@/lib/validation/requests";
 import { uuid } from "@/lib/validation/common";
 import { SETTING_KEYS } from "./setting-keys";
+import { isPathway } from "@/lib/site/content";
+import { PATHWAY_FIELDS, pathwayKey } from "@/lib/site/pathway-fields";
 
 // Every action re-checks the caller on the server; RLS checks the permission again.
 
@@ -299,6 +301,32 @@ export async function handleRequest(_prev: FormState, formData: FormData): Promi
 }
 
 // ------------------------------------------------------------------ site settings
+
+export async function savePathway(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const code = typeof raw.code === "string" ? raw.code : "";
+  if (!isPathway(code)) return { error: "invalid" };
+  const text = (name: string) => {
+    const v = raw[name];
+    return typeof v === "string" ? v.replace(/\r\n/g, "\n").trim() || null : null;
+  };
+  const rows = PATHWAY_FIELDS.map((field) => ({
+    key: pathwayKey(code, field),
+    value_ar: text(`${field}:ar`),
+    value_en: text(`${field}:en`),
+    is_public: true,
+    updated_by: ctx.user.id,
+  }));
+  if (rows.some((r) => (r.value_ar?.length ?? 0) > 5000 || (r.value_en?.length ?? 0) > 5000)) {
+    return { error: "tooLong" };
+  }
+  const { error } = await ctx.supabase.from("site_settings").upsert(rows, { onConflict: "key" });
+  if (error) return { error: dbErrorKey(error) };
+  refreshPublic();
+  return { ok: true };
+}
 
 export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await guard();

@@ -4,9 +4,10 @@ import { Card } from "@/components/ui/card";
 import { buttonStyles } from "@/components/ui/button";
 import { CertificationBadge } from "@/components/content/certification-badge";
 import { PATHWAYS } from "@/lib/site/content";
+import { pathwayOverrides, toLines } from "@/lib/site/pathway-content";
 
 export async function PathwayCards() {
-  const t = await getTranslations("Site");
+  const [t, own] = await Promise.all([getTranslations("Site"), pathwayOverrides()]);
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
       {PATHWAYS.map((code) => (
@@ -21,19 +22,22 @@ export async function PathwayCards() {
                 <p className="font-semibold">{t(`pathways.${code}.title`)}</p>
               </div>
             </div>
-            <p>{t(`pathways.${code}.summary`)}</p>
+            <p>{own(code, "summary") ?? t(`pathways.${code}.summary`)}</p>
             <p className="text-muted">
               <strong>{t("forWhom")}: </strong>
-              {t(`pathways.${code}.audience`)}
+              {own(code, "audience") ?? t(`pathways.${code}.audience`)}
             </p>
             <ul className="list-disc ps-5 text-muted">
-              {(["i1", "i2", "i3"] as const).map((i) => (
-                <li key={i}>{t(`pathways.${code}.outcomes.${i}`)}</li>
+              {(own(code, "outcomes")
+                ? toLines(own(code, "outcomes")!)
+                : (["i1", "i2", "i3"] as const).map((i) => t(`pathways.${code}.outcomes.${i}`))
+              ).map((item) => (
+                <li key={item}>{item}</li>
               ))}
             </ul>
             <p className="text-muted">
               <strong>{t("goal")}: </strong>
-              {t(`pathways.${code}.goal`)}
+              {own(code, "goal") ?? t(`pathways.${code}.goal`)}
             </p>
             <div className="mt-auto flex flex-wrap gap-3">
               <Link href={`/certifications/view?code=${code}`} className={buttonStyles.primary}>
