@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AdminHeader } from "@/components/admin/ui";
 import { CertificationForm } from "@/components/admin/forms";
 import { Card } from "@/components/ui/card";
+import { CertificationBadge } from "@/components/content/certification-badge";
 
 export default async function AdminCertificationsPage({
   params,
@@ -18,9 +19,12 @@ export default async function AdminCertificationsPage({
       <AdminHeader title={t("certifications")} />
       {(data ?? []).map((cert) => (
         <Card key={cert.code} className="flex flex-col gap-3">
-          <h2 className="font-latin text-lg font-bold text-brand" dir="ltr">
-            {cert.code}
-          </h2>
+          <div className="flex items-center gap-3">
+            <CertificationBadge code={cert.code} size={48} />
+            <h2 className="font-latin text-lg font-bold text-brand" dir="ltr">
+              {cert.code}
+            </h2>
+          </div>
           <CertificationForm cert={cert} />
         </Card>
       ))}

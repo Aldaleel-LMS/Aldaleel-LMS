@@ -9,6 +9,7 @@ import { PageContainer, PageHeader } from "@/components/content/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { buttonStyles } from "@/components/ui/button";
+import { CertificationBadge } from "@/components/content/certification-badge";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/programs">): Promise<Metadata> {
   const { locale } = await params;
@@ -87,7 +88,8 @@ export default async function ProgramsPage({ params, searchParams }: PageProps<"
           {programs.map((p) => (
             <li key={p.id}>
               <Card className="flex h-full flex-col gap-2">
-                <div className="flex flex-wrap gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <CertificationBadge code={p.certification_code} size={48} />
                   {p.certification_code ? (
                     <span
                       dir="ltr"

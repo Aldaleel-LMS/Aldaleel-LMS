@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CertificationBadge } from "@/components/content/certification-badge";
 
 export default async function AdminProgramsPage({ params }: PageProps<"/[locale]/admin/programs">) {
   const { locale } = await params;
@@ -30,7 +31,10 @@ export default async function AdminProgramsPage({ params }: PageProps<"/[locale]
                 <Link href={`/admin/programs/view?slug=${p.id}`}>{pick(p, "title", locale as Locale)}</Link>
               </td>
               <td className="px-4 py-3 font-latin" dir="ltr">
-                {p.certification_code ?? "—"}
+                <span className="flex items-center gap-2">
+                  <CertificationBadge code={p.certification_code} size={32} />
+                  {p.certification_code ?? "—"}
+                </span>
               </td>
               <td className="px-4 py-3">
                 <StatusBadge status={p.status} />

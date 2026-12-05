@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { listPublishedCourseOptions } from "@/lib/catalog/queries";
 import { pick } from "@/lib/i18n/pick";
+import { CertificationBadge } from "@/components/content/certification-badge";
 
 // The four exam tracks named in the brief. Course details come from the catalog (phase 2).
 const TRACKS = [
@@ -54,9 +55,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             {TRACKS.map((track) => (
               <li key={track.code}>
                 <Card className="flex h-full flex-col gap-1">
-                  <span className="font-latin text-xl font-semibold text-brand" dir="ltr">
-                    {track.code}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <CertificationBadge code={track.code} size={48} />
+                    <span className="font-latin text-xl font-semibold text-brand" dir="ltr">
+                      {track.code}
+                    </span>
+                  </div>
                   <span className="text-sm text-muted">{t(track.key)}</span>
                 </Card>
               </li>
