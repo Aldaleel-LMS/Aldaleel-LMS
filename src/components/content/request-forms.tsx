@@ -4,7 +4,15 @@ import { useLocale, useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Checkbox, Honeypot, SelectInput, TextArea, TextInput } from "@/components/ui/form-fields";
 import { Button } from "@/components/ui/button";
-import { submitContact, submitInterest, submitQuotation } from "@/lib/requests/actions";
+import { Link } from "@/i18n/navigation";
+import { PATHWAYS } from "@/lib/site/content";
+import { DELIVERY_MODES } from "@/lib/validation/catalog";
+import {
+  submitContact,
+  submitInterest,
+  submitPathwayInterest,
+  submitQuotation,
+} from "@/lib/requests/actions";
 
 function Common() {
   const locale = useLocale();
@@ -13,6 +21,49 @@ function Common() {
       <input type="hidden" name="locale" value={locale} />
       <Honeypot />
     </>
+  );
+}
+
+export function PathwayInterestForm({ pathway }: { pathway?: string }) {
+  const t = useTranslations("Requests");
+  const s = useTranslations("Site");
+  const c = useTranslations("Catalog.modes");
+  const footer = useTranslations("Footer");
+  return (
+    <ActionForm action={submitPathwayInterest} successMessage={s("formSent")} resetOnSuccess>
+      <Common />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextInput name="name" label={t("name")} autoComplete="name" required maxLength={120} />
+        <TextInput name="email" type="email" label={t("email")} autoComplete="email" dir="ltr" required />
+        <TextInput name="phone" type="tel" label={s("whatsapp")} autoComplete="tel" dir="ltr" required />
+        <SelectInput
+          name="pathway"
+          label={s("pathway")}
+          defaultValue={pathway ?? ""}
+          required
+          options={[
+            { value: "", label: s("choosePathway") },
+            ...PATHWAYS.map((code) => ({ value: code, label: `${code} · ${s(`pathways.${code}.title`)}` })),
+          ]}
+        />
+        <SelectInput
+          name="preferred_mode"
+          label={s("format")}
+          defaultValue=""
+          options={[
+            { value: "", label: t("noPreference") },
+            ...DELIVERY_MODES.map((m) => ({ value: m, label: c(m) })),
+          ]}
+        />
+      </div>
+      <Checkbox name="consent" label={s("consent")} required />
+      <Link href="/privacy" className="self-start text-sm">
+        {footer("privacy")}
+      </Link>
+      <Button type="submit" className="self-start">
+        {s("submit")}
+      </Button>
+    </ActionForm>
   );
 }
 

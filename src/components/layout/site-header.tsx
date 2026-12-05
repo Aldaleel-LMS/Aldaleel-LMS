@@ -9,6 +9,8 @@ import { LocaleSwitcher } from "./locale-switcher";
 
 const NAV = [
   { href: "/programs", label: "programs" },
+  { href: "/about", label: "about" },
+  { href: "/atp", label: "atp" },
   { href: "/certifications", label: "certifications" },
   { href: "/corporate", label: "corporate" },
   { href: "/knowledge", label: "knowledge" },
@@ -19,7 +21,7 @@ export async function SiteHeader() {
   const [t, locale, user] = await Promise.all([getTranslations("Nav"), getLocale(), getCurrentUser()]);
 
   return (
-    <header className="border-b border-line bg-white">
+    <header className="sticky top-0 z-40 border-b border-line bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-3 px-4 py-3 sm:px-6">
         <Logo />
         <nav

@@ -21,7 +21,7 @@
   "Nav": {
     "main": "Main menu",
     "programs": "Programs",
-    "about": "About",
+    "about": "About the Platform",
     "contact": "Contact",
     "login": "Sign in",
     "register": "Create account",
@@ -32,11 +32,12 @@
     "knowledge": "Knowledge",
     "news": "News",
     "corporate": "Corporate",
-    "more": "More"
+    "more": "More",
+    "atp": "ATP Partner"
   },
   "Footer": {
     "rights": "All rights reserved.",
-    "disclaimer": "PMI, PMP, CAPM, PMI-RMP and PMI-ACP are registered marks of the Project Management Institute, Inc. Aldaleel Raqamee is an independent training provider. Certificates issued on this platform are attendance and completion certificates issued by the company, not PMI certifications.",
+    "disclaimer": "PMI and Project Management Institute are registered marks of Project Management Institute, Inc. All PMI trademarks and logos remain the property of their respective owner. Certificates issued by this platform are company attendance and completion certificates, not PMI certifications.",
     "explore": "Explore",
     "company": "Company",
     "legal": "Legal",
@@ -44,12 +45,13 @@
     "privacy": "Privacy policy",
     "terms": "Terms and conditions",
     "consulting": "Consulting",
-    "verify": "Verify a certificate"
+    "verify": "Verify a certificate",
+    "refund": "Refund and cancellation policy"
   },
   "Home": {
     "eyebrow": "Project management exam preparation",
     "heroTitle": "Learn project management and prepare for your exam with confidence",
-    "heroBody": "Live training, self-paced materials and practice exams, with your progress tracked step by step.",
+    "heroBody": "Aldaleel is a training platform for PMP, CAPM, PMI-RMP and PMI-ACP preparation, with learning materials, practice exams and progress tracking.",
     "ctaRegister": "Create your account",
     "ctaPrograms": "Browse programs",
     "tracksTitle": "Tracks",
@@ -316,7 +318,8 @@
     "email": "Email",
     "phone": "Phone",
     "address": "Address",
-    "pending": "The company will add this page's content soon."
+    "pending": "The company will add this page's content soon.",
+    "refundTitle": "Refund and cancellation policy"
   },
   "Requests": {
     "name": "Full name",
@@ -462,7 +465,8 @@
     "requestKinds": {
       "contact": "Contact messages",
       "registration": "Interest registrations",
-      "quotation": "Quotation requests"
+      "quotation": "Quotation requests",
+      "interest": "Pathway interest"
     },
     "requestStatus": {
       "new": "New",
@@ -495,7 +499,14 @@
       "contact_email": "Contact email",
       "contact_phone": "Contact phone",
       "contact_address": "Address",
-      "payment_bank_details": "Bank details for transfers"
+      "payment_bank_details": "Bank details for transfers",
+      "contact_whatsapp": "WhatsApp number",
+      "social_linkedin": "LinkedIn link",
+      "social_facebook": "Facebook link",
+      "page_refund": "Refund and cancellation policy",
+      "page_trainers": "Trainers (verified information only)",
+      "page_testimonials": "Testimonials (approved, with consent only)",
+      "page_free_content": "Free content"
     },
     "overviewCatalog": "Catalog",
     "overviewRequests": "New requests",
@@ -1311,5 +1322,185 @@
     "messages": "Messages",
     "tokensIn": "Input tokens",
     "tokensOut": "Output tokens"
+  },
+  "Site": {
+    "atpTitle": "PMI Authorized Training Partner (ATP)",
+    "atpName": "PMI Authorized Training Partner (ATP)",
+    "atpBody": "Delivering professional project management training aligned with PMI standards.",
+    "atpHolder": "Authorized organization: Aldaleel Raqamee for IT & GIS · Professional Enrollment Level",
+    "atpPeriod": "Authorization period: 4 May 2026 to 4 May 2027",
+    "atpSealAlt": "PMI Authorized Training Partner seal",
+    "atpCertAlt": "PMI certificate authorizing Aldaleel Raqamee for IT & GIS as an Authorized Training Partner from 4 May 2026 to 4 May 2027",
+    "atpCertTitle": "Certificate of authorization",
+    "atpMore": "Authorization details",
+    "atpExpired": "Authorization information is being updated.",
+    "explore": "Explore Training Programs",
+    "interestCta": "Register Your Interest",
+    "details": "Details",
+    "notify": "Notify Me",
+    "heroPanel": "Training pathways",
+    "aboutTitle": "About the platform",
+    "missionTitle": "Our mission",
+    "mission": "To help professionals build practical project management competencies and prepare for professional certifications with structured content and clear progress tracking.",
+    "approachTitle": "Training approach",
+    "approach": "We combine explanation with practice: learning materials, exercises and practice exams, and step-by-step progress tracking.",
+    "standardsTitle": "Project management standards",
+    "standards": "Preparation programs are built around the standards and methodologies of the Project Management Institute (PMI). Professional certifications are awarded only by PMI after passing its exam.",
+    "competenciesTitle": "Practical competencies",
+    "competencies": "Project planning; managing scope, schedule and cost; managing risk and stakeholders; and leading teams with predictive and agile approaches.",
+    "audienceTitle": "Who it is for",
+    "audience": {
+      "i1": "Project managers",
+      "i2": "Aspiring PMP candidates",
+      "i3": "Project coordinators",
+      "i4": "Engineers",
+      "i5": "Government employees",
+      "i6": "Banking and financial professionals",
+      "i7": "Corporate project teams"
+    },
+    "stepsTitle": "How it works",
+    "stepsLine": "Register → Choose → Learn → Practice → Progress",
+    "steps": {
+      "i1": {
+        "t": "Register",
+        "b": "Create your account."
+      },
+      "i2": {
+        "t": "Choose",
+        "b": "Select your training pathway."
+      },
+      "i3": {
+        "t": "Learn",
+        "b": "Attend sessions and access materials."
+      },
+      "i4": {
+        "t": "Practice",
+        "b": "Take quizzes and mock exams."
+      },
+      "i5": {
+        "t": "Progress",
+        "b": "Prepare for the relevant official certification exam."
+      }
+    },
+    "includesTitle": "What the platform supports",
+    "includesNote": "Components differ between programs. Each program's details are announced when its registration opens.",
+    "includes": {
+      "i1": "Live sessions",
+      "i2": "Recorded lessons",
+      "i3": "Downloadable materials",
+      "i4": "Practice quizzes",
+      "i5": "Mock exams",
+      "i6": "Progress tracking",
+      "i7": "Trainer follow-up",
+      "i8": "Company completion certificate when requirements are met"
+    },
+    "freeTitle": "Free learning",
+    "freeSoon": "Free introductory content is being prepared and will appear here once published.",
+    "freeKnowledge": "Browse the knowledge center",
+    "trainersTitle": "Trainers",
+    "testimonialsTitle": "Learner testimonials",
+    "faqTitle": "Frequently asked questions",
+    "faq": {
+      "i1": {
+        "q": "What is the language of training?",
+        "a": "Training is aimed at Arabic-speaking learners. The language of each program and its materials is stated in its details."
+      },
+      "i2": {
+        "q": "What is the language of the official PMI exam?",
+        "a": "PMI sets the languages of each exam. Check the certification page on PMI's website before booking."
+      },
+      "i3": {
+        "q": "What are the certification eligibility requirements?",
+        "a": "Only PMI sets exam eligibility, which is separate from enrolling in our training. Check the current requirements on PMI's website."
+      },
+      "i4": {
+        "q": "Are sessions recorded?",
+        "a": "This is stated in each program's details."
+      },
+      "i5": {
+        "q": "Are materials available after completion?",
+        "a": "The access period is stated in each program's details."
+      },
+      "i6": {
+        "q": "What payment methods are accepted?",
+        "a": "Payment methods are explained when registration opens."
+      },
+      "i7": {
+        "q": "Is there an attendance certificate?",
+        "a": "The company issues attendance and completion certificates when program requirements are met. They are not PMI certifications."
+      },
+      "i8": {
+        "q": "Does training guarantee passing?",
+        "a": "No. Training helps you prepare; passing depends on your preparation and exam performance."
+      }
+    },
+    "formTitle": "Be the first to know when our upcoming programs launch.",
+    "formBody": "Register your interest and we will notify you when registration opens.",
+    "whatsapp": "WhatsApp or mobile number",
+    "pathway": "Preferred pathway",
+    "choosePathway": "Choose a pathway",
+    "format": "Preferred format",
+    "consent": "I agree that my details may be used to contact me about training programs, as described in the privacy policy.",
+    "consentRequired": "Please agree to continue.",
+    "formSent": "Your interest is registered. We will contact you when registration opens.",
+    "submit": "Register my interest",
+    "overview": "Overview",
+    "forWhom": "Target audience",
+    "eligibility": "Prerequisites and eligibility",
+    "objectives": "Learning objectives",
+    "content": "Course content",
+    "delivery": "Delivery methodology",
+    "duration": "Expected duration",
+    "trainingFormat": "Training format",
+    "price": "Fees",
+    "eligibilityText": "PMI sets the exam eligibility requirements and may change them. Check them on PMI's website before applying.",
+    "tba": "Details will be announced when registration opens.",
+    "goal": "Objective",
+    "pathways": {
+      "PMP": {
+        "title": "Project Management Professional",
+        "summary": "Preparation for the PMP certification.",
+        "audience": "Project managers and project team leaders.",
+        "outcomes": {
+          "i1": "Lead a project team",
+          "i2": "Manage work with predictive, agile and hybrid approaches",
+          "i3": "Connect projects to organizational goals"
+        },
+        "goal": "Prepare for the PMP exam."
+      },
+      "CAPM": {
+        "title": "Certified Associate in Project Management",
+        "summary": "A structured introduction to project management fundamentals.",
+        "audience": "Beginners, project coordinators and graduates.",
+        "outcomes": {
+          "i1": "Understand project management concepts and terms",
+          "i2": "Tell predictive and agile approaches apart",
+          "i3": "Understand business analysis basics"
+        },
+        "goal": "Prepare for the CAPM exam."
+      },
+      "PMI-RMP": {
+        "title": "Risk Management",
+        "summary": "Preparation for the risk management professional certification.",
+        "audience": "People who manage project risk.",
+        "outcomes": {
+          "i1": "Build a risk strategy",
+          "i2": "Identify and analyze risks",
+          "i3": "Plan and monitor responses"
+        },
+        "goal": "Prepare for the PMI-RMP exam."
+      },
+      "PMI-ACP": {
+        "title": "Agile Practices",
+        "summary": "Preparation for the agile practitioner certification.",
+        "audience": "Members and leaders of agile teams.",
+        "outcomes": {
+          "i1": "Apply the agile mindset and principles",
+          "i2": "Manage product and delivery value",
+          "i3": "Improve team performance continuously"
+        },
+        "goal": "Prepare for the PMI-ACP exam."
+      }
+    }
   }
 }

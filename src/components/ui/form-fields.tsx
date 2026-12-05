@@ -129,11 +129,13 @@ export function Checkbox({
   label,
   defaultChecked,
   value = "on",
+  required,
 }: {
   name: string;
   label: string;
   defaultChecked?: boolean;
   value?: string;
+  required?: boolean;
 }) {
   return (
     <label className="flex min-h-11 items-center gap-3 text-sm">
@@ -142,6 +144,7 @@ export function Checkbox({
         name={name}
         value={value}
         defaultChecked={defaultChecked}
+        required={required}
         className="size-5 accent-brand"
       />
       {label}

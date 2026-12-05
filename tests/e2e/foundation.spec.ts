@@ -31,7 +31,10 @@ for (const portal of ["learn", "trainer", "org", "admin", "account"]) {
 
 test("home shows empty states, never invented courses", async ({ page }) => {
   await page.goto("/ar");
-  await expect(page.getByText("لا توجد دورات منشورة بعد.")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "كن أول من يعرف بموعد إطلاق برامجنا التدريبية القادمة." }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "سجّل اهتمامي" })).toBeVisible();
   await expect(page.getByTestId("pmi-disclaimer")).toContainText("ليست شهادات PMI");
 });
 
@@ -74,4 +77,24 @@ test("no horizontal scroll", async ({ page }) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
+});
+
+test("ATP page shows the PMI seal and certificate", async ({ page }) => {
+  // Fixed date inside the authorization period, so the test does not expire with the certificate.
+  await page.clock.setFixedTime(new Date("2026-12-05T10:00:00Z"));
+  await page.goto("/en/atp");
+  await expect(page.getByRole("img", { name: "PMI Authorized Training Partner seal" }).first()).toBeVisible();
+  await expect(page.getByRole("img", { name: /PMI certificate authorizing/ })).toBeVisible();
+});
+
+test("pathway interest can be submitted", async ({ page }) => {
+  await page.goto("/en");
+  const form = page.locator("#register");
+  await form.getByLabel("Full name").fill("Test Learner");
+  await form.getByLabel("Email").fill("learner@example.com");
+  await form.getByLabel("WhatsApp or mobile number").fill("+218910000000");
+  await form.getByLabel("Preferred pathway").selectOption("PMP");
+  await form.getByRole("checkbox").check();
+  await form.getByRole("button", { name: "Register my interest" }).click();
+  await expect(page.getByText("Your interest is registered.")).toBeVisible();
 });
