@@ -32,6 +32,7 @@ const ENTITIES = [
   "quotation_requests",
   "role_permissions",
   "site_settings",
+  "trainer_profiles",
   "user_roles",
 ] as const;
 const ACTIONS = ["insert", "update", "delete"] as const;

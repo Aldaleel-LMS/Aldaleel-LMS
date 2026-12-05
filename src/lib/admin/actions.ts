@@ -18,6 +18,7 @@ import {
 } from "@/lib/validation/catalog";
 import { handleRequestSchema, REQUEST_STATUSES } from "@/lib/validation/requests";
 import { uuid } from "@/lib/validation/common";
+import { trainerSchema } from "@/lib/validation/trainers";
 import { SETTING_KEYS } from "./setting-keys";
 import { isPathway } from "@/lib/site/content";
 import { PATHWAY_FIELDS, pathwayKey } from "@/lib/site/pathway-fields";
@@ -76,6 +77,7 @@ export async function deleteRow(_prev: FormState, formData: FormData): Promise<F
     "question_bank",
     "question_answers",
     "exams",
+    "trainer_profiles",
   ] as const;
   const table = tables.find((t) => t === raw.table);
   const id = uuid.safeParse(raw.id);
@@ -297,6 +299,37 @@ export async function handleRequest(_prev: FormState, formData: FormData): Promi
           .eq("id", id);
   if (error) return { error: dbErrorKey(error) };
   revalidatePath("/[locale]/admin", "layout");
+  return { ok: true };
+}
+
+// ------------------------------------------------------------------ trainers and testimonials
+export async function saveTrainer(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const parsed = trainerSchema.safeParse(raw);
+  if (!parsed.success) return zodToState(parsed.error);
+  const id = uuid.safeParse(raw.id);
+  const { error } = id.success
+    ? await ctx.supabase.from("trainer_profiles").update(parsed.data).eq("id", id.data)
+    : await ctx.supabase.from("trainer_profiles").insert(parsed.data);
+  if (error) return { error: dbErrorKey(error) };
+  refreshPublic();
+  return { ok: true };
+}
+
+export async function setTestimonialApproval(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const id = uuid.safeParse(raw.id);
+  if (!id.success) return { error: "invalid" };
+  const { error } = await ctx.supabase.rpc("set_testimonial_approval", {
+    p_rating_id: id.data,
+    p_approved: raw.approved === "true",
+  });
+  if (error) return { error: dbErrorKey(error) };
+  refreshPublic();
   return { ok: true };
 }
 

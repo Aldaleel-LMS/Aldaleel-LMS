@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import { personName } from "@/lib/admin/ops-queries";
 import { TRIPOLI } from "@/lib/trainer/stats";
+import { TestimonialApproval } from "@/components/admin/trainer-forms";
 import { AdminHeader, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -19,7 +20,7 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/rating
     supabase
       .from("course_ratings")
       .select(
-        "id, rating, comment, created_at, profiles(full_name_ar, full_name_en), enrollments(course_groups(code, courses(id, title_ar, title_en)))",
+        "id, rating, comment, created_at, publish_consent, show_name, approved_at, profiles(full_name_ar, full_name_en), enrollments(course_groups(code, courses(id, title_ar, title_en)))",
       )
       .order("created_at", { ascending: false })
       .limit(200),
@@ -52,7 +53,7 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/rating
               </tr>
             ))}
           </Table>
-          <Table head={[t("trainee"), t("course"), t("rating"), t("comment"), t("date")]}>
+          <Table head={[t("trainee"), t("course"), t("rating"), t("comment"), t("date"), t("publishing")]}>
             {rows.map((r) => (
               <tr key={r.id}>
                 <td className="px-4 py-3">{personName(r.profiles, l) ?? "—"}</td>
@@ -71,6 +72,16 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/rating
                 <td className="px-4 py-3">{r.comment ?? "—"}</td>
                 <td className="px-4 py-3 whitespace-nowrap">
                   {format.dateTime(new Date(r.created_at), { dateStyle: "medium", timeZone: TRIPOLI })}
+                </td>
+                <td className="px-4 py-3">
+                  {r.publish_consent && r.comment ? (
+                    <>
+                      <p className="text-xs text-muted">{r.show_name ? t("withName") : t("noName")}</p>
+                      <TestimonialApproval id={r.id} approved={!!r.approved_at} />
+                    </>
+                  ) : (
+                    <span className="text-muted">{t("noConsent")}</span>
+                  )}
                 </td>
               </tr>
             ))}

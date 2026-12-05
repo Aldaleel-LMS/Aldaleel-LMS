@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
-import { TextArea } from "@/components/ui/form-fields";
+import { Checkbox, TextArea } from "@/components/ui/form-fields";
 import { saveRating } from "@/lib/learning/rating-actions";
 
 export function RatingForm({
@@ -11,7 +11,7 @@ export function RatingForm({
   current,
 }: {
   enrollmentId: string;
-  current: { rating: number; comment: string | null } | null;
+  current: { rating: number; comment: string | null; publish_consent: boolean; show_name: boolean } | null;
 }) {
   const t = useTranslations("Ratings");
   return (
@@ -49,6 +49,8 @@ export function RatingForm({
         maxLength={1000}
         defaultValue={current?.comment ?? ""}
       />
+      <Checkbox name="publish_consent" label={t("consent")} defaultChecked={current?.publish_consent} />
+      <Checkbox name="show_name" label={t("showName")} defaultChecked={current?.show_name} />
       <div>
         <Button type="submit" variant="secondary">
           {current ? t("update") : t("submit")}

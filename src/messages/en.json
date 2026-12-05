@@ -504,8 +504,6 @@
       "social_linkedin": "LinkedIn link",
       "social_facebook": "Facebook link",
       "page_refund": "Refund and cancellation policy",
-      "page_trainers": "Trainers (verified information only)",
-      "page_testimonials": "Testimonials (approved, with consent only)",
       "page_free_content": "Free content",
       "page_free_lesson": "Free learning: introductory lesson (replaces the built-in text)",
       "page_free_video": "Free learning: lesson video link (https)",
@@ -540,6 +538,21 @@
       "duration": "Expected duration",
       "trainingFormat": "Training format",
       "price": "Fees"
+    },
+    "trainers": "Trainers",
+    "trainersIntro": "Only published trainers appear on the site. Enter verified information only, and use a photo with its owner’s consent.",
+    "newTrainer": "New trainer",
+    "trainerDraft": "Draft",
+    "trainerFields": {
+      "name": "Name",
+      "title": "Professional title",
+      "certifications": "Verified certifications",
+      "qualifications": "Academic qualifications",
+      "experience": "Experience",
+      "expertise": "Areas of expertise",
+      "photo": "Photo link (https)",
+      "order": "Display order",
+      "published": "Published"
     }
   },
   "Ops": {
@@ -1280,7 +1293,7 @@
   },
   "Ratings": {
     "title": "Course ratings",
-    "intro": "Ratings from trainees with an active or completed registration. They are not published on the site.",
+    "intro": "Ratings from trainees with an active or completed registration. Only those the trainee agreed to publish and you approved appear on the site.",
     "none": "No ratings yet.",
     "course": "Course",
     "count": "Ratings",
@@ -1292,10 +1305,18 @@
     "ratingOf": "{rating} of 5",
     "rateCourse": "Rate this course",
     "yourRating": "Your rating",
-    "commentHint": "What worked well and what could be better. Only the platform team sees it.",
+    "commentHint": "What worked well and what could be better. It is published only with your consent.",
     "submit": "Send rating",
     "update": "Update rating",
-    "thanks": "Thank you. Your rating was saved."
+    "thanks": "Thank you. Your rating was saved.",
+    "consent": "I agree to publish my rating and comment on the site after review",
+    "showName": "Show my name with it",
+    "publishing": "Publishing",
+    "approve": "Approve and publish",
+    "unpublish": "Unpublish",
+    "withName": "Name may be shown",
+    "noName": "Without name",
+    "noConsent": "No consent to publish"
   },
   "Tutor": {
     "title": "AI tutor",
@@ -1522,7 +1543,15 @@
       }
     },
     "freeStart": "Start learning for free",
-    "freeIntro": "An introductory lesson, a short quiz and practice questions, with no sign-up."
+    "freeIntro": "An introductory lesson, a short quiz and practice questions, with no sign-up.",
+    "anonymous": "Learner",
+    "ratingOf": "Rated {rating} of 5",
+    "trainer": {
+      "certifications": "Certifications",
+      "qualifications": "Academic qualifications",
+      "experience": "Experience",
+      "expertise": "Areas of expertise"
+    }
   },
   "Free": {
     "title": "Free learning",

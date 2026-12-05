@@ -63,10 +63,16 @@ export type Database = {
         Relationships: [ { foreignKeyName: "course_pricing_course_id_fkey"; columns: ["course_id"]; isOneToOne: false; referencedRelation: "courses"; referencedColumns: ["id"] }, { foreignKeyName: "course_pricing_delivery_option_id_fkey"; columns: ["delivery_option_id"]; isOneToOne: false; referencedRelation: "course_delivery_options"; referencedColumns: ["id"] }, ];
       };
       course_ratings: {
-        Row: { id: string; enrollment_id: string; user_id: string; rating: number; comment: string | null; created_at: string; updated_at: string; };
-        Insert: { id?: string; enrollment_id: string; user_id?: string; rating: number; comment?: string | null; created_at?: string; updated_at?: string; };
-        Update: { id?: string; enrollment_id?: string; user_id?: string; rating?: number; comment?: string | null; created_at?: string; updated_at?: string; };
+        Row: { id: string; enrollment_id: string; user_id: string; rating: number; comment: string | null; publish_consent: boolean; show_name: boolean; approved_at: string | null; created_at: string; updated_at: string; };
+        Insert: { id?: string; enrollment_id: string; user_id?: string; rating: number; comment?: string | null; publish_consent?: boolean; show_name?: boolean; approved_at?: string | null; created_at?: string; updated_at?: string; };
+        Update: { id?: string; enrollment_id?: string; user_id?: string; rating?: number; comment?: string | null; publish_consent?: boolean; show_name?: boolean; approved_at?: string | null; created_at?: string; updated_at?: string; };
         Relationships: [ { foreignKeyName: "course_ratings_enrollment_id_fkey"; columns: ["enrollment_id"]; isOneToOne: false; referencedRelation: "enrollments"; referencedColumns: ["id"] }, { foreignKeyName: "course_ratings_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }, ];
+      };
+      trainer_profiles: {
+        Row: { id: string; name_ar: string; name_en: string | null; title_ar: string | null; title_en: string | null; certifications_ar: string | null; certifications_en: string | null; qualifications_ar: string | null; qualifications_en: string | null; experience_ar: string | null; experience_en: string | null; expertise_ar: string | null; expertise_en: string | null; photo_url: string | null; is_published: boolean; sort_order: number; created_at: string; updated_at: string; };
+        Insert: { id?: string; name_ar: string; name_en?: string | null; title_ar?: string | null; title_en?: string | null; certifications_ar?: string | null; certifications_en?: string | null; qualifications_ar?: string | null; qualifications_en?: string | null; experience_ar?: string | null; experience_en?: string | null; expertise_ar?: string | null; expertise_en?: string | null; photo_url?: string | null; is_published?: boolean; sort_order?: number; created_at?: string; updated_at?: string; };
+        Update: { id?: string; name_ar?: string; name_en?: string | null; title_ar?: string | null; title_en?: string | null; certifications_ar?: string | null; certifications_en?: string | null; qualifications_ar?: string | null; qualifications_en?: string | null; experience_ar?: string | null; experience_en?: string | null; expertise_ar?: string | null; expertise_en?: string | null; photo_url?: string | null; is_published?: boolean; sort_order?: number; created_at?: string; updated_at?: string; };
+        Relationships: [];
       };
       courses: {
         Row: { id: string; program_id: string; slug: string; title_ar: string; title_en: string; description_ar: string | null; description_en: string | null; objectives_ar: string | null; objectives_en: string | null; prerequisites_ar: string | null; prerequisites_en: string | null; duration_hours: number | null; status: string; sort_order: number; published_at: string | null; created_by: string | null; created_at: string; updated_at: string; };
@@ -257,6 +263,11 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      published_testimonials: {
+        Args: Record<PropertyKey, never>;
+        Returns: { rating: number; comment: string; name_ar: string | null; name_en: string | null; course_ar: string; course_en: string }[];
+      };
+      set_testimonial_approval: { Args: { p_rating_id: string; p_approved: boolean }; Returns: undefined };
       course_outline: {
         Args: { p_course_id: string };
         Returns: { module_id: string; module_title_ar: string; module_title_en: string; module_order: number; lesson_id: string | null; lesson_title_ar: string | null; lesson_title_en: string | null; lesson_type: string | null; duration_min: number | null; is_free_preview: boolean | null; lesson_order: number | null }[];
