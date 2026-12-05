@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atpIsActive, parseFaq, safeHttpsUrl } from "@/lib/site/content";
+import { atpIsActive, parseFaq, parseQuiz, safeHttpsUrl } from "@/lib/site/content";
 import { pathwayInterestSchema } from "@/lib/validation/requests";
 
 const valid = {
@@ -35,5 +35,17 @@ describe("site content helpers", () => {
   it("only links https addresses", () => {
     expect(safeHttpsUrl("https://example.com/a")).toBe("https://example.com/a");
     expect(safeHttpsUrl("javascript:alert(1)")).toBeNull();
+  });
+});
+
+describe("parseQuiz", () => {
+  it("reads options, the correct one and the explanation", () => {
+    expect(parseQuiz("Q?\r\n- a\r\n* b\r\n= why")).toEqual([
+      { q: "Q?", options: ["a", "b"], answer: 1, why: "why" },
+    ]);
+  });
+
+  it("skips blocks without exactly one correct option", () => {
+    expect(parseQuiz("Q?\n- a\n- b\n\nQ2?\n* a\n* b\n\nQ3?\n* only")).toEqual([]);
   });
 });

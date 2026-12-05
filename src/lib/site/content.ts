@@ -27,3 +27,31 @@ export function parseFaq(text: string): { q: string; a: string }[] {
 /** Only https links entered by staff are turned into anchors. */
 export const safeHttpsUrl = (value: string | null | undefined) =>
   value && /^https:\/\/[^\s]+$/.test(value.trim()) ? value.trim() : null;
+
+export type QuizQuestion = { q: string; options: string[]; answer: number; why: string };
+
+/**
+ * Questions as written in Admin → Site content, separated by blank lines:
+ * the question, then one option per line starting with "-" ("*" marks the correct one),
+ * then an optional explanation starting with "=". Incomplete blocks are skipped.
+ */
+export function parseQuiz(text: string): QuizQuestion[] {
+  return text
+    .replace(/\r\n/g, "\n")
+    .split(/\n\s*\n/)
+    .flatMap((block) => {
+      const [q = "", ...rest] = block
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const marked = rest.filter((line) => /^[-*]/.test(line));
+      const options = marked.map((line) => line.slice(1).trim());
+      const correct = marked.filter((line) => line.startsWith("*"));
+      if (!q || options.length < 2 || correct.length !== 1 || options.some((o) => !o)) return [];
+      const why = rest
+        .filter((line) => line.startsWith("="))
+        .map((line) => line.slice(1).trim())
+        .join(" ");
+      return [{ q, options, answer: marked.indexOf(correct[0]!), why }];
+    });
+}
