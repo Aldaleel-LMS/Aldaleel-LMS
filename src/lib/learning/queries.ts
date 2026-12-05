@@ -103,7 +103,7 @@ export async function myRatableEnrollment(userId: string, courseId: string) {
   if (!enrollment) return null;
   const { data: rating } = await supabase
     .from("course_ratings")
-    .select("rating, comment")
+    .select("rating, comment, publish_consent, show_name")
     .eq("enrollment_id", enrollment.id)
     .maybeSingle();
   return { enrollmentId: enrollment.id, rating };

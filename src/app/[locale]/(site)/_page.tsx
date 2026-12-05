@@ -10,6 +10,8 @@ import { PathwayCards } from "@/components/content/pathway-cards";
 import { AtpSection } from "@/components/content/atp-section";
 import { AboutPlatform } from "@/components/content/about-platform";
 import { InterestSection } from "@/components/content/interest-section";
+import { TrainersSection } from "@/components/content/trainers-section";
+import { TestimonialsSection } from "@/components/content/testimonials-section";
 import { FaqList } from "@/components/content/faq-list";
 import { PlainText } from "@/components/content/plain-text";
 import { atpIsActive, PATHWAYS } from "@/lib/site/content";
@@ -43,11 +45,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     const row = settings.get(key);
     return row ? pick(row, "value", l) : null;
   };
-  // Shown only when staff have entered verified content in Admin → Site content.
-  const optional = [
-    { id: "trainers", title: s("trainersTitle"), text: value("page.trainers") },
-    { id: "testimonials", title: s("testimonialsTitle"), text: value("page.testimonials") },
-  ].filter((x) => x.text);
   const freeContent = value("page.free_content");
 
   return (
@@ -195,16 +192,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </Card>
         </section>
 
-        {optional.map((x) => (
-          <section key={x.id} aria-labelledby={x.id} className="flex flex-col gap-4">
-            <h2 id={x.id} className={heading}>
-              {x.title}
-            </h2>
-            <Card>
-              <PlainText text={x.text} />
-            </Card>
-          </section>
-        ))}
+        <TrainersSection />
+        <TestimonialsSection />
 
         <section aria-labelledby="home-faq" className="flex flex-col gap-4">
           <h2 id="home-faq" className={heading}>

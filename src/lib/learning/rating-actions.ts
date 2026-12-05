@@ -10,16 +10,16 @@ export async function saveRating(_prev: FormState, formData: FormData): Promise<
   if (!user) return { error: "notAllowed" };
   const parsed = ratingSchema.safeParse(formToObject(formData));
   if (!parsed.success) return zodToState(parsed.error);
-  const { enrollment_id, rating, comment } = parsed.data;
+  const { enrollment_id, ...values } = parsed.data;
   const supabase = await createClient();
   const { data: updated, error: updateError } = await supabase
     .from("course_ratings")
-    .update({ rating, comment })
+    .update(values)
     .eq("enrollment_id", enrollment_id)
     .select("id");
   if (updateError) return { error: dbErrorKey(updateError) };
   if (!updated || updated.length === 0) {
-    const { error } = await supabase.from("course_ratings").insert({ enrollment_id, rating, comment });
+    const { error } = await supabase.from("course_ratings").insert({ enrollment_id, ...values });
     if (error) return { error: dbErrorKey(error) };
   }
   revalidatePath("/[locale]/learn", "layout");
