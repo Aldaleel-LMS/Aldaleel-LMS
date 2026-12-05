@@ -185,7 +185,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             {s("freeTitle")}
           </h2>
           <Card className="flex flex-col gap-3">
-            {freeContent ? <PlainText text={freeContent} /> : <p>{s("freeSoon")}</p>}
+            {freeContent ? <PlainText text={freeContent} /> : <p>{s("freeIntro")}</p>}
+            <Link href="/free" className={`${cta} self-start bg-brand text-white no-underline hover:text-white`}>
+              {s("freeStart")}
+            </Link>
             <Link href="/knowledge" className="self-start font-semibold">
               {s("freeKnowledge")}
             </Link>

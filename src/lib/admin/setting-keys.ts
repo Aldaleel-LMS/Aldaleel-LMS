@@ -15,6 +15,10 @@ export const SETTING_KEYS = [
   "page.trainers",
   "page.testimonials",
   "page.free_content",
+  "page.free_lesson",
+  "page.free_video",
+  "page.free_quiz",
+  "page.free_samples",
   "payment.bank_details",
 ] as const;
 
@@ -30,6 +34,9 @@ export const LONG_SETTING_KEYS = new Set<string>([
   "page.trainers",
   "page.testimonials",
   "page.free_content",
+  "page.free_lesson",
+  "page.free_quiz",
+  "page.free_samples",
   "contact.address",
   "payment.bank_details",
 ]);

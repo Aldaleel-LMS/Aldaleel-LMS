@@ -123,3 +123,12 @@ test("the desktop header fits on one line", async ({ page }) => {
     expect(height, path).toBeLessThan(90);
   }
 });
+
+test("free learning quiz scores the answers", async ({ page }) => {
+  await page.goto("/en/free/");
+  const quiz = page.locator("section[aria-labelledby=assessment] form");
+  await expect(quiz.locator("fieldset")).toHaveCount(5);
+  for (const set of await quiz.locator("fieldset").all()) await set.getByRole("radio").nth(1).check();
+  await quiz.getByRole("button", { name: "Check answers" }).click();
+  await expect(quiz.getByRole("status")).toHaveText("Your score: 3 of 5");
+});

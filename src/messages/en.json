@@ -506,7 +506,11 @@
       "page_refund": "Refund and cancellation policy",
       "page_trainers": "Trainers (verified information only)",
       "page_testimonials": "Testimonials (approved, with consent only)",
-      "page_free_content": "Free content"
+      "page_free_content": "Free content",
+      "page_free_lesson": "Free learning: introductory lesson (replaces the built-in text)",
+      "page_free_video": "Free learning: lesson video link (https)",
+      "page_free_quiz": "Free learning: short quiz (question, options starting with - and the correct one with *, explanation with =, blank line between questions)",
+      "page_free_samples": "Free learning: practice questions (same format as the quiz)"
     },
     "overviewCatalog": "Catalog",
     "overviewRequests": "New requests",
@@ -1411,7 +1415,6 @@
       "i8": "Company completion certificate when requirements are met"
     },
     "freeTitle": "Free learning",
-    "freeSoon": "Free introductory content is being prepared and will appear here once published.",
     "freeKnowledge": "Browse the knowledge center",
     "trainersTitle": "Trainers",
     "testimonialsTitle": "Learner testimonials",
@@ -1517,6 +1520,53 @@
         },
         "goal": "Prepare for the PMI-ACP exam."
       }
+    },
+    "freeStart": "Start learning for free",
+    "freeIntro": "An introductory lesson, a short quiz and practice questions, with no sign-up."
+  },
+  "Free": {
+    "title": "Free learning",
+    "intro": "Introductory project management content, open to everyone without sign-up.",
+    "lessonTitle": "Introductory lesson: project management concepts",
+    "watch": "Watch the lesson video",
+    "assessmentTitle": "Check your knowledge",
+    "assessmentNote": "A short self-check. Your answers are not saved.",
+    "samplesTitle": "Scenario practice questions",
+    "samplesNote": "Learning questions written for this platform. They are not PMI exam questions or PMI material.",
+    "check": "Check answers",
+    "retry": "Try again",
+    "correct": "Correct answer",
+    "wrong": "Your answer is incorrect",
+    "score": "Your score: {score} of {total}",
+    "knowledge": "Browse the knowledge center",
+    "register": "Create an account",
+    "concepts": {
+      "c1": {
+        "t": "What is a project?",
+        "b": "A project is a temporary effort with a start and an end, undertaken to deliver a unique product, service or result."
+      },
+      "c2": {
+        "t": "Projects and operations",
+        "b": "Operations are ongoing, repeated work that keeps an organization running. A project introduces a change and then ends."
+      },
+      "c3": {
+        "t": "Core constraints",
+        "b": "Scope, time, cost and quality are linked: changing one usually affects the others."
+      },
+      "c4": {
+        "t": "Stakeholders",
+        "b": "Anyone who affects the project or is affected by it. Understanding their expectations early reduces surprises."
+      }
+    },
+    "questions": {
+      "q1": "Which of these is a project?\n- Running payroll every month\n* Designing and launching a new website\n- Daily technical support\n= It has a start, an end and a unique result.",
+      "q2": "Who are the stakeholders?\n- Only those funding the project\n- Only team members\n* Anyone who affects the project or is affected by it\n= The term covers everyone with influence or impact.",
+      "q3": "What is project scope?\n* The work needed to deliver the result\n- The project budget\n- The project duration\n= Scope states what work is and is not included.",
+      "q4": "What is a risk?\n- A problem that has already happened\n* An uncertain event that would affect objectives if it occurred\n- Any schedule delay\n= A risk is possible; what has happened is handled as an issue.",
+      "q5": "What defines the critical path?\n- It is the cheapest path\n* Delaying its activities with no float delays the project end\n- It holds the easiest activities\n= It is the longest chain of activities and sets the shortest project duration.",
+      "s1": "On a plan-driven project, the customer asks for a new feature during execution. What is the best first step?\n- Build it at once to please the customer\n* Assess its impact, then follow change control\n- Reject it immediately\n= Impact is assessed before deciding.",
+      "s2": "Two team members disagree about how to do a task. What should the project manager do first?\n- Escalate to senior management\n- Ignore it\n* Facilitate a discussion to understand the cause and reach a solution\n= Address conflict directly and collaboratively before escalating.",
+      "s3": "The team finds a new risk. What comes first?\n* Record it in the risk register and analyze it\n- Wait for it to happen\n- Change the delivery date\n= Recording and analysis come before choosing a response."
     }
   }
 }
