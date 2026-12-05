@@ -98,3 +98,8 @@ test("pathway interest can be submitted", async ({ page }) => {
   await form.getByRole("button", { name: "Register my interest" }).click();
   await expect(page.getByText("Your interest is registered.")).toBeVisible();
 });
+
+test("a link to #register lands on the interest form", async ({ page }) => {
+  await page.goto("/en/#register");
+  await expect(page.getByRole("button", { name: "Register my interest" })).toBeInViewport();
+});
