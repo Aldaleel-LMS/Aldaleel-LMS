@@ -260,6 +260,24 @@ export type Database = {
         Update: { granted_at?: string; granted_by?: string | null; role_code?: string; user_id?: string; };
         Relationships: [ { foreignKeyName: "user_roles_role_code_fkey"; columns: ["role_code"]; isOneToOne: false; referencedRelation: "roles"; referencedColumns: ["code"] }, { foreignKeyName: "user_roles_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }, ];
       };
+      supabase_monitor_settings: {
+        Row: { id: number; alerts_enabled: boolean; thresholds: number[]; billing_cycle_day: number | null; plan_override: string | null; updated_at: string; updated_by: string | null; };
+        Insert: { id?: number; alerts_enabled?: boolean; thresholds?: number[]; billing_cycle_day?: number | null; plan_override?: string | null; updated_at?: string; updated_by?: string | null; };
+        Update: { id?: number; alerts_enabled?: boolean; thresholds?: number[]; billing_cycle_day?: number | null; plan_override?: string | null; updated_at?: string; updated_by?: string | null; };
+        Relationships: [ ];
+      };
+      supabase_usage_daily: {
+        Row: { day: string; metric: string; value: number; kind: string; updated_at: string; };
+        Insert: { day: string; metric: string; value: number; kind: string; updated_at?: string; };
+        Update: { day?: string; metric?: string; value?: number; kind?: string; updated_at?: string; };
+        Relationships: [ ];
+      };
+      supabase_usage_snapshots: {
+        Row: { id: number; created_at: string; created_by: string | null; payload: Json; alerts: Json; };
+        Insert: { id?: never; created_at?: string; created_by?: string | null; payload: Json; alerts?: Json; };
+        Update: { id?: never; created_at?: string; created_by?: string | null; payload?: Json; alerts?: Json; };
+        Relationships: [ ];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -292,6 +310,7 @@ export type Database = {
       ai_usage_today: { Args: Record<PropertyKey, never>; Returns: { eligible: boolean; used: number; daily_limit: number }[] };
       ai_claim_message: { Args: Record<PropertyKey, never>; Returns: number };
       ai_record_tokens: { Args: { p_in: number; p_out: number }; Returns: undefined };
+      admin_supabase_db_stats: { Args: { p_cycle_start?: string | null }; Returns: Json };
       admin_ai_usage: { Args: { p_days?: number }; Returns: { usage_date: string; users: number; messages: number; tokens_in: number; tokens_out: number }[] };
       admin_dashboard: { Args: { p_from: string | null; p_to: string | null; p_course?: string | null }; Returns: { metric: string; value: number | null }[] };
       my_organizations: { Args: Record<PropertyKey, never>; Returns: { id: string; name_ar: string; name_en: string; type: string; status: string }[] };

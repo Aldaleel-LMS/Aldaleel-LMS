@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { hasAnyRole, requireUser } from "@/lib/auth/dal";
 import { NoAccess } from "@/components/portal/no-access";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { SupabaseAlertBanner } from "@/components/admin/supabase-alert-banner";
 
 export default async function AdminLayout({ children, params }: LayoutProps<"/[locale]/admin">) {
   const { locale } = await params;
@@ -11,6 +12,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   return (
     <>
       <AdminNav />
+      <SupabaseAlertBanner />
       {children}
     </>
   );

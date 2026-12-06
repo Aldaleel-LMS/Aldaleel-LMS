@@ -6,6 +6,7 @@ import { SETTING_KEYS } from "@/lib/admin/setting-keys";
 import { AdminHeader } from "@/components/admin/ui";
 import { SettingsForm } from "@/components/admin/forms";
 import { Card } from "@/components/ui/card";
+import { SettingsTabs } from "@/components/admin/settings-tabs";
 
 export default async function AdminSettingsPage({ params }: PageProps<"/[locale]/admin/settings">) {
   const { locale } = await params;
@@ -21,6 +22,7 @@ export default async function AdminSettingsPage({ params }: PageProps<"/[locale]
   return (
     <>
       <AdminHeader title={t("settings")} />
+      <SettingsTabs />
       <p className="text-sm text-muted">{t("settingsIntro")}</p>
       <Card>
         <SettingsForm values={values} />
