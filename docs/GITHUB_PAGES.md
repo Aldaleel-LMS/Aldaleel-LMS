@@ -20,7 +20,7 @@ protection. There is no Vercel or Node server.
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (defaults point at the
    project), `NEXT_PUBLIC_TUTOR_ENABLED=true` (after step 4), and for a custom domain
    `NEXT_PUBLIC_SITE_URL` + empty `NEXT_PUBLIC_BASE_PATH`.
-4. Edge Functions (not deployed by CI): `supabase functions deploy tutor send-email`, then
+4. Edge Functions (not deployed by CI): `supabase functions deploy tutor send-email supabase-usage`, then
    `supabase secrets set AI_PROVIDER_API_KEY=… AI_TUTOR_MODEL=… AI_TUTOR_EFFORT=low RESEND_API_KEY=… EMAIL_FROM=… ALLOWED_ORIGIN=https://<owner>.github.io`.
    Until then the tutor shows "not enabled" and emails are skipped; in-app notifications still work.
 

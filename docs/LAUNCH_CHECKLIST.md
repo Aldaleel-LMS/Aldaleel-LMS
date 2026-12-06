@@ -57,4 +57,5 @@ Status key: ✅ done and tested in the repository · 🟡 needs an action from t
 - [ ] Environment variables present in Production (section C).
 - [ ] Smoke test: `/ar`, `/en`, register, sign in, verify page, one admin action.
 - [ ] Backup taken immediately before launch and its location written down.
+- [ ] Supabase Control Center live: migration applied, `supabase-usage` deployed, `SUPABASE_MANAGEMENT_TOKEN` set (`docs/SUPABASE_CONTROL_CENTER.md`).
 - [ ] Someone watches Supabase logs and the Pages workflow for the first day.

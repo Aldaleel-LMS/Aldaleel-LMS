@@ -589,3 +589,13 @@ The owner hosts on GitHub, not Vercel, so the app is now a static export (`docs/
 - Workflow `.github/workflows/pages.yml`; `scripts/static/` (post-build index/404, static server for e2e).
 - e2e now serves `out/` with Supabase mocked (`tests/e2e/fixtures.ts`): 134 passed (desktop + mobile). Header tests replaced by a meta-CSP test.
 - Not testable from the sandbox: live-data flows against the real Supabase project.
+
+### Supabase Control Center (2026-12-06)
+New tab Admin > Site content > SUPABASE (`docs/SUPABASE_CONTROL_CENTER.md`).
+- Migration `20261206200000_supabase_control_center.sql` (additive): `supabase_monitor_settings`, `supabase_usage_snapshots`, `supabase_usage_daily` (RLS admin only), `admin_supabase_db_stats()`, daily pg_cron job `supabase-usage-daily`.
+- Edge Function `supabase-usage` (Management API, Metrics API, logs; 5-minute cache, 1-minute forced-refresh limit). Shared model `supabase/functions/_shared/usage-model.ts` (quotas, alerts, forecasts, costs) is used by the function and the page.
+- Admin banner for usage alerts; Arabic and English; every figure labelled live, calculated, estimated, published, manual or unavailable.
+- Log queries used by the function were run against the live project before shipping.
+- Checks: typecheck, lint, 131 unit tests, build, 317 pgTAP (16 new), e2e for the new route.
+- Needs the owner: apply the migration, deploy the function, set `SUPABASE_MANAGEMENT_TOKEN`.
+
