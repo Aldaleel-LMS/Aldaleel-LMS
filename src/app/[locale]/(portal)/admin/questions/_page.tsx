@@ -7,6 +7,8 @@ import { pick } from "@/lib/i18n/pick";
 import { QUESTION_STATUSES } from "@/lib/validation/exams";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
+import { BulkApproveQuestions } from "@/components/admin/bulk-approve";
+import { canApprove } from "@/lib/exams/bank-picker";
 import { CertificationBadge } from "@/components/content/certification-badge";
 
 export default async function QuestionsPage({
@@ -26,7 +28,7 @@ export default async function QuestionsPage({
   ]);
   let q = supabase
     .from("question_bank")
-    .select("id, stem_ar, stem_en, status, certification_code, domain, question_answers(count)")
+    .select("id, stem_ar, stem_en, status, certification_code, domain, question_answers(is_correct)")
     .order("created_at", { ascending: false })
     .limit(200);
   if (status) q = q.eq("status", status);
@@ -36,6 +38,8 @@ export default async function QuestionsPage({
     supabase.from("professional_certifications").select("code").order("sort_order"),
   ]);
   const rows = data ?? [];
+  const pending = rows.filter((r) => r.status === "draft" || r.status === "review");
+  const approvable = pending.filter((r) => canApprove(r.question_answers)).map((r) => r.id);
   const chip = (href: string, label: string, active: boolean) => (
     <Link
       key={href}
@@ -76,6 +80,7 @@ export default async function QuestionsPage({
           {(certs ?? []).map((c) => chip(qs({ status, track: c.code }), c.code, track === c.code))}
         </div>
       ) : null}
+      <BulkApproveQuestions ids={approvable} incomplete={pending.length - approvable.length} />
       {rows.length === 0 ? (
         <EmptyState>{t("noQuestions")}</EmptyState>
       ) : (
@@ -93,7 +98,7 @@ export default async function QuestionsPage({
                   {[r.certification_code, r.domain].filter(Boolean).join(" · ") || "—"}
                 </span>
               </td>
-              <td className="px-4 py-3 font-latin">{r.question_answers[0]?.count ?? 0}</td>
+              <td className="px-4 py-3 font-latin">{r.question_answers.length}</td>
               <td className="px-4 py-3">
                 <StatusBadge status={r.status} />
               </td>

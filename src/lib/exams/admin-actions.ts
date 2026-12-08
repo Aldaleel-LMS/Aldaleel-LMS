@@ -5,8 +5,10 @@ import { routing, type Locale } from "@/i18n/routing";
 import { NotAllowedError, requireRoleForAction } from "@/lib/auth/guard";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
 import { uuid } from "@/lib/validation/common";
+import { planAdd } from "@/lib/exams/bank-picker";
 import {
   answerSchema,
+  bulkQuestionIdsSchema,
   examQuestionsSchema,
   examSchema,
   QUESTION_STATUSES,
@@ -128,7 +130,12 @@ export async function saveExam(_prev: FormState, formData: FormData): Promise<Fo
   redirect(`/${localeFrom(raw)}/admin/exams/edit/?id=${data.id}`);
 }
 
-/** Adds the ticked approved questions to an exam, after the ones already in it. */
+/**
+ * Adds the ticked bank questions to an exam, after the ones already in it, with
+ * their answers (answers live on the question). With approve=true, ticked drafts
+ * and questions in review that are complete are approved first; the database
+ * trigger still checks the caller may approve and that each one is complete.
+ */
 export async function addExamQuestions(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await guard();
   if (!ctx) return { error: "notAllowed" };
@@ -136,6 +143,25 @@ export async function addExamQuestions(_prev: FormState, formData: FormData): Pr
   const ids = raw.question_ids === undefined ? [] : ([] as string[]).concat(raw.question_ids);
   const parsed = examQuestionsSchema.safeParse({ exam_id: raw.exam_id, question_ids: ids });
   if (!parsed.success) return zodToState(parsed.error);
+  const { data: rows, error: readError } = await ctx.supabase
+    .from("question_bank")
+    .select("id, status, question_answers(is_correct)")
+    .in("id", parsed.data.question_ids);
+  if (readError) return { error: dbErrorKey(readError) };
+  const plan = planAdd(
+    parsed.data.question_ids,
+    (rows ?? []).map((r) => ({ id: r.id, status: r.status, answers: r.question_answers })),
+    raw.approve === "true",
+  );
+  if (plan.add.length === 0) return { error: "questionNotApproved" };
+  if (plan.approve.length > 0) {
+    const { error } = await ctx.supabase
+      .from("question_bank")
+      .update({ status: "approved" })
+      .in("id", plan.approve)
+      .in("status", ["draft", "review"]);
+    if (error) return { error: dbErrorKey(error) };
+  }
   const { data: last } = await ctx.supabase
     .from("exam_questions")
     .select("sort_order")
@@ -144,13 +170,42 @@ export async function addExamQuestions(_prev: FormState, formData: FormData): Pr
     .limit(1);
   const start = (last?.[0]?.sort_order ?? 0) + 1;
   const { error } = await ctx.supabase.from("exam_questions").upsert(
-    parsed.data.question_ids.map((question_id, i) => ({
+    plan.add.map((question_id, i) => ({
       exam_id: parsed.data.exam_id,
       question_id,
       sort_order: start + i,
     })),
     { onConflict: "exam_id,question_id", ignoreDuplicates: true },
   );
+  if (error) return { error: dbErrorKey(error) };
+  refresh();
+  return { ok: true };
+}
+
+/** Approves the ticked draft / in-review questions that are complete (staff only). */
+export async function approveQuestions(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const ids = raw.question_ids === undefined ? [] : ([] as string[]).concat(raw.question_ids);
+  const parsed = bulkQuestionIdsSchema.safeParse({ question_ids: ids });
+  if (!parsed.success) return zodToState(parsed.error);
+  const { data: rows, error: readError } = await ctx.supabase
+    .from("question_bank")
+    .select("id, status, question_answers(is_correct)")
+    .in("id", parsed.data.question_ids);
+  if (readError) return { error: dbErrorKey(readError) };
+  const plan = planAdd(
+    parsed.data.question_ids,
+    (rows ?? []).map((r) => ({ id: r.id, status: r.status, answers: r.question_answers })),
+    true,
+  );
+  if (plan.approve.length === 0) return { error: "questionIncomplete" };
+  const { error } = await ctx.supabase
+    .from("question_bank")
+    .update({ status: "approved" })
+    .in("id", plan.approve)
+    .in("status", ["draft", "review"]);
   if (error) return { error: dbErrorKey(error) };
   refresh();
   return { ok: true };
