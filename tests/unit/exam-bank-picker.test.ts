@@ -7,6 +7,7 @@ import {
   filterBank,
   isAddable,
   planAdd,
+  planBulk,
   type BankItem,
 } from "@/lib/exams/bank-picker";
 
@@ -41,7 +42,8 @@ describe("question bank picker", () => {
       item({ id: "b", certification: "CAPM", stem: "ما هو المشروع؟", domain: "Process" }),
       item({ id: "c", status: "review", certification: "PMP", domain: "Process" }),
     ];
-    const ids = (f: Partial<typeof EMPTY_FILTER>) => filterBank(items, { ...EMPTY_FILTER, ...f }).map((i) => i.id);
+    const ids = (f: Partial<typeof EMPTY_FILTER>) =>
+      filterBank(items, { ...EMPTY_FILTER, ...f }).map((i) => i.id);
     expect(ids({})).toEqual(["a", "b", "c"]);
     expect(ids({ status: "approved" })).toEqual(["a"]);
     expect(ids({ status: "pending" })).toEqual(["b", "c"]);
@@ -70,5 +72,35 @@ describe("question bank picker", () => {
       skipped: ["3", "4", "5"],
     });
     expect(planAdd(["2", "1"], rows, false)).toEqual({ add: ["1"], approve: [], skipped: ["2"] });
+  });
+});
+
+describe("bulk actions on bank questions", () => {
+  const ok = [{ is_correct: true }, { is_correct: false }];
+  const rows = [
+    { id: "d", status: "draft", answers: ok },
+    { id: "r", status: "review", answers: ok },
+    { id: "x", status: "draft", answers: [{ is_correct: false }] },
+    { id: "a", status: "approved", answers: ok },
+    { id: "z", status: "archived", answers: ok },
+  ];
+  it("deletes only drafts and questions in review", () => {
+    expect(planBulk("delete", rows)).toEqual({
+      apply: ["d", "r", "x"],
+      locked: 2,
+      incomplete: 0,
+      unchanged: 0,
+    });
+  });
+  it("approves only complete drafts", () => {
+    expect(planBulk("approve", rows)).toEqual({ apply: ["d", "r"], locked: 0, incomplete: 1, unchanged: 2 });
+  });
+  it("archives anything not archived yet", () => {
+    expect(planBulk("archive", rows)).toEqual({
+      apply: ["d", "r", "x", "a"],
+      locked: 0,
+      incomplete: 0,
+      unchanged: 1,
+    });
   });
 });

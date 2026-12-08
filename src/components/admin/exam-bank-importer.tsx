@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
+import { StatusPill } from "@/components/admin/status-pill";
 import { addExamQuestions } from "@/lib/exams/admin-actions";
 import {
   EMPTY_FILTER,
@@ -35,7 +36,6 @@ export function BankQuestionImporter({
 }) {
   const t = useTranslations("Exams.bankImport");
   const d = useTranslations("Exams.difficulty");
-  const st = useTranslations("Admin.status");
   const [filter, setFilter] = useState<BankFilter>(EMPTY_FILTER);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [approve, setApprove] = useState(true);
@@ -126,7 +126,11 @@ export function BankQuestionImporter({
         {domains.length > 0 ? (
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-semibold">{t("domain")}</span>
-            <select className={control} value={filter.domain} onChange={(e) => set({ domain: e.target.value })}>
+            <select
+              className={control}
+              value={filter.domain}
+              onChange={(e) => set({ domain: e.target.value })}
+            >
               <option value="">{t("any")}</option>
               {domains.map((c) => (
                 <option key={c} value={c}>
@@ -202,15 +206,11 @@ export function BankQuestionImporter({
                 />
                 <details className="min-w-0 flex-1">
                   <summary className="cursor-pointer list-none">
-                    <span className="block" dir="auto">{q.stem}</span>
+                    <span className="block" dir="auto">
+                      {q.stem}
+                    </span>
                     <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
-                      <span
-                        className={`rounded-full px-2 py-0.5 font-medium ${
-                          q.status === "approved" ? "bg-teal-light text-[#0B6466]" : "bg-gold-light text-gold-text"
-                        }`}
-                      >
-                        {st(q.status)}
-                      </span>
+                      <StatusPill status={q.status} />
                       {[q.certification, q.domain, q.topic].filter(Boolean).join(" · ")}
                       <span>{t("answersCount", { count: q.answers.length })}</span>
                       {!isAddable(q) ? <span className="text-danger">{t("incomplete")}</span> : null}

@@ -6,7 +6,8 @@ import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/dal";
 import { pick } from "@/lib/i18n/pick";
 import { myQuestions } from "@/lib/trainer/queries";
-import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
+import { AdminHeader, StatusBadge } from "@/components/admin/ui";
+import { QuestionBulkTable } from "@/components/admin/question-selection";
 import { EmptyState } from "@/components/ui/empty-state";
 
 export async function generateMetadata({
@@ -41,23 +42,22 @@ export default async function Page({ params }: PageProps<"/[locale]/trainer/ques
       {rows.length === 0 ? (
         <EmptyState>{t("questions.none")}</EmptyState>
       ) : (
-        <Table head={[e("question"), t("col.status"), t("col.updated")]}>
-          {rows.map((q) => (
-            <tr key={q.id}>
-              <td className="max-w-md px-4 py-3">
-                <Link href={`/trainer/questions/edit?id=${q.id}`} className="line-clamp-2">
-                  {pick(q, "stem", l) ?? t("questions.untitled")}
-                </Link>
-              </td>
-              <td className="px-4 py-3">
-                <StatusBadge status={q.status} />
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap">
+        <QuestionBulkTable
+          mode="trainer"
+          head={[e("question"), t("col.status"), t("col.updated")]}
+          rows={rows.map((q) => ({
+            id: q.id,
+            cells: [
+              <Link key="s" href={`/trainer/questions/edit?id=${q.id}`} className="line-clamp-2">
+                {pick(q, "stem", l) ?? t("questions.untitled")}
+              </Link>,
+              <StatusBadge key="st" status={q.status} />,
+              <span key="u" className="whitespace-nowrap">
                 {format.dateTime(new Date(q.updated_at), { dateStyle: "medium" })}
-              </td>
-            </tr>
-          ))}
-        </Table>
+              </span>,
+            ],
+          }))}
+        />
       )}
     </>
   );

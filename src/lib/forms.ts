@@ -5,6 +5,8 @@ export type FormState = {
   ok?: boolean;
   error?: string;
   fieldErrors?: Record<string, string>;
+  /** Numbers for a success message (e.g. how many rows a bulk action changed). */
+  counts?: Record<string, number>;
 };
 
 export function formToObject(formData: FormData): Record<string, string | string[]> {

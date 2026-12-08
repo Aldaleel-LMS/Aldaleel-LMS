@@ -876,11 +876,38 @@
       "short": "{short} short of the questions drawn per attempt.",
       "added": "Questions added to the exam."
     },
-    "bulkApprove": {
-      "button": "Approve all complete drafts shown ({count})",
-      "hint": "Only approved questions can be in an exam. Review questions before approving: once approved they can't be edited, only archived.",
-      "incomplete": "{count} are incomplete and won't be approved.",
-      "done": "Questions approved."
+    "bulk": {
+      "selectAll": "Select all",
+      "selectRow": "Select question",
+      "selectAllCount": "Select all ({count})",
+      "selected": "Selected: {count}",
+      "op": {
+        "approve": "Approve selected",
+        "archive": "Archive selected",
+        "delete": "Delete selected"
+      },
+      "confirm": {
+        "approve": "Approve {count} questions? Once approved, their text and answers can't be edited.",
+        "archive": "Archive {count} questions? Archived questions aren't drawn in new attempts; past results stay as they are.",
+        "delete": "Permanently delete {count} questions and their answers? This can't be undone.",
+        "remove": "Remove {count} questions from this exam? They stay in the bank."
+      },
+      "yes": {
+        "approve": "Yes, approve ({count})",
+        "archive": "Yes, archive ({count})",
+        "delete": "Yes, delete ({count})",
+        "remove": "Yes, remove ({count})"
+      },
+      "cancel": "Cancel",
+      "done": "Done for {count} questions.",
+      "skippedLocked": "{count} skipped because they are approved or archived: they aren't deleted since they may be in exams or past attempts; archive them instead.",
+      "skippedTrainer": "{count} skipped: you can delete only your own drafts.",
+      "skippedIncomplete": "{count} skipped because they are incomplete (need at least 2 answers and a correct one).",
+      "skippedUnchanged": "{count} already had that status.",
+      "rulesAdmin": "Only drafts and questions in review can be deleted. Approved questions are archived, not deleted, so past attempt results stay correct.",
+      "rulesTrainer": "You can delete only your own drafts. Questions sent for review or approved stay.",
+      "removeSelected": "Remove selected from the exam ({count})",
+      "removed": "{count} questions removed from the exam."
     }
   },
   "ExamPlayer": {

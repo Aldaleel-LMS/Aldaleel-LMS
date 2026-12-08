@@ -118,3 +118,40 @@ export function planAdd(
   }
   return { add, approve: toApprove, skipped };
 }
+
+export const BULK_OPS = ["approve", "archive", "delete"] as const;
+export type BulkOp = (typeof BULK_OPS)[number];
+
+/**
+ * Which ticked questions a bulk action applies to, and why the rest are skipped.
+ * Mirrors the database: only draft / in-review questions can be deleted (an
+ * approved or archived question's answers are locked, and it may sit in exams
+ * and past attempts), so approved ones are archived instead. Drafts are never
+ * in an exam, since only approved questions can be added.
+ */
+export function planBulk(
+  op: BulkOp,
+  rows: { id: string; status: string; answers: { is_correct: boolean }[] }[],
+): { apply: string[]; locked: number; incomplete: number; unchanged: number } {
+  const apply: string[] = [];
+  let locked = 0;
+  let incomplete = 0;
+  let unchanged = 0;
+  for (const r of rows) {
+    const editable = r.status === "draft" || r.status === "review";
+    if (op === "delete") {
+      if (editable) apply.push(r.id);
+      else locked++;
+    } else if (op === "archive") {
+      if (r.status === "archived") unchanged++;
+      else apply.push(r.id);
+    } else if (r.status === "approved" || r.status === "archived") {
+      unchanged++;
+    } else if (canApprove(r.answers)) {
+      apply.push(r.id);
+    } else {
+      incomplete++;
+    }
+  }
+  return { apply, locked, incomplete, unchanged };
+}
