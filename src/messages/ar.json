@@ -2009,5 +2009,285 @@
       "source": "مصدر السؤال، لفريقك فقط (اختياري)."
     },
     "templateExplanation": "الشرح"
+  },
+  "Search": {
+    "open": "البحث في الميزات",
+    "shortcut": "Ctrl K",
+    "label": "ابحث عن صفحة أو ميزة",
+    "placeholder": "ابحث عن صفحة أو ميزة… مثل: الشهادات، الاختبارات",
+    "empty": "لا توجد ميزة تطابق «{query}».",
+    "results": "{count, plural, =0 {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+    "hint": "استخدم الأسهم للتنقل وEnter للفتح وEsc للإغلاق.",
+    "close": "إغلاق",
+    "groups": {
+      "site": "الموقع",
+      "account": "الحساب",
+      "student": "بوابة المتدرب",
+      "trainer": "بوابة المدرب",
+      "org": "بوابة الجهة",
+      "admin": "الإدارة"
+    },
+    "items": {
+      "home": {
+        "title": "الرئيسية",
+        "keywords": "الصفحة الرئيسية، البداية"
+      },
+      "programs": {
+        "title": "البرامج التدريبية",
+        "keywords": "الدورات، الكورسات، التسجيل في دورة، PMP، CAPM"
+      },
+      "certifications": {
+        "title": "مسارات الشهادات",
+        "keywords": "شهادات PMI، PMP، CAPM، PMI-ACP، الاعتماد"
+      },
+      "free": {
+        "title": "التعلم المجاني",
+        "keywords": "درس مجاني، أسئلة تدريبية، اختبار تجريبي"
+      },
+      "knowledge": {
+        "title": "مركز المعرفة",
+        "keywords": "مقالات، مدونة، مصادر"
+      },
+      "news": {
+        "title": "الأخبار",
+        "keywords": "أحدث الأخبار، الإعلانات"
+      },
+      "corporate": {
+        "title": "التدريب المؤسسي",
+        "keywords": "الشركات، الجهات، تدريب الموظفين، عرض سعر"
+      },
+      "consulting": {
+        "title": "الاستشارات",
+        "keywords": "استشارة، إدارة المشاريع، PMO"
+      },
+      "atp": {
+        "title": "شريك ATP",
+        "keywords": "مزود تدريب معتمد، Authorized Training Partner"
+      },
+      "verify": {
+        "title": "التحقق من شهادة",
+        "keywords": "رمز الشهادة، QR، صحة الشهادة"
+      },
+      "about": {
+        "title": "عن المنصة",
+        "keywords": "من نحن، الشركة"
+      },
+      "contact": {
+        "title": "تواصل معنا",
+        "keywords": "اتصل بنا، الهاتف، البريد، العنوان"
+      },
+      "faq": {
+        "title": "الأسئلة الشائعة",
+        "keywords": "مساعدة، أسئلة متكررة"
+      },
+      "privacy": {
+        "title": "سياسة الخصوصية",
+        "keywords": "البيانات الشخصية"
+      },
+      "terms": {
+        "title": "الشروط والأحكام",
+        "keywords": "شروط الاستخدام"
+      },
+      "refund": {
+        "title": "سياسة الاسترداد والإلغاء",
+        "keywords": "استرجاع الرسوم، إلغاء التسجيل"
+      },
+      "login": {
+        "title": "تسجيل الدخول",
+        "keywords": "دخول، حسابي"
+      },
+      "register": {
+        "title": "إنشاء حساب",
+        "keywords": "تسجيل جديد، اشتراك"
+      },
+      "forgotPassword": {
+        "title": "نسيت كلمة المرور",
+        "keywords": "استعادة كلمة المرور، إعادة تعيين"
+      },
+      "account": {
+        "title": "حسابي",
+        "keywords": "الملف الشخصي، الاسم، كلمة المرور، الإعدادات"
+      },
+      "learnHome": {
+        "title": "بوابة المتدرب",
+        "keywords": "تسجيلاتي، دوراتي، الإشعارات، الجلسات، المدفوعات، الحوالة المصرفية"
+      },
+      "learnExams": {
+        "title": "اختباراتي",
+        "keywords": "الاختبارات، الامتحانات، النتائج، محاولة"
+      },
+      "learnCertificates": {
+        "title": "شهاداتي",
+        "keywords": "الشهادات، تحميل الشهادة"
+      },
+      "learnTutor": {
+        "title": "المساعد الذكي للمتدرب",
+        "keywords": "الذكاء الاصطناعي، اسأل، شات، مساعد"
+      },
+      "trainerHome": {
+        "title": "بوابة المدرب",
+        "keywords": "نظرة عامة، جدول اليوم"
+      },
+      "trainerGroups": {
+        "title": "مجموعاتي (المدرب)",
+        "keywords": "المجموعات، المتدربون، قائمة الأسماء"
+      },
+      "trainerSessions": {
+        "title": "جلسات المدرب",
+        "keywords": "الجلسات، الحضور والغياب، تسجيل الحضور"
+      },
+      "trainerMaterials": {
+        "title": "المواد التدريبية",
+        "keywords": "الملفات، رفع المواد، المحتوى"
+      },
+      "trainerReports": {
+        "title": "تقارير المدرب",
+        "keywords": "التقارير، التقدم، الحضور"
+      },
+      "trainerQuestions": {
+        "title": "الأسئلة المقترحة",
+        "keywords": "بنك الأسئلة، اقتراح سؤال"
+      },
+      "trainerQuestionNew": {
+        "title": "اقتراح سؤال جديد",
+        "keywords": "إضافة سؤال، سؤال جديد"
+      },
+      "trainerQuestionTransfer": {
+        "title": "استيراد الأسئلة وتصديرها (المدرب)",
+        "keywords": "Excel، CSV، JSON، GIFT، Aiken، رفع ملف أسئلة"
+      },
+      "trainerTutor": {
+        "title": "المساعد الذكي للمدرب",
+        "keywords": "الذكاء الاصطناعي، اسأل، شات"
+      },
+      "orgHome": {
+        "title": "بوابة الجهة",
+        "keywords": "نظرة عامة، الشركة، المؤسسة"
+      },
+      "orgEmployees": {
+        "title": "موظفو الجهة",
+        "keywords": "الموظفون، تقدم الموظفين، خارج التدريب"
+      },
+      "orgCourses": {
+        "title": "الدورات المرعية",
+        "keywords": "دورات الجهة، الرعاية"
+      },
+      "orgReports": {
+        "title": "تقارير الجهة",
+        "keywords": "تقرير التقدم والحضور، تنزيل CSV، Excel"
+      },
+      "adminHome": {
+        "title": "لوحة الإدارة",
+        "keywords": "نظرة عامة، الإحصائيات، لوحة التحكم"
+      },
+      "adminPathways": {
+        "title": "إدارة المسارات",
+        "keywords": "المسارات التعليمية"
+      },
+      "adminTrainers": {
+        "title": "إدارة المدربين",
+        "keywords": "المدربون، ملفات المدربين"
+      },
+      "adminPrograms": {
+        "title": "إدارة البرامج",
+        "keywords": "البرامج التدريبية"
+      },
+      "adminProgramNew": {
+        "title": "إضافة برنامج جديد",
+        "keywords": "برنامج جديد، إنشاء برنامج"
+      },
+      "adminCourses": {
+        "title": "إدارة الدورات",
+        "keywords": "الدورات، الدروس، المحتوى"
+      },
+      "adminCourseNew": {
+        "title": "إضافة دورة جديدة",
+        "keywords": "دورة جديدة، إنشاء دورة"
+      },
+      "adminGroups": {
+        "title": "إدارة المجموعات",
+        "keywords": "المجموعات، الجلسات، الجدول، التسجيلات"
+      },
+      "adminGroupNew": {
+        "title": "إضافة مجموعة جديدة",
+        "keywords": "مجموعة جديدة، فتح مجموعة"
+      },
+      "adminPayments": {
+        "title": "إدارة المدفوعات",
+        "keywords": "المدفوعات، الحوالات، تأكيد الدفع، الرسوم"
+      },
+      "adminQuestions": {
+        "title": "بنك الأسئلة",
+        "keywords": "الأسئلة، مراجعة الأسئلة، اعتماد"
+      },
+      "adminQuestionNew": {
+        "title": "إضافة سؤال جديد",
+        "keywords": "سؤال جديد، إنشاء سؤال"
+      },
+      "adminQuestionTransfer": {
+        "title": "استيراد الأسئلة وتصديرها",
+        "keywords": "Excel، CSV، JSON، GIFT، Aiken، رفع ملف أسئلة"
+      },
+      "adminExams": {
+        "title": "إدارة الاختبارات",
+        "keywords": "الاختبارات، الامتحانات"
+      },
+      "adminExamNew": {
+        "title": "إضافة اختبار جديد",
+        "keywords": "اختبار جديد، إنشاء امتحان"
+      },
+      "adminCertificates": {
+        "title": "إصدار الشهادات",
+        "keywords": "الشهادات، إصدار شهادة"
+      },
+      "adminRatings": {
+        "title": "التقييمات",
+        "keywords": "آراء المتدربين، التقييم"
+      },
+      "adminOrganizations": {
+        "title": "إدارة الجهات",
+        "keywords": "الجهات، الشركات، المؤسسات"
+      },
+      "adminUsers": {
+        "title": "إدارة المستخدمين",
+        "keywords": "المستخدمون، الأدوار، الصلاحيات، الحسابات"
+      },
+      "adminCategories": {
+        "title": "التصنيفات",
+        "keywords": "الفئات، تصنيف البرامج"
+      },
+      "adminCertifications": {
+        "title": "إدارة مسارات الشهادات",
+        "keywords": "مسارات الشهادات، PMP، CAPM"
+      },
+      "adminArticles": {
+        "title": "إدارة المقالات",
+        "keywords": "المقالات، الأخبار، مركز المعرفة"
+      },
+      "adminArticleNew": {
+        "title": "إضافة مقال جديد",
+        "keywords": "مقال جديد، خبر جديد، نشر"
+      },
+      "adminRequests": {
+        "title": "الطلبات الواردة",
+        "keywords": "طلبات التواصل، عروض الأسعار، الاستشارات"
+      },
+      "adminAiTutor": {
+        "title": "إعدادات المساعد الذكي",
+        "keywords": "الذكاء الاصطناعي، Claude، الاستخدام"
+      },
+      "adminSettings": {
+        "title": "محتوى الموقع",
+        "keywords": "الإعدادات، بيانات الحساب المصرفي، نصوص الموقع"
+      },
+      "adminSupabase": {
+        "title": "مركز تحكم Supabase",
+        "keywords": "قاعدة البيانات، الاستخدام، التخزين، Supabase"
+      },
+      "adminAudit": {
+        "title": "سجل التدقيق",
+        "keywords": "السجلات، العمليات، من غيّر ماذا"
+      }
+    }
   }
 }

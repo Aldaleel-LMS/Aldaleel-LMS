@@ -608,3 +608,11 @@ New page Question bank > Import or export (`/admin/questions/transfer`, `/traine
 - Templates: Excel (with an Instructions sheet) and CSV.
 - No migration: existing table grants and policies already cover it.
 - Checks: typecheck, lint, 145 unit tests (14 new), build.
+
+### Feature search (2026-12-08)
+Site-wide search over the app's pages and features, in the header of every page (button, `Ctrl+K`/`⌘K`, or `/`).
+- Registry `src/lib/search/features.ts`: 69 real routes (public site, account, student, trainer, organization, admin, including "new" and import/export pages). Titles and keywords in `Search.items` of both message files; words in either language match.
+- Only lists what the person's roles may open, with the portal-guard rule (admins pass every role check; visitors see public pages and sign-in). The page guards and RLS stay the real protection.
+- Arabic matching folds hamza/alef, ى/ي, ة/ه, diacritics and tatweel, and strips the article and common plural endings. Ranking: title start, title, keywords; own portal pages before public pages on a tie.
+- Client-side only, no data queries and no migration. Accessible dialog (combobox + listbox, arrow keys, Enter, Esc), RTL.
+- Checks: typecheck, lint, 225 unit tests (80 new, each href checked against `src/app`), build, e2e 156 passed (8 new, axe on the dialog).
