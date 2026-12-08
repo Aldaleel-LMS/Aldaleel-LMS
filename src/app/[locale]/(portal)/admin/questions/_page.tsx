@@ -63,6 +63,9 @@ export default async function QuestionsPage({
         action={{ href: "/admin/questions/new", label: t("newQuestion") }}
       />
       <p className="text-sm text-muted">{t("bankNote")}</p>
+      <p className="text-sm">
+        <Link href="/admin/questions/transfer">{t("importExport")}</Link>
+      </p>
       <div className="flex flex-wrap gap-2">
         {chip(qs({ track }), t("all"), !status)}
         {QUESTION_STATUSES.map((x) => chip(qs({ status: x, track }), s(x), status === x))}
