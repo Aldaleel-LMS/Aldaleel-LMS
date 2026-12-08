@@ -874,7 +874,11 @@
       "totalsTarget": "The exam will hold {after} questions; each attempt draws {target}",
       "willApprove": "{count} will be approved",
       "short": "{short} short of the questions drawn per attempt.",
-      "added": "Questions added to the exam."
+      "added": "Questions added to the exam.",
+      "topic": "Topic",
+      "fromExam": "From another exam",
+      "anyExam": "All questions",
+      "addedOn": "Date added (import batch)"
     },
     "bulk": {
       "selectAll": "Select all",
@@ -884,19 +888,22 @@
       "op": {
         "approve": "Approve selected",
         "archive": "Archive selected",
-        "delete": "Delete selected"
+        "delete": "Delete selected",
+        "addToExam": "Add selected to the exam"
       },
       "confirm": {
         "approve": "Approve {count} questions? Once approved, their text and answers can't be edited.",
         "archive": "Archive {count} questions? Archived questions aren't drawn in new attempts; past results stay as they are.",
         "delete": "Permanently delete {count} questions and their answers? This can't be undone.",
-        "remove": "Remove {count} questions from this exam? They stay in the bank."
+        "remove": "Remove {count} questions from this exam? They stay in the bank.",
+        "addToExam": "Add {count} questions with their answers to “{exam}”? Complete drafts are approved as they are added."
       },
       "yes": {
         "approve": "Yes, approve ({count})",
         "archive": "Yes, archive ({count})",
         "delete": "Yes, delete ({count})",
-        "remove": "Yes, remove ({count})"
+        "remove": "Yes, remove ({count})",
+        "addToExam": "Yes, add ({count})"
       },
       "cancel": "Cancel",
       "done": "Done for {count} questions.",
@@ -907,8 +914,14 @@
       "rulesAdmin": "Only drafts and questions in review can be deleted. Approved questions are archived, not deleted, so past attempt results stay correct.",
       "rulesTrainer": "You can delete only your own drafts. Questions sent for review or approved stay.",
       "removeSelected": "Remove selected from the exam ({count})",
-      "removed": "{count} questions removed from the exam."
-    }
+      "removed": "{count} questions removed from the exam.",
+      "toExam": "Add to an exam",
+      "chooseExam": "Choose the exam",
+      "addedToExam": "{count} questions added to “{exam}”."
+    },
+    "pickingFor": "Choosing questions for the exam “{exam}”: tick questions, then press Add selected to the exam.",
+    "backToExam": "Back to the exam",
+    "openBankForExam": "Open the question bank to choose questions for this exam"
   },
   "ExamPlayer": {
     "title": "Exam",

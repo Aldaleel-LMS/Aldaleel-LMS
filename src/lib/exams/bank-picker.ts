@@ -13,6 +13,10 @@ export type BankItem = {
   topic: string | null;
   difficulty: string | null;
   answers: BankAnswer[];
+  /** Other exams that already use this question. */
+  exams?: string[];
+  /** Day the question was added (YYYY-MM-DD, Libya time): one import is one day. */
+  addedOn?: string;
 };
 
 export type BankFilter = {
@@ -21,6 +25,10 @@ export type BankFilter = {
   certification: string;
   domain: string;
   difficulty: string;
+  topic: string;
+  /** Only questions used by this other exam. */
+  exam: string;
+  addedOn: string;
   search: string;
 };
 
@@ -29,6 +37,9 @@ export const EMPTY_FILTER: BankFilter = {
   certification: "",
   domain: "",
   difficulty: "",
+  topic: "",
+  exam: "",
+  addedOn: "",
   search: "",
 };
 
@@ -60,6 +71,9 @@ export function filterBank(items: BankItem[], f: BankFilter): BankItem[] {
     if (f.certification && it.certification !== f.certification) return false;
     if (f.domain && it.domain !== f.domain) return false;
     if (f.difficulty && it.difficulty !== f.difficulty) return false;
+    if (f.topic && it.topic !== f.topic) return false;
+    if (f.exam && !(it.exams ?? []).includes(f.exam)) return false;
+    if (f.addedOn && it.addedOn !== f.addedOn) return false;
     if (q) {
       const hay = norm([it.stem, it.topic ?? "", ...it.answers.map((a) => a.label)].join(" "));
       if (!hay.includes(q)) return false;
@@ -69,7 +83,10 @@ export function filterBank(items: BankItem[], f: BankFilter): BankItem[] {
 }
 
 /** Distinct non-empty values, sorted, for the filter menus. */
-export function distinct(items: BankItem[], key: "certification" | "domain" | "difficulty"): string[] {
+export function distinct(
+  items: BankItem[],
+  key: "certification" | "domain" | "difficulty" | "topic" | "addedOn",
+): string[] {
   return [...new Set(items.map((i) => i[key]).filter((v): v is string => !!v))].sort((a, b) =>
     a.localeCompare(b),
   );
@@ -154,4 +171,14 @@ export function planBulk(
     }
   }
   return { apply, locked, incomplete, unchanged };
+}
+
+/** Calendar day in Libya time, YYYY-MM-DD. */
+export function libyaDay(iso: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Tripoli",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(iso));
 }

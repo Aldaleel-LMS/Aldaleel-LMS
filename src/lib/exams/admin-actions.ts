@@ -179,7 +179,7 @@ export async function addExamQuestions(_prev: FormState, formData: FormData): Pr
   );
   if (error) return { error: dbErrorKey(error) };
   refresh();
-  return { ok: true };
+  return { ok: true, counts: { done: plan.add.length, incomplete: plan.skipped.length } };
 }
 
 /**

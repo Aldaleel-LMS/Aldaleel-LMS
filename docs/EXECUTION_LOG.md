@@ -624,5 +624,7 @@ The exam page only listed approved questions, so imported questions (always `dra
 - Question bank list (admin): checkboxes, select all, and bulk Approve / Archive / Delete with a confirm step (`bulkQuestions`). Delete applies only to draft and in-review questions (they are never in an exam, since only approved ones can be added); approved and archived questions are skipped and counted, with a hint to archive instead (their answers are locked by `guard_question_answers`, and `exam_questions` / `exam_attempt_questions` restrict deletion). Approve skips incomplete questions.
 - Trainer "My questions": checkboxes and bulk delete of own drafts (`trainerDeleteQuestions`; RLS allows nothing else).
 - Exam page: checkboxes on the exam's question list and "Remove selected from the exam" (`removeExamQuestions`); past attempts keep their own question list.
+- Choosing by group: the exam panel also filters by topic, by another exam (copy its questions) and by the day questions were added (one import = one day, Libya time).
+- From the exam page, "Open the question bank to choose questions for this exam" goes to `/admin/questions?exam=<id>`; the bank list then has the exam preselected in "Add selected to the exam" (same `addExamQuestions`, drafts approved on add).
 - Pure rules in `src/lib/exams/bank-picker.ts`; no migration.
-- Checks: typecheck, lint, 232 unit tests (7 new), build; visual check through a temporary route, deleted before commit.
+- Checks: typecheck, lint, 234 unit tests (9 new), build; visual check through a temporary route, deleted before commit.

@@ -4,12 +4,12 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
-import { bulkQuestions, removeExamQuestions } from "@/lib/exams/admin-actions";
+import { addExamQuestions, bulkQuestions, removeExamQuestions } from "@/lib/exams/admin-actions";
 import { trainerDeleteQuestions } from "@/lib/trainer/actions";
 import type { FormState } from "@/lib/forms";
 
 type Row = { id: string; cells: React.ReactNode[] };
-type Op = "approve" | "archive" | "delete";
+type Op = "approve" | "archive" | "delete" | "addToExam";
 
 const box = "size-5 accent-brand";
 
@@ -60,11 +60,13 @@ function ConfirmBar({
   count,
   confirming,
   setConfirming,
+  exam = "",
 }: {
   ops: Op[];
   count: number;
   confirming: Op | null;
   setConfirming: (op: Op | null) => void;
+  exam?: string;
 }) {
   const t = useTranslations("Exams.bulk");
   if (confirming) {
@@ -76,7 +78,7 @@ function ConfirmBar({
           confirming === "delete" ? "bg-danger-light" : "bg-brand-light"
         }`}
       >
-        <span className="font-semibold">{t(`confirm.${confirming}`, { count })}</span>
+        <span className="font-semibold">{t(`confirm.${confirming}`, { count, exam })}</span>
         <Button
           type="submit"
           name="op"
@@ -118,23 +120,42 @@ export function QuestionBulkTable({
   mode,
   head,
   rows,
+  exams = [],
+  defaultExam = "",
 }: {
   mode: "admin" | "trainer";
   head: string[];
   rows: Row[];
+  /** Exams the ticked questions can be added to (admin). */
+  exams?: { id: string; title: string }[];
+  defaultExam?: string;
 }) {
   const t = useTranslations("Exams.bulk");
   const sel = useSelection(rows.map((r) => r.id));
   const [confirming, setConfirming] = useState<Op | null>(null);
+  const [examId, setExamId] = useState(exams.some((e) => e.id === defaultExam) ? defaultExam : "");
+  const [lastOp, setLastOp] = useState<Op | null>(null);
   const ops: Op[] = mode === "admin" ? ["approve", "archive", "delete"] : ["delete"];
   const action = async (prev: FormState, fd: FormData) => {
-    const res = await (mode === "admin" ? bulkQuestions(prev, fd) : trainerDeleteQuestions(prev, fd));
+    const op = fd.get("op") as Op;
+    setLastOp(op);
+    const res =
+      op === "addToExam"
+        ? await addExamQuestions(prev, fd)
+        : mode === "admin"
+          ? await bulkQuestions(prev, fd)
+          : await trainerDeleteQuestions(prev, fd);
     setConfirming(null);
     return res;
   };
+  const examTitle = exams.find((e) => e.id === examId)?.title ?? "";
   const message = (s: FormState) => {
     const c = s.counts ?? {};
-    const parts = [t("done", { count: c.done ?? 0 })];
+    const parts = [
+      lastOp === "addToExam"
+        ? t("addedToExam", { count: c.done ?? 0, exam: examTitle })
+        : t("done", { count: c.done ?? 0 }),
+    ];
     if (c.locked) parts.push(t(mode === "admin" ? "skippedLocked" : "skippedTrainer", { count: c.locked }));
     if (c.incomplete) parts.push(t("skippedIncomplete", { count: c.incomplete }));
     if (c.unchanged) parts.push(t("skippedUnchanged", { count: c.unchanged }));
@@ -146,11 +167,41 @@ export function QuestionBulkTable({
       {sel.selected.map((id) => (
         <input key={id} type="hidden" name="question_ids" value={id} />
       ))}
+      {mode === "admin" && exams.length > 0 ? (
+        <div className="flex flex-wrap items-end gap-2 rounded-lg border border-line bg-white p-3 text-sm">
+          <input type="hidden" name="approve" value="true" />
+          <label className="flex min-w-60 flex-col gap-1">
+            <span className="font-semibold">{t("toExam")}</span>
+            <select
+              name="exam_id"
+              value={examId}
+              onChange={(e) => setExamId(e.target.value)}
+              className="min-h-11 rounded-lg border border-line bg-white px-3"
+            >
+              <option value="">{t("chooseExam")}</option>
+              {exams.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={!examId || sel.selected.length === 0}
+            onClick={() => setConfirming("addToExam")}
+          >
+            {t("op.addToExam")}
+          </Button>
+        </div>
+      ) : null}
       <ConfirmBar
         ops={ops}
         count={sel.selected.length}
         confirming={confirming}
         setConfirming={setConfirming}
+        exam={examTitle}
       />
       <p className="text-xs text-muted">{t(mode === "admin" ? "rulesAdmin" : "rulesTrainer")}</p>
       <div className="overflow-x-auto rounded-xl border border-line bg-white">

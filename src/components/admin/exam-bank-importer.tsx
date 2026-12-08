@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
 import { StatusPill } from "@/components/admin/status-pill";
@@ -28,11 +28,14 @@ export function BankQuestionImporter({
   questions,
   inExam,
   perAttempt,
+  exams = [],
 }: {
   examId: string;
   questions: BankItem[];
   inExam: number;
   perAttempt: number | null;
+  /** Other exams that hold questions, to copy from. */
+  exams?: { id: string; title: string }[];
 }) {
   const t = useTranslations("Exams.bankImport");
   const d = useTranslations("Exams.difficulty");
@@ -43,6 +46,9 @@ export function BankQuestionImporter({
   const certs = useMemo(() => distinct(questions, "certification"), [questions]);
   const domains = useMemo(() => distinct(questions, "domain"), [questions]);
   const levels = useMemo(() => distinct(questions, "difficulty"), [questions]);
+  const topics = useMemo(() => distinct(questions, "topic"), [questions]);
+  const days = useMemo(() => distinct(questions, "addedOn").reverse(), [questions]);
+  const format = useFormatter();
   const shown = useMemo(() => filterBank(questions, filter), [questions, filter]);
   const usable = (q: BankItem) => isAddable(q) && (q.status === "approved" || approve);
   const shownUsable = shown.filter(usable);
@@ -83,7 +89,7 @@ export function BankQuestionImporter({
         <p className="text-sm text-muted">{t("intro")}</p>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-5">
+      <div className="grid gap-3 md:grid-cols-4">
         <label className="flex flex-col gap-1 text-sm md:col-span-2">
           <span className="font-semibold">{t("search")}</span>
           <input
@@ -152,6 +158,49 @@ export function BankQuestionImporter({
               {levels.map((c) => (
                 <option key={c} value={c}>
                   {d.has(c) ? d(c as "easy") : c}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {topics.length > 0 ? (
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="font-semibold">{t("topic")}</span>
+            <select className={control} value={filter.topic} onChange={(e) => set({ topic: e.target.value })}>
+              <option value="">{t("any")}</option>
+              {topics.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {exams.length > 0 ? (
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="font-semibold">{t("fromExam")}</span>
+            <select className={control} value={filter.exam} onChange={(e) => set({ exam: e.target.value })}>
+              <option value="">{t("anyExam")}</option>
+              {exams.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {days.length > 1 ? (
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="font-semibold">{t("addedOn")}</span>
+            <select
+              className={control}
+              value={filter.addedOn}
+              onChange={(e) => set({ addedOn: e.target.value })}
+            >
+              <option value="">{t("any")}</option>
+              {days.map((day) => (
+                <option key={day} value={day}>
+                  {`${format.dateTime(new Date(`${day}T12:00:00Z`), { dateStyle: "medium" })} (${questions.filter((q) => q.addedOn === day).length})`}
                 </option>
               ))}
             </select>
