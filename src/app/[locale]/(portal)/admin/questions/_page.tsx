@@ -5,8 +5,9 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import { QUESTION_STATUSES } from "@/lib/validation/exams";
-import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
+import { AdminHeader, StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
+import { QuestionBulkTable } from "@/components/admin/question-selection";
 import { CertificationBadge } from "@/components/content/certification-badge";
 
 export default async function QuestionsPage({
@@ -26,7 +27,7 @@ export default async function QuestionsPage({
   ]);
   let q = supabase
     .from("question_bank")
-    .select("id, stem_ar, stem_en, status, certification_code, domain, question_answers(count)")
+    .select("id, stem_ar, stem_en, status, certification_code, domain, question_answers(is_correct)")
     .order("created_at", { ascending: false })
     .limit(200);
   if (status) q = q.eq("status", status);
@@ -79,27 +80,26 @@ export default async function QuestionsPage({
       {rows.length === 0 ? (
         <EmptyState>{t("noQuestions")}</EmptyState>
       ) : (
-        <Table head={[t("fields.stem"), t("fields.certification"), t("fields.answers"), t("fields.status")]}>
-          {rows.map((r) => (
-            <tr key={r.id}>
-              <td className="max-w-md px-4 py-3">
-                <Link href={`/admin/questions/edit?id=${r.id}`} className="line-clamp-2">
-                  {pick(r, "stem", l)}
-                </Link>
-              </td>
-              <td className="px-4 py-3 font-latin text-muted">
-                <span className="flex items-center gap-2">
-                  <CertificationBadge code={r.certification_code} size={32} />
-                  {[r.certification_code, r.domain].filter(Boolean).join(" · ") || "—"}
-                </span>
-              </td>
-              <td className="px-4 py-3 font-latin">{r.question_answers[0]?.count ?? 0}</td>
-              <td className="px-4 py-3">
-                <StatusBadge status={r.status} />
-              </td>
-            </tr>
-          ))}
-        </Table>
+        <QuestionBulkTable
+          mode="admin"
+          head={[t("fields.stem"), t("fields.certification"), t("fields.answers"), t("fields.status")]}
+          rows={rows.map((r) => ({
+            id: r.id,
+            cells: [
+              <Link key="s" href={`/admin/questions/edit?id=${r.id}`} className="line-clamp-2">
+                {pick(r, "stem", l)}
+              </Link>,
+              <span key="c" className="flex items-center gap-2 font-latin text-muted">
+                <CertificationBadge code={r.certification_code} size={32} />
+                {[r.certification_code, r.domain].filter(Boolean).join(" · ") || "—"}
+              </span>,
+              <span key="a" className="font-latin">
+                {r.question_answers.length}
+              </span>,
+              <StatusBadge key="st" status={r.status} />,
+            ],
+          }))}
+        />
       )}
     </>
   );

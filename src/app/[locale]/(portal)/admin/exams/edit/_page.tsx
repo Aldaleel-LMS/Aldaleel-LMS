@@ -9,7 +9,10 @@ import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { DeleteButton } from "@/components/admin/forms";
-import { ExamForm, ExamQuestionPicker, RemoveExamQuestion } from "@/components/admin/exam-forms";
+import { ExamForm, RemoveExamQuestion } from "@/components/admin/exam-forms";
+import { BankQuestionImporter } from "@/components/admin/exam-bank-importer";
+import { ExamQuestionList } from "@/components/admin/question-selection";
+import type { BankItem } from "@/lib/exams/bank-picker";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 
@@ -36,11 +39,14 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
         .order("sort_order"),
       supabase
         .from("question_bank")
-        .select("id, stem_ar, stem_en, certification_code, domain, topic")
-        .eq("status", "approved")
+        .select(
+          "id, stem_ar, stem_en, status, certification_code, domain, topic, difficulty, created_at, question_answers(label_ar, label_en, is_correct, sort_order)",
+        )
+        .in("status", ["approved", "draft", "review"])
         .order("certification_code")
         .order("domain")
-        .limit(500),
+        .order("created_at")
+        .limit(1000),
       supabase
         .from("exam_attempts")
         .select(
@@ -53,10 +59,17 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
   const chosen = new Set((inExam ?? []).map((q) => q.question_id));
   const available = (bank ?? [])
     .filter((q) => !chosen.has(q.id))
-    .map((q) => ({
+    .map((q): BankItem => ({
       id: q.id,
       stem: pick(q, "stem", l) ?? "",
-      meta: [q.certification_code, q.domain, q.topic].filter(Boolean).join(" · "),
+      status: q.status as BankItem["status"],
+      certification: q.certification_code,
+      domain: q.domain,
+      topic: q.topic,
+      difficulty: q.difficulty,
+      answers: [...q.question_answers]
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map((a) => ({ label: pick(a, "label", l) ?? "", correct: a.is_correct })),
     }));
   const count = inExam?.length ?? 0;
   const drawn = exam.question_count ? Math.min(exam.question_count, count) : count;
@@ -87,23 +100,29 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
         {count === 0 ? (
           <p className="text-sm text-muted">{t("noExamQuestions")}</p>
         ) : (
-          <ol className="flex flex-col divide-y divide-line text-sm">
-            {(inExam ?? []).map((q, i) => (
-              <li key={q.question_id} className="flex items-center justify-between gap-2 py-1.5">
+          <ExamQuestionList
+            examId={id}
+            rows={(inExam ?? []).map((q) => ({
+              id: q.question_id,
+              content: (
                 <Link href={`/admin/questions/edit?id=${q.question_id}`} className="line-clamp-2">
-                  <span className="font-latin text-muted">{i + 1}.</span>{" "}
                   {q.question_bank ? pick(q.question_bank, "stem", l) : "—"}
                 </Link>
-                <RemoveExamQuestion examId={id} questionId={q.question_id} />
-              </li>
-            ))}
-          </ol>
+              ),
+              remove: <RemoveExamQuestion examId={id} questionId={q.question_id} />,
+            }))}
+          />
         )}
         {available.length > 0 ? (
-          <ExamQuestionPicker examId={id} questions={available} />
+          <BankQuestionImporter
+            examId={id}
+            questions={available}
+            inExam={count}
+            perAttempt={exam.question_count}
+          />
         ) : (
           <p className="text-sm text-muted">
-            {t("noApprovedLeft")} <Link href="/admin/questions">{t("questionBank")}</Link>
+            {t("noBankLeft")} <Link href="/admin/questions">{t("questionBank")}</Link>
           </p>
         )}
       </Card>

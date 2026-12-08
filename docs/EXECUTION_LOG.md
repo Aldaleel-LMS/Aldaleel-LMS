@@ -616,3 +616,13 @@ Site-wide search over the app's pages and features, in the header of every page 
 - Arabic matching folds hamza/alef, ى/ي, ة/ه, diacritics and tatweel, and strips the article and common plural endings. Ranking: title start, title, keywords; own portal pages before public pages on a tie.
 - Client-side only, no data queries and no migration. Accessible dialog (combobox + listbox, arrow keys, Enter, Esc), RTL.
 - Checks: typecheck, lint, 225 unit tests (80 new, each href checked against `src/app`), build, e2e 156 passed (8 new, axe on the dialog).
+
+### Add bank questions to an exam (2026-12-08)
+The exam page only listed approved questions, so imported questions (always `draft`) never showed and the picker was hidden.
+- Exam page > Questions: new "Add questions from the question bank" panel (`src/components/admin/exam-bank-importer.tsx`). Lists approved, draft and in-review bank questions not yet in the exam (up to 1,000), with search (Arabic-insensitive, also searches answers), status / certification / domain / difficulty filters, "select all shown", a preview of each question's answers with the right one marked, and the exam size against questions per attempt.
+- "Approve drafts as they are added" (on by default): `addExamQuestions` approves the ticked complete drafts first, then adds them in the order shown. Incomplete questions can't be ticked. The `check_question_status` and `exam_questions` triggers still enforce exams.manage and completeness.
+- Question bank list (admin): checkboxes, select all, and bulk Approve / Archive / Delete with a confirm step (`bulkQuestions`). Delete applies only to draft and in-review questions (they are never in an exam, since only approved ones can be added); approved and archived questions are skipped and counted, with a hint to archive instead (their answers are locked by `guard_question_answers`, and `exam_questions` / `exam_attempt_questions` restrict deletion). Approve skips incomplete questions.
+- Trainer "My questions": checkboxes and bulk delete of own drafts (`trainerDeleteQuestions`; RLS allows nothing else).
+- Exam page: checkboxes on the exam's question list and "Remove selected from the exam" (`removeExamQuestions`); past attempts keep their own question list.
+- Pure rules in `src/lib/exams/bank-picker.ts`; no migration.
+- Checks: typecheck, lint, 232 unit tests (7 new), build; visual check through a temporary route, deleted before commit.

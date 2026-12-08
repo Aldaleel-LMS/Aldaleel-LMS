@@ -5,8 +5,10 @@ import { routing, type Locale } from "@/i18n/routing";
 import { NotAllowedError, requireRoleForAction } from "@/lib/auth/guard";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
 import { uuid } from "@/lib/validation/common";
+import { BULK_OPS, planAdd, planBulk } from "@/lib/exams/bank-picker";
 import {
   answerSchema,
+  bulkQuestionIdsSchema,
   examQuestionsSchema,
   examSchema,
   QUESTION_STATUSES,
@@ -128,7 +130,12 @@ export async function saveExam(_prev: FormState, formData: FormData): Promise<Fo
   redirect(`/${localeFrom(raw)}/admin/exams/edit/?id=${data.id}`);
 }
 
-/** Adds the ticked approved questions to an exam, after the ones already in it. */
+/**
+ * Adds the ticked bank questions to an exam, after the ones already in it, with
+ * their answers (answers live on the question). With approve=true, ticked drafts
+ * and questions in review that are complete are approved first; the database
+ * trigger still checks the caller may approve and that each one is complete.
+ */
 export async function addExamQuestions(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await guard();
   if (!ctx) return { error: "notAllowed" };
@@ -136,6 +143,25 @@ export async function addExamQuestions(_prev: FormState, formData: FormData): Pr
   const ids = raw.question_ids === undefined ? [] : ([] as string[]).concat(raw.question_ids);
   const parsed = examQuestionsSchema.safeParse({ exam_id: raw.exam_id, question_ids: ids });
   if (!parsed.success) return zodToState(parsed.error);
+  const { data: rows, error: readError } = await ctx.supabase
+    .from("question_bank")
+    .select("id, status, question_answers(is_correct)")
+    .in("id", parsed.data.question_ids);
+  if (readError) return { error: dbErrorKey(readError) };
+  const plan = planAdd(
+    parsed.data.question_ids,
+    (rows ?? []).map((r) => ({ id: r.id, status: r.status, answers: r.question_answers })),
+    raw.approve === "true",
+  );
+  if (plan.add.length === 0) return { error: "questionNotApproved" };
+  if (plan.approve.length > 0) {
+    const { error } = await ctx.supabase
+      .from("question_bank")
+      .update({ status: "approved" })
+      .in("id", plan.approve)
+      .in("status", ["draft", "review"]);
+    if (error) return { error: dbErrorKey(error) };
+  }
   const { data: last } = await ctx.supabase
     .from("exam_questions")
     .select("sort_order")
@@ -144,7 +170,7 @@ export async function addExamQuestions(_prev: FormState, formData: FormData): Pr
     .limit(1);
   const start = (last?.[0]?.sort_order ?? 0) + 1;
   const { error } = await ctx.supabase.from("exam_questions").upsert(
-    parsed.data.question_ids.map((question_id, i) => ({
+    plan.add.map((question_id, i) => ({
       exam_id: parsed.data.exam_id,
       question_id,
       sort_order: start + i,
@@ -154,6 +180,73 @@ export async function addExamQuestions(_prev: FormState, formData: FormData): Pr
   if (error) return { error: dbErrorKey(error) };
   refresh();
   return { ok: true };
+}
+
+/**
+ * Bulk action on ticked bank questions (staff only): approve the complete
+ * drafts, archive, or delete drafts / questions in review. Approved and archived
+ * questions are never deleted (they may be in exams and past attempts).
+ */
+export async function bulkQuestions(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const ids = raw.question_ids === undefined ? [] : ([] as string[]).concat(raw.question_ids);
+  const parsed = bulkQuestionIdsSchema.safeParse({ question_ids: ids });
+  const op = BULK_OPS.find((o) => o === raw.op);
+  if (!parsed.success) return zodToState(parsed.error);
+  if (!op) return { error: "invalid" };
+  const { data: rows, error: readError } = await ctx.supabase
+    .from("question_bank")
+    .select("id, status, question_answers(is_correct)")
+    .in("id", parsed.data.question_ids);
+  if (readError) return { error: dbErrorKey(readError) };
+  const plan = planBulk(
+    op,
+    (rows ?? []).map((r) => ({ id: r.id, status: r.status, answers: r.question_answers })),
+  );
+  const skipped = { locked: plan.locked, incomplete: plan.incomplete, unchanged: plan.unchanged };
+  if (plan.apply.length === 0) return { ok: true, counts: { done: 0, ...skipped } };
+  let done = 0;
+  if (op === "delete") {
+    const { data, error } = await ctx.supabase
+      .from("question_bank")
+      .delete()
+      .in("id", plan.apply)
+      .in("status", ["draft", "review"])
+      .select("id");
+    if (error) return { error: dbErrorKey(error) };
+    done = data?.length ?? 0;
+  } else {
+    const q = ctx.supabase
+      .from("question_bank")
+      .update({ status: op === "approve" ? "approved" : "archived" })
+      .in("id", plan.apply);
+    const { data, error } = await (op === "approve" ? q.in("status", ["draft", "review"]) : q).select("id");
+    if (error) return { error: dbErrorKey(error) };
+    done = data?.length ?? 0;
+  }
+  refresh();
+  return { ok: true, counts: { done, ...skipped } };
+}
+
+/** Removes the ticked questions from an exam (past attempts keep their own copy of the list). */
+export async function removeExamQuestions(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const ids = raw.question_ids === undefined ? [] : ([] as string[]).concat(raw.question_ids);
+  const parsed = examQuestionsSchema.safeParse({ exam_id: raw.exam_id, question_ids: ids });
+  if (!parsed.success) return zodToState(parsed.error);
+  const { data, error } = await ctx.supabase
+    .from("exam_questions")
+    .delete()
+    .eq("exam_id", parsed.data.exam_id)
+    .in("question_id", parsed.data.question_ids)
+    .select("question_id");
+  if (error) return { error: dbErrorKey(error) };
+  refresh();
+  return { ok: true, counts: { done: data?.length ?? 0 } };
 }
 
 export async function removeExamQuestion(_prev: FormState, formData: FormData): Promise<FormState> {

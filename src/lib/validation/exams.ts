@@ -89,3 +89,7 @@ export const examQuestionsSchema = z.object({
   exam_id: uuid,
   question_ids: z.array(uuid).min(1, "required").max(500),
 });
+
+export const bulkQuestionIdsSchema = z.object({
+  question_ids: z.array(uuid).min(1, "required").max(500),
+});

@@ -6,7 +6,6 @@ import { Checkbox, SelectInput, TextArea, TextInput } from "@/components/ui/form
 import { Button } from "@/components/ui/button";
 import {
   addAnswer,
-  addExamQuestions,
   removeExamQuestion,
   saveExam,
   saveQuestion,
@@ -348,39 +347,6 @@ export function ExamForm({
       </div>
       <Button type="submit" className="self-start">
         {exam ? f("save") : t("createExam")}
-      </Button>
-    </ActionForm>
-  );
-}
-
-export function ExamQuestionPicker({
-  examId,
-  questions,
-}: {
-  examId: string;
-  questions: { id: string; stem: string; meta: string }[];
-}) {
-  const t = useTranslations("Exams.fields");
-  return (
-    <ActionForm action={addExamQuestions}>
-      <input type="hidden" name="exam_id" value={examId} />
-      <fieldset className="flex max-h-96 flex-col gap-1 overflow-y-auto rounded-lg border border-line p-2">
-        <legend className="px-1 text-sm font-semibold">{t("pickQuestions")}</legend>
-        {questions.map((q) => (
-          <label
-            key={q.id}
-            className="flex min-h-11 items-start gap-3 rounded px-2 py-1.5 text-sm hover:bg-[#F7F8FC]"
-          >
-            <input type="checkbox" name="question_ids" value={q.id} className="mt-1 size-4 accent-brand" />
-            <span className="flex flex-col">
-              <span>{q.stem}</span>
-              {q.meta ? <span className="text-xs text-muted">{q.meta}</span> : null}
-            </span>
-          </label>
-        ))}
-      </fieldset>
-      <Button type="submit" variant="secondary" className="self-start">
-        {t("addSelected")}
       </Button>
     </ActionForm>
   );

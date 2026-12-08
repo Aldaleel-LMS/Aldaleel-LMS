@@ -749,7 +749,6 @@
     "examQuestions": "Questions in this exam",
     "drawnNote": "Each attempt draws {drawn} of {count}.",
     "noExamQuestions": "No questions yet. Add approved questions below.",
-    "noApprovedLeft": "No other approved questions. Write and approve questions in the",
     "results": "Results",
     "noAttempts": "No attempts yet.",
     "auto": "time ran out",
@@ -819,8 +818,6 @@
       "shuffleAnswers": "Shuffle answers",
       "allowReview": "Show answers and explanations after submitting",
       "createExam": "Create exam",
-      "pickQuestions": "Approved questions",
-      "addSelected": "Add selected",
       "title": "Title",
       "questions": "Questions",
       "attempts": "Attempts",
@@ -848,7 +845,70 @@
       "archive": "Archive",
       "restore": "Restore"
     },
-    "importExport": "Import or export questions (Excel, CSV, JSON, Moodle)"
+    "importExport": "Import or export questions (Excel, CSV, JSON, Moodle)",
+    "noBankLeft": "Every bank question is already in this exam. Add or import more in the",
+    "bankImport": {
+      "title": "Add questions from the question bank",
+      "intro": "Tick questions, then press Add. Each question comes with its answers and correct answer exactly as in the bank. Press Preview to see the answers.",
+      "search": "Search",
+      "searchPlaceholder": "Question or answer text",
+      "status": "Status",
+      "statusAll": "All",
+      "statusApproved": "Approved",
+      "statusPending": "Draft / in review",
+      "certification": "Certification",
+      "domain": "Domain",
+      "difficulty": "Difficulty",
+      "any": "All",
+      "approveOnAdd": "Approve drafts as they are added ({count} not yet approved in the bank)",
+      "approveHint": "Only approved questions can be in an exam. When on, a complete question (2 to 6 answers, at least one correct) is approved and then added; after approval its text and answers can no longer change.",
+      "selectAllShown": "Select all shown ({count})",
+      "shownOf": "Showing {shown} of {total}",
+      "noMatch": "No questions match this search.",
+      "answersCount": "{count} answers",
+      "incomplete": "Incomplete: needs at least 2 answers and a correct one",
+      "preview": "Preview",
+      "correct": "correct",
+      "addButton": "Add ({count}) to the exam",
+      "totals": "The exam will hold {after} questions",
+      "totalsTarget": "The exam will hold {after} questions; each attempt draws {target}",
+      "willApprove": "{count} will be approved",
+      "short": "{short} short of the questions drawn per attempt.",
+      "added": "Questions added to the exam."
+    },
+    "bulk": {
+      "selectAll": "Select all",
+      "selectRow": "Select question",
+      "selectAllCount": "Select all ({count})",
+      "selected": "Selected: {count}",
+      "op": {
+        "approve": "Approve selected",
+        "archive": "Archive selected",
+        "delete": "Delete selected"
+      },
+      "confirm": {
+        "approve": "Approve {count} questions? Once approved, their text and answers can't be edited.",
+        "archive": "Archive {count} questions? Archived questions aren't drawn in new attempts; past results stay as they are.",
+        "delete": "Permanently delete {count} questions and their answers? This can't be undone.",
+        "remove": "Remove {count} questions from this exam? They stay in the bank."
+      },
+      "yes": {
+        "approve": "Yes, approve ({count})",
+        "archive": "Yes, archive ({count})",
+        "delete": "Yes, delete ({count})",
+        "remove": "Yes, remove ({count})"
+      },
+      "cancel": "Cancel",
+      "done": "Done for {count} questions.",
+      "skippedLocked": "{count} skipped because they are approved or archived: they aren't deleted since they may be in exams or past attempts; archive them instead.",
+      "skippedTrainer": "{count} skipped: you can delete only your own drafts.",
+      "skippedIncomplete": "{count} skipped because they are incomplete (need at least 2 answers and a correct one).",
+      "skippedUnchanged": "{count} already had that status.",
+      "rulesAdmin": "Only drafts and questions in review can be deleted. Approved questions are archived, not deleted, so past attempt results stay correct.",
+      "rulesTrainer": "You can delete only your own drafts. Questions sent for review or approved stay.",
+      "removeSelected": "Remove selected from the exam ({count})",
+      "removed": "{count} questions removed from the exam."
+    }
   },
   "ExamPlayer": {
     "title": "Exam",
