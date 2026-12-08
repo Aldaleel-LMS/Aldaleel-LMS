@@ -35,6 +35,9 @@ export default async function Page({ params }: PageProps<"/[locale]/trainer/ques
         action={{ href: "/trainer/questions/new", label: e("newQuestion") }}
       />
       <p className="text-sm text-muted">{t("questions.intro")}</p>
+      <p className="text-sm">
+        <Link href="/trainer/questions/transfer">{e("importExport")}</Link>
+      </p>
       {rows.length === 0 ? (
         <EmptyState>{t("questions.none")}</EmptyState>
       ) : (

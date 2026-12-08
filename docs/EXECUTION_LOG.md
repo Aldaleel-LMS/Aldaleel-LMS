@@ -599,3 +599,12 @@ New tab Admin > Site content > SUPABASE (`docs/SUPABASE_CONTROL_CENTER.md`).
 - Checks: typecheck, lint, 131 unit tests, build, 317 pgTAP (16 new), e2e for the new route.
 - Needs the owner: apply the migration, deploy the function, set `SUPABASE_MANAGEMENT_TOKEN`.
 
+
+### Question import and export (2026-12-08)
+New page Question bank > Import or export (`/admin/questions/transfer`, `/trainer/questions/transfer`).
+- Formats, read and written in the browser with no new dependency: Excel `.xlsx` (own ZIP/XML code on `CompressionStream`), CSV (UTF-8 BOM, `,` `;` or tab, formula guard), JSON (full, both languages), Moodle GIFT (multiple choice with one or several right answers, true/false, `$CATEGORY: TRACK/DOMAIN`), Moodle Aiken (one right answer). Code in `src/lib/exams/transfer/`.
+- Import: check first (problems by line, preview), then insert in chunks of 100 with client-made ids; if a chunk's answers fail its questions are deleted again. Status is only `draft` or `review`; approval stays with exam managers (existing RLS and `check_question_status` trigger). Limits: 1,000 questions, 5 MB per file; 2 to 6 answers and at least one right one, as for approval; unknown certification codes and repeated questions are refused.
+- Export: filters by status and track; admins get every question, trainers their own drafts/in review (RLS). GIFT/Aiken take a chosen language with fallback.
+- Templates: Excel (with an Instructions sheet) and CSV.
+- No migration: existing table grants and policies already cover it.
+- Checks: typecheck, lint, 145 unit tests (14 new), build.
