@@ -7,6 +7,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { LocaleSwitcher } from "./locale-switcher";
 import { NavMore } from "./nav-more";
+import { FeatureSearch } from "./feature-search";
 
 const PRIMARY = [
   { href: "/programs", label: "programs" },
@@ -54,6 +55,7 @@ export async function SiteHeader() {
           <NavMore items={SECONDARY.map((item) => ({ href: item.href, label: t(item.label) }))} />
         </nav>
         <div className="order-2 flex items-center gap-1 sm:gap-2 xl:order-3">
+          <FeatureSearch roles={user ? user.roles : null} />
           <LocaleSwitcher />
           {user ? (
             <>

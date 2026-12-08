@@ -2009,5 +2009,285 @@
       "source": "where the question comes from, for your team only (optional)."
     },
     "templateExplanation": "Explanation"
+  },
+  "Search": {
+    "open": "Search features",
+    "shortcut": "Ctrl K",
+    "label": "Search for a page or feature",
+    "placeholder": "Search for a page or feature… e.g. certificates, exams",
+    "empty": "No feature matches “{query}”.",
+    "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "hint": "Use the arrow keys to move, Enter to open and Esc to close.",
+    "close": "Close",
+    "groups": {
+      "site": "Website",
+      "account": "Account",
+      "student": "Student portal",
+      "trainer": "Trainer portal",
+      "org": "Organization portal",
+      "admin": "Administration"
+    },
+    "items": {
+      "home": {
+        "title": "Home",
+        "keywords": "start page, landing"
+      },
+      "programs": {
+        "title": "Training programs",
+        "keywords": "courses, enroll, register for a course, PMP, CAPM"
+      },
+      "certifications": {
+        "title": "Certification tracks",
+        "keywords": "PMI certifications, PMP, CAPM, PMI-ACP, credentials"
+      },
+      "free": {
+        "title": "Free learning",
+        "keywords": "free lesson, practice questions, sample test"
+      },
+      "knowledge": {
+        "title": "Knowledge center",
+        "keywords": "articles, blog, resources"
+      },
+      "news": {
+        "title": "News",
+        "keywords": "latest news, announcements"
+      },
+      "corporate": {
+        "title": "Corporate training",
+        "keywords": "companies, organizations, employee training, quotation"
+      },
+      "consulting": {
+        "title": "Consulting",
+        "keywords": "consultation, project management, PMO"
+      },
+      "atp": {
+        "title": "ATP partner",
+        "keywords": "authorized training partner"
+      },
+      "verify": {
+        "title": "Verify a certificate",
+        "keywords": "certificate code, QR, check certificate"
+      },
+      "about": {
+        "title": "About the platform",
+        "keywords": "who we are, company"
+      },
+      "contact": {
+        "title": "Contact us",
+        "keywords": "phone, email, address, get in touch"
+      },
+      "faq": {
+        "title": "FAQ",
+        "keywords": "help, frequently asked questions"
+      },
+      "privacy": {
+        "title": "Privacy policy",
+        "keywords": "personal data"
+      },
+      "terms": {
+        "title": "Terms and conditions",
+        "keywords": "terms of use"
+      },
+      "refund": {
+        "title": "Refund and cancellation policy",
+        "keywords": "refund fees, cancel registration"
+      },
+      "login": {
+        "title": "Sign in",
+        "keywords": "log in, login"
+      },
+      "register": {
+        "title": "Create account",
+        "keywords": "sign up, register"
+      },
+      "forgotPassword": {
+        "title": "Forgot password",
+        "keywords": "reset password, recover"
+      },
+      "account": {
+        "title": "My account",
+        "keywords": "profile, name, password, settings"
+      },
+      "learnHome": {
+        "title": "Student portal",
+        "keywords": "my registrations, my courses, notifications, sessions, payments, bank transfer"
+      },
+      "learnExams": {
+        "title": "My exams",
+        "keywords": "exams, tests, results, attempt"
+      },
+      "learnCertificates": {
+        "title": "My certificates",
+        "keywords": "certificates, download certificate"
+      },
+      "learnTutor": {
+        "title": "Student AI tutor",
+        "keywords": "artificial intelligence, ask, chat, assistant"
+      },
+      "trainerHome": {
+        "title": "Trainer portal",
+        "keywords": "overview, today schedule"
+      },
+      "trainerGroups": {
+        "title": "My groups (trainer)",
+        "keywords": "groups, trainees, roster"
+      },
+      "trainerSessions": {
+        "title": "Trainer sessions",
+        "keywords": "sessions, attendance, take attendance"
+      },
+      "trainerMaterials": {
+        "title": "Training materials",
+        "keywords": "files, upload materials, content"
+      },
+      "trainerReports": {
+        "title": "Trainer reports",
+        "keywords": "reports, progress, attendance"
+      },
+      "trainerQuestions": {
+        "title": "Question proposals",
+        "keywords": "question bank, propose a question"
+      },
+      "trainerQuestionNew": {
+        "title": "Propose a new question",
+        "keywords": "add question, new question"
+      },
+      "trainerQuestionTransfer": {
+        "title": "Import and export questions (trainer)",
+        "keywords": "Excel, CSV, JSON, GIFT, Aiken, upload question file"
+      },
+      "trainerTutor": {
+        "title": "Trainer AI tutor",
+        "keywords": "artificial intelligence, ask, chat"
+      },
+      "orgHome": {
+        "title": "Organization portal",
+        "keywords": "overview, company"
+      },
+      "orgEmployees": {
+        "title": "Organization employees",
+        "keywords": "employees, employee progress, not in training"
+      },
+      "orgCourses": {
+        "title": "Sponsored courses",
+        "keywords": "organization courses, sponsorship"
+      },
+      "orgReports": {
+        "title": "Organization reports",
+        "keywords": "progress and attendance report, download CSV, Excel"
+      },
+      "adminHome": {
+        "title": "Administration",
+        "keywords": "overview, statistics, dashboard"
+      },
+      "adminPathways": {
+        "title": "Manage pathways",
+        "keywords": "learning pathways"
+      },
+      "adminTrainers": {
+        "title": "Manage trainers",
+        "keywords": "trainers, trainer profiles"
+      },
+      "adminPrograms": {
+        "title": "Manage programs",
+        "keywords": "training programs"
+      },
+      "adminProgramNew": {
+        "title": "Add a new program",
+        "keywords": "new program, create program"
+      },
+      "adminCourses": {
+        "title": "Manage courses",
+        "keywords": "courses, lessons, content"
+      },
+      "adminCourseNew": {
+        "title": "Add a new course",
+        "keywords": "new course, create course"
+      },
+      "adminGroups": {
+        "title": "Manage groups",
+        "keywords": "groups, sessions, schedule, enrollments"
+      },
+      "adminGroupNew": {
+        "title": "Add a new group",
+        "keywords": "new group, open a group"
+      },
+      "adminPayments": {
+        "title": "Manage payments",
+        "keywords": "payments, transfers, confirm payment, fees"
+      },
+      "adminQuestions": {
+        "title": "Question bank",
+        "keywords": "questions, review questions, approve"
+      },
+      "adminQuestionNew": {
+        "title": "Add a new question",
+        "keywords": "new question, create question"
+      },
+      "adminQuestionTransfer": {
+        "title": "Import and export questions",
+        "keywords": "Excel, CSV, JSON, GIFT, Aiken, upload question file"
+      },
+      "adminExams": {
+        "title": "Manage exams",
+        "keywords": "exams, tests"
+      },
+      "adminExamNew": {
+        "title": "Add a new exam",
+        "keywords": "new exam, create test"
+      },
+      "adminCertificates": {
+        "title": "Issue certificates",
+        "keywords": "certificates, issue a certificate"
+      },
+      "adminRatings": {
+        "title": "Ratings",
+        "keywords": "trainee feedback, reviews"
+      },
+      "adminOrganizations": {
+        "title": "Manage organizations",
+        "keywords": "organizations, companies"
+      },
+      "adminUsers": {
+        "title": "Manage users",
+        "keywords": "users, roles, permissions, accounts"
+      },
+      "adminCategories": {
+        "title": "Categories",
+        "keywords": "program categories"
+      },
+      "adminCertifications": {
+        "title": "Manage certification tracks",
+        "keywords": "certification tracks, PMP, CAPM"
+      },
+      "adminArticles": {
+        "title": "Manage articles",
+        "keywords": "articles, news, knowledge center"
+      },
+      "adminArticleNew": {
+        "title": "Add a new article",
+        "keywords": "new article, news post, publish"
+      },
+      "adminRequests": {
+        "title": "Incoming requests",
+        "keywords": "contact requests, quotations, consulting"
+      },
+      "adminAiTutor": {
+        "title": "AI tutor settings",
+        "keywords": "artificial intelligence, Claude, usage"
+      },
+      "adminSettings": {
+        "title": "Site content",
+        "keywords": "settings, bank details, site texts"
+      },
+      "adminSupabase": {
+        "title": "Supabase control center",
+        "keywords": "database, usage, storage, Supabase"
+      },
+      "adminAudit": {
+        "title": "Audit log",
+        "keywords": "logs, activity, who changed what"
+      }
+    }
   }
 }
