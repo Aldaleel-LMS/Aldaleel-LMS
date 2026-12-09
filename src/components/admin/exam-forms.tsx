@@ -29,13 +29,11 @@ function Pair({ children }: { children: React.ReactNode }) {
 // ------------------------------------------------------------------ questions
 export function QuestionForm({
   question,
-  certifications,
   base = "admin",
   courses,
   defaultCourseId,
 }: {
   question?: Tables<"question_bank">;
-  certifications: Option[];
   base?: "admin" | "trainer";
   /** Shows the course bank picker (admin). */
   courses?: Option[];
@@ -59,13 +57,7 @@ export function QuestionForm({
           options={[{ value: "", label: t("sharedBank") }, ...courses]}
         />
       ) : null}
-      <div className="grid gap-4 md:grid-cols-4">
-        <SelectInput
-          name="certification_code"
-          label={t("certification")}
-          defaultValue={question?.certification_code ?? ""}
-          options={[{ value: "", label: t("none") }, ...certifications]}
-        />
+      <div className="grid gap-4 md:grid-cols-3">
         <TextInput name="domain" label={t("domain")} maxLength={120} defaultValue={question?.domain ?? ""} />
         <TextInput name="topic" label={t("topic")} maxLength={200} defaultValue={question?.topic ?? ""} />
         <SelectInput

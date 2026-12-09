@@ -5,7 +5,6 @@ import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
-import { certificationOptions } from "@/lib/admin/ops-queries";
 import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
 import { AdminHeader, StatusBadge } from "@/components/admin/ui";
@@ -26,10 +25,9 @@ export default async function Page({ params }: PageProps<"/[locale]/trainer/ques
   const l = locale as Locale;
   const user = await requireUser(l, `/${locale}/trainer/questions/edit?id=${id}`);
   const supabase = await createClient();
-  const [t, e, certs, { data: q }] = await Promise.all([
+  const [t, e, { data: q }] = await Promise.all([
     getTranslations("Trainer"),
     getTranslations("Exams"),
-    certificationOptions(l),
     supabase
       .from("question_bank")
       .select("*, question_answers(*)")
@@ -98,7 +96,7 @@ export default async function Page({ params }: PageProps<"/[locale]/trainer/ques
       {editable ? (
         <Card className="flex flex-col gap-4">
           <h2 className="text-lg font-bold text-brand">{e("details")}</h2>
-          <QuestionForm question={question} certifications={certs} base="trainer" />
+          <QuestionForm question={question} base="trainer" />
         </Card>
       ) : null}
 

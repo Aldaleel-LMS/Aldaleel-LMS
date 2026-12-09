@@ -12,8 +12,6 @@ import {
   deleteRow,
   handleRequest,
   saveArticle,
-  saveCategory,
-  saveCertification,
   saveCourse,
   saveDeliveryModes,
   saveLesson,
@@ -50,13 +48,9 @@ function LocaleField() {
 // ------------------------------------------------------------------ courses
 export function CourseForm({
   course,
-  categories,
-  tracks,
   usedSlugs = [],
 }: {
   course?: Tables<"courses">;
-  categories: Option[];
-  tracks: Option[];
   /** Slugs of courses that already exist (a definition makes one course). */
   usedSlugs?: string[];
 }) {
@@ -79,28 +73,11 @@ export function CourseForm({
       </CourseDefinitionPicker>
       <div className="grid gap-4 md:grid-cols-3">
         <SelectInput
-          key={`track-${def?.slug ?? ""}`}
-          name="certification_code"
-          label={t("track")}
-          defaultValue={
-            def && def.slug !== course?.slug ? (def.certification_code ?? "") : (course?.certification_code ?? "")
-          }
-          options={[{ value: "", label: t("none") }, ...tracks]}
-        />
-        <SelectInput
-          name="category_id"
-          label={t("category")}
-          defaultValue={course?.category_id ?? ""}
-          options={[{ value: "", label: t("none") }, ...categories]}
-        />
-        <SelectInput
           name="level"
           label={t("level")}
           defaultValue={course?.level ?? ""}
           options={[{ value: "", label: t("none") }, ...LEVELS.map((l) => ({ value: l, label: c(l) }))]}
         />
-      </div>
-      <div className="grid gap-4 md:grid-cols-3">
         <TextInput
           name="duration_hours"
           type="number"
@@ -109,12 +86,7 @@ export function CourseForm({
           label={t("durationHours")}
           defaultValue={course?.duration_hours ?? ""}
         />
-        <TextInput
-          name="sort_order"
-          type="number"
-          label={t("sortOrder")}
-          defaultValue={course?.sort_order ?? 0}
-        />
+        <input type="hidden" name="sort_order" value={def?.sort_order ?? course?.sort_order ?? 0} />
       </div>
       <Pair>
         <TextArea
@@ -290,7 +262,13 @@ function DefinedTexts({ course, def }: { course?: Tables<"courses">; def?: Cours
               dir={k.endsWith("_ar") ? "rtl" : "ltr"}
               className="min-h-20 whitespace-pre-line rounded-lg border border-line bg-white px-3 py-2 leading-7"
             >
-              {values[k] ? values[k] : <span dir="auto" className="block text-sm text-muted">{t("definitionEmpty")}</span>}
+              {values[k] ? (
+                values[k]
+              ) : (
+                <span dir="auto" className="block text-sm text-muted">
+                  {t("definitionEmpty")}
+                </span>
+              )}
             </div>
           </div>
         ))}
@@ -301,9 +279,7 @@ function DefinedTexts({ course, def }: { course?: Tables<"courses">; def?: Cours
           variant="secondary"
           className="self-start"
           onClick={() =>
-            setValues(
-              Object.fromEntries(DEFINED_TEXT_FIELDS.map((k) => [k, def[k]])) as typeof values,
-            )
+            setValues(Object.fromEntries(DEFINED_TEXT_FIELDS.map((k) => [k, def[k]])) as typeof values)
           }
         >
           {t("useDefinition")}
@@ -555,105 +531,6 @@ export function ResourceForm({ lessonId, nextOrder }: { lessonId: string; nextOr
   );
 }
 
-// ------------------------------------------------------------------ categories / certifications
-export function CategoryForm({ category }: { category?: Tables<"program_categories"> }) {
-  const t = useTranslations("Admin.fields");
-  const f = useTranslations("Forms");
-  return (
-    <ActionForm action={saveCategory} resetOnSuccess={!category}>
-      {category ? <input type="hidden" name="id" value={category.id} /> : null}
-      <div className="grid gap-4 md:grid-cols-[1fr_1fr_1fr_6rem]">
-        <TextInput
-          name="name_ar"
-          id={`name_ar-${category?.id ?? "new"}`}
-          label={t("nameAr")}
-          dir="rtl"
-          required
-          defaultValue={category?.name_ar}
-        />
-        <TextInput
-          name="name_en"
-          id={`name_en-${category?.id ?? "new"}`}
-          label={t("nameEn")}
-          dir="ltr"
-          required
-          defaultValue={category?.name_en}
-        />
-        <TextInput
-          name="slug"
-          id={`slug-${category?.id ?? "new"}`}
-          label={t("slug")}
-          dir="ltr"
-          required
-          defaultValue={category?.slug}
-        />
-        <TextInput
-          name="sort_order"
-          id={`sort-${category?.id ?? "new"}`}
-          type="number"
-          label={t("sortOrder")}
-          defaultValue={category?.sort_order ?? 0}
-        />
-      </div>
-      <Button type="submit" variant={category ? "secondary" : "primary"} className="self-start">
-        {category ? f("save") : f("add")}
-      </Button>
-    </ActionForm>
-  );
-}
-
-export function CertificationForm({ cert }: { cert: Tables<"professional_certifications"> }) {
-  const t = useTranslations("Admin.fields");
-  const f = useTranslations("Forms");
-  const id = (n: string) => `${n}-${cert.code}`;
-  return (
-    <ActionForm action={saveCertification}>
-      <input type="hidden" name="code" value={cert.code} />
-      <Pair>
-        <TextInput
-          name="name_ar"
-          id={id("name_ar")}
-          label={t("nameAr")}
-          dir="rtl"
-          required
-          defaultValue={cert.name_ar}
-        />
-        <TextInput
-          name="name_en"
-          id={id("name_en")}
-          label={t("nameEn")}
-          dir="ltr"
-          required
-          defaultValue={cert.name_en}
-        />
-      </Pair>
-      <Pair>
-        <TextArea
-          name="description_ar"
-          id={id("description_ar")}
-          label={t("descriptionAr")}
-          hint={t("bodyHint")}
-          dir="rtl"
-          defaultValue={cert.description_ar ?? ""}
-        />
-        <TextArea
-          name="description_en"
-          id={id("description_en")}
-          label={t("descriptionEn")}
-          hint={t("bodyHint")}
-          dir="ltr"
-          defaultValue={cert.description_en ?? ""}
-        />
-      </Pair>
-      <Checkbox name="is_active" label={t("active")} defaultChecked={cert.is_active} />
-      <Button type="submit" variant="secondary" className="self-start">
-        {f("save")}
-      </Button>
-    </ActionForm>
-  );
-}
-
-// ------------------------------------------------------------------ articles
 export function ArticleForm({ article }: { article?: Tables<"articles"> }) {
   const t = useTranslations("Admin.fields");
   const at = useTranslations("Admin.articleTypes");

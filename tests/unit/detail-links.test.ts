@@ -21,7 +21,10 @@ const PAGES = new Map(
   GROUPS.flatMap((group) =>
     sources(`${APP}/${group}`)
       .filter((file) => file.endsWith("/page.tsx"))
-      .map((file) => [file.slice(`${APP}/${group}/`.length, -"/page.tsx".length), readFileSync(file, "utf8")]),
+      .map((file) => [
+        file.slice(`${APP}/${group}/`.length, -"/page.tsx".length),
+        readFileSync(file, "utf8"),
+      ]),
   ),
 );
 

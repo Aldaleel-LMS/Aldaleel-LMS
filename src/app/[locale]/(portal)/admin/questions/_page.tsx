@@ -9,7 +9,6 @@ import { QUESTION_STATUSES } from "@/lib/validation/exams";
 import { AdminHeader, StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { QuestionBulkTable } from "@/components/admin/question-selection";
-import { CertificationBadge } from "@/components/content/certification-badge";
 
 export default async function QuestionsPage({
   params,
@@ -23,7 +22,6 @@ export default async function QuestionsPage({
   const status = QUESTION_STATUSES.find((s) => s === sp.status);
   const examParam = typeof sp.exam === "string" ? sp.exam : "";
   const noExpl = sp.noexpl === "1";
-  const track = typeof sp.track === "string" && /^[A-Za-z0-9-]{1,40}$/.test(sp.track) ? sp.track : undefined;
   const [t, s, supabase] = await Promise.all([
     getTranslations("Exams"),
     getTranslations("Admin.status"),
@@ -32,24 +30,23 @@ export default async function QuestionsPage({
   let q = supabase
     .from("question_bank")
     .select(
-      "id, stem_ar, stem_en, status, certification_code, domain, explanation_ar, explanation_en, question_answers(is_correct)",
+      "id, stem_ar, stem_en, status, domain, explanation_ar, explanation_en, question_answers(is_correct), courses(title_ar, title_en)",
     )
     .order("created_at", { ascending: false })
     .limit(200);
   if (courseId) q = q.eq("course_id", courseId);
   if (status) q = q.eq("status", status);
-  if (track) q = q.eq("certification_code", track);
   if (noExpl) q = q.is("explanation_ar", null).is("explanation_en", null);
   let examQuery = supabase
     .from("exams")
     .select("id, title_ar, title_en")
     .order("created_at", { ascending: false });
   if (courseId) examQuery = examQuery.eq("course_id", courseId);
-  const [{ data }, { data: certs }, { data: examRows }] = await Promise.all([
+  const [{ data }, { data: courseRows }, { data: examRows }] = await Promise.all([
     q,
     courseId
-      ? Promise.resolve({ data: [] as { code: string }[] })
-      : supabase.from("professional_certifications").select("code").order("sort_order"),
+      ? Promise.resolve({ data: [] as { id: string; title_ar: string; title_en: string }[] })
+      : supabase.from("courses").select("id, title_ar, title_en").order("sort_order").order("title_en"),
     examQuery,
   ]);
   const exams = (examRows ?? []).map((e) => ({ id: e.id, title: pick(e, "title", l) ?? "" }));
@@ -67,12 +64,11 @@ export default async function QuestionsPage({
       {label}
     </Link>
   );
-  const qs = (next: { status?: string; track?: string; noexpl?: boolean }) => {
+  const qs = (next: { status?: string; noexpl?: boolean }) => {
     const p = new URLSearchParams();
     if (forExam) p.set("exam", forExam.id);
     if (next.noexpl ?? noExpl) p.set("noexpl", "1");
     if (next.status) p.set("status", next.status);
-    if (next.track) p.set("track", next.track);
     return listHref("/admin/questions", "questions", courseId, p);
   };
 
@@ -100,14 +96,15 @@ export default async function QuestionsPage({
         </Link>
       </p>
       <div className="flex flex-wrap gap-2">
-        {chip(qs({ track }), t("all"), !status)}
-        {QUESTION_STATUSES.map((x) => chip(qs({ status: x, track }), s(x), status === x))}
-        {chip(qs({ status, track, noexpl: !noExpl }), t("noExplanationChip"), noExpl)}
+        {chip(qs({}), t("all"), !status)}
+        {QUESTION_STATUSES.map((x) => chip(qs({ status: x }), s(x), status === x))}
+        {chip(qs({ status, noexpl: !noExpl }), t("noExplanationChip"), noExpl)}
       </div>
-      {!courseId && (certs ?? []).length > 0 ? (
+      {!courseId && (courseRows ?? []).length > 0 ? (
         <div className="flex flex-wrap gap-2">
-          {chip(qs({ status }), t("allTracks"), !track)}
-          {(certs ?? []).map((c) => chip(qs({ status, track: c.code }), c.code, track === c.code))}
+          {(courseRows ?? []).map((c) =>
+            chip(listHref("/admin/questions", "questions", c.id), pick(c, "title", l) ?? "", false),
+          )}
         </div>
       ) : null}
       {rows.length === 0 ? (
@@ -119,7 +116,7 @@ export default async function QuestionsPage({
           defaultExam={forExam?.id}
           head={[
             t("fields.stem"),
-            t("fields.certification"),
+            t("fields.course"),
             t("fields.answers"),
             t("explanationCol"),
             t("fields.status"),
@@ -130,9 +127,9 @@ export default async function QuestionsPage({
               <Link key="s" href={`/admin/questions/edit?id=${r.id}`} className="line-clamp-2">
                 {pick(r, "stem", l)}
               </Link>,
-              <span key="c" className="flex items-center gap-2 font-latin text-muted">
-                <CertificationBadge code={r.certification_code} size={32} />
-                {[r.certification_code, r.domain].filter(Boolean).join(" · ") || "—"}
+              <span key="c" className="text-muted">
+                {[r.courses ? pick(r.courses, "title", l) : null, r.domain].filter(Boolean).join(" · ") ||
+                  "—"}
               </span>,
               <span key="a" className="font-latin">
                 {r.question_answers.length}

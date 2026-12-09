@@ -1,9 +1,9 @@
 import { getTranslations } from "@/lib/runtime/intl-server";
 import { Card } from "@/components/ui/card";
-import { PathwayInterestForm } from "@/components/content/request-forms";
+import { CourseInterestForm } from "@/components/content/request-forms";
 import { ScrollToHash } from "@/components/content/scroll-to-hash";
 
-export async function InterestSection({ pathway }: { pathway?: string }) {
+export async function InterestSection({ course }: { course?: string }) {
   const t = await getTranslations("Site");
   return (
     <section id="register" aria-labelledby="register-title" className="flex scroll-mt-36 flex-col gap-4">
@@ -13,7 +13,7 @@ export async function InterestSection({ pathway }: { pathway?: string }) {
       </h2>
       <p className="max-w-3xl text-muted">{t("formBody")}</p>
       <Card className="max-w-3xl">
-        <PathwayInterestForm pathway={pathway} />
+        <CourseInterestForm course={course} />
       </Card>
     </section>
   );

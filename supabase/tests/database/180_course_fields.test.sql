@@ -1,9 +1,9 @@
--- Fields moved from programs onto courses; a published course is public on its own.
+-- Course fields after the 2026-12-09/10 changes; a published course is public on its own.
 begin;
-select plan(7);
+select plan(10);
 
-select has_column('public', 'courses', 'category_id', 'courses has category_id');
-select has_column('public', 'courses', 'certification_code', 'courses has certification_code');
+select hasnt_column('public', 'courses', 'category_id', 'categories were removed from courses');
+select hasnt_column('public', 'courses', 'certification_code', 'certification tracks were removed from courses');
 select has_column('public', 'courses', 'audience_ar', 'courses has audience_ar');
 select has_column('public', 'courses', 'level', 'courses has level');
 
@@ -25,17 +25,21 @@ grant execute on all functions in schema pg_temp to anon, authenticated;
 select pg_temp.as_user('f1111111-1111-1111-1111-111111111111');
 insert into public.programs (id, slug, title_ar, title_en, status) values
   ('f2000000-0000-0000-0000-000000000001', 'cf-prog', 'برنامج', 'Program', 'draft');
-insert into public.courses (id, program_id, slug, title_ar, title_en, status, certification_code, level) values
-  ('f3000000-0000-0000-0000-000000000001', 'f2000000-0000-0000-0000-000000000001', 'cf-course', 'دورة', 'Course', 'published', 'PMP', 'advanced');
+insert into public.courses (id, program_id, slug, title_ar, title_en, status, level) values
+  ('f3000000-0000-0000-0000-000000000001', 'f2000000-0000-0000-0000-000000000001', 'cf-course', 'دورة', 'Course', 'published', 'advanced');
 
 select throws_ok($$ update public.courses set level = 'expert' where slug = 'cf-course' $$,
   '23514', null, 'level accepts only the three levels');
 
 select pg_temp.as_anon();
-select results_eq($$ select certification_code from public.courses where slug = 'cf-course' $$,
-  array['PMP'], 'a published course in a draft program is public, with its certification');
+select results_eq($$ select level from public.courses where slug = 'cf-course' $$,
+  array['advanced'], 'a published course in a draft program is public');
 select is(private.is_course_public('f3000000-0000-0000-0000-000000000001'), true,
   'is_course_public ignores the program status');
+
+select hasnt_table('public', 'professional_certifications', 'certification tracks table is gone');
+select hasnt_table('public', 'program_categories', 'categories table is gone');
+select hasnt_column('public', 'question_bank', 'certification_code', 'questions no longer carry a certification');
 
 select * from finish();
 rollback;

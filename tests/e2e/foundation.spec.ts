@@ -87,13 +87,13 @@ test("ATP page shows the PMI seal and certificate", async ({ page }) => {
   await expect(page.getByRole("img", { name: /PMI certificate authorizing/ })).toBeVisible();
 });
 
-test("pathway interest can be submitted", async ({ page }) => {
+test("course interest can be submitted", async ({ page }) => {
   await page.goto("/en");
   const form = page.locator("#register");
   await form.getByLabel("Full name").fill("Test Learner");
   await form.getByLabel("Email").fill("learner@example.com");
   await form.getByLabel("WhatsApp or mobile number").fill("+218910000000");
-  await form.getByLabel("Preferred pathway").selectOption("PMP");
+  await form.getByLabel("Course", { exact: true }).selectOption("pmp-preparation");
   await form.getByRole("checkbox").check();
   await form.getByRole("button", { name: "Register my interest" }).click();
   await expect(page.getByText("Your interest is registered.")).toBeVisible();

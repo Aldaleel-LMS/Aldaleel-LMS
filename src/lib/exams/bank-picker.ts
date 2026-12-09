@@ -8,7 +8,6 @@ export type BankItem = {
   id: string;
   stem: string;
   status: BankStatus;
-  certification: string | null;
   domain: string | null;
   topic: string | null;
   difficulty: string | null;
@@ -24,7 +23,6 @@ export type BankItem = {
 export type BankFilter = {
   /** approved = ready now; pending = draft or review (approved on add). */
   status: "all" | "approved" | "pending";
-  certification: string;
   domain: string;
   difficulty: string;
   topic: string;
@@ -36,7 +34,6 @@ export type BankFilter = {
 
 export const EMPTY_FILTER: BankFilter = {
   status: "all",
-  certification: "",
   domain: "",
   difficulty: "",
   topic: "",
@@ -70,7 +67,6 @@ export function filterBank(items: BankItem[], f: BankFilter): BankItem[] {
   return items.filter((it) => {
     if (f.status === "approved" && it.status !== "approved") return false;
     if (f.status === "pending" && it.status === "approved") return false;
-    if (f.certification && it.certification !== f.certification) return false;
     if (f.domain && it.domain !== f.domain) return false;
     if (f.difficulty && it.difficulty !== f.difficulty) return false;
     if (f.topic && it.topic !== f.topic) return false;
@@ -85,10 +81,7 @@ export function filterBank(items: BankItem[], f: BankFilter): BankItem[] {
 }
 
 /** Distinct non-empty values, sorted, for the filter menus. */
-export function distinct(
-  items: BankItem[],
-  key: "certification" | "domain" | "difficulty" | "topic" | "addedOn",
-): string[] {
+export function distinct(items: BankItem[], key: "domain" | "difficulty" | "topic" | "addedOn"): string[] {
   return [...new Set(items.map((i) => i[key]).filter((v): v is string => !!v))].sort((a, b) =>
     a.localeCompare(b),
   );

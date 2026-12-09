@@ -5,8 +5,6 @@ import { Link } from "@/i18n/navigation";
 import { Card } from "@/components/ui/card";
 import { getPublicSettings, listPublishedCourseOptions } from "@/lib/catalog/queries";
 import { pick } from "@/lib/i18n/pick";
-import { CertificationBadge } from "@/components/content/certification-badge";
-import { PathwayCards } from "@/components/content/pathway-cards";
 import { AtpSection } from "@/components/content/atp-section";
 import { AboutPlatform } from "@/components/content/about-platform";
 import { InterestSection } from "@/components/content/interest-section";
@@ -14,7 +12,8 @@ import { TrainersSection } from "@/components/content/trainers-section";
 import { TestimonialsSection } from "@/components/content/testimonials-section";
 import { FaqList } from "@/components/content/faq-list";
 import { PlainText } from "@/components/content/plain-text";
-import { atpIsActive, PATHWAYS } from "@/lib/site/content";
+import { atpIsActive } from "@/lib/site/content";
+import { COURSE_DEFINITIONS } from "@/lib/admin/course-definitions";
 
 const STEPS = ["i1", "i2", "i3", "i4", "i5"] as const;
 const INCLUDES = [
@@ -46,6 +45,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     return row ? pick(row, "value", l) : null;
   };
   const freeContent = value("page.free_content");
+  const publishedSlugs = new Set(courses.map((c) => c.slug));
 
   return (
     <>
@@ -81,22 +81,31 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <div className="rounded-2xl bg-white p-5 text-ink">
             <p className="mb-3 font-bold text-brand">{s("heroPanel")}</p>
             <ul className="flex flex-col gap-2">
-              {PATHWAYS.map((code) => (
-                <li key={code}>
-                  <Link
-                    href={`/certifications/view?code=${code}`}
-                    className="flex items-center gap-3 rounded-lg border border-line p-2 text-ink no-underline hover:bg-brand-light"
-                  >
-                    <CertificationBadge code={code} size={44} />
-                    <span>
-                      <span className="block font-latin font-semibold text-brand" dir="ltr">
-                        {code}
-                      </span>
-                      <span className="text-sm text-muted">{s(`pathways.${code}.title`)}</span>
+              {COURSE_DEFINITIONS.map((d, i) => {
+                const body = (
+                  <>
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-light font-latin font-semibold text-brand">
+                      {i + 1}
                     </span>
-                  </Link>
-                </li>
-              ))}
+                    <span className="font-semibold text-brand">{pick(d, "title", l)}</span>
+                  </>
+                );
+                const row =
+                  "flex items-center gap-3 rounded-lg border border-line p-3 text-ink no-underline hover:bg-brand-light";
+                return (
+                  <li key={d.slug}>
+                    {publishedSlugs.has(d.slug) ? (
+                      <Link href={`/courses/view?slug=${d.slug}`} className={row}>
+                        {body}
+                      </Link>
+                    ) : (
+                      <a href="#register" className={row}>
+                        {body}
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>
@@ -105,14 +114,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <div className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-12 sm:px-6">
         <AtpSection />
         <AboutPlatform />
-
-        <section aria-labelledby="tracks" className="flex flex-col gap-4">
-          <h2 id="tracks" className={heading}>
-            {t("tracksTitle")}
-          </h2>
-          <p className="max-w-3xl text-muted">{t("tracksBody")}</p>
-          <PathwayCards />
-        </section>
 
         {courses.length > 0 ? (
           <section aria-labelledby="upcoming" className="flex flex-col gap-4">

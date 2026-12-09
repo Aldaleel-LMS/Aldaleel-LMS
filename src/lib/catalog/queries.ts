@@ -4,34 +4,14 @@ import { createClient } from "@/lib/supabase/server";
 // Public reads. RLS already limits visitors to published rows; the explicit
 // status filters keep staff previews out of public pages too.
 
-export const getCertifications = cache(async () => {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("professional_certifications")
-    .select("*")
-    .eq("is_active", true)
-    .order("sort_order");
-  return data ?? [];
-});
-
-export const getCategories = cache(async () => {
-  const supabase = await createClient();
-  const { data } = await supabase.from("program_categories").select("*").order("sort_order").order("name_en");
-  return data ?? [];
-});
-
-export async function searchCourses(filters: { q?: string; track?: string; category?: string }) {
+export async function searchCourses(filters: { q?: string }) {
   const supabase = await createClient();
   let query = supabase
     .from("courses")
-    .select(
-      "id, slug, title_ar, title_en, description_ar, description_en, level, certification_code, duration_hours",
-    )
+    .select("id, slug, title_ar, title_en, description_ar, description_en, level, duration_hours")
     .eq("status", "published")
     .order("sort_order")
     .order("published_at", { ascending: false });
-  if (filters.track) query = query.eq("certification_code", filters.track);
-  if (filters.category) query = query.eq("category_id", filters.category);
   if (filters.q) {
     // Escape PostgREST filter syntax characters before using the term in or().
     const term = filters.q
@@ -48,7 +28,7 @@ export const getCourseBySlug = cache(async (slug: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("courses")
-    .select("*, professional_certifications(code, name_ar, name_en)")
+    .select("*")
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
@@ -68,17 +48,6 @@ export async function getCourseDetails(courseId: string) {
     supabase.rpc("course_outline", { p_course_id: courseId }),
   ]);
   return { modes: modes.data ?? [], prices: prices.data ?? [], outline: outline.data ?? [] };
-}
-
-export async function getCoursesForTrack(code: string) {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("courses")
-    .select("id, slug, title_ar, title_en, description_ar, description_en")
-    .eq("certification_code", code)
-    .eq("status", "published")
-    .order("sort_order");
-  return data ?? [];
 }
 
 export async function listArticles(types: ("article" | "news" | "knowledge")[]) {
@@ -112,6 +81,7 @@ export async function listPublishedCourseOptions() {
     .from("courses")
     .select("id, slug, title_ar, title_en")
     .eq("status", "published")
+    .order("sort_order")
     .order("title_en");
   return data ?? [];
 }

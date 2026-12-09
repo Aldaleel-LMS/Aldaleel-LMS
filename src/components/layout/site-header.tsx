@@ -18,7 +18,6 @@ const PRIMARY = [
 
 // In the scrolling row on small screens, under "More" on wide ones.
 const SECONDARY = [
-  { href: "/certifications", label: "certifications" },
   { href: "/corporate", label: "corporate" },
   { href: "/knowledge", label: "knowledge" },
 ] as const;

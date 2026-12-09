@@ -101,7 +101,7 @@ export async function myQuestions(user: CurrentUser) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("question_bank")
-    .select("id, stem_ar, stem_en, status, certification_code, domain, updated_at")
+    .select("id, stem_ar, stem_en, status, domain, updated_at")
     .eq("created_by", user.id)
     .order("updated_at", { ascending: false });
   return data ?? [];

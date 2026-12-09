@@ -32,7 +32,6 @@ import {
 
 type Props = {
   base: "admin" | "trainer";
-  certifications: string[];
   /** Opened from a course's Questions tab: import into and export from that course's bank. */
   course?: { id: string; title: string };
 };
@@ -49,7 +48,7 @@ function download(data: BlobPart, mime: string, fileName: string) {
 const ACCEPT = ".xlsx,.csv,.tsv,.json,.txt,.gift";
 const PREVIEW_ROWS = 20;
 
-export function QuestionTransfer({ base, certifications, course }: Props) {
+export function QuestionTransfer({ base, course }: Props) {
   const t = useTranslations("QuestionTransfer");
   const s = useTranslations("Admin.status");
   const errors = useTranslations("Forms.errors");
@@ -66,7 +65,6 @@ export function QuestionTransfer({ base, certifications, course }: Props) {
   // Export
   const [exportFormat, setExportFormat] = useState<Format>("xlsx");
   const [exportStatus, setExportStatus] = useState<string>("");
-  const [exportCert, setExportCert] = useState<string>("");
   const [exportLang, setExportLang] = useState<"ar" | "en">(locale);
   const [exporting, setExporting] = useState(false);
   const [exportMessage, setExportMessage] = useState<{ tone: "error" | "success"; text: string } | null>(
@@ -95,7 +93,7 @@ export function QuestionTransfer({ base, certifications, course }: Props) {
         setMessage({ tone: "error", text: t("tooBig") });
         return;
       }
-      setResult(await parseQuestions(format, new Uint8Array(await file.arrayBuffer()), certifications));
+      setResult(await parseQuestions(format, new Uint8Array(await file.arrayBuffer())));
     } finally {
       setBusy(false);
     }
@@ -137,7 +135,6 @@ export function QuestionTransfer({ base, certifications, course }: Props) {
     try {
       const questions = await questionsForExport({
         status: QUESTION_STATUSES.find((x) => x === exportStatus),
-        certification: course ? undefined : exportCert || undefined,
         course: course?.id,
       });
       if (questions === null) return setExportMessage({ tone: "error", text: errors("notAllowed") });
@@ -269,9 +266,7 @@ export function QuestionTransfer({ base, certifications, course }: Props) {
                         <td className="max-w-md px-3 py-2">
                           <span className="line-clamp-2">{pick(q, "stem", locale)}</span>
                         </td>
-                        <td className="px-3 py-2 font-latin text-muted">
-                          {[q.certification_code, q.domain].filter(Boolean).join(" · ") || "—"}
-                        </td>
+                        <td className="px-3 py-2 font-latin text-muted">{q.domain || "—"}</td>
                         <td className="px-3 py-2">
                           {t("answersCount", {
                             count: q.answers.length,
@@ -346,18 +341,6 @@ export function QuestionTransfer({ base, certifications, course }: Props) {
               ...QUESTION_STATUSES.map((x) => ({ value: x, label: s(x) })),
             ]}
           />
-          {certifications.length > 0 && !course ? (
-            <SelectInput
-              name="export_cert"
-              label={t("trackFilter")}
-              value={exportCert}
-              onChange={(e) => setExportCert(e.target.value)}
-              options={[
-                { value: "", label: t("allTracks") },
-                ...certifications.map((c) => ({ value: c, label: c })),
-              ]}
-            />
-          ) : null}
         </div>
         {exportFormat === "aiken" ? <p className="text-xs text-muted">{t("aikenNote")}</p> : null}
         <div>
@@ -390,7 +373,6 @@ export function QuestionTransfer({ base, certifications, course }: Props) {
             {f === "xlsx" || f === "csv" ? (
               <ul className="mt-2 list-disc ps-6 text-sm">
                 {[
-                  "certification_code",
                   "domain",
                   "topic",
                   "difficulty",
@@ -427,7 +409,6 @@ const SAMPLES: Record<"json" | "gift" | "aiken", string> = {
   "version": 1,
   "questions": [
     {
-      "certification_code": "PMP",
       "domain": "…",
       "difficulty": "medium",
       "stem_ar": "…",
@@ -440,7 +421,7 @@ const SAMPLES: Record<"json" | "gift" | "aiken", string> = {
     }
   ]
 }`,
-  gift: `$CATEGORY: PMP/Domain
+  gift: `$CATEGORY: general/Domain
 
 ::Q1:: Question text? {
 ~Wrong answer

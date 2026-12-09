@@ -4,7 +4,6 @@ import { publicEnv } from "@/lib/env";
 const STATIC_PATHS = [
   "",
   "/courses",
-  "/certifications",
   "/corporate",
   "/knowledge",
   "/news",

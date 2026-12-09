@@ -45,7 +45,6 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
     hasCourseAccess(user, course.id),
   ]);
   const nextStart = groups.find((x) => x.starts_on)?.starts_on;
-  const cert = course.professional_certifications;
   const modeById = new Map(details.modes.map((m) => [m.id, m.mode]));
   const money = (n: number) => format.number(n, { maximumFractionDigits: 2 });
 
@@ -61,13 +60,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
   return (
     <PageContainer>
       <PageHeader
-        eyebrow={
-          cert ? (
-            <Link href={`/certifications/view?code=${cert.code}`}>
-              {cert.code} · {pick(cert, "name", l)}
-            </Link>
-          ) : null
-        }
+        eyebrow={<Link href="/courses">{t("programsTitle")}</Link>}
         title={pick(course, "title", l) ?? ""}
       />
       <div className="grid gap-6 lg:grid-cols-3">

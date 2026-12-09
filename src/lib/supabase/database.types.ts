@@ -594,8 +594,6 @@ export type Database = {
           created_by: string | null;
           created_at: string;
           updated_at: string;
-          category_id: string | null;
-          certification_code: string | null;
           audience_ar: string | null;
           audience_en: string | null;
           level: string | null;
@@ -619,8 +617,6 @@ export type Database = {
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
-          category_id?: string | null;
-          certification_code?: string | null;
           audience_ar?: string | null;
           audience_en?: string | null;
           level?: string | null;
@@ -644,8 +640,6 @@ export type Database = {
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
-          category_id?: string | null;
-          certification_code?: string | null;
           audience_ar?: string | null;
           audience_en?: string | null;
           level?: string | null;
@@ -657,20 +651,6 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "programs";
             referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "courses_category_id_fkey";
-            columns: ["category_id"];
-            isOneToOne: false;
-            referencedRelation: "program_categories";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "courses_certification_code_fkey";
-            columns: ["certification_code"];
-            isOneToOne: false;
-            referencedRelation: "professional_certifications";
-            referencedColumns: ["code"];
           },
         ];
       };
@@ -1527,42 +1507,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      professional_certifications: {
-        Row: {
-          code: string;
-          name_ar: string;
-          name_en: string;
-          description_ar: string | null;
-          description_en: string | null;
-          sort_order: number;
-          is_active: boolean;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          code: string;
-          name_ar: string;
-          name_en: string;
-          description_ar?: string | null;
-          description_en?: string | null;
-          sort_order?: number;
-          is_active?: boolean;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          code?: string;
-          name_ar?: string;
-          name_en?: string;
-          description_ar?: string | null;
-          description_en?: string | null;
-          sort_order?: number;
-          is_active?: boolean;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
       profiles: {
         Row: {
           avatar_path: string | null;
@@ -1599,42 +1543,10 @@ export type Database = {
         };
         Relationships: [];
       };
-      program_categories: {
-        Row: {
-          id: string;
-          slug: string;
-          name_ar: string;
-          name_en: string;
-          sort_order: number;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          slug: string;
-          name_ar: string;
-          name_en: string;
-          sort_order?: number;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          slug?: string;
-          name_ar?: string;
-          name_en?: string;
-          sort_order?: number;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
       programs: {
         Row: {
           id: string;
           slug: string;
-          category_id: string | null;
-          certification_code: string | null;
           title_ar: string;
           title_en: string;
           summary_ar: string | null;
@@ -1652,8 +1564,6 @@ export type Database = {
         Insert: {
           id?: string;
           slug: string;
-          category_id?: string | null;
-          certification_code?: string | null;
           title_ar: string;
           title_en: string;
           summary_ar?: string | null;
@@ -1671,8 +1581,6 @@ export type Database = {
         Update: {
           id?: string;
           slug?: string;
-          category_id?: string | null;
-          certification_code?: string | null;
           title_ar?: string;
           title_en?: string;
           summary_ar?: string | null;
@@ -1687,22 +1595,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [
-          {
-            foreignKeyName: "programs_category_id_fkey";
-            columns: ["category_id"];
-            isOneToOne: false;
-            referencedRelation: "program_categories";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "programs_certification_code_fkey";
-            columns: ["certification_code"];
-            isOneToOne: false;
-            referencedRelation: "professional_certifications";
-            referencedColumns: ["code"];
-          },
-        ];
+        Relationships: [];
       };
       question_answers: {
         Row: {
@@ -1746,7 +1639,6 @@ export type Database = {
         Row: {
           id: string;
           course_id: string | null;
-          certification_code: string | null;
           domain: string | null;
           topic: string | null;
           difficulty: string | null;
@@ -1766,7 +1658,6 @@ export type Database = {
         Insert: {
           id?: string;
           course_id?: string | null;
-          certification_code?: string | null;
           domain?: string | null;
           topic?: string | null;
           difficulty?: string | null;
@@ -1786,7 +1677,6 @@ export type Database = {
         Update: {
           id?: string;
           course_id?: string | null;
-          certification_code?: string | null;
           domain?: string | null;
           topic?: string | null;
           difficulty?: string | null;
@@ -1810,13 +1700,6 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "courses";
             referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "question_bank_certification_code_fkey";
-            columns: ["certification_code"];
-            isOneToOne: false;
-            referencedRelation: "professional_certifications";
-            referencedColumns: ["code"];
           },
         ];
       };

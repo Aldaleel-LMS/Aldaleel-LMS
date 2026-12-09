@@ -5,14 +5,9 @@ import { ActionForm } from "@/components/ui/action-form";
 import { Checkbox, Honeypot, SelectInput, TextArea, TextInput } from "@/components/ui/form-fields";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { PATHWAYS } from "@/lib/site/content";
+import { COURSE_DEFINITIONS } from "@/lib/admin/course-definitions";
 import { DELIVERY_MODES } from "@/lib/validation/catalog";
-import {
-  submitContact,
-  submitInterest,
-  submitPathwayInterest,
-  submitQuotation,
-} from "@/lib/requests/actions";
+import { submitContact, submitInterest, submitCourseInterest, submitQuotation } from "@/lib/requests/actions";
 
 function Common() {
   const locale = useLocale();
@@ -24,26 +19,30 @@ function Common() {
   );
 }
 
-export function PathwayInterestForm({ pathway }: { pathway?: string }) {
+export function CourseInterestForm({ course }: { course?: string }) {
   const t = useTranslations("Requests");
   const s = useTranslations("Site");
   const c = useTranslations("Catalog.modes");
   const footer = useTranslations("Footer");
+  const locale = useLocale();
   return (
-    <ActionForm action={submitPathwayInterest} successMessage={s("formSent")} resetOnSuccess>
+    <ActionForm action={submitCourseInterest} successMessage={s("formSent")} resetOnSuccess>
       <Common />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextInput name="name" label={t("name")} autoComplete="name" required maxLength={120} />
         <TextInput name="email" type="email" label={t("email")} autoComplete="email" dir="ltr" required />
         <TextInput name="phone" type="tel" label={s("whatsapp")} autoComplete="tel" dir="ltr" required />
         <SelectInput
-          name="pathway"
-          label={s("pathway")}
-          defaultValue={pathway ?? ""}
+          name="course"
+          label={s("course")}
+          defaultValue={course ?? ""}
           required
           options={[
-            { value: "", label: s("choosePathway") },
-            ...PATHWAYS.map((code) => ({ value: code, label: `${code} · ${s(`pathways.${code}.title`)}` })),
+            { value: "", label: s("chooseCourse") },
+            ...COURSE_DEFINITIONS.map((d) => ({
+              value: d.slug,
+              label: locale === "en" ? d.title_en : d.title_ar,
+            })),
           ]}
         />
         <SelectInput

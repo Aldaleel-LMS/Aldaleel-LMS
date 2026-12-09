@@ -17,7 +17,6 @@ const item = (over: Partial<BankItem>): BankItem => ({
   id: "q",
   stem: "What is a project?",
   status: "draft",
-  certification: null,
   domain: null,
   topic: null,
   difficulty: null,
@@ -38,21 +37,21 @@ describe("question bank picker", () => {
     expect(isAddable(item({ answers: [{ label: "x", correct: true }] }))).toBe(false);
   });
 
-  it("filters by status, track, domain and text (Arabic-insensitive)", () => {
+  it("filters by status, domain and text (Arabic-insensitive)", () => {
     const items = [
-      item({ id: "a", status: "approved", certification: "PMP", domain: "People" }),
-      item({ id: "b", certification: "CAPM", stem: "ما هو المشروع؟", domain: "Process" }),
-      item({ id: "c", status: "review", certification: "PMP", domain: "Process" }),
+      item({ id: "a", status: "approved", domain: "People" }),
+      item({ id: "b", stem: "ما هو المشروع؟", domain: "Process" }),
+      item({ id: "c", status: "review", domain: "Process", topic: "Risk" }),
     ];
     const ids = (f: Partial<typeof EMPTY_FILTER>) =>
       filterBank(items, { ...EMPTY_FILTER, ...f }).map((i) => i.id);
     expect(ids({})).toEqual(["a", "b", "c"]);
     expect(ids({ status: "approved" })).toEqual(["a"]);
     expect(ids({ status: "pending" })).toEqual(["b", "c"]);
-    expect(ids({ certification: "PMP", domain: "Process" })).toEqual(["c"]);
+    expect(ids({ domain: "Process", topic: "Risk" })).toEqual(["c"]);
     expect(ids({ search: "المشروع" })).toEqual(["b"]);
     expect(ids({ search: "temporary" })).toEqual(["a", "b", "c"]);
-    expect(distinct(items, "certification")).toEqual(["CAPM", "PMP"]);
+    expect(distinct(items, "domain")).toEqual(["People", "Process"]);
   });
 
   it("compares the exam size with questions per attempt", () => {

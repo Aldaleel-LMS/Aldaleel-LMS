@@ -1,22 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { atpIsActive, parseFaq, parseQuiz, safeHttpsUrl } from "@/lib/site/content";
-import { pathwayInterestSchema } from "@/lib/validation/requests";
+import { courseInterestSchema } from "@/lib/validation/requests";
 
 const valid = {
   name: "Test Learner",
   email: "learner@example.com",
   phone: "+218 91 000 0000",
-  pathway: "PMP",
+  course: "pmp-preparation",
   consent: "on",
   locale: "ar",
 };
 
-describe("pathway interest", () => {
+describe("course interest", () => {
   it("accepts a complete request", () => {
-    expect(pathwayInterestSchema.safeParse(valid).success).toBe(true);
+    expect(courseInterestSchema.safeParse(valid).success).toBe(true);
+    expect(courseInterestSchema.safeParse({ ...valid, course: "made-up" }).success).toBe(false);
   });
-  it.each(["phone", "email", "pathway", "consent"])("requires %s", (key) => {
-    expect(pathwayInterestSchema.safeParse({ ...valid, [key]: "" }).success).toBe(false);
+  it.each(["phone", "email", "course", "consent"])("requires %s", (key) => {
+    expect(courseInterestSchema.safeParse({ ...valid, [key]: "" }).success).toBe(false);
   });
 });
 

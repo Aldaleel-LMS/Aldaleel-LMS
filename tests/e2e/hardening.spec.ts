@@ -5,7 +5,7 @@ const PUBLIC_PAGES = [
   "/ar/",
   "/en/",
   "/ar/courses",
-  "/en/certifications",
+  "/en/courses",
   "/ar/corporate",
   "/en/contact",
   "/ar/verify",
@@ -18,7 +18,8 @@ test.describe("content security policy (meta tag; GitHub Pages sends no headers)
   test("every page carries a restrictive policy", async ({ page }) => {
     for (const path of ["/ar/", "/en/auth/login/", "/ar/verify/"]) {
       await page.goto(path);
-      const csp = (await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content")) ?? "";
+      const csp =
+        (await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content")) ?? "";
       expect(csp, path).toContain("object-src 'none'");
       expect(csp, path).toContain("base-uri 'self'");
       expect(csp, path).not.toContain("unsafe-eval");
@@ -39,7 +40,11 @@ for (const path of PUBLIC_PAGES) {
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     const summary = results.violations.map(
-      (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`,
+      (v) =>
+        `${v.id} (${v.impact}): ${v.nodes
+          .map((n) => n.target.join(" "))
+          .slice(0, 3)
+          .join(" | ")}`,
     );
     expect(summary, `${path} accessibility`).toEqual([]);
     // The sandbox and CI have no Supabase connection, so failed data requests are expected.

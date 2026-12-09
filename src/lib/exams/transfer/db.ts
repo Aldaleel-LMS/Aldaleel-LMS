@@ -47,7 +47,6 @@ export async function importQuestions(
       chunk.map(({ id, q }) => ({
         id,
         course_id: courseId ?? null,
-        certification_code: q.certification_code,
         domain: q.domain,
         topic: q.topic,
         difficulty: q.difficulty,
@@ -89,7 +88,6 @@ export async function importQuestions(
 
 export type ExportFilter = {
   status?: (typeof QUESTION_STATUSES)[number];
-  certification?: string;
   /** Only this course's question bank. */
   course?: string;
 };
@@ -110,13 +108,12 @@ export async function questionsForExport(filter: ExportFilter): Promise<Transfer
     let q = ctx.supabase
       .from("question_bank")
       .select(
-        "certification_code, domain, topic, difficulty, stem_ar, stem_en, explanation_ar, explanation_en, source, question_answers(label_ar, label_en, is_correct, sort_order, created_at)",
+        "domain, topic, difficulty, stem_ar, stem_en, explanation_ar, explanation_en, source, question_answers(label_ar, label_en, is_correct, sort_order, created_at)",
       )
       .order("created_at", { ascending: true })
       .order("id", { ascending: true })
       .range(from, from + PAGE - 1);
     if (filter.status) q = q.eq("status", filter.status);
-    if (filter.certification) q = q.eq("certification_code", filter.certification);
     if (filter.course) q = q.eq("course_id", filter.course);
     const { data, error } = await q;
     if (error) throw error;
@@ -125,7 +122,6 @@ export async function questionsForExport(filter: ExportFilter): Promise<Transfer
         (a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at),
       );
       out.push({
-        certification_code: row.certification_code,
         domain: row.domain,
         topic: row.topic,
         difficulty: DIFFICULTIES.find((d) => d === row.difficulty) ?? null,
