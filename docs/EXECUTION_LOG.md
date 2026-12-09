@@ -651,3 +651,10 @@ The exam page only listed approved questions, so imported questions (always `dra
 - Pathway texts: the public pathway cards keep their built-in texts (no saved overrides existed). They mapped to course fields (description, objectives, prerequisites, duration, delivery, price, outline) except audience, now on the course.
 - Kept: `programs`, `organizations`, `organization_members` tables and the org portal (`/org`) code; enrollment sponsor field hides itself without organizations.
 - Checks: typecheck, lint, 229 unit tests, build, pgTAP (332), e2e catalog/hardening/organizations/feature-search.
+
+### Course form: pick the course from the course definitions (2026-12-09)
+- The owner asked that the course title (AR/EN) and slug be drop-down menus, and that objectives and requirements (AR/EN) fill automatically from the course definitions instead of being typed. Audience and description stay free text.
+- Reading taken: "course definitions" (التعريف بالدورات) is a fixed list of courses. No such list existed, so `src/lib/admin/course-definitions.ts` holds it as an app constant, seeded from the 5 live courses (titles, slugs, certification code from the slug). No objectives or requirements exist anywhere (all 5 courses have none), so they stay empty until the owner supplies them; nothing was invented. No migration.
+- Form: a title drop-down and a slug drop-down, linked to one definition; picking one fills both titles and the slug, and preselects the certification. Definitions that already have a course are disabled on the new-course form. Objectives and requirements show read-only from the definition.
+- Server (`saveCourse`): a new course must name a definition; its titles, objectives and requirements come from the definition, whatever was posted. Editing keeps the course's current objectives and requirements unless the admin presses "Replace with the definition's text"; a course whose slug has no definition keeps its own title and slug.
+- Checks: typecheck, lint, 234 unit tests (new `course-definitions`), build; form checked in a temporary route (removed before commit).

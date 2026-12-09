@@ -94,7 +94,7 @@ export default async function EditCoursePage({
 
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-brand">{t("course.details")}</h2>
-        <CourseForm course={c} categories={options.categories} tracks={options.tracks} />
+        <CourseForm course={c} categories={options.categories} tracks={options.tracks} usedSlugs={options.usedSlugs} />
       </Card>
 
       {cert ? (

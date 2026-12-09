@@ -19,6 +19,7 @@ import { handleRequestSchema, REQUEST_STATUSES } from "@/lib/validation/requests
 import { uuid } from "@/lib/validation/common";
 import { trainerSchema } from "@/lib/validation/trainers";
 import { SETTING_KEYS } from "./setting-keys";
+import { applyCourseDefinition } from "./course-definitions";
 
 // Every action re-checks the caller on the server; RLS checks the permission again.
 
@@ -110,8 +111,11 @@ export async function saveCourse(_prev: FormState, formData: FormData): Promise<
   const parsed = courseSchema.safeParse(raw);
   if (!parsed.success) return zodToState(parsed.error);
   const id = typeof raw.id === "string" && raw.id ? raw.id : null;
+  // Title, slug, objectives and requirements come from the course definitions.
+  const course = applyCourseDefinition(parsed.data, !id);
+  if (!course) return { fieldErrors: { slug: "pickCourse" } };
   if (id) {
-    const { error } = await ctx.supabase.from("courses").update(parsed.data).eq("id", id);
+    const { error } = await ctx.supabase.from("courses").update(course).eq("id", id);
     if (error) return { error: dbErrorKey(error) };
     refreshPublic();
     return { ok: true };
@@ -128,7 +132,7 @@ export async function saveCourse(_prev: FormState, formData: FormData): Promise<
   if (!program) return { error: "invalid" };
   const { data, error } = await ctx.supabase
     .from("courses")
-    .insert({ ...parsed.data, program_id: program.id })
+    .insert({ ...course, program_id: program.id })
     .select("id")
     .single();
   if (error) return { error: dbErrorKey(error) };
