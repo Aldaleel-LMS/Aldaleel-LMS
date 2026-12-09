@@ -12,12 +12,15 @@ describe("splitLocale", () => {
 });
 
 describe("isProtectedPath", () => {
-  it.each(["/learn", "/learn/1", "/admin", "/trainer/g", "/org", "/account"])("protects %s", (p) => {
+  it.each(["/learn", "/learn/1", "/admin", "/trainer/g", "/account"])("protects %s", (p) => {
     expect(isProtectedPath(p)).toBe(true);
   });
-  it.each(["/", "/courses", "/auth/login", "/learning", "/administrator"])("leaves %s public", (p) => {
-    expect(isProtectedPath(p)).toBe(false);
-  });
+  it.each(["/", "/courses", "/auth/login", "/learning", "/administrator", "/org"])(
+    "leaves %s public",
+    (p) => {
+      expect(isProtectedPath(p)).toBe(false);
+    },
+  );
 });
 
 describe("safeNextPath", () => {
@@ -39,10 +42,9 @@ describe("safeNextPath", () => {
 });
 
 describe("homePortal", () => {
-  it("prefers admin, then trainer, then org, then student", () => {
+  it("prefers admin, then trainer, then student", () => {
     expect(homePortal(["student", "admin"])).toBe("/admin");
     expect(homePortal(["student", "trainer"])).toBe("/trainer");
-    expect(homePortal(["org_admin", "student"])).toBe("/org");
     expect(homePortal(["student"])).toBe("/learn");
     expect(homePortal([])).toBe("/learn");
   });

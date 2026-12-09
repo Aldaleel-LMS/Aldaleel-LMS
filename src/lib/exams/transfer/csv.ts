@@ -1,4 +1,4 @@
-import { csvCell } from "@/lib/org/csv";
+import { csvCell } from "@/lib/csv";
 import type { ParseResult, TransferQuestion } from "./model";
 import { questionsToRows, rowsToQuestions, TABLE_COLUMNS } from "./table";
 

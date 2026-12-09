@@ -3,13 +3,23 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
-import { FEATURES, canSee, normalize, searchFeatures, visibleFeatures, type Feature } from "@/lib/search/features";
+import {
+  FEATURES,
+  canSee,
+  normalize,
+  searchFeatures,
+  visibleFeatures,
+  type Feature,
+} from "@/lib/search/features";
 
 const APP = path.join(process.cwd(), "src/app/[locale]");
 const GROUPS = ["(site)", "(portal)"];
 
 function textIn(locale: "ar" | "en") {
-  const items = (locale === "ar" ? ar : en).Search.items as Record<string, { title: string; keywords: string }>;
+  const items = (locale === "ar" ? ar : en).Search.items as Record<
+    string,
+    { title: string; keywords: string }
+  >;
   return (f: Feature) => items[f.id];
 }
 
@@ -59,16 +69,14 @@ describe("visibility by role", () => {
     expect(list.some((h) => /^\/(trainer|org|admin)/.test(h))).toBe(false);
   });
 
-  it("keeps the administration out of trainer and organization results", () => {
+  it("keeps the administration out of trainer results", () => {
     expect(hrefs(["trainer"]).some((h) => h.startsWith("/admin"))).toBe(false);
-    expect(hrefs(["org_admin"]).some((h) => h.startsWith("/admin"))).toBe(false);
     expect(hrefs(["trainer"])).toContain("/trainer/questions/transfer");
-    expect(hrefs(["org_admin"])).toContain("/org/reports");
   });
 
   it("lets an admin see every portal, like the portal guards", () => {
     const list = hrefs(["admin"]);
-    for (const h of ["/admin/settings/supabase", "/trainer", "/org", "/learn"]) expect(list).toContain(h);
+    for (const h of ["/admin/settings/supabase", "/trainer", "/learn"]) expect(list).toContain(h);
   });
 
   it("shows nothing role-bound to an account without roles", () => {
@@ -90,7 +98,8 @@ describe("normalize", () => {
 describe("searchFeatures", () => {
   const admin = visibleFeatures(["admin"]);
   const student = visibleFeatures(["student"]);
-  const first = (list: Feature[], q: string, locale: "ar" | "en" = "ar") => searchFeatures(list, q, textIn(locale))[0]?.href;
+  const first = (list: Feature[], q: string, locale: "ar" | "en" = "ar") =>
+    searchFeatures(list, q, textIn(locale))[0]?.href;
 
   it("returns every allowed feature for an empty query", () => {
     expect(searchFeatures(student, "  ", textIn("ar"))).toHaveLength(student.length);
@@ -105,11 +114,15 @@ describe("searchFeatures", () => {
   it("finds features through keywords", () => {
     expect(first(admin, "صلاحيات")).toBe("/admin/users");
     expect(first(admin, "attendance", "en")).toMatch(/^\/trainer\/(sessions|reports)$/);
-    expect(searchFeatures(admin, "GIFT", textIn("en")).map((f) => f.href)).toContain("/admin/questions/transfer");
+    expect(searchFeatures(admin, "GIFT", textIn("en")).map((f) => f.href)).toContain(
+      "/admin/questions/transfer",
+    );
   });
 
   it("requires every word to match", () => {
-    expect(searchFeatures(admin, "دورة جديدة", textIn("ar")).map((f) => f.href)).toEqual(["/admin/courses/new"]);
+    expect(searchFeatures(admin, "دورة جديدة", textIn("ar")).map((f) => f.href)).toEqual([
+      "/admin/courses/new",
+    ]);
     expect(searchFeatures(admin, "zzzz", textIn("en"))).toEqual([]);
   });
 

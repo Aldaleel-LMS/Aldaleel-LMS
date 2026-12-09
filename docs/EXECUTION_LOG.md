@@ -651,3 +651,8 @@ The exam page only listed approved questions, so imported questions (always `dra
 - Pathway texts: the public pathway cards keep their built-in texts (no saved overrides existed). They mapped to course fields (description, objectives, prerequisites, duration, delivery, price, outline) except audience, now on the course.
 - Kept: `programs`, `organizations`, `organization_members` tables and the org portal (`/org`) code; enrollment sponsor field hides itself without organizations.
 - Checks: typecheck, lint, 229 unit tests, build, pgTAP (332), e2e catalog/hardening/organizations/feature-search.
+
+### Remove the organization portal (2026-12-09)
+- The owner asked to remove the organization portal (بوابة الجهة). Removed `/org` and its pages (overview, employees, courses, reports), `src/components/org`, `src/lib/org` (the generic CSV cell helper moved to `src/lib/csv.ts` for the question export), `src/lib/validation/organizations.ts`, the portal nav item, the search entries, the `Org`/`Orgs` messages and the robots entry.
+- `org_admin` left the app's role lists: it is no longer a landing portal and can't be granted from Admin > Users. The role, its one live assignment, the `organizations`/`organization_members` tables and the `my_organizations`/`org_employee_progress` functions stay in the database until the owner decides on a cleanup.
+- Checks: typecheck, lint, 216 unit tests, build, e2e foundation/feature-search/hardening.
