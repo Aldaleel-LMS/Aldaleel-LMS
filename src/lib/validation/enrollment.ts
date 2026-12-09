@@ -3,7 +3,7 @@ import { optionalDate, optionalNumber, optionalText, optionalUuid, requiredText,
 
 export const GROUP_STATUSES = ["draft", "open", "closed", "completed", "cancelled"] as const;
 export const ENROLLMENT_STATUSES = ["pending", "confirmed", "cancelled", "completed"] as const;
-export const ROLES = ["student", "trainer", "org_admin", "admin"] as const;
+export const ROLES = ["student", "trainer", "admin"] as const;
 
 export const groupSchema = z
   .object({

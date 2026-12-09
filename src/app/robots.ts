@@ -4,7 +4,7 @@ import { publicEnv } from "@/lib/env";
 export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
-  const portals = ["learn", "trainer", "org", "admin", "account", "auth"];
+  const portals = ["learn", "trainer", "admin", "account", "auth"];
   return {
     rules: {
       userAgent: "*",

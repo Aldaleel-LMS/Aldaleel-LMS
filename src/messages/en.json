@@ -123,7 +123,6 @@
     "nav": "Portal menu",
     "student": "Student portal",
     "trainer": "Trainer portal",
-    "org": "Organization portal",
     "admin": "Administration",
     "account": "My account",
     "welcome": "Welcome, {name}",
@@ -1215,143 +1214,6 @@
     "issuer": "Issued by Aldaleel Raqamee for Information Technology and GIS. This is not a PMI certification.",
     "another": "Check another code"
   },
-  "Orgs": {
-    "adminTitle": "Organizations",
-    "adminIntro": "Organizations whose managers follow their employees' training. A manager sees only their own organization's employees and the training it sponsors.",
-    "none": "No organizations have been added yet.",
-    "new": "Add an organization",
-    "create": "Create organization",
-    "backToList": "Back to organizations",
-    "employees": "Employees",
-    "managers": "Managers",
-    "membersIntro": "An employee is linked to their account automatically once they sign up and confirm the same email. A linked manager gets access to the organization portal.",
-    "noMembers": "No employees have been added yet.",
-    "addMember": "Add an employee",
-    "memberAdded": "Employee added.",
-    "update": "Update",
-    "removeMember": "Remove from list",
-    "linked": "Account linked",
-    "notLinked": "No account yet",
-    "manager": "Manager",
-    "importTitle": "Import a list (CSV)",
-    "importLabel": "Paste lines: name, email, employee number (optional)",
-    "importHint": "One employee per line, up to {limit} lines. Commas, semicolons or tabs work. Known emails get the new name and number.",
-    "import": "Import",
-    "imported": "{count, plural, one {# employee was imported.} other {# employees were imported.}}",
-    "importProblems": "{count, plural, one {# line was skipped:} other {# lines were skipped:}}",
-    "importLine": "Line {line}",
-    "importReasons": {
-      "columns": "needs a name and an email",
-      "name": "name missing or too long",
-      "email": "email not valid",
-      "duplicate": "email repeated in the list",
-      "tooMany": "over the line limit"
-    },
-    "fields": {
-      "name": "Name",
-      "nameAr": "Name (Arabic)",
-      "nameEn": "Name (English)",
-      "type": "Type",
-      "contactEmail": "Contact email",
-      "status": "Status",
-      "employeeName": "Employee name",
-      "employeeEmail": "Email",
-      "employeeNo": "Employee number",
-      "isManager": "Organization manager"
-    },
-    "types": {
-      "government": "Government body",
-      "private": "Private sector",
-      "bank": "Bank",
-      "company": "Company"
-    },
-    "status": {
-      "active": "Active",
-      "inactive": "Inactive"
-    }
-  },
-  "Org": {
-    "nav": {
-      "label": "Organization portal menu",
-      "overview": "Overview",
-      "employees": "Employees",
-      "courses": "Courses",
-      "reports": "Reports"
-    },
-    "switch": "Organization",
-    "show": "Show",
-    "overviewTitle": "Overview",
-    "noEmployees": "The platform team hasn't added your employee list yet. Contact them to add it.",
-    "stat": {
-      "employees": "Employees",
-      "registered": "With an account",
-      "trainees": "In training",
-      "completed": "Courses completed",
-      "progress": "Average progress",
-      "attendance": "Attendance rate",
-      "certificates": "Certificates"
-    },
-    "statsNote": "Counts cover training your organization sponsors. “—” means there is no data yet.",
-    "seeEmployees": "Employee progress",
-    "seeUntrained": "{count, plural, one {# employee not in training} other {# employees not in training}}",
-    "employeesTitle": "Employees",
-    "tabTraining": "In training",
-    "tabUntrained": "Not in training",
-    "noTraining": "No sponsored training has been recorded for your employees yet.",
-    "untrainedIntro": "Employees on your list with no training sponsored by your organization. An employee without an account needs to sign up with the email shown here.",
-    "allInTraining": "Every employee on your list is in sponsored training.",
-    "requestIntro": "To register employees in a course, send a quotation request with the course and the number of trainees.",
-    "requestQuote": "Request a quotation",
-    "hasAccount": "Has an account",
-    "noAccount": "No account yet",
-    "examsPassed": "{passed} of {taken} passed",
-    "col": {
-      "employee": "Employee",
-      "email": "Email",
-      "account": "Account",
-      "course": "Course",
-      "group": "Group",
-      "dates": "Dates",
-      "trainees": "Trainees",
-      "completedCount": "Completed",
-      "progress": "Progress",
-      "attendance": "Attendance",
-      "exams": "Exams",
-      "certificates": "Certificates",
-      "status": "Status"
-    },
-    "coursesTitle": "Sponsored courses",
-    "reportsTitle": "Reports",
-    "exportTitle": "Progress and attendance report",
-    "exportIntro": "Download a CSV file with one line per employee and course: lessons completed, attendance, exams passed and certificates. It opens in Excel.",
-    "exportPrivacy": "The file has no payment information and no answers to individual exam questions.",
-    "exportButton": "Download CSV",
-    "csv": {
-      "employee": "Employee",
-      "email": "Email",
-      "employeeNo": "Employee number",
-      "account": "Has account",
-      "course": "Course",
-      "group": "Group",
-      "startsOn": "Starts",
-      "endsOn": "Ends",
-      "status": "Status",
-      "lessonsDone": "Lessons done",
-      "lessonsTotal": "Lessons total",
-      "progress": "Progress %",
-      "present": "Present",
-      "late": "Late",
-      "absent": "Absent",
-      "excused": "Excused",
-      "attendance": "Attendance %",
-      "examsTaken": "Exams taken",
-      "examsPassed": "Exams passed",
-      "certificates": "Certificates",
-      "yes": "Yes",
-      "no": "No"
-    },
-    "exportFailed": "The file could not be created. Try again."
-  },
   "Dashboard": {
     "from": "From",
     "to": "To",
@@ -2142,7 +2004,6 @@
       "account": "Account",
       "student": "Student portal",
       "trainer": "Trainer portal",
-      "org": "Organization portal",
       "admin": "Administration"
     },
     "items": {
@@ -2277,22 +2138,6 @@
       "trainerTutor": {
         "title": "Trainer AI tutor",
         "keywords": "artificial intelligence, ask, chat"
-      },
-      "orgHome": {
-        "title": "Organization portal",
-        "keywords": "overview, company"
-      },
-      "orgEmployees": {
-        "title": "Organization employees",
-        "keywords": "employees, employee progress, not in training"
-      },
-      "orgCourses": {
-        "title": "Sponsored courses",
-        "keywords": "organization courses, sponsorship"
-      },
-      "orgReports": {
-        "title": "Organization reports",
-        "keywords": "progress and attendance report, download CSV, Excel"
       },
       "adminHome": {
         "title": "Administration",

@@ -652,6 +652,10 @@ The exam page only listed approved questions, so imported questions (always `dra
 - Kept: `programs`, `organizations`, `organization_members` tables and the org portal (`/org`) code; enrollment sponsor field hides itself without organizations.
 - Checks: typecheck, lint, 229 unit tests, build, pgTAP (332), e2e catalog/hardening/organizations/feature-search.
 
+### Remove the organization portal (2026-12-09)
+- The owner asked to remove the organization portal (بوابة الجهة). Removed `/org` and its pages (overview, employees, courses, reports), `src/components/org`, `src/lib/org` (the generic CSV cell helper moved to `src/lib/csv.ts` for the question export), `src/lib/validation/organizations.ts`, the portal nav item, the search entries, the `Org`/`Orgs` messages and the robots entry.
+- `org_admin` left the app's role lists: it is no longer a landing portal and can't be granted from Admin > Users. The role, its one live assignment, the `organizations`/`organization_members` tables and the `my_organizations`/`org_employee_progress` functions stay in the database until the owner decides on a cleanup.
+- Checks: typecheck, lint, 216 unit tests, build, e2e foundation/feature-search/hardening.
 ### Trainer form: phone, email, one-language entry with automatic translation (2026-12-09)
 - The owner asked for phone and email fields on the trainer form, and for entry in one language with the other filled by automatic translation that can be corrected.
 - Migration `20261210000000_trainer_contacts` (NOT yet applied; the owner runs it in the SQL editor): new table `trainer_contacts` (trainer_id PK/FK on delete cascade, phone, email, checks, audit trigger), admin-only RLS. Kept apart from `trainer_profiles` because published profiles are readable by anyone. pgTAP: `190_trainer_contacts` (7).

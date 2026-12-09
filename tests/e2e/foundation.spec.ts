@@ -22,7 +22,7 @@ test("language switch keeps the current page", async ({ page }) => {
   await expect(page).toHaveURL(/\/ar\/auth\/login\/$/);
 });
 
-for (const portal of ["learn", "trainer", "org", "admin", "account"]) {
+for (const portal of ["learn", "trainer", "admin", "account"]) {
   test(`signed-out visitor is sent to sign in from /${portal}`, async ({ page }) => {
     await page.goto(`/en/${portal}`);
     await expect(page).toHaveURL(new RegExp(`/en/auth/login/\\?next=%2Fen%2F${portal}$`));
@@ -131,4 +131,9 @@ test("free learning quiz scores the answers", async ({ page }) => {
   for (const set of await quiz.locator("fieldset").all()) await set.getByRole("radio").nth(1).check();
   await quiz.getByRole("button", { name: "Check answers" }).click();
   await expect(quiz.getByRole("status")).toHaveText("Your score: 3 of 5");
+});
+
+test("the organization portal is gone", async ({ page }) => {
+  const res = await page.goto("/en/org");
+  expect(res?.status()).toBe(404);
 });

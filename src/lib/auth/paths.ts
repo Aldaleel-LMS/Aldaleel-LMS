@@ -1,7 +1,7 @@
 import { routing, type Locale } from "@/i18n/routing";
 
 /** Portal prefixes that require a signed-in user (role checks happen on the server). */
-export const PROTECTED_PREFIXES = ["/learn", "/trainer", "/org", "/admin", "/account"] as const;
+export const PROTECTED_PREFIXES = ["/learn", "/trainer", "/admin", "/account"] as const;
 
 export function splitLocale(pathname: string): { locale: Locale; rest: string } {
   const [, first, ...others] = pathname.split("/");
