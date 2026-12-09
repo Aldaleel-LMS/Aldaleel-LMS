@@ -17,7 +17,7 @@ import {
 } from "@/lib/validation/catalog";
 import { handleRequestSchema, REQUEST_STATUSES } from "@/lib/validation/requests";
 import { uuid } from "@/lib/validation/common";
-import { trainerSchema } from "@/lib/validation/trainers";
+import { trainerContactSchema, trainerSchema } from "@/lib/validation/trainers";
 import { SETTING_KEYS } from "./setting-keys";
 
 // Every action re-checks the caller on the server; RLS checks the permission again.
@@ -298,13 +298,36 @@ export async function saveTrainer(_prev: FormState, formData: FormData): Promise
   if (!ctx) return { error: "notAllowed" };
   const raw = formToObject(formData);
   const parsed = trainerSchema.safeParse(raw);
-  if (!parsed.success) return zodToState(parsed.error);
+  const contact = trainerContactSchema.safeParse(raw);
+  if (!parsed.success || !contact.success) {
+    const fieldErrors = {
+      ...(parsed.success ? {} : zodToState(parsed.error).fieldErrors),
+      ...(contact.success ? {} : zodToState(contact.error).fieldErrors),
+    };
+    return { fieldErrors };
+  }
   const id = uuid.safeParse(raw.id);
-  const { error } = id.success
-    ? await ctx.supabase.from("trainer_profiles").update(parsed.data).eq("id", id.data)
-    : await ctx.supabase.from("trainer_profiles").insert(parsed.data);
+  const { data: saved, error } = id.success
+    ? await ctx.supabase.from("trainer_profiles").update(parsed.data).eq("id", id.data).select("id").single()
+    : await ctx.supabase.from("trainer_profiles").insert(parsed.data).select("id").single();
   if (error) return { error: dbErrorKey(error) };
   refreshPublic();
+
+  const { phone, email } = contact.data;
+  const contacts = ctx.supabase.from("trainer_contacts");
+  const { error: contactError } =
+    phone || email
+      ? await contacts.upsert({ trainer_id: saved.id, phone, email })
+      : id.success
+        ? await contacts.delete().eq("trainer_id", saved.id)
+        : { error: null };
+  if (contactError) {
+    // The table arrives with migration 20261210000000; until it runs, say so plainly.
+    if (contactError.code === "PGRST205" || contactError.code === "42P01") {
+      return phone || email ? { error: "contactsNotReady" } : { ok: true };
+    }
+    return { error: dbErrorKey(contactError) };
+  }
   return { ok: true };
 }
 
