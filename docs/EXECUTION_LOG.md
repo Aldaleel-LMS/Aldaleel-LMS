@@ -632,7 +632,7 @@ The exam page only listed approved questions, so imported questions (always `dra
 ### Move/copy exam questions; answer explanations (2026-12-09)
 - Exam page: "Copy or move selected to other exams" under the exam's question list (`transferExamQuestions`): tick questions, choose one or more target exams, copy or move. Only approved questions go in (trigger); duplicates in a target are skipped; a move removes them from the source after the insert. Past attempts keep their own list.
 - Explanations (existing `explanation_ar/en`, shown on the result page when review is allowed; carried by Excel, CSV, JSON and GIFT `####` feedback, not by Aiken, which has no field for it):
-  - Migration `20261208180000_explanation_editable_after_approval`: `lock_approved_question` now locks only the stem, so explanations can be written after approval. Answer key stays locked. pgTAP: 2 new checks. **Not applied to the live project yet** (waits for the owner's go-ahead).
+  - Migration `20261209075207_explanation_editable_after_approval` (applied to the live project 2026-12-09 with the owner's go-ahead): `lock_approved_question` now locks only the stem, so explanations can be written after approval. Answer key stays locked. pgTAP: 2 new checks.
   - Editor: explanation fields stay editable on approved questions (read-only only when archived).
   - Question bank: "Explanation" column and a "No explanation" filter chip (`?noexpl=1`). Exam page: count of questions without one, with a link to that filter. Exam bank panel: preview shows the explanation or says it is missing.
 - Checks: typecheck, lint, 235 unit tests, build; visual check through a temporary route, deleted before commit.
