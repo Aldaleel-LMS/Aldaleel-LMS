@@ -636,3 +636,9 @@ The exam page only listed approved questions, so imported questions (always `dra
   - Editor: explanation fields stay editable on approved questions (read-only only when archived).
   - Question bank: "Explanation" column and a "No explanation" filter chip (`?noexpl=1`). Exam page: count of questions without one, with a link to that filter. Exam bank panel: preview shows the explanation or says it is missing.
 - Checks: typecheck, lint, 235 unit tests, build; visual check through a temporary route, deleted before commit.
+
+### Course tabs; each course has its own question bank (2026-12-09)
+- PR #26: the admin course page has tabs (details, groups, payments, questions, exams, certificates, ratings); each list is filtered with `?course=<id>`. The six items left the top admin nav; their pages stay as the all-courses view.
+- Course question bank: migration `20261209212858_question_bank_course` (applied to the live project 2026-12-09 with the owner's go-ahead) adds nullable `question_bank.course_id` (FK to courses, on delete set null, indexed) and backfills it from exam links where a question is used by one course only (all 39 live questions → PMP Exam Preparation). pgTAP: `160_question_bank_course` (6 checks).
+- Course Questions tab: lists `course_id = <course>` only, keeps the status and "no explanation" chips, drops the certification chips and the full-bank link. "New question" and import from the tab put questions in that course's bank; export from the tab covers only that bank. The admin question form has a "Course bank" field (blank = shared bank); the trainer form leaves the course unchanged.
+- Checks: typecheck, lint, 235 unit tests, build, pgTAP (325).

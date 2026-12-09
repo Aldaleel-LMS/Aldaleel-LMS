@@ -29,45 +29,32 @@ export default async function QuestionsPage({
     getTranslations("Admin.status"),
     createClient(),
   ]);
-  const COLS =
-    "id, stem_ar, stem_en, status, certification_code, domain, explanation_ar, explanation_en, created_at, question_answers(is_correct)" as const;
-  let q = supabase.from("question_bank").select(COLS).order("created_at", { ascending: false }).limit(200);
+  let q = supabase
+    .from("question_bank")
+    .select(
+      "id, stem_ar, stem_en, status, certification_code, domain, explanation_ar, explanation_en, question_answers(is_correct)",
+    )
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (courseId) q = q.eq("course_id", courseId);
   if (status) q = q.eq("status", status);
   if (track) q = q.eq("certification_code", track);
   if (noExpl) q = q.is("explanation_ar", null).is("explanation_en", null);
-  // Inside a course the bank stays shared: the tab lists the questions this course's exams use.
   let examQuery = supabase
     .from("exams")
     .select("id, title_ar, title_en")
     .order("created_at", { ascending: false });
   if (courseId) examQuery = examQuery.eq("course_id", courseId);
-  const [{ data }, { data: used }, { data: certs }, { data: examRows }] = await Promise.all([
-    courseId ? Promise.resolve({ data: null }) : q,
+  const [{ data }, { data: certs }, { data: examRows }] = await Promise.all([
+    q,
     courseId
-      ? supabase
-          .from("exam_questions")
-          .select(`question_bank(${COLS}), exams!inner(course_id)`)
-          .eq("exams.course_id", courseId)
-      : Promise.resolve({ data: null }),
-    supabase.from("professional_certifications").select("code").order("sort_order"),
+      ? Promise.resolve({ data: [] as { code: string }[] })
+      : supabase.from("professional_certifications").select("code").order("sort_order"),
     examQuery,
   ]);
   const exams = (examRows ?? []).map((e) => ({ id: e.id, title: pick(e, "title", l) ?? "" }));
   const forExam = exams.find((e) => e.id === examParam);
-  type QRow = NonNullable<typeof data>[number];
-  const scopedRows = () => {
-    const seen = new Map<string, QRow>();
-    for (const u of used ?? []) {
-      const r = u.question_bank as QRow | null;
-      if (!r || seen.has(r.id)) continue;
-      if (status && r.status !== status) continue;
-      if (track && r.certification_code !== track) continue;
-      if (noExpl && (r.explanation_ar || r.explanation_en)) continue;
-      seen.set(r.id, r);
-    }
-    return [...seen.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
-  };
-  const rows = courseId ? scopedRows() : (data ?? []);
+  const rows = data ?? [];
   const chip = (href: string, label: string, active: boolean) => (
     <Link
       key={href}
@@ -94,7 +81,10 @@ export default async function QuestionsPage({
       <AdminHeader
         title={courseId ? t("courseQuestions") : t("questionBank")}
         sub={!!courseId}
-        action={{ href: "/admin/questions/new", label: t("newQuestion") }}
+        action={{
+          href: courseId ? `/admin/questions/new?course=${courseId}` : "/admin/questions/new",
+          label: t("newQuestion"),
+        }}
       />
       {forExam ? (
         <p className="rounded-lg bg-brand-light px-3 py-2 text-sm">
@@ -104,20 +94,17 @@ export default async function QuestionsPage({
       ) : null}
       {courseId ? <p className="text-sm text-muted">{t("courseQuestionsNote")}</p> : null}
       <p className="text-sm text-muted">{t("bankNote")}</p>
-      {courseId ? (
-        <p className="text-sm">
-          <Link href="/admin/questions">{t("openFullBank")}</Link>
-        </p>
-      ) : null}
       <p className="text-sm">
-        <Link href="/admin/questions/transfer">{t("importExport")}</Link>
+        <Link href={courseId ? `/admin/questions/transfer?course=${courseId}` : "/admin/questions/transfer"}>
+          {t("importExport")}
+        </Link>
       </p>
       <div className="flex flex-wrap gap-2">
         {chip(qs({ track }), t("all"), !status)}
         {QUESTION_STATUSES.map((x) => chip(qs({ status: x, track }), s(x), status === x))}
         {chip(qs({ status, track, noexpl: !noExpl }), t("noExplanationChip"), noExpl)}
       </div>
-      {(certs ?? []).length > 0 ? (
+      {!courseId && (certs ?? []).length > 0 ? (
         <div className="flex flex-wrap gap-2">
           {chip(qs({ status }), t("allTracks"), !track)}
           {(certs ?? []).map((c) => chip(qs({ status, track: c.code }), c.code, track === c.code))}

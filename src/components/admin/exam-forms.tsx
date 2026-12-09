@@ -31,10 +31,15 @@ export function QuestionForm({
   question,
   certifications,
   base = "admin",
+  courses,
+  defaultCourseId,
 }: {
   question?: Tables<"question_bank">;
   certifications: Option[];
   base?: "admin" | "trainer";
+  /** Shows the course bank picker (admin). */
+  courses?: Option[];
+  defaultCourseId?: string;
 }) {
   const t = useTranslations("Exams.fields");
   const d = useTranslations("Exams.difficulty");
@@ -45,6 +50,15 @@ export function QuestionForm({
       <input type="hidden" name="locale" value={useLocale()} />
       <input type="hidden" name="base" value={base} />
       {question ? <input type="hidden" name="id" value={question.id} /> : null}
+      {courses ? (
+        <SelectInput
+          name="course_id"
+          label={t("courseBank")}
+          hint={t("courseBankHint")}
+          defaultValue={question ? (question.course_id ?? "") : (defaultCourseId ?? "")}
+          options={[{ value: "", label: t("sharedBank") }, ...courses]}
+        />
+      ) : null}
       <div className="grid gap-4 md:grid-cols-4">
         <SelectInput
           name="certification_code"

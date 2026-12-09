@@ -31,6 +31,8 @@ const eitherLanguage =
 export const questionSchema = z
   .object({
     certification_code: optionalText(40),
+    /** The course bank. Left out = unchanged; "" = the shared bank. */
+    course_id: z.union([uuid, z.literal("")]).optional(),
     domain: optionalText(120),
     topic: optionalText(200),
     difficulty: optionalEnum(DIFFICULTIES),
