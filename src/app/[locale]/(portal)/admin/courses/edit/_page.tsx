@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
-import { adminLists } from "@/lib/admin/queries";
+import { courseFormOptions } from "@/lib/admin/queries";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
@@ -17,6 +17,7 @@ import ExamsList from "../../exams/_page";
 import CertificatesList from "../../certificates/_page";
 import RatingsList from "../../ratings/_page";
 import {
+  CertificationForm,
   CourseForm,
   DeleteButton,
   DeliveryModesForm,
@@ -27,6 +28,7 @@ import {
 } from "@/components/admin/forms";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
+import { CertificationBadge } from "@/components/content/certification-badge";
 
 export default async function EditCoursePage({
   params,
@@ -40,12 +42,12 @@ export default async function EditCoursePage({
   const tab: CourseTab = COURSE_TABS.find((x) => x === sp.tab) ?? "details";
   if (tab !== "details") return <CourseSection id={id} locale={locale} tab={tab} sp={sp} />;
   const supabase = await createClient();
-  const [t, f, m, format, lists, course, modes, prices, modules] = await Promise.all([
+  const [t, f, m, format, options, course, modes, prices, modules] = await Promise.all([
     getTranslations("Admin"),
     getTranslations("Forms"),
     getTranslations("Catalog.modes"),
     getFormatter(),
-    adminLists(),
+    courseFormOptions(l),
     supabase.from("courses").select("*").eq("id", id).maybeSingle(),
     supabase.from("course_delivery_options").select("id, mode").eq("course_id", id),
     supabase.from("course_pricing").select("*").eq("course_id", id).order("created_at", { ascending: false }),
@@ -59,6 +61,13 @@ export default async function EditCoursePage({
   ]);
   if (!course.data) notFound();
   const c = course.data;
+  const { data: cert } = c.certification_code
+    ? await supabase
+        .from("professional_certifications")
+        .select("*")
+        .eq("code", c.certification_code)
+        .maybeSingle()
+    : { data: null };
   const modeRows = modes.data ?? [];
   const modeName = (optionId: string | null) => {
     const row = modeRows.find((x) => x.id === optionId);
@@ -85,11 +94,24 @@ export default async function EditCoursePage({
 
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-brand">{t("course.details")}</h2>
-        <CourseForm
-          course={c}
-          programs={lists.programs.map((p) => ({ value: p.id, label: pick(p, "title", l) ?? "" }))}
-        />
+        <CourseForm course={c} categories={options.categories} tracks={options.tracks} />
       </Card>
+
+      {cert ? (
+        <Card className="flex flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <CertificationBadge code={cert.code} size={48} />
+            <div className="flex flex-col">
+              <h2 className="text-lg font-bold text-brand">{t("course.certification")}</h2>
+              <span className="font-latin text-sm text-muted" dir="ltr">
+                {cert.code}
+              </span>
+            </div>
+          </div>
+          <p className="text-sm text-muted">{t("course.certificationHint")}</p>
+          <CertificationForm cert={cert} />
+        </Card>
+      ) : null}
 
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-brand">{t("course.delivery")}</h2>

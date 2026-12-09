@@ -3,7 +3,7 @@ import { publicEnv } from "@/lib/env";
 
 const STATIC_PATHS = [
   "",
-  "/programs",
+  "/courses",
   "/certifications",
   "/corporate",
   "/knowledge",
@@ -30,7 +30,7 @@ function entry(base: string, path: string, lastModified?: string): MetadataRoute
 
 export const dynamic = "force-static";
 
-// Course, program and article pages open by query string in the static build and are
+// Course and article pages open by query string in the static build and are
 // loaded from the database in the browser, so only the fixed pages are listed here.
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = publicEnv.NEXT_PUBLIC_SITE_URL;

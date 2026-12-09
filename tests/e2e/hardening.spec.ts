@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 const PUBLIC_PAGES = [
   "/ar/",
   "/en/",
-  "/ar/programs",
+  "/ar/courses",
   "/en/certifications",
   "/ar/corporate",
   "/en/contact",

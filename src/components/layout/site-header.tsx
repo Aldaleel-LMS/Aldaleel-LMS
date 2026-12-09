@@ -10,7 +10,7 @@ import { NavMore } from "./nav-more";
 import { FeatureSearch } from "./feature-search";
 
 const PRIMARY = [
-  { href: "/programs", label: "programs" },
+  { href: "/courses", label: "programs" },
   { href: "/about", label: "about" },
   { href: "/contact", label: "contact" },
   { href: "/atp", label: "atp" },

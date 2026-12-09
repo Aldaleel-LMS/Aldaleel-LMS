@@ -16,7 +16,6 @@ import {
   saveCourse,
   saveDeliveryModes,
   saveLesson,
-  saveProgram,
   saveSettings,
   setPricePublished,
 } from "@/lib/admin/actions";
@@ -40,135 +39,18 @@ function LocaleField() {
   return <input type="hidden" name="locale" value={useLocale()} />;
 }
 
-// ------------------------------------------------------------------ programs
-export function ProgramForm({
-  program,
+// ------------------------------------------------------------------ courses
+export function CourseForm({
+  course,
   categories,
   tracks,
 }: {
-  program?: Tables<"programs">;
+  course?: Tables<"courses">;
   categories: Option[];
   tracks: Option[];
 }) {
   const t = useTranslations("Admin.fields");
   const c = useTranslations("Catalog.levels");
-  const f = useTranslations("Forms");
-  const statuses = useStatusOptions();
-  return (
-    <ActionForm action={saveProgram}>
-      <LocaleField />
-      {program ? <input type="hidden" name="id" value={program.id} /> : null}
-      <Pair>
-        <TextInput
-          name="title_ar"
-          label={t("titleAr")}
-          dir="rtl"
-          required
-          defaultValue={program?.title_ar}
-          maxLength={200}
-        />
-        <TextInput
-          name="title_en"
-          label={t("titleEn")}
-          dir="ltr"
-          required
-          defaultValue={program?.title_en}
-          maxLength={200}
-        />
-      </Pair>
-      <Pair>
-        <TextInput
-          name="slug"
-          label={t("slug")}
-          hint={t("slugHint")}
-          dir="ltr"
-          required
-          defaultValue={program?.slug}
-          maxLength={80}
-        />
-        <SelectInput
-          name="status"
-          label={t("status")}
-          defaultValue={program?.status ?? "draft"}
-          options={statuses}
-        />
-      </Pair>
-      <div className="grid gap-4 md:grid-cols-4">
-        <SelectInput
-          name="certification_code"
-          label={t("track")}
-          defaultValue={program?.certification_code ?? ""}
-          options={[{ value: "", label: t("none") }, ...tracks]}
-        />
-        <SelectInput
-          name="category_id"
-          label={t("category")}
-          defaultValue={program?.category_id ?? ""}
-          options={[{ value: "", label: t("none") }, ...categories]}
-        />
-        <SelectInput
-          name="level"
-          label={t("level")}
-          defaultValue={program?.level ?? ""}
-          options={[{ value: "", label: t("none") }, ...LEVELS.map((l) => ({ value: l, label: c(l) }))]}
-        />
-        <TextInput
-          name="sort_order"
-          type="number"
-          label={t("sortOrder")}
-          defaultValue={program?.sort_order ?? 0}
-        />
-      </div>
-      <Pair>
-        <TextArea
-          name="summary_ar"
-          label={t("summaryAr")}
-          dir="rtl"
-          defaultValue={program?.summary_ar ?? ""}
-          maxLength={2000}
-        />
-        <TextArea
-          name="summary_en"
-          label={t("summaryEn")}
-          dir="ltr"
-          defaultValue={program?.summary_en ?? ""}
-          maxLength={2000}
-        />
-      </Pair>
-      <Pair>
-        <TextArea
-          name="audience_ar"
-          label={t("audienceAr")}
-          dir="rtl"
-          defaultValue={program?.audience_ar ?? ""}
-          maxLength={2000}
-        />
-        <TextArea
-          name="audience_en"
-          label={t("audienceEn")}
-          dir="ltr"
-          defaultValue={program?.audience_en ?? ""}
-          maxLength={2000}
-        />
-      </Pair>
-      <Button type="submit" className="self-start">
-        {f("save")}
-      </Button>
-    </ActionForm>
-  );
-}
-
-// ------------------------------------------------------------------ courses
-export function CourseForm({
-  course,
-  programs,
-  defaultProgram,
-}: {
-  course?: Tables<"courses">;
-  programs: Option[];
-  defaultProgram?: string;
-}) {
-  const t = useTranslations("Admin.fields");
   const f = useTranslations("Forms");
   const statuses = useStatusOptions();
   return (
@@ -193,13 +75,7 @@ export function CourseForm({
           maxLength={200}
         />
       </Pair>
-      <div className="grid gap-4 md:grid-cols-3">
-        <SelectInput
-          name="program_id"
-          label={t("program")}
-          defaultValue={course?.program_id ?? defaultProgram ?? programs[0]?.value}
-          options={programs}
-        />
+      <div className="grid gap-4 md:grid-cols-2">
         <TextInput
           name="slug"
           label={t("slug")}
@@ -214,6 +90,26 @@ export function CourseForm({
           label={t("status")}
           defaultValue={course?.status ?? "draft"}
           options={statuses}
+        />
+      </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        <SelectInput
+          name="certification_code"
+          label={t("track")}
+          defaultValue={course?.certification_code ?? ""}
+          options={[{ value: "", label: t("none") }, ...tracks]}
+        />
+        <SelectInput
+          name="category_id"
+          label={t("category")}
+          defaultValue={course?.category_id ?? ""}
+          options={[{ value: "", label: t("none") }, ...categories]}
+        />
+        <SelectInput
+          name="level"
+          label={t("level")}
+          defaultValue={course?.level ?? ""}
+          options={[{ value: "", label: t("none") }, ...LEVELS.map((l) => ({ value: l, label: c(l) }))]}
         />
       </div>
       <div className="grid gap-4 md:grid-cols-3">
@@ -232,6 +128,22 @@ export function CourseForm({
           defaultValue={course?.sort_order ?? 0}
         />
       </div>
+      <Pair>
+        <TextArea
+          name="audience_ar"
+          label={t("audienceAr")}
+          dir="rtl"
+          defaultValue={course?.audience_ar ?? ""}
+          maxLength={2000}
+        />
+        <TextArea
+          name="audience_en"
+          label={t("audienceEn")}
+          dir="ltr"
+          defaultValue={course?.audience_en ?? ""}
+          maxLength={2000}
+        />
+      </Pair>
       {(["description", "objectives", "prerequisites"] as const).map((k) => (
         <Pair key={k}>
           <TextArea

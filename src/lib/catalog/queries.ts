@@ -20,12 +20,12 @@ export const getCategories = cache(async () => {
   return data ?? [];
 });
 
-export async function searchPrograms(filters: { q?: string; track?: string; category?: string }) {
+export async function searchCourses(filters: { q?: string; track?: string; category?: string }) {
   const supabase = await createClient();
   let query = supabase
-    .from("programs")
+    .from("courses")
     .select(
-      "*, program_categories(slug, name_ar, name_en), professional_certifications(code, name_ar, name_en)",
+      "id, slug, title_ar, title_en, description_ar, description_en, level, certification_code, duration_hours",
     )
     .eq("status", "published")
     .order("sort_order")
@@ -44,38 +44,13 @@ export async function searchPrograms(filters: { q?: string; track?: string; cate
   return data ?? [];
 }
 
-export const getProgramBySlug = cache(async (slug: string) => {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("programs")
-    .select(
-      "*, program_categories(slug, name_ar, name_en), professional_certifications(code, name_ar, name_en)",
-    )
-    .eq("slug", slug)
-    .eq("status", "published")
-    .maybeSingle();
-  return data;
-});
-
-export async function getProgramCourses(programId: string) {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("courses")
-    .select("id, slug, title_ar, title_en, description_ar, description_en, duration_hours")
-    .eq("program_id", programId)
-    .eq("status", "published")
-    .order("sort_order");
-  return data ?? [];
-}
-
 export const getCourseBySlug = cache(async (slug: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("courses")
-    .select("*, programs!inner(id, slug, title_ar, title_en, status, certification_code)")
+    .select("*, professional_certifications(code, name_ar, name_en)")
     .eq("slug", slug)
     .eq("status", "published")
-    .eq("programs.status", "published")
     .maybeSingle();
   return data;
 });
@@ -95,11 +70,11 @@ export async function getCourseDetails(courseId: string) {
   return { modes: modes.data ?? [], prices: prices.data ?? [], outline: outline.data ?? [] };
 }
 
-export async function getProgramsForTrack(code: string) {
+export async function getCoursesForTrack(code: string) {
   const supabase = await createClient();
   const { data } = await supabase
-    .from("programs")
-    .select("id, slug, title_ar, title_en, summary_ar, summary_en")
+    .from("courses")
+    .select("id, slug, title_ar, title_en, description_ar, description_en")
     .eq("certification_code", code)
     .eq("status", "published")
     .order("sort_order");
@@ -135,9 +110,8 @@ export async function listPublishedCourseOptions() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("courses")
-    .select("id, slug, title_ar, title_en, programs!inner(status)")
+    .select("id, slug, title_ar, title_en")
     .eq("status", "published")
-    .eq("programs.status", "published")
     .order("title_en");
   return data ?? [];
 }

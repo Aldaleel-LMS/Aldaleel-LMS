@@ -45,7 +45,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
     hasCourseAccess(user, course.id),
   ]);
   const nextStart = groups.find((x) => x.starts_on)?.starts_on;
-  const program = course.programs;
+  const cert = course.professional_certifications;
   const modeById = new Map(details.modes.map((m) => [m.id, m.mode]));
   const money = (n: number) => format.number(n, { maximumFractionDigits: 2 });
 
@@ -53,6 +53,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
 
   const sections = [
     { key: "description", text: pick(course, "description", l) },
+    { key: "audience", text: pick(course, "audience", l) },
     { key: "objectives", text: pick(course, "objectives", l) },
     { key: "prerequisites", text: pick(course, "prerequisites", l) },
   ].filter((s) => s.text);
@@ -60,7 +61,13 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
   return (
     <PageContainer>
       <PageHeader
-        eyebrow={program ? <Link href={`/programs/view?slug=${program.slug}`}>{pick(program, "title", l)}</Link> : null}
+        eyebrow={
+          cert ? (
+            <Link href={`/certifications/view?code=${cert.code}`}>
+              {cert.code} · {pick(cert, "name", l)}
+            </Link>
+          ) : null
+        }
         title={pick(course, "title", l) ?? ""}
       />
       <div className="grid gap-6 lg:grid-cols-3">
@@ -120,6 +127,12 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
           ) : null}
           <Card className="flex flex-col gap-3">
             <dl className="flex flex-col gap-3 text-sm">
+              {course.level ? (
+                <div>
+                  <dt className="text-muted">{t("level")}</dt>
+                  <dd className="font-semibold">{t(`levels.${course.level}` as "levels.beginner")}</dd>
+                </div>
+              ) : null}
               {course.duration_hours ? (
                 <div>
                   <dt className="text-muted">{t("duration")}</dt>

@@ -185,7 +185,7 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
             <EmptyState>
               <span className="flex flex-col items-center gap-3">
                 {lt("noEnrollments")}
-                <Link href="/programs" className={buttonStyles.secondary}>
+                <Link href="/courses" className={buttonStyles.secondary}>
                   {lt("browse")}
                 </Link>
               </span>

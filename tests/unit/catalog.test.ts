@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isFallback, pick } from "@/lib/i18n/pick";
-import { articleSchema, courseSchema, priceSchema, programSchema } from "@/lib/validation/catalog";
+import { articleSchema, courseSchema, priceSchema } from "@/lib/validation/catalog";
 import { contactSchema, interestSchema, quotationSchema } from "@/lib/validation/requests";
 
 const id = "6f1c3c1e-8a7b-4c39-9f43-2d1f0a5b7e10";
@@ -24,33 +24,38 @@ describe("pick", () => {
 });
 
 describe("catalog schemas", () => {
-  it("normalises a program and rejects a bad slug", () => {
-    const ok = programSchema.safeParse({
+  it("normalises a course and rejects a bad slug, level or status", () => {
+    const ok = courseSchema.safeParse({
       slug: "PMP-Prep",
       title_ar: "أ",
       title_en: "A",
       status: "draft",
       level: "",
       category_id: "",
+      certification_code: "",
     });
     expect(ok.success && ok.data).toMatchObject({
       slug: "pmp-prep",
       level: null,
       category_id: null,
+      certification_code: null,
       sort_order: 0,
     });
-    const bad = programSchema.safeParse({ slug: "pmp prep!", title_ar: "أ", title_en: "A", status: "draft" });
-    expect(issues(bad).slug).toBe("slug");
-  });
-  it("requires a course program id and a valid status", () => {
+    expect(ok.success && "program_id" in ok.data).toBe(false);
     const r = courseSchema.safeParse({
-      program_id: "x",
-      slug: "a",
+      slug: "pmp prep!",
       title_ar: "أ",
       title_en: "A",
       status: "live",
+      level: "expert",
+      category_id: "x",
     });
-    expect(issues(r)).toMatchObject({ program_id: "invalid", status: "invalid" });
+    expect(issues(r)).toMatchObject({
+      slug: "slug",
+      status: "invalid",
+      level: "invalid",
+      category_id: "invalid",
+    });
   });
   it("requires a price amount and orders the dates", () => {
     expect(issues(priceSchema.safeParse({}))["amount_lyd"]).toBe("required");

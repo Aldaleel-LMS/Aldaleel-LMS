@@ -1,11 +1,11 @@
 import { expect, test } from "./fixtures";
 
 // The catalog is empty until the company adds content: every public page must
-// show an honest empty state, never placeholder programs, prices or articles.
+// show an honest empty state, never placeholder courses, prices or articles.
 
 const emptyPages: [string, string, string][] = [
-  ["/en/programs", "Training programs", "No programs published yet."],
-  ["/ar/programs", "البرامج التدريبية", ""],
+  ["/en/courses", "Training courses", "No courses published yet."],
+  ["/ar/courses", "الدورات التدريبية", ""],
   ["/en/knowledge", "Knowledge centre", "No articles published yet."],
   ["/en/news", "News", "No articles published yet."],
   ["/en/about", "About us", "The company will add this page's content soon."],
@@ -39,15 +39,15 @@ test.describe("with live data", () => {
     }
   });
 
-  test("a track page shows no invented programs", async ({ page }) => {
+  test("a track page shows no invented courses", async ({ page }) => {
     await page.goto("/en/certifications/PMP");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Project Management Professional");
-    await expect(page.getByText("No programs published for this track yet.")).toBeVisible();
+    await expect(page.getByText("No courses published for this track yet.")).toBeVisible();
   });
 });
 
 test("unknown catalog slugs are 404", async ({ page }) => {
-  for (const path of ["/en/programs/does-not-exist", "/en/courses/does-not-exist", "/en/news/nope"]) {
+  for (const path of ["/en/programs", "/en/programs/does-not-exist", "/en/courses/does-not-exist", "/en/news/nope"]) {
     const res = await page.goto(path);
     expect(res?.status()).toBe(404);
   }
