@@ -13,6 +13,8 @@ export type BankItem = {
   topic: string | null;
   difficulty: string | null;
   answers: BankAnswer[];
+  /** Why the right answer is right (shown after submission). */
+  explanation?: string | null;
   /** Other exams that already use this question. */
   exams?: string[];
   /** Day the question was added (YYYY-MM-DD, Libya time): one import is one day. */
@@ -181,4 +183,26 @@ export function libyaDay(iso: string): string {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date(iso));
+}
+
+/**
+ * Copying or moving exam questions to other exams: per target, which questions
+ * are new there (in the order given) and how many it already had. Only approved
+ * questions can enter an exam, so others are skipped.
+ */
+export function planTransfer(
+  ids: string[],
+  statusById: Map<string, string>,
+  existingByTarget: Map<string, Set<string>>,
+): { movable: string[]; skipped: number; perTarget: Map<string, string[]>; duplicates: number } {
+  const unique = [...new Set(ids)];
+  const movable = unique.filter((id) => statusById.get(id) === "approved");
+  const perTarget = new Map<string, string[]>();
+  let duplicates = 0;
+  for (const [target, existing] of existingByTarget) {
+    const fresh = movable.filter((id) => !existing.has(id));
+    duplicates += movable.length - fresh.length;
+    perTarget.set(target, fresh);
+  }
+  return { movable, skipped: unique.length - movable.length, perTarget, duplicates };
 }

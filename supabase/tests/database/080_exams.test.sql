@@ -1,6 +1,6 @@
 -- Question bank, exams, attempts and grading (migration 0007).
 begin;
-select plan(40);
+select plan(42);
 
 insert into auth.users (id, email) values
   ('b1111111-1111-1111-1111-111111111111', 'x-admin@test.local'),
@@ -59,6 +59,11 @@ select throws_ok($$ update public.question_answers set is_correct = false where 
   'P0001', null, 'an approved question''s answer key cannot change');
 select throws_ok($$ update public.question_bank set status = 'draft' where id = 'd1000000-0000-0000-0000-000000000001' $$,
   'P0001', null, 'an approved question can only be archived, not reopened');
+select throws_ok($$ update public.question_bank set stem_en = 'Changed' where id = 'd1000000-0000-0000-0000-000000000001' $$,
+  'P0001', null, 'an approved question''s text cannot change');
+select lives_ok($$ update public.question_bank set explanation_en = 'Because…', explanation_ar = 'لأن…'
+  where id = 'd1000000-0000-0000-0000-000000000001' $$,
+  'an approved question''s explanation can still be written');
 
 insert into public.question_bank (id, stem_en) values ('d1000000-0000-0000-0000-000000000009', 'Draft');
 insert into public.exams (id, course_id, title_ar, title_en, duration_min, pass_score, max_attempts, status, shuffle_questions) values

@@ -85,7 +85,7 @@ export function QuestionForm({
           dir="rtl"
           rows={3}
           maxLength={5000}
-          readOnly={locked}
+          readOnly={question?.status === "archived"}
           defaultValue={question?.explanation_ar ?? ""}
         />
         <TextArea
@@ -95,7 +95,7 @@ export function QuestionForm({
           dir="ltr"
           rows={3}
           maxLength={5000}
-          readOnly={locked}
+          readOnly={question?.status === "archived"}
           defaultValue={question?.explanation_en ?? ""}
         />
       </Pair>

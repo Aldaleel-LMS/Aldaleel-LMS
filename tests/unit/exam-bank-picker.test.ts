@@ -8,6 +8,7 @@ import {
   isAddable,
   planAdd,
   planBulk,
+  planTransfer,
   libyaDay,
   type BankItem,
 } from "@/lib/exams/bank-picker";
@@ -121,5 +122,25 @@ describe("choosing by exam, topic and import day", () => {
   it("gives the Libya calendar day", () => {
     expect(libyaDay("2026-12-08T22:30:00Z")).toBe("2026-12-09");
     expect(libyaDay("2026-12-08T10:00:00Z")).toBe("2026-12-08");
+  });
+});
+
+describe("copying or moving questions between exams", () => {
+  it("adds only new approved questions to each target", () => {
+    const status = new Map([
+      ["q1", "approved"],
+      ["q2", "approved"],
+      ["q3", "archived"],
+    ]);
+    const existing = new Map([
+      ["e1", new Set(["q1"])],
+      ["e2", new Set<string>()],
+    ]);
+    const plan = planTransfer(["q1", "q2", "q3", "q2"], status, existing);
+    expect(plan.movable).toEqual(["q1", "q2"]);
+    expect(plan.skipped).toBe(1);
+    expect(plan.duplicates).toBe(1);
+    expect(plan.perTarget.get("e1")).toEqual(["q2"]);
+    expect(plan.perTarget.get("e2")).toEqual(["q1", "q2"]);
   });
 });

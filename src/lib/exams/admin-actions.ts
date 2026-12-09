@@ -5,7 +5,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { NotAllowedError, requireRoleForAction } from "@/lib/auth/guard";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
 import { uuid } from "@/lib/validation/common";
-import { BULK_OPS, planAdd, planBulk } from "@/lib/exams/bank-picker";
+import { BULK_OPS, planAdd, planBulk, planTransfer } from "@/lib/exams/bank-picker";
 import {
   answerSchema,
   bulkQuestionIdsSchema,
@@ -247,6 +247,78 @@ export async function removeExamQuestions(_prev: FormState, formData: FormData):
   if (error) return { error: dbErrorKey(error) };
   refresh();
   return { ok: true, counts: { done: data?.length ?? 0 } };
+}
+
+/**
+ * Copies or moves the ticked questions of an exam to one or more other exams,
+ * after the questions already there. Duplicates are skipped; a move removes the
+ * questions from the source exam once every target holds them.
+ */
+export async function transferExamQuestions(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const ids = raw.question_ids === undefined ? [] : ([] as string[]).concat(raw.question_ids);
+  const targetsRaw = raw.target_ids === undefined ? [] : ([] as string[]).concat(raw.target_ids);
+  const parsed = examQuestionsSchema.safeParse({ exam_id: raw.exam_id, question_ids: ids });
+  if (!parsed.success) return zodToState(parsed.error);
+  const targets = [...new Set(targetsRaw)].filter(
+    (x) => uuid.safeParse(x).success && x !== parsed.data.exam_id,
+  );
+  if (targets.length === 0 || targets.length > 50) return { fieldErrors: { target_ids: "required" } };
+  const mode = raw.mode === "move" ? "move" : "copy";
+
+  const [{ data: qs, error: qErr }, { data: links, error: lErr }] = await Promise.all([
+    ctx.supabase.from("question_bank").select("id, status").in("id", parsed.data.question_ids),
+    ctx.supabase.from("exam_questions").select("exam_id, question_id, sort_order").in("exam_id", targets),
+  ]);
+  if (qErr || lErr) return { error: dbErrorKey((qErr ?? lErr)!) };
+  const existing = new Map(targets.map((t) => [t, new Set<string>()]));
+  const lastOrder = new Map<string, number>();
+  for (const link of links ?? []) {
+    existing.get(link.exam_id)?.add(link.question_id);
+    lastOrder.set(link.exam_id, Math.max(lastOrder.get(link.exam_id) ?? 0, link.sort_order));
+  }
+  const plan = planTransfer(
+    parsed.data.question_ids,
+    new Map((qs ?? []).map((q) => [q.id, q.status])),
+    existing,
+  );
+  const rows = [...plan.perTarget].flatMap(([exam_id, fresh]) =>
+    fresh.map((question_id, i) => ({
+      exam_id,
+      question_id,
+      sort_order: (lastOrder.get(exam_id) ?? 0) + 1 + i,
+    })),
+  );
+  if (rows.length > 0) {
+    const { error } = await ctx.supabase
+      .from("exam_questions")
+      .upsert(rows, { onConflict: "exam_id,question_id", ignoreDuplicates: true });
+    if (error) return { error: dbErrorKey(error) };
+  }
+  let removed = 0;
+  if (mode === "move" && plan.movable.length > 0) {
+    const { data, error } = await ctx.supabase
+      .from("exam_questions")
+      .delete()
+      .eq("exam_id", parsed.data.exam_id)
+      .in("question_id", plan.movable)
+      .select("question_id");
+    if (error) return { error: dbErrorKey(error) };
+    removed = data?.length ?? 0;
+  }
+  refresh();
+  return {
+    ok: true,
+    counts: {
+      added: rows.length,
+      duplicates: plan.duplicates,
+      skipped: plan.skipped,
+      removed,
+      targets: targets.length,
+    },
+  };
 }
 
 export async function removeExamQuestion(_prev: FormState, formData: FormData): Promise<FormState> {
