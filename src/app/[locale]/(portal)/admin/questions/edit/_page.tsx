@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { certificationOptions } from "@/lib/admin/ops-queries";
+import { certificationOptions, courseOptions } from "@/lib/admin/ops-queries";
 import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
 import { AdminHeader, StatusBadge } from "@/components/admin/ui";
@@ -24,9 +24,10 @@ export default async function QuestionPage({ params }: PageProps<"/[locale]/admi
   if (!uuid.safeParse(id).success) notFound();
   const l = locale as Locale;
   const supabase = await createClient();
-  const [t, certs, { data: q }, { count: usedIn }] = await Promise.all([
+  const [t, certs, courses, { data: q }, { count: usedIn }] = await Promise.all([
     getTranslations("Exams"),
     certificationOptions(l),
+    courseOptions(l),
     supabase.from("question_bank").select("*, question_answers(*)").eq("id", id).maybeSingle(),
     supabase.from("exam_questions").select("exam_id", { count: "exact", head: true }).eq("question_id", id),
   ]);
@@ -86,7 +87,7 @@ export default async function QuestionPage({ params }: PageProps<"/[locale]/admi
 
       <Card className="flex flex-col gap-4">
         <h2 className="text-lg font-bold text-brand">{t("details")}</h2>
-        <QuestionForm question={question} certifications={certs} />
+        <QuestionForm question={question} certifications={certs} courses={courses} />
       </Card>
 
       {(usedIn ?? 0) === 0 ? (

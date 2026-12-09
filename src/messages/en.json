@@ -826,7 +826,10 @@
       "attempt": "Attempt",
       "score": "Score",
       "result": "Result",
-      "submitted": "Submitted"
+      "submitted": "Submitted",
+      "courseBank": "Course bank",
+      "courseBankHint": "The course whose Questions tab shows this question. Choose “Shared bank” for a question that isn't tied to one course.",
+      "sharedBank": "Shared bank (no course)"
     },
     "difficulty": {
       "easy": "Easy",
@@ -965,8 +968,7 @@
       "tickFirst": "Tick at least one question in the exam's question list."
     },
     "courseQuestions": "This course's questions",
-    "courseQuestionsNote": "The question bank is shared across courses and organized by certification. This tab lists only the questions used in this course's exams. To add questions to an exam, open the exam from the Exams tab.",
-    "openFullBank": "Open the full question bank"
+    "courseQuestionsNote": "Only this course's question bank is listed here. New questions you add from here, and questions you import from here, go into this course's bank."
   },
   "ExamPlayer": {
     "title": "Exam",
@@ -2126,7 +2128,9 @@
       "explanation_en": "the explanation in English (optional).",
       "source": "where the question comes from, for your team only (optional)."
     },
-    "templateExplanation": "Explanation"
+    "templateExplanation": "Explanation",
+    "backToCourse": "Back to {course} questions",
+    "courseScope": "What you import here goes into the {course} course bank, and export covers only this course's questions."
   },
   "Search": {
     "open": "Search features",

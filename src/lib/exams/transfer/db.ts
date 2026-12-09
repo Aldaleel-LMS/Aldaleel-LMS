@@ -2,6 +2,7 @@ import { NotAllowedError, requireRoleForAction } from "@/lib/auth/guard";
 import { dbErrorKey } from "@/lib/forms";
 import { revalidatePath } from "@/lib/runtime/cache";
 import { DIFFICULTIES, QUESTION_STATUSES } from "@/lib/validation/exams";
+import { uuid } from "@/lib/validation/common";
 import type { TransferQuestion } from "./model";
 
 // Writes and reads go through the signed-in user's Supabase session, so RLS and the
@@ -33,8 +34,10 @@ export type ImportOutcome = { added: number; error?: string };
 export async function importQuestions(
   questions: TransferQuestion[],
   status: ImportStatus,
+  courseId?: string,
 ): Promise<ImportOutcome> {
   if (!IMPORT_STATUSES.includes(status)) return { added: 0, error: "invalid" };
+  if (courseId !== undefined && !uuid.safeParse(courseId).success) return { added: 0, error: "invalid" };
   const ctx = await context();
   if (!ctx) return { added: 0, error: "notAllowed" };
   let added = 0;
@@ -43,6 +46,7 @@ export async function importQuestions(
     const { error } = await ctx.supabase.from("question_bank").insert(
       chunk.map(({ id, q }) => ({
         id,
+        course_id: courseId ?? null,
         certification_code: q.certification_code,
         domain: q.domain,
         topic: q.topic,
@@ -83,7 +87,12 @@ export async function importQuestions(
   return { added };
 }
 
-export type ExportFilter = { status?: (typeof QUESTION_STATUSES)[number]; certification?: string };
+export type ExportFilter = {
+  status?: (typeof QUESTION_STATUSES)[number];
+  certification?: string;
+  /** Only this course's question bank. */
+  course?: string;
+};
 
 const EXPORT_LIMIT = 5000;
 const PAGE = 500;
@@ -108,6 +117,7 @@ export async function questionsForExport(filter: ExportFilter): Promise<Transfer
       .range(from, from + PAGE - 1);
     if (filter.status) q = q.eq("status", filter.status);
     if (filter.certification) q = q.eq("certification_code", filter.certification);
+    if (filter.course) q = q.eq("course_id", filter.course);
     const { data, error } = await q;
     if (error) throw error;
     for (const row of data ?? []) {

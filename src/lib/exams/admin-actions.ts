@@ -54,15 +54,18 @@ export async function saveQuestion(_prev: FormState, formData: FormData): Promis
   const raw = formToObject(formData);
   const parsed = questionSchema.safeParse(raw);
   if (!parsed.success) return zodToState(parsed.error);
+  const { course_id, ...fields } = parsed.data;
+  // A form without the course field (the trainer's) keeps the question's course as it is.
+  const row = course_id === undefined ? fields : { ...fields, course_id: course_id || null };
   if (raw.id !== undefined) {
     const id = uuid.safeParse(raw.id);
     if (!id.success) return { error: "invalid" };
-    const { error } = await ctx.supabase.from("question_bank").update(parsed.data).eq("id", id.data);
+    const { error } = await ctx.supabase.from("question_bank").update(row).eq("id", id.data);
     if (error) return { error: dbErrorKey(error) };
     refresh();
     return { ok: true };
   }
-  const { data, error } = await ctx.supabase.from("question_bank").insert(parsed.data).select("id").single();
+  const { data, error } = await ctx.supabase.from("question_bank").insert(row).select("id").single();
   if (error || !data) return { error: error ? dbErrorKey(error) : "generic" };
   refresh();
   const base = raw.base === "trainer" ? "trainer" : "admin";

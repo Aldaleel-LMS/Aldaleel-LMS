@@ -30,7 +30,12 @@ import {
   type ImportStatus,
 } from "@/lib/exams/transfer/db";
 
-type Props = { base: "admin" | "trainer"; certifications: string[] };
+type Props = {
+  base: "admin" | "trainer";
+  certifications: string[];
+  /** Opened from a course's Questions tab: import into and export from that course's bank. */
+  course?: { id: string; title: string };
+};
 
 function download(data: BlobPart, mime: string, fileName: string) {
   const url = URL.createObjectURL(new Blob([data], { type: mime }));
@@ -44,7 +49,7 @@ function download(data: BlobPart, mime: string, fileName: string) {
 const ACCEPT = ".xlsx,.csv,.tsv,.json,.txt,.gift";
 const PREVIEW_ROWS = 20;
 
-export function QuestionTransfer({ base, certifications }: Props) {
+export function QuestionTransfer({ base, certifications, course }: Props) {
   const t = useTranslations("QuestionTransfer");
   const s = useTranslations("Admin.status");
   const errors = useTranslations("Forms.errors");
@@ -104,6 +109,7 @@ export function QuestionTransfer({ base, certifications }: Props) {
       const out = await importQuestions(
         result.questions.map((q) => q.question),
         status,
+        course?.id,
       );
       if (out.error) {
         setMessage({
@@ -131,7 +137,8 @@ export function QuestionTransfer({ base, certifications }: Props) {
     try {
       const questions = await questionsForExport({
         status: QUESTION_STATUSES.find((x) => x === exportStatus),
-        certification: exportCert || undefined,
+        certification: course ? undefined : exportCert || undefined,
+        course: course?.id,
       });
       if (questions === null) return setExportMessage({ tone: "error", text: errors("notAllowed") });
       if (questions.length === 0) return setExportMessage({ tone: "error", text: t("exportEmpty") });
@@ -167,15 +174,20 @@ export function QuestionTransfer({ base, certifications }: Props) {
     );
   }
 
-  const bank = `/${base}/questions`;
+  const bank = course ? `/admin/courses/edit?id=${course.id}&tab=questions` : `/${base}/questions`;
   const preview = result?.questions.slice(0, PREVIEW_ROWS) ?? [];
 
   return (
     <div className="flex flex-col gap-6">
       <Link href={bank} className="text-sm">
-        {t("backToBank")}
+        {course ? t("backToCourse", { course: course.title }) : t("backToBank")}
       </Link>
       <h1 className="text-2xl font-bold text-brand">{t("title")}</h1>
+      {course ? (
+        <p className="rounded-lg bg-brand-light px-3 py-2 text-sm">
+          {t("courseScope", { course: course.title })}
+        </p>
+      ) : null}
       <p className="text-sm text-muted">{t(base === "admin" ? "introAdmin" : "introTrainer")}</p>
 
       <Card className="flex flex-col gap-4">
@@ -290,7 +302,9 @@ export function QuestionTransfer({ base, certifications }: Props) {
           <Alert tone={message.tone}>
             {message.text}{" "}
             {message.tone === "success" ? (
-              <Link href={`${bank}?status=${status}`}>{t("viewImported")}</Link>
+              <Link href={`${bank}${bank.includes("?") ? "&" : "?"}status=${status}`}>
+                {t("viewImported")}
+              </Link>
             ) : null}
           </Alert>
         ) : null}
@@ -332,7 +346,7 @@ export function QuestionTransfer({ base, certifications }: Props) {
               ...QUESTION_STATUSES.map((x) => ({ value: x, label: s(x) })),
             ]}
           />
-          {certifications.length > 0 ? (
+          {certifications.length > 0 && !course ? (
             <SelectInput
               name="export_cert"
               label={t("trackFilter")}
