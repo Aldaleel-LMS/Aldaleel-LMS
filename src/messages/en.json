@@ -228,7 +228,12 @@
       "certificateRevoked": "This certificate was already revoked.",
       "notOrgMember": "This person is not on the organization's employee list.",
       "importEmpty": "No valid rows were found. Each line needs a name and an email.",
-      "ratingNotAllowed": "Only an active or completed registration can be rated."
+      "ratingNotAllowed": "Only an active or completed registration can be rated.",
+      "emailTaken": "This email is already registered to another user.",
+      "phoneTaken": "This phone number is already registered to another user.",
+      "futureDate": "The date cannot be in the future.",
+      "notDeployed": "The user creation service is not enabled on the server yet.",
+      "alreadySignedIn": "This user has already signed in. They can use \"Forgot password\"."
     },
     "remove": "Remove"
   },
@@ -615,7 +620,38 @@
       "received": "Received",
       "sponsor": "Sponsoring organization"
     },
-    "noSponsor": "None (individual registration)"
+    "noSponsor": "None (individual registration)",
+    "col": {
+      "name": "Name",
+      "phone": "Phone",
+      "email": "Email",
+      "role": "Role",
+      "joined": "Joined",
+      "actions": "Actions"
+    },
+    "addUser": {
+      "open": "Add user",
+      "title": "New user",
+      "nameAr": "Full name (Arabic)",
+      "nameEn": "Name in English",
+      "nameHint": "This is the user name shown on the platform and on certificates.",
+      "email": "Email",
+      "phone": "Phone number",
+      "phoneHint": "For example 0912345678 or +218912345678",
+      "role": "User role",
+      "joinedOn": "Join date",
+      "joinedHint": "Leave today's date for a new account.",
+      "submit": "Create account",
+      "saving": "Creating…",
+      "created": "Account created.",
+      "linkHelp": "Send this link to the user (for example on WhatsApp) so they can set a password and sign in. It works once and for a limited time; you can make a new one with the \"Password setup link\" button in the table.",
+      "linkLabel": "Password setup link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "noLink": "The password setup link could not be made. Make one with the \"Password setup link\" button in the table.",
+      "partial": "The account was created but some details were not saved (phone, date or role). Check them in the table.",
+      "newLink": "Password setup link"
+    }
   },
   "Payments": {
     "methods": {

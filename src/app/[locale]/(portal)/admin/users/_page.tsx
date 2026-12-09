@@ -7,6 +7,7 @@ import { personName } from "@/lib/admin/ops-queries";
 import { ROLES } from "@/lib/validation/enrollment";
 import { AdminHeader } from "@/components/admin/ui";
 import { UserActiveToggle, UserRoleToggle } from "@/components/admin/operations-forms";
+import { AddUserForm, SetupLinkButton } from "@/components/admin/user-forms";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 
@@ -28,6 +29,7 @@ export default async function AdminUsersPage({ params, searchParams }: PageProps
     <>
       <AdminHeader title={o("usersTitle")} />
       <p className="text-sm text-muted">{o("usersIntro")}</p>
+      <AddUserForm />
       <form role="search" className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-medium">
           {o("search")}
@@ -48,35 +50,51 @@ export default async function AdminUsersPage({ params, searchParams }: PageProps
       {rows.length === 0 ? (
         <EmptyState>{o("noUsers")}</EmptyState>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {rows.map((u) => (
-            <li
-              key={u.id}
-              className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4 md:flex-row md:items-center md:justify-between"
-            >
-              <div className="flex flex-col">
-                <span className="font-semibold text-brand">
-                  {personName(u, l) ?? "—"}
-                  {!u.is_active ? (
-                    <span className="ms-2 text-xs font-medium text-danger">{o("inactive")}</span>
-                  ) : null}
-                </span>
-                <span className="text-sm text-muted" dir="ltr">
-                  {[u.email, u.phone].filter(Boolean).join(" · ")}
-                </span>
-                <span className="text-xs text-muted">
-                  {o("joined")} {format.dateTime(new Date(u.created_at), { dateStyle: "medium" })}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {ROLES.map((r) => (
-                  <UserRoleToggle key={r} id={u.id} role={r} has={u.roles.includes(r)} />
-                ))}
-                {u.id !== me?.id ? <UserActiveToggle id={u.id} active={u.is_active} /> : null}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-x-auto rounded-xl border border-line bg-white">
+          <table className="w-full min-w-[56rem] text-start text-sm">
+            <caption className="sr-only">{o("usersTitle")}</caption>
+            <thead className="bg-brand-light text-brand-deep">
+              <tr>
+                <th scope="col" className="px-3 py-2 text-start font-semibold">{o("col.name")}</th>
+                <th scope="col" className="px-3 py-2 text-start font-semibold">{o("col.phone")}</th>
+                <th scope="col" className="px-3 py-2 text-start font-semibold">{o("col.email")}</th>
+                <th scope="col" className="px-3 py-2 text-start font-semibold">{o("col.role")}</th>
+                <th scope="col" className="px-3 py-2 text-start font-semibold">{o("col.joined")}</th>
+                <th scope="col" className="px-3 py-2 text-start font-semibold">{o("col.actions")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((u) => (
+                <tr key={u.id} className="border-t border-line align-top">
+                  <th scope="row" className="px-3 py-3 text-start font-semibold text-brand">
+                    {personName(u, l) ?? "—"}
+                    {!u.is_active ? (
+                      <span className="ms-2 text-xs font-medium text-danger">{o("inactive")}</span>
+                    ) : null}
+                  </th>
+                  <td className="px-3 py-3 text-muted" dir="ltr">{u.phone ?? "—"}</td>
+                  <td className="px-3 py-3 text-muted" dir="ltr">{u.email ?? "—"}</td>
+                  <td className="px-3 py-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {ROLES.map((r) => (
+                        <UserRoleToggle key={r} id={u.id} role={r} has={u.roles.includes(r)} />
+                      ))}
+                    </div>
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3 text-muted">
+                    {format.dateTime(new Date(u.created_at), { dateStyle: "medium" })}
+                  </td>
+                  <td className="px-3 py-3">
+                    <div className="flex flex-col items-start gap-1">
+                      {u.id !== me?.id ? <UserActiveToggle id={u.id} active={u.is_active} /> : null}
+                      {u.id !== me?.id ? <SetupLinkButton id={u.id} /> : null}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

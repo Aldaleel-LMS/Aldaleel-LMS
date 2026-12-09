@@ -7,6 +7,9 @@ import { Alert } from "./alert";
 
 const FieldErrorContext = createContext<Record<string, string> | undefined>(undefined);
 
+/** For forms that manage their own state: gives field components their error keys. */
+export const FieldErrorsProvider = FieldErrorContext.Provider;
+
 /** Field components read their server-side error from here. */
 export function useFieldError(name: string): string | undefined {
   const t = useTranslations("Forms.errors");

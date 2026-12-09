@@ -651,3 +651,12 @@ The exam page only listed approved questions, so imported questions (always `dra
 - Pathway texts: the public pathway cards keep their built-in texts (no saved overrides existed). They mapped to course fields (description, objectives, prerequisites, duration, delivery, price, outline) except audience, now on the course.
 - Kept: `programs`, `organizations`, `organization_members` tables and the org portal (`/org`) code; enrollment sponsor field hides itself without organizations.
 - Checks: typecheck, lint, 229 unit tests, build, pgTAP (332), e2e catalog/hardening/organizations/feature-search.
+
+### Admin > Users: add a user, table view (2026-12-09)
+- The owner asked for an "Add user" form (name, phone, email, role in a dropdown, join date) and a table of users.
+- No username column exists: the Arabic full name is the user name shown on the platform. No migration.
+- New Edge Function `admin-users` (needs deploying, verify_jwt on). It checks the caller is an active admin with their own JWT, then uses the service role (never in the static site) to create the auth user (email confirmed, no password). The trigger makes the profile and the student role; the function sets phone and join date (`profiles.created_at`), and the chosen role through the admin's own session so RLS and the audit log see the admin.
+- No email is sent (Resend is not set up): the function returns a one-time recovery `token_hash`, and the page shows a password-setup link (`/{locale}/auth/confirm/?token_hash=…&type=recovery&next=/{locale}/auth/reset-password`) with a copy button. A new link can be made from the table, only for accounts that never signed in.
+- Duplicates: same email (Supabase `email_exists`) and same phone (digits compared, last 9, so spacing and +218 don't matter) return clear errors. Inputs are checked in the browser and again in the function by `supabase/functions/_shared/new-user.ts`.
+- Users page: table with name, phone, email, role (the existing toggles), join date, actions (disable, setup link).
+- Checks: typecheck, lint, 234 unit tests (5 new), build, `deno check`.
