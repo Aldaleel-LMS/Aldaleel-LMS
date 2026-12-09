@@ -2,6 +2,8 @@ import { z } from "zod";
 import { optionalDate, optionalNumber, optionalText, optionalUuid, requiredText, uuid } from "./common";
 
 export const GROUP_STATUSES = ["draft", "open", "closed", "completed", "cancelled"] as const;
+export const GROUP_AUDIENCES = ["individual", "organization"] as const;
+export const ORGANIZATION_TYPES = ["government", "private", "bank", "company"] as const;
 export const ENROLLMENT_STATUSES = ["pending", "confirmed", "cancelled", "completed"] as const;
 export const ROLES = ["student", "trainer", "org_admin", "admin"] as const;
 
@@ -29,11 +31,35 @@ export const groupSchema = z
     location_en: optionalText(300),
     notes_ar: optionalText(2000),
     notes_en: optionalText(2000),
+    audience: z.enum(GROUP_AUDIENCES, { error: "invalid" }).default("individual"),
+    organization_name: optionalText(200),
+    organization_type: z
+      .string()
+      .optional()
+      .transform((v) => (v ? v : null))
+      .refine((v) => v === null || (ORGANIZATION_TYPES as readonly string[]).includes(v), "invalid"),
+    organization_email: z
+      .string()
+      .trim()
+      .max(254, "tooLong")
+      .optional()
+      .transform((v) => (v ? v : null))
+      .refine((v) => v === null || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), "email"),
   })
   .refine((v) => !v.starts_on || !v.ends_on || v.ends_on >= v.starts_on, {
     message: "dateOrder",
     path: ["ends_on"],
-  });
+  })
+  .refine((v) => v.audience === "individual" || v.organization_name !== null, {
+    message: "required",
+    path: ["organization_name"],
+  })
+  // An individual group keeps no organization details.
+  .transform((v) =>
+    v.audience === "individual"
+      ? { ...v, organization_name: null, organization_type: null, organization_email: null }
+      : v,
+  );
 
 const dateTime = z
   .string({ error: "required" })

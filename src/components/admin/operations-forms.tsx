@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { SelectInput, TextArea, TextInput } from "@/components/ui/form-fields";
@@ -16,7 +17,12 @@ import {
   setUserRole,
   updateEnrollment,
 } from "@/lib/admin/operations";
-import { ENROLLMENT_STATUSES, GROUP_STATUSES } from "@/lib/validation/enrollment";
+import {
+  ENROLLMENT_STATUSES,
+  GROUP_AUDIENCES,
+  GROUP_STATUSES,
+  ORGANIZATION_TYPES,
+} from "@/lib/validation/enrollment";
 import type { Tables } from "@/lib/supabase/database.types";
 
 type Option = { value: string; label: string };
@@ -45,6 +51,7 @@ export function GroupForm({
   const t = useTranslations("Ops.fields");
   const s = useTranslations("Admin.status");
   const f = useTranslations("Forms");
+  const [audience, setAudience] = useState<string>(group?.audience ?? "individual");
   return (
     <ActionForm action={saveGroup}>
       <input type="hidden" name="locale" value={useLocale()} />
@@ -71,6 +78,43 @@ export function GroupForm({
           defaultValue={group?.status ?? "draft"}
           options={GROUP_STATUSES.map((x) => ({ value: x, label: s(x) }))}
         />
+      </div>
+      <div className="grid gap-4 md:grid-cols-4">
+        <SelectInput
+          name="audience"
+          label={t("audience")}
+          value={audience}
+          onChange={(e) => setAudience(e.target.value)}
+          options={GROUP_AUDIENCES.map((x) => ({ value: x, label: t(`audiences.${x}`) }))}
+        />
+        {audience === "organization" ? (
+          <>
+            <TextInput
+              name="organization_name"
+              label={t("organization")}
+              required
+              maxLength={200}
+              defaultValue={group?.organization_name ?? ""}
+            />
+            <SelectInput
+              name="organization_type"
+              label={t("organizationType")}
+              defaultValue={group?.organization_type ?? ""}
+              options={[
+                { value: "", label: t("noOrganizationType") },
+                ...ORGANIZATION_TYPES.map((x) => ({ value: x, label: t(`organizationTypes.${x}`) })),
+              ]}
+            />
+            <TextInput
+              name="organization_email"
+              type="email"
+              label={t("organizationEmail")}
+              dir="ltr"
+              maxLength={254}
+              defaultValue={group?.organization_email ?? ""}
+            />
+          </>
+        ) : null}
       </div>
       <div className="grid gap-4 md:grid-cols-4">
         <SelectInput

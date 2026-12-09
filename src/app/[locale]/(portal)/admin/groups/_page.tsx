@@ -21,7 +21,9 @@ export default async function AdminGroupsPage({ params, searchParams }: PageProp
   ]);
   let query = supabase
     .from("course_groups")
-    .select("id, code, status, capacity, starts_on, courses(title_ar, title_en), enrollments(status)")
+    .select(
+      "id, code, status, capacity, starts_on, audience, organization_name, courses(title_ar, title_en), enrollments(status)",
+    )
     .order("starts_on", { ascending: false, nullsFirst: true });
   if (courseId) query = query.eq("course_id", courseId);
   const { data } = await query;
@@ -43,6 +45,7 @@ export default async function AdminGroupsPage({ params, searchParams }: PageProp
           head={[
             o("fields.code"),
             o("fields.course"),
+            o("fields.audience"),
             o("fields.startsOn"),
             o("enrollments"),
             t("list.status"),
@@ -56,6 +59,12 @@ export default async function AdminGroupsPage({ params, searchParams }: PageProp
                   <Link href={`/admin/groups/edit?id=${g.id}`}>{g.code}</Link>
                 </td>
                 <td className="px-4 py-3">{g.courses ? pick(g.courses, "title", l) : "—"}</td>
+                <td className="px-4 py-3">
+                  {o(`fields.audiences.${g.audience === "organization" ? "organization" : "individual"}`)}
+                  {g.audience === "organization" ? (
+                    <div className="text-xs text-muted">{g.organization_name ?? "—"}</div>
+                  ) : null}
+                </td>
                 <td className="px-4 py-3 text-muted">
                   {g.starts_on ? format.dateTime(new Date(g.starts_on), { dateStyle: "medium" }) : "—"}
                 </td>

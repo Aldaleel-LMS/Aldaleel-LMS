@@ -147,6 +147,28 @@ describe("enrollment schemas", () => {
       capacity: "required",
       status: "invalid",
     });
+    const base = { course_id: id, code: "ORG-1", capacity: "10", status: "open" };
+    const noOrg = groupSchema.safeParse({ ...base, audience: "organization", organization_name: " " });
+    expect(issues(noOrg).organization_name).toBe("required");
+    const badOrg = groupSchema.safeParse({
+      ...base,
+      audience: "organization",
+      organization_name: "Org",
+      organization_type: "club",
+      organization_email: "not-an-email",
+    });
+    expect(issues(badOrg)).toMatchObject({ organization_type: "invalid", organization_email: "email" });
+    const org = groupSchema.safeParse({
+      ...base,
+      audience: "organization",
+      organization_name: "مصرف",
+      organization_type: "bank",
+      organization_email: "hr@example.ly",
+    });
+    expect(org.success && org.data).toMatchObject({ organization_name: "مصرف", organization_type: "bank" });
+    const solo = groupSchema.safeParse({ ...base, audience: "individual", organization_name: "X" });
+    expect(solo.success && solo.data).toMatchObject({ audience: "individual", organization_name: null });
+    expect(ok.success && ok.data).toMatchObject({ audience: "individual" });
   });
   it("requires secure meeting links and ordered session times", async () => {
     const { sessionSchema } = await import("@/lib/validation/enrollment");

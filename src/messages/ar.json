@@ -630,7 +630,22 @@
       "reviewNote": "ملاحظة للمتدرب",
       "trainee": "المتدرب",
       "received": "وردت",
-      "sponsor": "الجهة الراعية"
+      "sponsor": "الجهة الراعية",
+      "audience": "تصنيف المجموعة",
+      "audiences": {
+        "individual": "فردي",
+        "organization": "جهة"
+      },
+      "organization": "اسم الجهة",
+      "organizationType": "نوع الجهة",
+      "noOrganizationType": "غير محدد",
+      "organizationEmail": "بريد التواصل مع الجهة",
+      "organizationTypes": {
+        "government": "حكومية",
+        "private": "خاصة",
+        "bank": "مصرف",
+        "company": "شركة"
+      }
     },
     "noSponsor": "لا يوجد (تسجيل فردي)"
   },

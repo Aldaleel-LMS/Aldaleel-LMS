@@ -630,7 +630,22 @@
       "reviewNote": "Note to the trainee",
       "trainee": "Trainee",
       "received": "Received",
-      "sponsor": "Sponsoring organization"
+      "sponsor": "Sponsoring organization",
+      "audience": "Group type",
+      "audiences": {
+        "individual": "Individual",
+        "organization": "Organization"
+      },
+      "organization": "Organization name",
+      "organizationType": "Organization type",
+      "noOrganizationType": "Not set",
+      "organizationEmail": "Organization contact email",
+      "organizationTypes": {
+        "government": "Government",
+        "private": "Private",
+        "bank": "Bank",
+        "company": "Company"
+      }
     },
     "noSponsor": "None (individual registration)"
   },
