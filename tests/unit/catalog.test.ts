@@ -132,9 +132,15 @@ describe("enrollment schemas", () => {
       delivery_option_id: "",
     });
     expect(ok.success && ok.data).toMatchObject({ capacity: 20, delivery_option_id: null, starts_on: null });
+    // The code is free text (dots, spaces, Arabic); only blank is refused.
+    for (const code of ["Ald.01", "pmp 1", "مجموعة ١", "A"]) {
+      expect(groupSchema.safeParse({ course_id: id, code, capacity: "5", status: "open" }).success).toBe(
+        true,
+      );
+    }
     const bad = groupSchema.safeParse({
       course_id: id,
-      code: "pmp 1",
+      code: "  ",
       capacity: "",
       status: "live",
     });
@@ -148,7 +154,7 @@ describe("enrollment schemas", () => {
     });
     expect(issues(dates).ends_on).toBe("dateOrder");
     expect(issues(bad)).toMatchObject({
-      code: "code",
+      code: "required",
       capacity: "required",
       status: "invalid",
     });
