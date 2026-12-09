@@ -4,11 +4,13 @@ import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/i
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
+import { scopedCourse } from "@/lib/admin/course-scope";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 
-export default async function AdminGroupsPage({ params }: PageProps<"/[locale]/admin/groups">) {
+export default async function AdminGroupsPage({ params, searchParams }: PageProps<"/[locale]/admin/groups">) {
   const { locale } = await params;
+  const courseId = scopedCourse(await searchParams);
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const [t, o, format, supabase] = await Promise.all([
@@ -17,14 +19,23 @@ export default async function AdminGroupsPage({ params }: PageProps<"/[locale]/a
     getFormatter(),
     createClient(),
   ]);
-  const { data } = await supabase
+  let query = supabase
     .from("course_groups")
     .select("id, code, status, capacity, starts_on, courses(title_ar, title_en), enrollments(status)")
     .order("starts_on", { ascending: false, nullsFirst: true });
+  if (courseId) query = query.eq("course_id", courseId);
+  const { data } = await query;
   const rows = data ?? [];
   return (
     <>
-      <AdminHeader title={t("groups")} action={{ href: "/admin/groups/new", label: o("newGroup") }} />
+      <AdminHeader
+        title={t("groups")}
+        sub={!!courseId}
+        action={{
+          href: courseId ? `/admin/groups/new?course=${courseId}` : "/admin/groups/new",
+          label: o("newGroup"),
+        }}
+      />
       {rows.length === 0 ? (
         <EmptyState>{t("list.empty")}</EmptyState>
       ) : (

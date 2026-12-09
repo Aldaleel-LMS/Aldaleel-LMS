@@ -9,12 +9,6 @@ const ITEMS = [
   { href: "/admin/trainers", label: "trainers" },
   { href: "/admin/programs", label: "programs" },
   { href: "/admin/courses", label: "courses" },
-  { href: "/admin/groups", label: "groups" },
-  { href: "/admin/payments", label: "payments" },
-  { href: "/admin/questions", label: "questions" },
-  { href: "/admin/exams", label: "exams" },
-  { href: "/admin/certificates", label: "certificates" },
-  { href: "/admin/ratings", label: "ratings" },
   { href: "/admin/organizations", label: "organizations" },
   { href: "/admin/users", label: "users" },
   { href: "/admin/categories", label: "categories" },
@@ -26,6 +20,17 @@ const ITEMS = [
   { href: "/admin/audit", label: "audit" },
 ] as const;
 
+/* These lists now live as tabs inside each course; their own pages stay reachable (all courses). */
+const UNDER_COURSES = [
+  "/admin/groups",
+  "/admin/payments",
+  "/admin/questions",
+  "/admin/exams",
+  "/admin/certificates",
+  "/admin/ratings",
+];
+const within = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
 export function AdminNav() {
   const t = useTranslations("Admin");
   const pathname = usePathname();
@@ -35,7 +40,8 @@ export function AdminNav() {
         const active =
           item.href === "/admin"
             ? pathname === "/admin"
-            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            : within(pathname, item.href) ||
+              (item.href === "/admin/courses" && UNDER_COURSES.some((h) => within(pathname, h)));
         return (
           <Link
             key={item.href}

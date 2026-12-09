@@ -3,10 +3,23 @@ import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { STATUS_STYLES } from "./status-styles";
 
-export function AdminHeader({ title, action }: { title: string; action?: { href: string; label: string } }) {
+export function AdminHeader({
+  title,
+  action,
+  sub,
+}: {
+  title: string;
+  action?: { href: string; label: string };
+  /** A section heading inside another page (such as a course tab) instead of the page title. */
+  sub?: boolean;
+}) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-bold text-brand">{title}</h1>
+      {sub ? (
+        <h2 className="text-lg font-bold text-brand">{title}</h2>
+      ) : (
+        <h1 className="text-2xl font-bold text-brand">{title}</h1>
+      )}
       {action ? (
         <Link href={action.href} className={buttonStyles.primary}>
           {action.label}
