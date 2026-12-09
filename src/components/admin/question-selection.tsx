@@ -4,7 +4,12 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
-import { addExamQuestions, bulkQuestions, removeExamQuestions } from "@/lib/exams/admin-actions";
+import {
+  addExamQuestions,
+  bulkQuestions,
+  removeExamQuestions,
+  transferExamQuestions,
+} from "@/lib/exams/admin-actions";
 import { trainerDeleteQuestions } from "@/lib/trainer/actions";
 import type { FormState } from "@/lib/forms";
 
@@ -248,9 +253,12 @@ export function QuestionBulkTable({
 export function ExamQuestionList({
   examId,
   rows,
+  targets = [],
 }: {
   examId: string;
   rows: { id: string; content: React.ReactNode; remove: React.ReactNode }[];
+  /** Other exams the ticked questions can be copied or moved to. */
+  targets?: { id: string; title: string }[];
 }) {
   const t = useTranslations("Exams.bulk");
   const sel = useSelection(rows.map((r) => r.id));
@@ -298,6 +306,9 @@ export function ExamQuestionList({
           )}
         </div>
       </ActionForm>
+      {targets.length > 0 ? (
+        <TransferPanel examId={examId} selected={sel.selected} targets={targets} />
+      ) : null}
       <ol className="flex flex-col divide-y divide-line text-sm">
         {rows.map((r, i) => (
           <li key={r.id} className="flex items-center justify-between gap-2 py-1.5">
@@ -317,5 +328,117 @@ export function ExamQuestionList({
         ))}
       </ol>
     </div>
+  );
+}
+
+/** Copies or moves the ticked exam questions to one or more other exams. */
+function TransferPanel({
+  examId,
+  selected,
+  targets,
+}: {
+  examId: string;
+  selected: string[];
+  targets: { id: string; title: string }[];
+}) {
+  const t = useTranslations("Exams.transfer");
+  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const [mode, setMode] = useState<"copy" | "move">("copy");
+  const [confirming, setConfirming] = useState(false);
+  const picked = targets.filter((x) => chosen.has(x.id));
+  const action = async (prev: FormState, fd: FormData) => {
+    const res = await transferExamQuestions(prev, fd);
+    setConfirming(false);
+    return res;
+  };
+  const message = (s: FormState) => {
+    const c = s.counts ?? {};
+    const parts = [t("added", { count: c.added ?? 0, targets: c.targets ?? 0 })];
+    if (c.duplicates) parts.push(t("duplicates", { count: c.duplicates }));
+    if (c.skipped) parts.push(t("skipped", { count: c.skipped }));
+    if (c.removed) parts.push(t("removedFromSource", { count: c.removed }));
+    return parts.join(" ");
+  };
+  return (
+    <details className="rounded-lg border border-line bg-white p-3 text-sm">
+      <summary className="cursor-pointer font-semibold text-brand">
+        {t("title", { count: selected.length })}
+      </summary>
+      <ActionForm action={action} successMessage={message} className="mt-3">
+        <input type="hidden" name="exam_id" value={examId} />
+        <input type="hidden" name="mode" value={mode} />
+        {selected.map((id) => (
+          <input key={id} type="hidden" name="question_ids" value={id} />
+        ))}
+        {picked.map((x) => (
+          <input key={x.id} type="hidden" name="target_ids" value={x.id} />
+        ))}
+        <p className="text-muted">{t("intro")}</p>
+        <fieldset className="flex max-h-56 flex-col gap-1 overflow-y-auto rounded-lg border border-line p-2">
+          <legend className="px-1 font-semibold">{t("targets")}</legend>
+          {targets.map((x) => (
+            <label key={x.id} className="flex min-h-10 items-center gap-3 px-1">
+              <input
+                type="checkbox"
+                className={box}
+                checked={chosen.has(x.id)}
+                onChange={(e) =>
+                  setChosen((s) => {
+                    const n = new Set(s);
+                    if (e.target.checked) n.add(x.id);
+                    else n.delete(x.id);
+                    return n;
+                  })
+                }
+              />
+              {x.title}
+            </label>
+          ))}
+        </fieldset>
+        <div className="flex flex-wrap gap-4" role="radiogroup" aria-label={t("mode")}>
+          {(["copy", "move"] as const).map((m) => (
+            <label key={m} className="flex min-h-10 items-center gap-2">
+              <input
+                type="radio"
+                className="size-5 accent-brand"
+                checked={mode === m}
+                onChange={() => setMode(m)}
+              />
+              <span>
+                <span className="font-semibold">{t(`modes.${m}`)}</span>{" "}
+                <span className="text-muted">{t(`modeHints.${m}`)}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {confirming ? (
+          <div
+            role="alertdialog"
+            className="flex flex-wrap items-center gap-3 rounded-lg bg-brand-light px-3 py-2"
+          >
+            <span className="font-semibold">
+              {t(`confirm.${mode}`, {
+                count: selected.length,
+                targets: picked.map((x) => x.title).join("، "),
+              })}
+            </span>
+            <Button type="submit">{t(`yes.${mode}`)}</Button>
+            <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>
+              {t("cancel")}
+            </Button>
+          </div>
+        ) : (
+          <Button
+            type="button"
+            className="self-start"
+            disabled={selected.length === 0 || picked.length === 0}
+            onClick={() => setConfirming(true)}
+          >
+            {t(`button.${mode}`, { count: selected.length, targets: picked.length })}
+          </Button>
+        )}
+        {selected.length === 0 ? <p className="text-xs text-muted">{t("tickFirst")}</p> : null}
+      </ActionForm>
+    </details>
   );
 }

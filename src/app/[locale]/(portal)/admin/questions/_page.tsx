@@ -20,6 +20,7 @@ export default async function QuestionsPage({
   const sp = await searchParams;
   const status = QUESTION_STATUSES.find((s) => s === sp.status);
   const examParam = typeof sp.exam === "string" ? sp.exam : "";
+  const noExpl = sp.noexpl === "1";
   const track = typeof sp.track === "string" && /^[A-Za-z0-9-]{1,40}$/.test(sp.track) ? sp.track : undefined;
   const [t, s, supabase] = await Promise.all([
     getTranslations("Exams"),
@@ -28,11 +29,14 @@ export default async function QuestionsPage({
   ]);
   let q = supabase
     .from("question_bank")
-    .select("id, stem_ar, stem_en, status, certification_code, domain, question_answers(is_correct)")
+    .select(
+      "id, stem_ar, stem_en, status, certification_code, domain, explanation_ar, explanation_en, question_answers(is_correct)",
+    )
     .order("created_at", { ascending: false })
     .limit(200);
   if (status) q = q.eq("status", status);
   if (track) q = q.eq("certification_code", track);
+  if (noExpl) q = q.is("explanation_ar", null).is("explanation_en", null);
   const [{ data }, { data: certs }, { data: examRows }] = await Promise.all([
     q,
     supabase.from("professional_certifications").select("code").order("sort_order"),
@@ -53,9 +57,10 @@ export default async function QuestionsPage({
       {label}
     </Link>
   );
-  const qs = (next: { status?: string; track?: string }) => {
+  const qs = (next: { status?: string; track?: string; noexpl?: boolean }) => {
     const p = new URLSearchParams();
     if (forExam) p.set("exam", forExam.id);
+    if (next.noexpl ?? noExpl) p.set("noexpl", "1");
     if (next.status) p.set("status", next.status);
     if (next.track) p.set("track", next.track);
     const str = p.toString();
@@ -81,6 +86,7 @@ export default async function QuestionsPage({
       <div className="flex flex-wrap gap-2">
         {chip(qs({ track }), t("all"), !status)}
         {QUESTION_STATUSES.map((x) => chip(qs({ status: x, track }), s(x), status === x))}
+        {chip(qs({ status, track, noexpl: !noExpl }), t("noExplanationChip"), noExpl)}
       </div>
       {(certs ?? []).length > 0 ? (
         <div className="flex flex-wrap gap-2">
@@ -95,7 +101,13 @@ export default async function QuestionsPage({
           mode="admin"
           exams={exams}
           defaultExam={forExam?.id}
-          head={[t("fields.stem"), t("fields.certification"), t("fields.answers"), t("fields.status")]}
+          head={[
+            t("fields.stem"),
+            t("fields.certification"),
+            t("fields.answers"),
+            t("explanationCol"),
+            t("fields.status"),
+          ]}
           rows={rows.map((r) => ({
             id: r.id,
             cells: [
@@ -109,6 +121,15 @@ export default async function QuestionsPage({
               <span key="a" className="font-latin">
                 {r.question_answers.length}
               </span>,
+              r.explanation_ar || r.explanation_en ? (
+                <span key="e" className="text-[#0B6466]" title={t("hasExplanation")}>
+                  ✓
+                </span>
+              ) : (
+                <span key="e" className="rounded-full bg-gold-light px-2 py-0.5 text-xs text-gold-text">
+                  {t("missingExplanation")}
+                </span>
+              ),
               <StatusBadge key="st" status={r.status} />,
             ],
           }))}

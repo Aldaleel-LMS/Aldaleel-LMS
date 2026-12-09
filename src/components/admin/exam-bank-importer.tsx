@@ -263,6 +263,9 @@ export function BankQuestionImporter({
                       {[q.certification, q.domain, q.topic].filter(Boolean).join(" · ")}
                       <span>{t("answersCount", { count: q.answers.length })}</span>
                       {!isAddable(q) ? <span className="text-danger">{t("incomplete")}</span> : null}
+                      {!q.explanation ? (
+                        <span className="text-gold-text">{t("noExplanationShort")}</span>
+                      ) : null}
                       <span className="text-brand underline">{t("preview")}</span>
                     </span>
                   </summary>
@@ -274,6 +277,14 @@ export function BankQuestionImporter({
                       </li>
                     ))}
                   </ol>
+                  {q.explanation ? (
+                    <p dir="auto" className="mt-2 rounded-lg bg-canvas p-2 text-sm">
+                      <span className="font-semibold">{t("explanation")}: </span>
+                      {q.explanation}
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-xs text-gold-text">{t("noExplanation")}</p>
+                  )}
                 </details>
               </div>
             </li>

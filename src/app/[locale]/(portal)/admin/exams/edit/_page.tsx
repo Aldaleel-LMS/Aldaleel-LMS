@@ -42,14 +42,14 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
     supabase
       .from("exam_questions")
       .select(
-        "question_id, sort_order, weight, question_bank(stem_ar, stem_en, status, certification_code, domain)",
+        "question_id, sort_order, weight, question_bank(stem_ar, stem_en, status, certification_code, domain, explanation_ar, explanation_en)",
       )
       .eq("exam_id", id)
       .order("sort_order"),
     supabase
       .from("question_bank")
       .select(
-        "id, stem_ar, stem_en, status, certification_code, domain, topic, difficulty, created_at, question_answers(label_ar, label_en, is_correct, sort_order)",
+        "id, stem_ar, stem_en, status, certification_code, domain, topic, difficulty, created_at, explanation_ar, explanation_en, question_answers(label_ar, label_en, is_correct, sort_order)",
       )
       .in("status", ["approved", "draft", "review"])
       .order("certification_code")
@@ -87,8 +87,12 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
         .map((a) => ({ label: pick(a, "label", l) ?? "", correct: a.is_correct })),
       exams: usedBy.get(q.id) ?? [],
       addedOn: libyaDay(q.created_at),
+      explanation: pick(q, "explanation", l),
     }));
   const count = inExam?.length ?? 0;
+  const missingExpl = (inExam ?? []).filter(
+    (q) => q.question_bank && !pick(q.question_bank, "explanation", l),
+  ).length;
   const drawn = exam.question_count ? Math.min(exam.question_count, count) : count;
 
   return (
@@ -117,17 +121,29 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
         <p className="text-sm">
           <Link href={`/admin/questions?exam=${id}`}>{t("openBankForExam")}</Link>
         </p>
+        {missingExpl > 0 ? (
+          <p className="text-sm text-gold-text">
+            {t("examMissingExplanations", { count: missingExpl })}{" "}
+            <Link href="/admin/questions?noexpl=1">{t("fillExplanations")}</Link>
+          </p>
+        ) : null}
         {count === 0 ? (
           <p className="text-sm text-muted">{t("noExamQuestions")}</p>
         ) : (
           <ExamQuestionList
             examId={id}
+            targets={(otherExams ?? []).map((e) => ({ id: e.id, title: pick(e, "title", l) ?? "" }))}
             rows={(inExam ?? []).map((q) => ({
               id: q.question_id,
               content: (
-                <Link href={`/admin/questions/edit?id=${q.question_id}`} className="line-clamp-2">
-                  {q.question_bank ? pick(q.question_bank, "stem", l) : "—"}
-                </Link>
+                <span className="flex flex-col">
+                  <Link href={`/admin/questions/edit?id=${q.question_id}`} className="line-clamp-2">
+                    {q.question_bank ? pick(q.question_bank, "stem", l) : "—"}
+                  </Link>
+                  {q.question_bank && !pick(q.question_bank, "explanation", l) ? (
+                    <span className="text-xs text-gold-text">{t("missingExplanation")}</span>
+                  ) : null}
+                </span>
               ),
               remove: <RemoveExamQuestion examId={id} questionId={q.question_id} />,
             }))}

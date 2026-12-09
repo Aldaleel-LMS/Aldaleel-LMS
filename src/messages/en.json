@@ -780,7 +780,7 @@
       "stemEn": "Question (English)",
       "explanationAr": "Explanation (Arabic)",
       "explanationEn": "Explanation (English)",
-      "explanationHint": "Shown after submitting, when the exam allows review.",
+      "explanationHint": "Why the right answer is right. Shown to trainees after they submit when “show answers and explanation” is on. Can be written or changed even after approval.",
       "source": "Source",
       "sourceHint": "Where the question comes from (for your team only).",
       "authorNote": "Internal note",
@@ -878,7 +878,10 @@
       "topic": "Topic",
       "fromExam": "From another exam",
       "anyExam": "All questions",
-      "addedOn": "Date added (import batch)"
+      "addedOn": "Date added (import batch)",
+      "explanation": "Explanation",
+      "noExplanation": "No explanation for this question yet.",
+      "noExplanationShort": "No explanation"
     },
     "bulk": {
       "selectAll": "Select all",
@@ -921,7 +924,45 @@
     },
     "pickingFor": "Choosing questions for the exam “{exam}”: tick questions, then press Add selected to the exam.",
     "backToExam": "Back to the exam",
-    "openBankForExam": "Open the question bank to choose questions for this exam"
+    "openBankForExam": "Open the question bank to choose questions for this exam",
+    "noExplanationChip": "No explanation",
+    "explanationCol": "Explanation",
+    "hasExplanation": "Has an explanation",
+    "missingExplanation": "No explanation",
+    "examMissingExplanations": "{count} questions in this exam have no explanation, so trainees won't see why the right answer is right.",
+    "fillExplanations": "Show questions without an explanation",
+    "transfer": {
+      "title": "Copy or move selected to other exams ({count})",
+      "intro": "Tick questions in the exam's question list, then choose one or more exams. Questions go with their answers and explanation; ones the target already has aren't repeated.",
+      "targets": "Target exams",
+      "mode": "Action",
+      "modes": {
+        "copy": "Copy",
+        "move": "Move"
+      },
+      "modeHints": {
+        "copy": "They also stay in this exam.",
+        "move": "They're removed from this exam once added."
+      },
+      "button": {
+        "copy": "Copy {count} questions to {targets} exams",
+        "move": "Move {count} questions to {targets} exams"
+      },
+      "confirm": {
+        "copy": "Copy {count} questions to: {targets}?",
+        "move": "Move {count} questions to: {targets}? They'll be removed from this exam; past attempt results stay as they are."
+      },
+      "yes": {
+        "copy": "Yes, copy",
+        "move": "Yes, move"
+      },
+      "cancel": "Cancel",
+      "added": "{count} questions added across {targets} exams.",
+      "duplicates": "{count} skipped because the target already had them.",
+      "skipped": "{count} skipped because they aren't approved.",
+      "removedFromSource": "{count} removed from this exam.",
+      "tickFirst": "Tick at least one question in the exam's question list."
+    }
   },
   "ExamPlayer": {
     "title": "Exam",
