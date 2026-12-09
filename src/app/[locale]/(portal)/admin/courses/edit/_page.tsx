@@ -8,6 +8,14 @@ import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
 import { AdminHeader } from "@/components/admin/ui";
+import { CourseTabs } from "@/components/admin/course-tabs";
+import { COURSE_TABS, type CourseTab } from "@/lib/admin/course-scope";
+import GroupsList from "../../groups/_page";
+import PaymentsList from "../../payments/_page";
+import QuestionsList from "../../questions/_page";
+import ExamsList from "../../exams/_page";
+import CertificatesList from "../../certificates/_page";
+import RatingsList from "../../ratings/_page";
 import {
   CourseForm,
   DeleteButton,
@@ -29,6 +37,8 @@ export default async function EditCoursePage({
   if (!uuid.safeParse(id).success) notFound();
   const l = locale as Locale;
   const sp = await searchParams;
+  const tab: CourseTab = COURSE_TABS.find((x) => x === sp.tab) ?? "details";
+  if (tab !== "details") return <CourseSection id={id} locale={locale} tab={tab} sp={sp} />;
   const supabase = await createClient();
   const [t, f, m, format, lists, course, modes, prices, modules] = await Promise.all([
     getTranslations("Admin"),
@@ -65,6 +75,7 @@ export default async function EditCoursePage({
   return (
     <>
       <AdminHeader title={pick(c, "title", l) ?? ""} />
+      <CourseTabs courseId={c.id} active="details" />
       {sp.created ? <Alert tone="success">{f("saved")}</Alert> : null}
       {c.status === "published" ? (
         <Link href={`/courses/view?slug=${c.slug}`} className="text-sm">
@@ -152,6 +163,48 @@ export default async function EditCoursePage({
       </Card>
 
       <DeleteButton table="courses" id={c.id} redirectTo={`/${locale}/admin/courses`} />
+    </>
+  );
+}
+
+const SECTIONS = {
+  groups: GroupsList,
+  payments: PaymentsList,
+  questions: QuestionsList,
+  exams: ExamsList,
+  certificates: CertificatesList,
+  ratings: RatingsList,
+} as const;
+
+/** One of the course's tabs: the matching admin list, filtered to this course. */
+async function CourseSection({
+  id,
+  locale,
+  tab,
+  sp,
+}: {
+  id: string;
+  locale: string;
+  tab: Exclude<CourseTab, "details">;
+  sp: Record<string, string | string[] | undefined>;
+}) {
+  const l = locale as Locale;
+  const supabase = await createClient();
+  const { data: c } = await supabase
+    .from("courses")
+    .select("id, title_ar, title_en")
+    .eq("id", id)
+    .maybeSingle();
+  if (!c) notFound();
+  const List = SECTIONS[tab];
+  return (
+    <>
+      <AdminHeader title={pick(c, "title", l) ?? ""} />
+      <CourseTabs courseId={c.id} active={tab} />
+      <List
+        params={Promise.resolve({ locale })}
+        searchParams={Promise.resolve({ ...sp, id: undefined, tab: undefined, course: c.id })}
+      />
     </>
   );
 }

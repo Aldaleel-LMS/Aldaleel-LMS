@@ -460,7 +460,8 @@
       "noResources": "No resources yet.",
       "addResource": "Add link",
       "backToCourse": "Back to the course",
-      "videoAsLink": "This video link isn't from YouTube, Vimeo or Bunny Stream, so trainees will see it as a link instead of a player."
+      "videoAsLink": "This video link isn't from YouTube, Vimeo or Bunny Stream, so trainees will see it as a link instead of a player.",
+      "tabsNav": "Course sections"
     },
     "requestKinds": {
       "contact": "Contact messages",
@@ -962,7 +963,10 @@
       "skipped": "{count} skipped because they aren't approved.",
       "removedFromSource": "{count} removed from this exam.",
       "tickFirst": "Tick at least one question in the exam's question list."
-    }
+    },
+    "courseQuestions": "This course's questions",
+    "courseQuestionsNote": "The question bank is shared across courses and organized by certification. This tab lists only the questions used in this course's exams. To add questions to an exam, open the exam from the Exams tab.",
+    "openFullBank": "Open the full question bank"
   },
   "ExamPlayer": {
     "title": "Exam",

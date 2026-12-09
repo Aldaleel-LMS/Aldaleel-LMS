@@ -5,16 +5,21 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { personName } from "@/lib/admin/ops-queries";
 import { pick } from "@/lib/i18n/pick";
+import { scopedCourse } from "@/lib/admin/course-scope";
 import { AdminHeader, StatusBadge } from "@/components/admin/ui";
 import { ReviewPaymentForm } from "@/components/admin/operations-forms";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 
 const SELECT =
-  "id, amount_lyd, method, reference, paid_on, payer_note, status, review_note, created_at, reviewed_at, enrollments(id, amount_due_lyd, group_id, profiles(full_name_ar, full_name_en, phone), course_groups(code, courses(title_ar, title_en)))" as const;
+  "id, amount_lyd, method, reference, paid_on, payer_note, status, review_note, created_at, reviewed_at, enrollments!inner(id, amount_due_lyd, group_id, profiles(full_name_ar, full_name_en, phone), course_groups!inner(code, course_id, courses(title_ar, title_en)))" as const;
 
-export default async function AdminPaymentsPage({ params }: PageProps<"/[locale]/admin/payments">) {
+export default async function AdminPaymentsPage({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/admin/payments">) {
   const { locale } = await params;
+  const courseId = scopedCourse(await searchParams);
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const [o, pm, format, supabase] = await Promise.all([
@@ -23,14 +28,13 @@ export default async function AdminPaymentsPage({ params }: PageProps<"/[locale]
     getFormatter(),
     createClient(),
   ]);
+  const base = () => {
+    const q = supabase.from("payments").select(SELECT);
+    return courseId ? q.eq("enrollments.course_groups.course_id", courseId) : q;
+  };
   const [pending, recent] = await Promise.all([
-    supabase.from("payments").select(SELECT).eq("status", "pending").order("created_at"),
-    supabase
-      .from("payments")
-      .select(SELECT)
-      .neq("status", "pending")
-      .order("reviewed_at", { ascending: false })
-      .limit(30),
+    base().eq("status", "pending").order("created_at"),
+    base().neq("status", "pending").order("reviewed_at", { ascending: false }).limit(30),
   ]);
   const money = (n: number) => format.number(n, { style: "currency", currency: "LYD" });
   const day = (d: string) => format.dateTime(new Date(d), { dateStyle: "medium" });
@@ -73,7 +77,7 @@ export default async function AdminPaymentsPage({ params }: PageProps<"/[locale]
 
   return (
     <>
-      <AdminHeader title={o("paymentsTitle")} />
+      <AdminHeader title={o("paymentsTitle")} sub={!!courseId} />
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-brand">{o("pendingPayments")}</h2>
         {(pending.data ?? []).length === 0 ? <EmptyState>{o("noPending")}</EmptyState> : null}

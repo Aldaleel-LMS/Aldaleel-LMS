@@ -4,24 +4,35 @@ import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
+import { scopedCourse } from "@/lib/admin/course-scope";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 
-export default async function ExamsPage({ params }: PageProps<"/[locale]/admin/exams">) {
+export default async function ExamsPage({ params, searchParams }: PageProps<"/[locale]/admin/exams">) {
   const { locale } = await params;
+  const courseId = scopedCourse(await searchParams);
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const [t, supabase] = await Promise.all([getTranslations("Exams"), createClient()]);
-  const { data } = await supabase
+  let query = supabase
     .from("exams")
     .select(
       "id, title_ar, title_en, type, status, courses(title_ar, title_en), course_groups(code), exam_questions(count), exam_attempts(count)",
     )
     .order("created_at", { ascending: false });
+  if (courseId) query = query.eq("course_id", courseId);
+  const { data } = await query;
   const rows = data ?? [];
   return (
     <>
-      <AdminHeader title={t("exams")} action={{ href: "/admin/exams/new", label: t("newExam") }} />
+      <AdminHeader
+        title={t("exams")}
+        sub={!!courseId}
+        action={{
+          href: courseId ? `/admin/exams/new?course=${courseId}` : "/admin/exams/new",
+          label: t("newExam"),
+        }}
+      />
       {rows.length === 0 ? (
         <EmptyState>{t("noExams")}</EmptyState>
       ) : (

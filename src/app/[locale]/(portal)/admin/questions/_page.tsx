@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
+import { listHref, scopedCourse } from "@/lib/admin/course-scope";
 import { QUESTION_STATUSES } from "@/lib/validation/exams";
 import { AdminHeader, StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,6 +19,7 @@ export default async function QuestionsPage({
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const sp = await searchParams;
+  const courseId = scopedCourse(sp);
   const status = QUESTION_STATUSES.find((s) => s === sp.status);
   const examParam = typeof sp.exam === "string" ? sp.exam : "";
   const noExpl = sp.noexpl === "1";
@@ -27,24 +29,45 @@ export default async function QuestionsPage({
     getTranslations("Admin.status"),
     createClient(),
   ]);
-  let q = supabase
-    .from("question_bank")
-    .select(
-      "id, stem_ar, stem_en, status, certification_code, domain, explanation_ar, explanation_en, question_answers(is_correct)",
-    )
-    .order("created_at", { ascending: false })
-    .limit(200);
+  const COLS =
+    "id, stem_ar, stem_en, status, certification_code, domain, explanation_ar, explanation_en, created_at, question_answers(is_correct)" as const;
+  let q = supabase.from("question_bank").select(COLS).order("created_at", { ascending: false }).limit(200);
   if (status) q = q.eq("status", status);
   if (track) q = q.eq("certification_code", track);
   if (noExpl) q = q.is("explanation_ar", null).is("explanation_en", null);
-  const [{ data }, { data: certs }, { data: examRows }] = await Promise.all([
-    q,
+  // Inside a course the bank stays shared: the tab lists the questions this course's exams use.
+  let examQuery = supabase
+    .from("exams")
+    .select("id, title_ar, title_en")
+    .order("created_at", { ascending: false });
+  if (courseId) examQuery = examQuery.eq("course_id", courseId);
+  const [{ data }, { data: used }, { data: certs }, { data: examRows }] = await Promise.all([
+    courseId ? Promise.resolve({ data: null }) : q,
+    courseId
+      ? supabase
+          .from("exam_questions")
+          .select(`question_bank(${COLS}), exams!inner(course_id)`)
+          .eq("exams.course_id", courseId)
+      : Promise.resolve({ data: null }),
     supabase.from("professional_certifications").select("code").order("sort_order"),
-    supabase.from("exams").select("id, title_ar, title_en").order("created_at", { ascending: false }),
+    examQuery,
   ]);
   const exams = (examRows ?? []).map((e) => ({ id: e.id, title: pick(e, "title", l) ?? "" }));
   const forExam = exams.find((e) => e.id === examParam);
-  const rows = data ?? [];
+  type QRow = NonNullable<typeof data>[number];
+  const scopedRows = () => {
+    const seen = new Map<string, QRow>();
+    for (const u of used ?? []) {
+      const r = u.question_bank as QRow | null;
+      if (!r || seen.has(r.id)) continue;
+      if (status && r.status !== status) continue;
+      if (track && r.certification_code !== track) continue;
+      if (noExpl && (r.explanation_ar || r.explanation_en)) continue;
+      seen.set(r.id, r);
+    }
+    return [...seen.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  };
+  const rows = courseId ? scopedRows() : (data ?? []);
   const chip = (href: string, label: string, active: boolean) => (
     <Link
       key={href}
@@ -63,14 +86,14 @@ export default async function QuestionsPage({
     if (next.noexpl ?? noExpl) p.set("noexpl", "1");
     if (next.status) p.set("status", next.status);
     if (next.track) p.set("track", next.track);
-    const str = p.toString();
-    return `/admin/questions${str ? `?${str}` : ""}`;
+    return listHref("/admin/questions", "questions", courseId, p);
   };
 
   return (
     <>
       <AdminHeader
-        title={t("questionBank")}
+        title={courseId ? t("courseQuestions") : t("questionBank")}
+        sub={!!courseId}
         action={{ href: "/admin/questions/new", label: t("newQuestion") }}
       />
       {forExam ? (
@@ -79,7 +102,13 @@ export default async function QuestionsPage({
           <Link href={`/admin/exams/edit?id=${forExam.id}`}>{t("backToExam")}</Link>
         </p>
       ) : null}
+      {courseId ? <p className="text-sm text-muted">{t("courseQuestionsNote")}</p> : null}
       <p className="text-sm text-muted">{t("bankNote")}</p>
+      {courseId ? (
+        <p className="text-sm">
+          <Link href="/admin/questions">{t("openFullBank")}</Link>
+        </p>
+      ) : null}
       <p className="text-sm">
         <Link href="/admin/questions/transfer">{t("importExport")}</Link>
       </p>

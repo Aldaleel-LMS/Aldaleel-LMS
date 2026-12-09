@@ -21,6 +21,10 @@ import type { Tables } from "@/lib/supabase/database.types";
 
 type Option = { value: string; label: string };
 
+/** The course to preselect: the one the form was opened from, when it is in the list. */
+const pickCourse = (courses: Option[], id?: string) =>
+  (id && courses.some((c) => c.value === id) ? id : undefined) ?? courses[0]?.value;
+
 function Pair({ children }: { children: React.ReactNode }) {
   return <div className="grid gap-4 md:grid-cols-2">{children}</div>;
 }
@@ -31,10 +35,12 @@ export function GroupForm({
   group,
   courses,
   modes,
+  defaultCourseId,
 }: {
   group?: Tables<"course_groups">;
   courses: Option[];
   modes: Option[];
+  defaultCourseId?: string;
 }) {
   const t = useTranslations("Ops.fields");
   const s = useTranslations("Admin.status");
@@ -47,7 +53,7 @@ export function GroupForm({
         <SelectInput
           name="course_id"
           label={t("course")}
-          defaultValue={group?.course_id ?? courses[0]?.value}
+          defaultValue={group?.course_id ?? pickCourse(courses, defaultCourseId)}
           options={courses}
         />
         <TextInput

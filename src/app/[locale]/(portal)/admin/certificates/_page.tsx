@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatCode, normalizeCode } from "@/lib/certificates/code";
 import { pick } from "@/lib/i18n/pick";
+import { scopedCourse } from "@/lib/admin/course-scope";
 import { TRIPOLI } from "@/lib/trainer/stats";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -15,15 +16,17 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const sp = await searchParams;
+  const courseId = scopedCourse(sp);
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
   const supabase = await createClient();
   let query = supabase
     .from("issued_certificates")
     .select(
-      "id, type, holder_name_ar, holder_name_en, course_title_ar, course_title_en, issued_at, revoked_at, verification_code",
+      "id, type, holder_name_ar, holder_name_en, course_title_ar, course_title_en, issued_at, revoked_at, verification_code, enrollments!inner(course_groups!inner(course_id))",
     )
     .order("issued_at", { ascending: false })
     .limit(100);
+  if (courseId) query = query.eq("enrollments.course_groups.course_id", courseId);
   if (q) {
     const code = normalizeCode(q);
     const safe = q.replace(/[%,()*]/g, " ");
@@ -44,11 +47,13 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
     supabase.rpc("trainer_groups", { p_all: true }),
   ]);
   const rows = certs ?? [];
-  const eligible = (groups ?? []).filter((g) => g.active_trainees > 0);
+  const eligible = (groups ?? []).filter(
+    (g) => g.active_trainees > 0 && (!courseId || g.course_id === courseId),
+  );
 
   return (
     <>
-      <AdminHeader title={t("adminTitle")} />
+      <AdminHeader title={t("adminTitle")} sub={!!courseId} />
       <p className="text-sm text-muted">{t("adminIntro")}</p>
 
       <section className="flex flex-col gap-3" aria-labelledby="issue">
@@ -76,6 +81,12 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
           {t("issuedList")}
         </h2>
         <form method="get" className="flex flex-wrap gap-2">
+          {courseId ? (
+            <>
+              <input type="hidden" name="id" value={courseId} />
+              <input type="hidden" name="tab" value="certificates" />
+            </>
+          ) : null}
           <input
             name="q"
             defaultValue={q}
