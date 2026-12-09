@@ -11,7 +11,12 @@ export default async function AdminTrainersPage({ params }: PageProps<"/[locale]
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const [t, supabase] = await Promise.all([getTranslations("Admin"), createClient()]);
-  const { data } = await supabase.from("trainer_profiles").select("*").order("sort_order").order("created_at");
+  const [{ data }, { data: contacts }] = await Promise.all([
+    supabase.from("trainer_profiles").select("*").order("sort_order").order("created_at"),
+    // Admin-only table; before its migration runs this returns an error and no rows.
+    supabase.from("trainer_contacts").select("trainer_id, phone, email"),
+  ]);
+  const contactOf = new Map((contacts ?? []).map((c) => [c.trainer_id, c]));
   return (
     <>
       <AdminHeader title={t("trainers")} />
@@ -23,7 +28,7 @@ export default async function AdminTrainersPage({ params }: PageProps<"/[locale]
               {trainer.name_ar} · {trainer.is_published ? t("trainerFields.published") : t("trainerDraft")}
             </summary>
             <div className="flex flex-col gap-3 pt-3">
-              <TrainerForm trainer={trainer} />
+              <TrainerForm trainer={trainer} contact={contactOf.get(trainer.id)} />
               <DeleteButton table="trainer_profiles" id={trainer.id} />
             </div>
           </details>

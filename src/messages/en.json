@@ -229,6 +229,7 @@
       "notOrgMember": "This person is not on the organization's employee list.",
       "importEmpty": "No valid rows were found. Each line needs a name and an email.",
       "ratingNotAllowed": "Only an active or completed registration can be rated.",
+      "contactsNotReady": "The trainer was saved, but the phone and email were not, because the database update has not been applied yet.",
       "pickCourse": "Pick the course from the list."
     },
     "remove": "Remove"
@@ -548,7 +549,10 @@
       "expertise": "Areas of expertise",
       "photo": "Photo link (https)",
       "order": "Display order",
-      "published": "Published"
+      "published": "Published",
+      "phone": "Phone number",
+      "email": "Email",
+      "contactHint": "Admins only; not shown on the site."
     }
   },
   "Ops": {
@@ -2383,5 +2387,20 @@
         "keywords": "logs, activity, who changed what"
       }
     }
+  },
+  "Bilingual": {
+    "sourceLanguage": "Input language",
+    "lang": {
+      "ar": "العربية",
+      "en": "English"
+    },
+    "howItWorks": "Type in one language and the fields are translated into the other automatically. Review and correct the translation before saving.",
+    "translation": "automatic translation",
+    "translating": "Translating…",
+    "review": "Machine translation: review and correct it if needed.",
+    "failed": "Translation failed. Type it yourself or try again.",
+    "typeByHand": "Type the translation yourself.",
+    "translateNow": "Translate now",
+    "notEnabled": "Automatic translation is not enabled yet. Type the second language yourself."
   }
 }

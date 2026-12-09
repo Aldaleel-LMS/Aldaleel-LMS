@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { optionalText } from "./common";
+import { optionalPhone, optionalText } from "./common";
 
 const photo = optionalText(500).refine((v) => !v || /^https:\/\/\S+$/.test(v), "invalid");
 
@@ -22,4 +22,17 @@ export const trainerSchema = z.object({
     .optional()
     .transform((v) => v === "on"),
   sort_order: z.coerce.number().int("invalid").min(0, "invalid").max(999, "invalid"),
+});
+
+/** Phone and email are kept apart from the public profile (table trainer_contacts, admins only). */
+export const trainerContactSchema = z.object({
+  phone: optionalPhone,
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(254, "email")
+    .optional()
+    .transform((v) => (v ? v : null))
+    .refine((v) => v === null || z.email().safeParse(v).success, "email"),
 });

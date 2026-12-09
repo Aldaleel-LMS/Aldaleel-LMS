@@ -479,6 +479,38 @@ export type Database = {
           },
         ];
       };
+      trainer_contacts: {
+        Row: {
+          trainer_id: string;
+          phone: string | null;
+          email: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          trainer_id: string;
+          phone?: string | null;
+          email?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          trainer_id?: string;
+          phone?: string | null;
+          email?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "trainer_contacts_trainer_id_fkey";
+            columns: ["trainer_id"];
+            isOneToOne: true;
+            referencedRelation: "trainer_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       trainer_profiles: {
         Row: {
           id: string;

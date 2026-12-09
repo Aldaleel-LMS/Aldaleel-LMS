@@ -652,6 +652,14 @@ The exam page only listed approved questions, so imported questions (always `dra
 - Kept: `programs`, `organizations`, `organization_members` tables and the org portal (`/org`) code; enrollment sponsor field hides itself without organizations.
 - Checks: typecheck, lint, 229 unit tests, build, pgTAP (332), e2e catalog/hardening/organizations/feature-search.
 
+### Trainer form: phone, email, one-language entry with automatic translation (2026-12-09)
+- The owner asked for phone and email fields on the trainer form, and for entry in one language with the other filled by automatic translation that can be corrected.
+- Migration `20261210000000_trainer_contacts` (NOT yet applied; the owner runs it in the SQL editor): new table `trainer_contacts` (trainer_id PK/FK on delete cascade, phone, email, checks, audit trigger), admin-only RLS. Kept apart from `trainer_profiles` because published profiles are readable by anyone. pgTAP: `190_trainer_contacts` (7).
+- Reusable `BilingualScope` + `BilingualField` (src/components/ui/bilingual-field.tsx): the admin picks the input language (Arabic by default); each field shows one input and, beside it, the other language filled on blur by translation, editable before saving; a "Translate now" button re-translates. Inputs keep the `<name>_ar` / `<name>_en` names. Without translation the second field stays editable by hand and the form says translation is not enabled yet.
+- Edge Function `translate` (NOT deployed): admin only, Claude API via the existing `AI_PROVIDER_API_KEY` secret (`AI_TRANSLATE_MODEL` optional, default claude-opus-5-5 at low effort with server-side refusal fallback). Text is neither stored nor logged. The key never reaches the browser.
+- saveTrainer saves the profile, then upserts/deletes the contact row; before the migration, a save with phone/email reports `contactsNotReady` (profile still saved).
+- Checks: typecheck, lint, unit tests, build, pgTAP, `deno check`; visual check through a temporary route, deleted before commit.
+
 ### Course form: pick the course from the course definitions (2026-12-09)
 - The owner asked that the course title (AR/EN) and slug be drop-down menus, and that objectives and requirements (AR/EN) fill automatically from the course definitions instead of being typed. Audience and description stay free text.
 - Reading taken: "course definitions" (التعريف بالدورات) is a fixed list of courses. No such list existed, so `src/lib/admin/course-definitions.ts` holds it as an app constant, seeded from the 5 live courses (titles, slugs, certification code from the slug). No objectives or requirements exist anywhere (all 5 courses have none), so they stay empty until the owner supplies them; nothing was invented. No migration.
