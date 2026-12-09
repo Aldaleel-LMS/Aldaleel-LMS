@@ -28,7 +28,7 @@ const STAFF = ["admin"] as const;
 export const FEATURES: readonly Feature[] = [
   // Public site
   { id: "home", href: "/", group: "site", audience: "everyone" },
-  { id: "programs", href: "/programs", group: "site", audience: "everyone" },
+  { id: "programs", href: "/courses", group: "site", audience: "everyone" },
   { id: "certifications", href: "/certifications", group: "site", audience: "everyone" },
   { id: "free", href: "/free", group: "site", audience: "everyone" },
   { id: "knowledge", href: "/knowledge", group: "site", audience: "everyone" },
@@ -64,7 +64,12 @@ export const FEATURES: readonly Feature[] = [
   { id: "trainerReports", href: "/trainer/reports", group: "trainer", audience: ["trainer"] },
   { id: "trainerQuestions", href: "/trainer/questions", group: "trainer", audience: ["trainer"] },
   { id: "trainerQuestionNew", href: "/trainer/questions/new", group: "trainer", audience: ["trainer"] },
-  { id: "trainerQuestionTransfer", href: "/trainer/questions/transfer", group: "trainer", audience: ["trainer"] },
+  {
+    id: "trainerQuestionTransfer",
+    href: "/trainer/questions/transfer",
+    group: "trainer",
+    audience: ["trainer"],
+  },
   { id: "trainerTutor", href: "/trainer/tutor", group: "trainer", audience: ["trainer"] },
 
   // Organization portal
@@ -75,10 +80,7 @@ export const FEATURES: readonly Feature[] = [
 
   // Administration
   { id: "adminHome", href: "/admin", group: "admin", audience: STAFF },
-  { id: "adminPathways", href: "/admin/pathways", group: "admin", audience: STAFF },
   { id: "adminTrainers", href: "/admin/trainers", group: "admin", audience: STAFF },
-  { id: "adminPrograms", href: "/admin/programs", group: "admin", audience: STAFF },
-  { id: "adminProgramNew", href: "/admin/programs/new", group: "admin", audience: STAFF },
   { id: "adminCourses", href: "/admin/courses", group: "admin", audience: STAFF },
   { id: "adminCourseNew", href: "/admin/courses/new", group: "admin", audience: STAFF },
   { id: "adminGroups", href: "/admin/groups", group: "admin", audience: STAFF },
@@ -91,10 +93,8 @@ export const FEATURES: readonly Feature[] = [
   { id: "adminExamNew", href: "/admin/exams/new", group: "admin", audience: STAFF },
   { id: "adminCertificates", href: "/admin/certificates", group: "admin", audience: STAFF },
   { id: "adminRatings", href: "/admin/ratings", group: "admin", audience: STAFF },
-  { id: "adminOrganizations", href: "/admin/organizations", group: "admin", audience: STAFF },
   { id: "adminUsers", href: "/admin/users", group: "admin", audience: STAFF },
   { id: "adminCategories", href: "/admin/categories", group: "admin", audience: STAFF },
-  { id: "adminCertifications", href: "/admin/certifications", group: "admin", audience: STAFF },
   { id: "adminArticles", href: "/admin/articles", group: "admin", audience: STAFF },
   { id: "adminArticleNew", href: "/admin/articles/new", group: "admin", audience: STAFF },
   { id: "adminRequests", href: "/admin/requests", group: "admin", audience: STAFF },
@@ -113,7 +113,10 @@ export function canSee(audience: Audience, roles: readonly Role[] | null): boole
   return roles.includes("admin") || audience.some((r) => roles.includes(r));
 }
 
-export function visibleFeatures(roles: readonly Role[] | null, all: readonly Feature[] = FEATURES): Feature[] {
+export function visibleFeatures(
+  roles: readonly Role[] | null,
+  all: readonly Feature[] = FEATURES,
+): Feature[] {
   return all.filter((f) => canSee(f.audience, roles));
 }
 
@@ -174,7 +177,10 @@ export function searchFeatures<T extends Feature>(
     let score = 0;
     for (const token of tokens) {
       const forms = stems(token);
-      if (forms.some((s) => t.split(" ").some((w) => w.startsWith(s) || w.replace(AR_PREFIX, "").startsWith(s)))) score += 3;
+      if (
+        forms.some((s) => t.split(" ").some((w) => w.startsWith(s) || w.replace(AR_PREFIX, "").startsWith(s)))
+      )
+        score += 3;
       else if (forms.some((s) => t.includes(s))) score += 2;
       else if (forms.some((s) => k.includes(s))) score += 1;
       else return;

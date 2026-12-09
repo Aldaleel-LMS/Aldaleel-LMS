@@ -15,7 +15,7 @@ describe("isProtectedPath", () => {
   it.each(["/learn", "/learn/1", "/admin", "/trainer/g", "/org", "/account"])("protects %s", (p) => {
     expect(isProtectedPath(p)).toBe(true);
   });
-  it.each(["/", "/programs", "/auth/login", "/learning", "/administrator"])("leaves %s public", (p) => {
+  it.each(["/", "/courses", "/auth/login", "/learning", "/administrator"])("leaves %s public", (p) => {
     expect(isProtectedPath(p)).toBe(false);
   });
 });

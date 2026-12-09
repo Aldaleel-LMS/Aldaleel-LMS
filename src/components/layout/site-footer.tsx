@@ -29,7 +29,7 @@ export async function SiteFooter() {
     {
       title: t("explore"),
       links: [
-        { href: "/programs", label: nav("programs") },
+        { href: "/courses", label: nav("programs") },
         { href: "/certifications", label: nav("certifications") },
         { href: "/knowledge", label: nav("knowledge") },
         { href: "/news", label: nav("news") },

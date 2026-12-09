@@ -54,8 +54,8 @@ select is((select count(*)::int from public.audit_logs where entity = 'course_pr
 -- ---------------------------------------------------------------- anonymous visitor
 select pg_temp.as_anon();
 select results_eq($$ select slug from public.programs $$, array['pmp-prep'], 'anon sees only published programs');
-select results_eq($$ select slug from public.courses $$, array['pub-course'],
-  'anon sees only published courses of published programs');
+select results_eq($$ select slug from public.courses order by slug $$, array['orphan-course', 'pub-course'],
+  'anon sees published courses, whatever their program status');
 select results_eq($$ select amount_lyd from public.course_pricing $$, array[1500.00::numeric],
   'anon sees only published, currently valid prices');
 select throws_ok($$ select 1 from public.course_modules $$, '42501', null, 'anon cannot read modules directly');

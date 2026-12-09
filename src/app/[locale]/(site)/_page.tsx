@@ -62,7 +62,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             ) : null}
             <div className="flex flex-wrap gap-3">
               <Link
-                href="/programs"
+                href="/courses"
                 className={`${cta} bg-white text-brand no-underline hover:bg-brand-light`}
               >
                 {s("explore")}
@@ -183,7 +183,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </h2>
           <Card className="flex flex-col gap-3">
             {freeContent ? <PlainText text={freeContent} /> : <p>{s("freeIntro")}</p>}
-            <Link href="/free" className={`${cta} self-start bg-brand text-white no-underline hover:text-white`}>
+            <Link
+              href="/free"
+              className={`${cta} self-start bg-brand text-white no-underline hover:text-white`}
+            >
               {s("freeStart")}
             </Link>
             <Link href="/knowledge" className="self-start font-semibold">

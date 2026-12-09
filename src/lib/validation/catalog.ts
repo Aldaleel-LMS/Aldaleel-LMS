@@ -33,31 +33,22 @@ export const certificationSchema = z.object({
   is_active: checkbox,
 });
 
-export const programSchema = z.object({
+const optionalLevel = z
+  .string()
+  .optional()
+  .transform((v) => (v ? v : null))
+  .refine((v) => v === null || (LEVELS as readonly string[]).includes(v), "invalid");
+
+export const courseSchema = z.object({
   slug,
-  title_ar: requiredText(200),
-  title_en: requiredText(200),
   category_id: optionalUuid,
   certification_code: z
     .string()
     .optional()
     .transform((v) => (v ? v : null)),
-  summary_ar: optionalText(2000),
-  summary_en: optionalText(2000),
+  level: optionalLevel,
   audience_ar: optionalText(2000),
   audience_en: optionalText(2000),
-  level: z
-    .enum(LEVELS)
-    .optional()
-    .or(z.literal(""))
-    .transform((v) => (v ? v : null)),
-  status,
-  sort_order: optionalInt(-1000, 1000).transform((v) => v ?? 0),
-});
-
-export const courseSchema = z.object({
-  program_id: uuid,
-  slug,
   title_ar: requiredText(200),
   title_en: requiredText(200),
   description_ar: optionalText(8000),

@@ -20,7 +20,7 @@
   },
   "Nav": {
     "main": "Main menu",
-    "programs": "Programs",
+    "programs": "Courses",
     "about": "About the Platform",
     "contact": "Contact",
     "login": "Sign in",
@@ -233,19 +233,17 @@
     "remove": "Remove"
   },
   "Catalog": {
-    "programsTitle": "Training programs",
-    "programsIntro": "Project management exam-prep programs offered by the company.",
-    "searchLabel": "Search programs",
-    "searchPlaceholder": "Program name",
+    "programsTitle": "Training courses",
+    "programsIntro": "Project management exam-prep courses offered by the company.",
+    "searchLabel": "Search courses",
+    "searchPlaceholder": "Course name",
     "trackFilter": "Track",
     "allTracks": "All tracks",
     "categoryFilter": "Category",
     "allCategories": "All categories",
     "apply": "Show results",
-    "noResults": "No programs match your search.",
-    "empty": "No programs published yet.",
-    "coursesInProgram": "Courses in this program",
-    "noCourses": "No courses published in this program yet.",
+    "noResults": "No courses match your search.",
+    "empty": "No courses published yet.",
     "audience": "Who it's for",
     "level": "Level",
     "track": "Track",
@@ -284,15 +282,14 @@
     },
     "interestTitle": "Register your interest",
     "interestBody": "Leave your details and we'll contact you when registration opens.",
-    "backToProgram": "Back to program",
     "fallbackNote": "This text is only available in the other language.",
     "viewRegistration": "View my registration"
   },
   "Certs": {
     "title": "Certification tracks",
     "intro": "Tracks we offer preparation programs for. The certifications themselves are awarded by the Project Management Institute (PMI) after passing its exam.",
-    "programsForTrack": "Prep programs for this track",
-    "noPrograms": "No programs published for this track yet.",
+    "programsForTrack": "Prep courses for this track",
+    "noPrograms": "No courses published for this track yet.",
     "noDescription": "No description has been added for this track yet."
   },
   "Articles": {
@@ -349,7 +346,6 @@
     "requests": "Requests",
     "settings": "Site content",
     "new": "New",
-    "newProgram": "New program",
     "newCourse": "New course",
     "newArticle": "New article",
     "edit": "Edit",
@@ -359,7 +355,6 @@
       "title": "Title",
       "status": "Status",
       "updated": "Last updated",
-      "program": "Program",
       "type": "Type",
       "actions": "Actions"
     },
@@ -413,7 +408,6 @@
       "level": "Level",
       "status": "Status",
       "sortOrder": "Order",
-      "program": "Program",
       "durationHours": "Duration (hours)",
       "type": "Type",
       "active": "Visible to visitors",
@@ -461,7 +455,9 @@
       "addResource": "Add link",
       "backToCourse": "Back to the course",
       "videoAsLink": "This video link isn't from YouTube, Vimeo or Bunny Stream, so trainees will see it as a link instead of a player.",
-      "tabsNav": "Course sections"
+      "tabsNav": "Course sections",
+      "certification": "PMI certification for this course",
+      "certificationHint": "The certification name and description shown on the public certification pages. Changes here apply to every course linked to the same certification."
     },
     "requestKinds": {
       "contact": "Contact messages",
@@ -528,21 +524,8 @@
     "aiTutor": "AI tutor",
     "audit": "Audit log",
     "pathways": "Pathways",
-    "pathwaysIntro": "What you write here replaces the built-in text on the site. Leave a field empty to keep it. For learning objectives, write one per line.",
     "allPathways": "All pathways",
     "resultCount": "Requests: {count}",
-    "pathwayFields": {
-      "summary": "Overview",
-      "audience": "Target audience",
-      "eligibility": "Prerequisites and eligibility",
-      "outcomes": "Learning objectives",
-      "goal": "Objective",
-      "content": "Course content",
-      "delivery": "Delivery methodology",
-      "duration": "Expected duration",
-      "trainingFormat": "Training format",
-      "price": "Fees"
-    },
     "trainers": "Trainers",
     "trainersIntro": "Only published trainers appear on the site. Enter verified information only, and use a photo with its owner’s consent.",
     "newTrainer": "New trainer",
@@ -2155,8 +2138,8 @@
         "keywords": "start page, landing"
       },
       "programs": {
-        "title": "Training programs",
-        "keywords": "courses, enroll, register for a course, PMP, CAPM"
+        "title": "Training courses",
+        "keywords": "courses, programs, enroll, register for a course, PMP, CAPM"
       },
       "certifications": {
         "title": "Certification tracks",
@@ -2302,21 +2285,9 @@
         "title": "Administration",
         "keywords": "overview, statistics, dashboard"
       },
-      "adminPathways": {
-        "title": "Manage pathways",
-        "keywords": "learning pathways"
-      },
       "adminTrainers": {
         "title": "Manage trainers",
         "keywords": "trainers, trainer profiles"
-      },
-      "adminPrograms": {
-        "title": "Manage programs",
-        "keywords": "training programs"
-      },
-      "adminProgramNew": {
-        "title": "Add a new program",
-        "keywords": "new program, create program"
       },
       "adminCourses": {
         "title": "Manage courses",
@@ -2366,10 +2337,6 @@
         "title": "Ratings",
         "keywords": "trainee feedback, reviews"
       },
-      "adminOrganizations": {
-        "title": "Manage organizations",
-        "keywords": "organizations, companies"
-      },
       "adminUsers": {
         "title": "Manage users",
         "keywords": "users, roles, permissions, accounts"
@@ -2377,10 +2344,6 @@
       "adminCategories": {
         "title": "Categories",
         "keywords": "program categories"
-      },
-      "adminCertifications": {
-        "title": "Manage certification tracks",
-        "keywords": "certification tracks, PMP, CAPM"
       },
       "adminArticles": {
         "title": "Manage articles",

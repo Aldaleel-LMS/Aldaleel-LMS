@@ -5,14 +5,10 @@ import { Link, usePathname } from "@/i18n/navigation";
 
 const ITEMS = [
   { href: "/admin", label: "overview" },
-  { href: "/admin/pathways", label: "pathways" },
   { href: "/admin/trainers", label: "trainers" },
-  { href: "/admin/programs", label: "programs" },
   { href: "/admin/courses", label: "courses" },
-  { href: "/admin/organizations", label: "organizations" },
   { href: "/admin/users", label: "users" },
   { href: "/admin/categories", label: "categories" },
-  { href: "/admin/certifications", label: "certifications" },
   { href: "/admin/articles", label: "articles" },
   { href: "/admin/requests", label: "requests" },
   { href: "/admin/ai-tutor", label: "aiTutor" },

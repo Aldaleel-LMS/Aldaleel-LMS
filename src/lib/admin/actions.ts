@@ -13,15 +13,12 @@ import {
   lessonSchema,
   moduleSchema,
   priceSchema,
-  programSchema,
   resourceSchema,
 } from "@/lib/validation/catalog";
 import { handleRequestSchema, REQUEST_STATUSES } from "@/lib/validation/requests";
 import { uuid } from "@/lib/validation/common";
 import { trainerSchema } from "@/lib/validation/trainers";
 import { SETTING_KEYS } from "./setting-keys";
-import { isPathway } from "@/lib/site/content";
-import { PATHWAY_FIELDS, pathwayKey } from "@/lib/site/pathway-fields";
 
 // Every action re-checks the caller on the server; RLS checks the permission again.
 
@@ -65,7 +62,6 @@ export async function deleteRow(_prev: FormState, formData: FormData): Promise<F
   const raw = formToObject(formData);
   const tables = [
     "program_categories",
-    "programs",
     "courses",
     "course_pricing",
     "course_modules",
@@ -106,26 +102,6 @@ export async function saveCertification(_prev: FormState, formData: FormData): P
   return { ok: true };
 }
 
-// ------------------------------------------------------------------ programs
-export async function saveProgram(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
-  if (!ctx) return { error: "notAllowed" };
-  const raw = formToObject(formData);
-  const parsed = programSchema.safeParse(raw);
-  if (!parsed.success) return zodToState(parsed.error);
-  const id = typeof raw.id === "string" && raw.id ? raw.id : null;
-  if (id) {
-    const { error } = await ctx.supabase.from("programs").update(parsed.data).eq("id", id);
-    if (error) return { error: dbErrorKey(error) };
-    refreshPublic();
-    return { ok: true };
-  }
-  const { data, error } = await ctx.supabase.from("programs").insert(parsed.data).select("id").single();
-  if (error) return { error: dbErrorKey(error) };
-  refreshPublic();
-  redirect(`/${localeFrom(raw)}/admin/programs/edit/?id=${data.id}&created=1`);
-}
-
 // ------------------------------------------------------------------ courses
 export async function saveCourse(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await guard();
@@ -140,7 +116,21 @@ export async function saveCourse(_prev: FormState, formData: FormData): Promise<
     refreshPublic();
     return { ok: true };
   }
-  const { data, error } = await ctx.supabase.from("courses").insert(parsed.data).select("id").single();
+  // Programs are no longer managed; every new course joins the first program
+  // (courses.program_id is still required until the database cleanup).
+  const { data: program } = await ctx.supabase
+    .from("programs")
+    .select("id")
+    .order("sort_order")
+    .order("created_at")
+    .limit(1)
+    .maybeSingle();
+  if (!program) return { error: "invalid" };
+  const { data, error } = await ctx.supabase
+    .from("courses")
+    .insert({ ...parsed.data, program_id: program.id })
+    .select("id")
+    .single();
   if (error) return { error: dbErrorKey(error) };
   refreshPublic();
   redirect(`/${localeFrom(raw)}/admin/courses/edit/?id=${data.id}&created=1`);
@@ -334,32 +324,6 @@ export async function setTestimonialApproval(_prev: FormState, formData: FormDat
 }
 
 // ------------------------------------------------------------------ site settings
-
-export async function savePathway(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
-  if (!ctx) return { error: "notAllowed" };
-  const raw = formToObject(formData);
-  const code = typeof raw.code === "string" ? raw.code : "";
-  if (!isPathway(code)) return { error: "invalid" };
-  const text = (name: string) => {
-    const v = raw[name];
-    return typeof v === "string" ? v.replace(/\r\n/g, "\n").trim() || null : null;
-  };
-  const rows = PATHWAY_FIELDS.map((field) => ({
-    key: pathwayKey(code, field),
-    value_ar: text(`${field}:ar`),
-    value_en: text(`${field}:en`),
-    is_public: true,
-    updated_by: ctx.user.id,
-  }));
-  if (rows.some((r) => (r.value_ar?.length ?? 0) > 5000 || (r.value_en?.length ?? 0) > 5000)) {
-    return { error: "tooLong" };
-  }
-  const { error } = await ctx.supabase.from("site_settings").upsert(rows, { onConflict: "key" });
-  if (error) return { error: dbErrorKey(error) };
-  refreshPublic();
-  return { ok: true };
-}
 
 export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await guard();
