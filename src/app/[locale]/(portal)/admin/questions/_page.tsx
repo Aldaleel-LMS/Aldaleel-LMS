@@ -19,6 +19,7 @@ export default async function QuestionsPage({
   const l = locale as Locale;
   const sp = await searchParams;
   const status = QUESTION_STATUSES.find((s) => s === sp.status);
+  const examParam = typeof sp.exam === "string" ? sp.exam : "";
   const track = typeof sp.track === "string" && /^[A-Za-z0-9-]{1,40}$/.test(sp.track) ? sp.track : undefined;
   const [t, s, supabase] = await Promise.all([
     getTranslations("Exams"),
@@ -32,10 +33,13 @@ export default async function QuestionsPage({
     .limit(200);
   if (status) q = q.eq("status", status);
   if (track) q = q.eq("certification_code", track);
-  const [{ data }, { data: certs }] = await Promise.all([
+  const [{ data }, { data: certs }, { data: examRows }] = await Promise.all([
     q,
     supabase.from("professional_certifications").select("code").order("sort_order"),
+    supabase.from("exams").select("id, title_ar, title_en").order("created_at", { ascending: false }),
   ]);
+  const exams = (examRows ?? []).map((e) => ({ id: e.id, title: pick(e, "title", l) ?? "" }));
+  const forExam = exams.find((e) => e.id === examParam);
   const rows = data ?? [];
   const chip = (href: string, label: string, active: boolean) => (
     <Link
@@ -51,6 +55,7 @@ export default async function QuestionsPage({
   );
   const qs = (next: { status?: string; track?: string }) => {
     const p = new URLSearchParams();
+    if (forExam) p.set("exam", forExam.id);
     if (next.status) p.set("status", next.status);
     if (next.track) p.set("track", next.track);
     const str = p.toString();
@@ -63,6 +68,12 @@ export default async function QuestionsPage({
         title={t("questionBank")}
         action={{ href: "/admin/questions/new", label: t("newQuestion") }}
       />
+      {forExam ? (
+        <p className="rounded-lg bg-brand-light px-3 py-2 text-sm">
+          {t("pickingFor", { exam: forExam.title })}{" "}
+          <Link href={`/admin/exams/edit?id=${forExam.id}`}>{t("backToExam")}</Link>
+        </p>
+      ) : null}
       <p className="text-sm text-muted">{t("bankNote")}</p>
       <p className="text-sm">
         <Link href="/admin/questions/transfer">{t("importExport")}</Link>
@@ -82,6 +93,8 @@ export default async function QuestionsPage({
       ) : (
         <QuestionBulkTable
           mode="admin"
+          exams={exams}
+          defaultExam={forExam?.id}
           head={[t("fields.stem"), t("fields.certification"), t("fields.answers"), t("fields.status")]}
           rows={rows.map((r) => ({
             id: r.id,

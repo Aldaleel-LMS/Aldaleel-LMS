@@ -8,6 +8,7 @@ import {
   isAddable,
   planAdd,
   planBulk,
+  libyaDay,
   type BankItem,
 } from "@/lib/exams/bank-picker";
 
@@ -102,5 +103,23 @@ describe("bulk actions on bank questions", () => {
       incomplete: 0,
       unchanged: 1,
     });
+  });
+});
+
+describe("choosing by exam, topic and import day", () => {
+  it("filters by another exam, topic and day added", () => {
+    const items = [
+      item({ id: "a", exams: ["e1"], topic: "Charter", addedOn: "2026-12-08" }),
+      item({ id: "b", exams: [], topic: "Risk", addedOn: "2026-12-07" }),
+    ];
+    const ids = (f: Partial<typeof EMPTY_FILTER>) =>
+      filterBank(items, { ...EMPTY_FILTER, ...f }).map((i) => i.id);
+    expect(ids({ exam: "e1" })).toEqual(["a"]);
+    expect(ids({ topic: "Risk" })).toEqual(["b"]);
+    expect(ids({ addedOn: "2026-12-07" })).toEqual(["b"]);
+  });
+  it("gives the Libya calendar day", () => {
+    expect(libyaDay("2026-12-08T22:30:00Z")).toBe("2026-12-09");
+    expect(libyaDay("2026-12-08T10:00:00Z")).toBe("2026-12-08");
   });
 });
