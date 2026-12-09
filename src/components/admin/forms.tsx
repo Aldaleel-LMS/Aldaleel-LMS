@@ -1,5 +1,6 @@
 "use client";
 
+import { useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Checkbox, SelectInput, TextArea, TextInput } from "@/components/ui/form-fields";
@@ -23,6 +24,13 @@ import { ARTICLE_TYPES, DELIVERY_MODES, LESSON_TYPES, LEVELS } from "@/lib/valid
 import { REQUEST_STATUSES } from "@/lib/validation/requests";
 import { LONG_SETTING_KEYS, SETTING_KEYS } from "@/lib/admin/setting-keys";
 import type { Tables } from "@/lib/supabase/database.types";
+import {
+  COURSE_DEFINITIONS,
+  DEFINED_TEXT_FIELDS,
+  findCourseDefinition,
+  type CourseDefinition,
+} from "@/lib/admin/course-definitions";
+import { useFieldError } from "@/components/ui/action-form";
 
 type Option = { value: string; label: string };
 
@@ -44,12 +52,16 @@ export function CourseForm({
   course,
   categories,
   tracks,
+  usedSlugs = [],
 }: {
   course?: Tables<"courses">;
   categories: Option[];
   tracks: Option[];
+  /** Slugs of courses that already exist (a definition makes one course). */
+  usedSlugs?: string[];
 }) {
   const t = useTranslations("Admin.fields");
+  const [def, setDef] = useState<CourseDefinition | undefined>(findCourseDefinition(course?.slug));
   const c = useTranslations("Catalog.levels");
   const f = useTranslations("Forms");
   const statuses = useStatusOptions();
@@ -57,46 +69,22 @@ export function CourseForm({
     <ActionForm action={saveCourse}>
       <LocaleField />
       {course ? <input type="hidden" name="id" value={course.id} /> : null}
-      <Pair>
-        <TextInput
-          name="title_ar"
-          label={t("titleAr")}
-          dir="rtl"
-          required
-          defaultValue={course?.title_ar}
-          maxLength={200}
-        />
-        <TextInput
-          name="title_en"
-          label={t("titleEn")}
-          dir="ltr"
-          required
-          defaultValue={course?.title_en}
-          maxLength={200}
-        />
-      </Pair>
-      <div className="grid gap-4 md:grid-cols-2">
-        <TextInput
-          name="slug"
-          label={t("slug")}
-          hint={t("slugHint")}
-          dir="ltr"
-          required
-          defaultValue={course?.slug}
-          maxLength={80}
-        />
+      <CourseDefinitionPicker course={course} usedSlugs={usedSlugs} onPick={setDef}>
         <SelectInput
           name="status"
           label={t("status")}
           defaultValue={course?.status ?? "draft"}
           options={statuses}
         />
-      </div>
+      </CourseDefinitionPicker>
       <div className="grid gap-4 md:grid-cols-3">
         <SelectInput
+          key={`track-${def?.slug ?? ""}`}
           name="certification_code"
           label={t("track")}
-          defaultValue={course?.certification_code ?? ""}
+          defaultValue={
+            def && def.slug !== course?.slug ? (def.certification_code ?? "") : (course?.certification_code ?? "")
+          }
           options={[{ value: "", label: t("none") }, ...tracks]}
         />
         <SelectInput
@@ -144,30 +132,184 @@ export function CourseForm({
           maxLength={2000}
         />
       </Pair>
-      {(["description", "objectives", "prerequisites"] as const).map((k) => (
-        <Pair key={k}>
-          <TextArea
-            name={`${k}_ar`}
-            label={t(`${k}Ar`)}
-            hint={t("bodyHint")}
-            dir="rtl"
-            rows={5}
-            defaultValue={course?.[`${k}_ar`] ?? ""}
-          />
-          <TextArea
-            name={`${k}_en`}
-            label={t(`${k}En`)}
-            hint={t("bodyHint")}
-            dir="ltr"
-            rows={5}
-            defaultValue={course?.[`${k}_en`] ?? ""}
-          />
-        </Pair>
-      ))}
+      <Pair>
+        <TextArea
+          name="description_ar"
+          label={t("descriptionAr")}
+          hint={t("bodyHint")}
+          dir="rtl"
+          rows={5}
+          defaultValue={course?.description_ar ?? ""}
+        />
+        <TextArea
+          name="description_en"
+          label={t("descriptionEn")}
+          hint={t("bodyHint")}
+          dir="ltr"
+          rows={5}
+          defaultValue={course?.description_en ?? ""}
+        />
+      </Pair>
+      <DefinedTexts key={def?.slug ?? ""} course={course} def={def} />
       <Button type="submit" className="self-start">
         {f("save")}
       </Button>
     </ActionForm>
+  );
+}
+
+/**
+ * Title and slug come from the course definitions: two linked drop-downs
+ * (title, slug) that always point at the same definition. A course saved
+ * before definitions existed, whose slug has none, keeps its own values as
+ * the "current" choice.
+ */
+function CourseDefinitionPicker({
+  course,
+  usedSlugs,
+  onPick,
+  children,
+}: {
+  course?: Tables<"courses">;
+  usedSlugs: string[];
+  onPick: (def: CourseDefinition | undefined) => void;
+  /** Rendered beside the slug drop-down. */
+  children?: React.ReactNode;
+}) {
+  const t = useTranslations("Admin.fields");
+  const locale = useLocale();
+  const [slug, setSlug] = useState(course?.slug ?? "");
+  const titleId = useId();
+  const slugId = useId();
+  const slugError = useFieldError("slug");
+  const custom = course && !findCourseDefinition(course.slug) ? course : null;
+  const def = findCourseDefinition(slug);
+  const title = (d: { title_ar: string; title_en: string }) =>
+    locale === "ar" ? `${d.title_ar} — ${d.title_en}` : `${d.title_en} — ${d.title_ar}`;
+  const taken = (s: string) => s !== course?.slug && usedSlugs.includes(s);
+  const pick = (value: string) => {
+    setSlug(value);
+    onPick(findCourseDefinition(value));
+  };
+  const control =
+    "min-h-11 w-full rounded-lg border border-line bg-white px-3 text-ink focus:border-brand-2 aria-invalid:border-danger";
+  const titleAr = def?.title_ar ?? custom?.title_ar ?? "";
+  const titleEn = def?.title_en ?? custom?.title_en ?? "";
+  return (
+    <>
+      <input type="hidden" name="title_ar" value={titleAr} />
+      <input type="hidden" name="title_en" value={titleEn} />
+      <input type="hidden" name="slug" value={slug} />
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <label htmlFor={titleId} className="text-sm font-medium">
+          {t("courseTitle")}
+        </label>
+        <select
+          id={titleId}
+          className={control}
+          value={slug}
+          required
+          aria-invalid={slugError ? true : undefined}
+          onChange={(e) => pick(e.target.value)}
+        >
+          <option value="">{t("pickCourse")}</option>
+          {custom ? <option value={custom.slug}>{title(custom)}</option> : null}
+          {COURSE_DEFINITIONS.map((d) => (
+            <option key={d.slug} value={d.slug} disabled={taken(d.slug)}>
+              {title(d)}
+              {taken(d.slug) ? ` ${t("definitionTaken")}` : ""}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-muted">{t("courseTitleHint")}</p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <label htmlFor={slugId} className="text-sm font-medium">
+            {t("slug")}
+          </label>
+          <select
+            id={slugId}
+            className={control}
+            dir="ltr"
+            value={slug}
+            required
+            aria-invalid={slugError ? true : undefined}
+            aria-describedby={slugError ? `${slugId}-error` : undefined}
+            onChange={(e) => pick(e.target.value)}
+          >
+            <option value="">{t("pickCourse")}</option>
+            {custom ? <option value={custom.slug}>{custom.slug}</option> : null}
+            {COURSE_DEFINITIONS.map((d) => (
+              <option key={d.slug} value={d.slug} disabled={taken(d.slug)}>
+                {d.slug}
+              </option>
+            ))}
+          </select>
+          {slugError ? (
+            <p id={`${slugId}-error`} className="text-sm text-danger">
+              {slugError}
+            </p>
+          ) : null}
+        </div>
+        {children}
+      </div>
+    </>
+  );
+}
+
+/**
+ * Objectives and requirements are filled from the course definition and are
+ * not typed here. A new course takes the definition's text. An existing
+ * course keeps what it has; when the definition's text differs, the admin can
+ * choose to take it, so nothing is overwritten silently.
+ */
+function DefinedTexts({ course, def }: { course?: Tables<"courses">; def?: CourseDefinition }) {
+  const t = useTranslations("Admin.fields");
+  const isNewChoice = !course || (def !== undefined && def.slug !== course.slug);
+  const current = Object.fromEntries(
+    DEFINED_TEXT_FIELDS.map((k) => [k, isNewChoice ? (def?.[k] ?? "") : (course?.[k] ?? "")]),
+  ) as Record<(typeof DEFINED_TEXT_FIELDS)[number], string>;
+  const [values, setValues] = useState(current);
+  const differs = def !== undefined && DEFINED_TEXT_FIELDS.some((k) => (def[k] || "") !== (values[k] || ""));
+  const labels = {
+    objectives_ar: t("objectivesAr"),
+    objectives_en: t("objectivesEn"),
+    prerequisites_ar: t("prerequisitesAr"),
+    prerequisites_en: t("prerequisitesEn"),
+  };
+  return (
+    <section className="flex flex-col gap-3 rounded-lg border border-line bg-canvas p-4">
+      <p className="text-sm text-muted">{def || !course ? t("fromDefinition") : t("noDefinition")}</p>
+      <div className="grid gap-4 md:grid-cols-2">
+        {DEFINED_TEXT_FIELDS.map((k) => (
+          <div key={k} className="flex min-w-0 flex-col gap-1.5">
+            <input type="hidden" name={k} value={values[k]} />
+            <span className="text-sm font-medium">{labels[k]}</span>
+            <div
+              dir={k.endsWith("_ar") ? "rtl" : "ltr"}
+              className="min-h-20 whitespace-pre-line rounded-lg border border-line bg-white px-3 py-2 leading-7"
+            >
+              {values[k] ? values[k] : <span dir="auto" className="block text-sm text-muted">{t("definitionEmpty")}</span>}
+            </div>
+          </div>
+        ))}
+      </div>
+      {course && def && differs ? (
+        <Button
+          type="button"
+          variant="secondary"
+          className="self-start"
+          onClick={() =>
+            setValues(
+              Object.fromEntries(DEFINED_TEXT_FIELDS.map((k) => [k, def[k]])) as typeof values,
+            )
+          }
+        >
+          {t("useDefinition")}
+        </Button>
+      ) : null}
+    </section>
   );
 }
 

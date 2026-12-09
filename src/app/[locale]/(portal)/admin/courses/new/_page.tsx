@@ -14,7 +14,7 @@ export default async function NewCoursePage({ params }: PageProps<"/[locale]/adm
     <>
       <AdminHeader title={t("newCourse")} />
       <Card>
-        <CourseForm categories={options.categories} tracks={options.tracks} />
+        <CourseForm categories={options.categories} tracks={options.tracks} usedSlugs={options.usedSlugs} />
       </Card>
     </>
   );

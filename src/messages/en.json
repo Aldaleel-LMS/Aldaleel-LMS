@@ -229,7 +229,8 @@
       "notOrgMember": "This person is not on the organization's employee list.",
       "importEmpty": "No valid rows were found. Each line needs a name and an email.",
       "ratingNotAllowed": "Only an active or completed registration can be rated.",
-      "contactsNotReady": "The trainer was saved, but the phone and email were not, because the database update has not been applied yet."
+      "contactsNotReady": "The trainer was saved, but the phone and email were not, because the database update has not been applied yet.",
+      "pickCourse": "Pick the course from the list."
     },
     "remove": "Remove"
   },
@@ -424,7 +425,15 @@
       "freePreview": "Free preview for visitors",
       "module": "Module",
       "resourceUrl": "Link (https)",
-      "videoHint": "A YouTube, Vimeo or Bunny Stream link plays inside the lesson."
+      "videoHint": "A YouTube, Vimeo or Bunny Stream link plays inside the lesson.",
+      "courseTitle": "Title (Arabic and English)",
+      "courseTitleHint": "Pick the course from the course definitions; both titles and the slug fill together.",
+      "pickCourse": "Pick a course",
+      "definitionTaken": "(already added)",
+      "fromDefinition": "Objectives and requirements fill automatically from the course definitions and are not typed here.",
+      "noDefinition": "This course is not in the course definitions, so its objectives and requirements stay as they are.",
+      "definitionEmpty": "No text for this course in the definitions yet.",
+      "useDefinition": "Replace with the definition's text"
     },
     "articleTypes": {
       "article": "Article",
