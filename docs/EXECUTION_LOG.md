@@ -666,3 +666,6 @@ The exam page only listed approved questions, so imported questions (always `dra
 - Form: a title drop-down and a slug drop-down, linked to one definition; picking one fills both titles and the slug, and preselects the certification. Definitions that already have a course are disabled on the new-course form. Objectives and requirements show read-only from the definition.
 - Server (`saveCourse`): a new course must name a definition; its titles, objectives and requirements come from the definition, whatever was posted. Editing keeps the course's current objectives and requirements unless the admin presses "Replace with the definition's text"; a course whose slug has no definition keeps its own title and slug.
 - Checks: typecheck, lint, 234 unit tests (new `course-definitions`), build; form checked in a temporary route (removed before commit).
+
+### Group code is free text (2026-12-09)
+- The owner asked for no restrictions on the group code (e.g. `Ald.01` was refused). Form/schema: only required and trimmed (no length or pattern rule). Migration `20261209230500_group_code_free_text` drops `course_groups_code_check` (`^[A-Za-z0-9-]{2,40}$`) and adds `course_groups_code_not_blank`; the code stays unique. The owner runs this SQL in the Supabase SQL editor (the agent's DROP was blocked). pgTAP: `190_group_code` (4 checks).

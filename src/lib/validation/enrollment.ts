@@ -13,12 +13,8 @@ export const groupSchema = z
       .optional()
       .transform((v) => (v ? v : null))
       .refine((v) => v === null || uuid.safeParse(v).success, "invalid"),
-    code: z
-      .string({ error: "required" })
-      .trim()
-      .min(2, "tooShort")
-      .max(40, "tooLong")
-      .regex(/^[A-Za-z0-9-]+$/, "code"),
+    // Free text, as the owner asked: only required (unique in the database).
+    code: z.string({ error: "required" }).trim().min(1, "required"),
     starts_on: optionalDate,
     ends_on: optionalDate,
     capacity: optionalNumber(1, 1000)
