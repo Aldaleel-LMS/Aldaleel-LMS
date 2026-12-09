@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { email, locale, optionalInt, optionalPhone, optionalText, requiredText, uuid } from "./common";
 import { DELIVERY_MODES } from "./catalog";
-import { PATHWAYS } from "@/lib/site/content";
+import { COURSE_DEFINITIONS } from "@/lib/admin/course-definitions";
 
 const honeypot = z.string().max(0, "spam").optional();
 
@@ -30,11 +30,13 @@ export const interestSchema = z.object({
   website: honeypot,
 });
 
-export const pathwayInterestSchema = z.object({
+const COURSE_SLUGS = COURSE_DEFINITIONS.map((d) => d.slug) as [string, ...string[]];
+
+export const courseInterestSchema = z.object({
   name: requiredText(120, 2),
   email,
   phone: optionalPhone.refine((v) => v !== null, "required"),
-  pathway: z.enum(PATHWAYS, { error: "required" }),
+  course: z.enum(COURSE_SLUGS, { error: "required" }),
   preferred_mode: z.enum(DELIVERY_MODES).or(z.literal("")).optional(),
   consent: z.literal("on", { error: "required" }),
   locale,

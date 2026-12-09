@@ -42,17 +42,16 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
     supabase
       .from("exam_questions")
       .select(
-        "question_id, sort_order, weight, question_bank(stem_ar, stem_en, status, certification_code, domain, explanation_ar, explanation_en)",
+        "question_id, sort_order, weight, question_bank(stem_ar, stem_en, status, domain, explanation_ar, explanation_en)",
       )
       .eq("exam_id", id)
       .order("sort_order"),
     supabase
       .from("question_bank")
       .select(
-        "id, stem_ar, stem_en, status, certification_code, domain, topic, difficulty, created_at, explanation_ar, explanation_en, question_answers(label_ar, label_en, is_correct, sort_order)",
+        "id, stem_ar, stem_en, status, domain, topic, difficulty, created_at, explanation_ar, explanation_en, question_answers(label_ar, label_en, is_correct, sort_order)",
       )
       .in("status", ["approved", "draft", "review"])
-      .order("certification_code")
       .order("domain")
       .order("created_at")
       .limit(1000),
@@ -78,7 +77,6 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
       id: q.id,
       stem: pick(q, "stem", l) ?? "",
       status: q.status as BankItem["status"],
-      certification: q.certification_code,
       domain: q.domain,
       topic: q.topic,
       difficulty: q.difficulty,

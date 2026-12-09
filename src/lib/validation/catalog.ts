@@ -17,22 +17,6 @@ export const LEVELS = ["beginner", "intermediate", "advanced"] as const;
 export const LESSON_TYPES = ["video", "text", "file", "link"] as const;
 export const ARTICLE_TYPES = ["article", "news", "knowledge"] as const;
 
-export const categorySchema = z.object({
-  slug,
-  name_ar: requiredText(120),
-  name_en: requiredText(120),
-  sort_order: optionalInt(-1000, 1000).transform((v) => v ?? 0),
-});
-
-export const certificationSchema = z.object({
-  code: z.string().min(1),
-  name_ar: requiredText(160),
-  name_en: requiredText(160),
-  description_ar: optionalText(4000),
-  description_en: optionalText(4000),
-  is_active: checkbox,
-});
-
 const optionalLevel = z
   .string()
   .optional()
@@ -41,11 +25,6 @@ const optionalLevel = z
 
 export const courseSchema = z.object({
   slug,
-  category_id: optionalUuid,
-  certification_code: z
-    .string()
-    .optional()
-    .transform((v) => (v ? v : null)),
   level: optionalLevel,
   audience_ar: optionalText(2000),
   audience_en: optionalText(2000),

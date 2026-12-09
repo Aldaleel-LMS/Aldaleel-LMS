@@ -76,19 +76,17 @@ function parseAnswers(section: string): { choices: Choice[]; feedback: string | 
   return { choices, feedback };
 }
 
-function categoryFields(category: string | null, certifications: readonly string[]) {
-  if (!category) return { certification_code: null, domain: null };
+/** The last part of a GIFT category path is the domain ("$course$/top/PMP/People" gives "People"). */
+function categoryDomain(category: string | null) {
+  if (!category) return { domain: null };
   const parts = category
     .split("/")
     .map((p) => p.trim())
     .filter((p) => p && !p.startsWith("$") && p.toLowerCase() !== "top");
-  if (parts.length === 0) return { certification_code: null, domain: null };
-  const known = certifications.find((c) => c.toLowerCase() === parts[0].toLowerCase());
-  if (known) return { certification_code: known, domain: parts.slice(1).join("/") || null };
-  return { certification_code: null, domain: parts[parts.length - 1] };
+  return { domain: parts[parts.length - 1] ?? null };
 }
 
-export function parseGift(input: string, certifications: readonly string[] = []): ParseResult {
+export function parseGift(input: string): ParseResult {
   const lines = input.replace(/^﻿/, "").split(/\r\n|\r|\n/);
   const result: ParseResult = { questions: [], problems: [] };
   let category: string | null = null;
@@ -116,7 +114,7 @@ export function parseGift(input: string, certifications: readonly string[] = [])
     result.questions.push({
       item,
       question: {
-        ...categoryFields(category, certifications),
+        ...categoryDomain(category),
         topic: null,
         difficulty: null,
         stem_ar: stem.ar,
@@ -181,7 +179,7 @@ export function toQuestionsGift(questions: TransferQuestion[], lang: "ar" | "en"
   const out: string[] = ["// Aldaleel LMS question bank export (GIFT format for Moodle)", ""];
   let lastCategory: string | null = null;
   questions.forEach((q, i) => {
-    const category = [q.certification_code ?? "general", q.domain].filter(Boolean).join("/");
+    const category = ["general", q.domain].filter(Boolean).join("/");
     if (category !== lastCategory) {
       out.push(`$CATEGORY: ${category.replace(/\r?\n/g, " ")}`, "");
       lastCategory = category;

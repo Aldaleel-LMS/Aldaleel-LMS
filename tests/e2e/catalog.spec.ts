@@ -21,33 +21,26 @@ for (const [path, heading, empty] of emptyPages) {
   });
 }
 
-test("certification tracks page carries the PMI disclaimer", async ({ page }) => {
-  await page.goto("/en/certifications");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Certification tracks");
-  await expect(page.getByText(/awarded by the Project Management Institute/)).toBeVisible();
-});
-
-// These read the seeded tracks, so they need a reachable Supabase project
-// (CI builds against a placeholder). Run with E2E_LIVE_DATA=1.
-test.describe("with live data", () => {
-  test.skip(!process.env.E2E_LIVE_DATA, "needs a reachable Supabase project");
-
-  test("the four PMI tracks are listed", async ({ page }) => {
-    await page.goto("/en/certifications");
-    for (const code of ["PMP", "CAPM", "PMI-RMP", "PMI-ACP"]) {
-      await expect(page.getByRole("link", { name: new RegExp(code) }).first()).toBeVisible();
-    }
-  });
-
-  test("a track page shows no invented courses", async ({ page }) => {
-    await page.goto("/en/certifications/PMP");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Project Management Professional");
-    await expect(page.getByText("No courses published for this track yet.")).toBeVisible();
-  });
+test("the home page lists the five courses in the owner's order", async ({ page }) => {
+  await page.goto("/ar");
+  const names = page.locator("section").first().locator("li");
+  await expect(names).toHaveText([
+    /التحضير لشهادة إدارة المشاريع الاحترافية PMP/,
+    /التحضير لشهادة إدارة المخاطر PMI-RMP/,
+    /التحضير لشهادة الادارة الرشيقة PMI-ACP/,
+    /التحضير لشهادة CAPM/,
+    /التخطيط للمشروع بإستخدام Microsoft Project/,
+  ]);
 });
 
 test("unknown catalog slugs are 404", async ({ page }) => {
-  for (const path of ["/en/programs", "/en/programs/does-not-exist", "/en/courses/does-not-exist", "/en/news/nope"]) {
+  for (const path of [
+    "/en/programs",
+    "/en/programs/does-not-exist",
+    "/en/certifications",
+    "/en/courses/does-not-exist",
+    "/en/news/nope",
+  ]) {
     const res = await page.goto(path);
     expect(res?.status()).toBe(404);
   }

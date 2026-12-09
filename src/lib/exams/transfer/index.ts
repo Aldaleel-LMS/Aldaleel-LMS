@@ -46,11 +46,7 @@ export function detectFormat(fileName: string, head = ""): Format | null {
 }
 
 /** Reads a file in the given format and checks every question. */
-export async function parseQuestions(
-  format: Format,
-  bytes: Uint8Array,
-  certifications: readonly string[],
-): Promise<ParseResult> {
+export async function parseQuestions(format: Format, bytes: Uint8Array): Promise<ParseResult> {
   if (bytes.length > MAX_FILE_BYTES) return { questions: [], problems: [{ item: 0, reason: "tooMany" }] };
   let read: ParseResult;
   try {
@@ -63,13 +59,13 @@ export async function parseQuestions(
           : format === "json"
             ? parseJson(text)
             : format === "gift"
-              ? parseGift(text, certifications)
+              ? parseGift(text)
               : parseAiken(text);
     }
   } catch {
     return { questions: [], problems: [{ item: 0, reason: "format" }] };
   }
-  return finalize(read, certifications);
+  return finalize(read);
 }
 
 export type ExportFile = { data: BlobPart; mime: string; fileName: string; skipped: number };

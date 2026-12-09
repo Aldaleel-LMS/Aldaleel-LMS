@@ -43,7 +43,6 @@ export function BankQuestionImporter({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [approve, setApprove] = useState(true);
 
-  const certs = useMemo(() => distinct(questions, "certification"), [questions]);
   const domains = useMemo(() => distinct(questions, "domain"), [questions]);
   const levels = useMemo(() => distinct(questions, "difficulty"), [questions]);
   const topics = useMemo(() => distinct(questions, "topic"), [questions]);
@@ -112,23 +111,6 @@ export function BankQuestionImporter({
             <option value="pending">{t("statusPending")}</option>
           </select>
         </label>
-        {certs.length > 0 ? (
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-semibold">{t("certification")}</span>
-            <select
-              className={control}
-              value={filter.certification}
-              onChange={(e) => set({ certification: e.target.value })}
-            >
-              <option value="">{t("any")}</option>
-              {certs.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
         {domains.length > 0 ? (
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-semibold">{t("domain")}</span>
@@ -260,7 +242,7 @@ export function BankQuestionImporter({
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
                       <StatusPill status={q.status} />
-                      {[q.certification, q.domain, q.topic].filter(Boolean).join(" · ")}
+                      {[q.domain, q.topic].filter(Boolean).join(" · ")}
                       <span>{t("answersCount", { count: q.answers.length })}</span>
                       {!isAddable(q) ? <span className="text-danger">{t("incomplete")}</span> : null}
                       {!q.explanation ? (

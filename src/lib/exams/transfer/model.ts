@@ -9,7 +9,6 @@ import { DIFFICULTIES } from "@/lib/validation/exams";
 export type TransferAnswer = { label_ar: string | null; label_en: string | null; is_correct: boolean };
 
 export type TransferQuestion = {
-  certification_code: string | null;
   domain: string | null;
   topic: string | null;
   difficulty: (typeof DIFFICULTIES)[number] | null;
@@ -27,7 +26,6 @@ export type ProblemReason =
   | "stem"
   | "answers"
   | "correct"
-  | "certification"
   | "difficulty"
   | "tooLong"
   | "tooMany"
@@ -48,7 +46,6 @@ export const MIN_ANSWERS = 2;
 export const MAX_ANSWERS = 6;
 
 const LIMITS = {
-  certification_code: 40,
   domain: 120,
   topic: 200,
   stem: 5000,
@@ -98,23 +95,15 @@ export function inLanguage(ar: string | null, en: string | null, lang: "ar" | "e
 
 /**
  * Checks one question against the same rules the database applies, so problems are
- * shown before anything is written. `certifications` is the list of known codes;
- * the code in the file is matched without regard to case and replaced by the known one.
+ * shown before anything is written.
  */
 export function checkQuestion(
   q: TransferQuestion,
-  certifications: readonly string[],
 ): { question: TransferQuestion } | { reason: ProblemReason } {
   if (!q.stem_ar && !q.stem_en) return { reason: "stem" };
   if (q.answers.length < MIN_ANSWERS || q.answers.length > MAX_ANSWERS) return { reason: "answers" };
   if (q.answers.some((a) => !a.label_ar && !a.label_en)) return { reason: "answers" };
   if (!q.answers.some((a) => a.is_correct)) return { reason: "correct" };
-  let code = q.certification_code;
-  if (code) {
-    const known = certifications.find((c) => c.toLowerCase() === code!.toLowerCase());
-    if (!known) return { reason: "certification" };
-    code = known;
-  }
   const tooLong =
     (q.domain?.length ?? 0) > LIMITS.domain ||
     (q.topic?.length ?? 0) > LIMITS.topic ||
@@ -127,19 +116,19 @@ export function checkQuestion(
       (a) => (a.label_ar?.length ?? 0) > LIMITS.label || (a.label_en?.length ?? 0) > LIMITS.label,
     );
   if (tooLong) return { reason: "tooLong" };
-  return { question: { ...q, certification_code: code } };
+  return { question: q };
 }
 
 /**
  * Runs checkQuestion on everything a parser read, drops repeats (same question text
  * in the same file) and stops at IMPORT_LIMIT. Problems keep their line numbers.
  */
-export function finalize(read: ParseResult, certifications: readonly string[]): ParseResult {
+export function finalize(read: ParseResult): ParseResult {
   const problems = [...read.problems];
   const questions: ParseResult["questions"] = [];
   const seen = new Set<string>();
   for (const { item, question } of read.questions) {
-    const checked = checkQuestion(question, certifications);
+    const checked = checkQuestion(question);
     if ("reason" in checked) {
       problems.push({ item, reason: checked.reason });
       continue;

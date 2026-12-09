@@ -4,7 +4,8 @@ import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/i
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
-import { INTEREST_PREFIX, PATHWAYS } from "@/lib/site/content";
+import { INTEREST_PREFIX } from "@/lib/site/content";
+import { COURSE_DEFINITIONS } from "@/lib/admin/course-definitions";
 import { REQUEST_STATUSES } from "@/lib/validation/requests";
 import { AdminHeader } from "@/components/admin/ui";
 import { RequestForm } from "@/components/admin/forms";
@@ -24,7 +25,7 @@ export default async function AdminRequestsPage({
   const l = locale as Locale;
   const sp = await searchParams;
   const kind: Kind = KINDS.find((k) => k === sp.kind) ?? "contact";
-  const pathway = PATHWAYS.find((c) => c === sp.pathway);
+  const course = COURSE_DEFINITIONS.find((d) => d.slug === sp.course);
   const [t, m, format, supabase] = await Promise.all([
     getTranslations("Admin"),
     getTranslations("Catalog.modes"),
@@ -55,7 +56,7 @@ export default async function AdminRequestsPage({
     const rows = (data ?? []).filter(
       (r) =>
         (r.subject?.startsWith(INTEREST_PREFIX) ?? false) === (kind === "interest") &&
-        (kind !== "interest" || !pathway || r.subject === `${INTEREST_PREFIX} ${pathway}`),
+        (kind !== "interest" || !course || r.subject === `${INTEREST_PREFIX} ${course.slug}`),
     );
     items = rows.map((r) => ({
       ...r,
@@ -122,15 +123,15 @@ export default async function AdminRequestsPage({
         ))}
       </nav>
       {kind === "interest" ? (
-        <nav aria-label={t("pathways")} className="flex flex-wrap items-center gap-2">
-          {[undefined, ...PATHWAYS].map((c) => (
+        <nav aria-label={t("courses")} className="flex flex-wrap items-center gap-2">
+          {[undefined, ...COURSE_DEFINITIONS].map((d) => (
             <Link
-              key={c ?? "all"}
-              href={c ? `/admin/requests?kind=interest&pathway=${c}` : "/admin/requests?kind=interest"}
-              aria-current={c === pathway ? "page" : undefined}
-              className={`rounded-full border px-3 py-1 text-sm no-underline ${c === pathway ? "border-brand bg-brand-light font-semibold text-brand" : "border-line bg-white text-ink"}`}
+              key={d?.slug ?? "all"}
+              href={d ? `/admin/requests?kind=interest&course=${d.slug}` : "/admin/requests?kind=interest"}
+              aria-current={d?.slug === course?.slug ? "page" : undefined}
+              className={`rounded-full border px-3 py-1 text-sm no-underline ${d?.slug === course?.slug ? "border-brand bg-brand-light font-semibold text-brand" : "border-line bg-white text-ink"}`}
             >
-              {c ?? t("allPathways")}
+              {d ? pick(d, "title", l) : t("allCourses")}
             </Link>
           ))}
           <span className="text-sm text-muted">{t("resultCount", { count: items.length })}</span>

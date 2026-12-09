@@ -28,7 +28,6 @@
     "myPortal": "My portal",
     "logout": "Sign out",
     "openMenu": "Open menu",
-    "certifications": "Certifications",
     "knowledge": "Knowledge",
     "news": "News",
     "corporate": "Corporate",
@@ -54,8 +53,6 @@
     "heroBody": "Aldaleel is a training platform for PMP, CAPM, PMI-RMP and PMI-ACP preparation, with learning materials, practice exams and progress tracking.",
     "ctaRegister": "Create your account",
     "ctaPrograms": "Browse programs",
-    "tracksTitle": "Tracks",
-    "tracksBody": "We are preparing exam-prep programs for the tracks below. Courses and dates will appear here as soon as they are published.",
     "trackPMP": "Project Management Professional",
     "trackCAPM": "Certified Associate in Project Management",
     "trackRMP": "Risk Management Professional",
@@ -238,16 +235,11 @@
     "programsIntro": "Project management exam-prep courses offered by the company.",
     "searchLabel": "Search courses",
     "searchPlaceholder": "Course name",
-    "trackFilter": "Track",
-    "allTracks": "All tracks",
-    "categoryFilter": "Category",
-    "allCategories": "All categories",
     "apply": "Show results",
     "noResults": "No courses match your search.",
     "empty": "No courses published yet.",
     "audience": "Who it's for",
     "level": "Level",
-    "track": "Track",
     "levels": {
       "beginner": "Beginner",
       "intermediate": "Intermediate",
@@ -285,13 +277,6 @@
     "interestBody": "Leave your details and we'll contact you when registration opens.",
     "fallbackNote": "This text is only available in the other language.",
     "viewRegistration": "View my registration"
-  },
-  "Certs": {
-    "title": "Certification tracks",
-    "intro": "Tracks we offer preparation programs for. The certifications themselves are awarded by the Project Management Institute (PMI) after passing its exam.",
-    "programsForTrack": "Prep courses for this track",
-    "noPrograms": "No courses published for this track yet.",
-    "noDescription": "No description has been added for this track yet."
   },
   "Articles": {
     "knowledgeTitle": "Knowledge centre",
@@ -341,8 +326,6 @@
     "overview": "Overview",
     "programs": "Programs",
     "courses": "Courses",
-    "categories": "Categories",
-    "certifications": "Certification tracks",
     "articles": "Articles",
     "requests": "Requests",
     "settings": "Site content",
@@ -357,7 +340,8 @@
       "status": "Status",
       "updated": "Last updated",
       "type": "Type",
-      "actions": "Actions"
+      "actions": "Actions",
+      "courseName": "Course name"
     },
     "status": {
       "draft": "Draft",
@@ -403,9 +387,7 @@
       "bodyAr": "Text in Arabic",
       "bodyEn": "Text in English",
       "bodyHint": "Plain text. Leave a blank line to start a new paragraph.",
-      "category": "Category",
       "none": "None",
-      "track": "Certification track",
       "level": "Level",
       "status": "Status",
       "sortOrder": "Order",
@@ -464,15 +446,13 @@
       "addResource": "Add link",
       "backToCourse": "Back to the course",
       "videoAsLink": "This video link isn't from YouTube, Vimeo or Bunny Stream, so trainees will see it as a link instead of a player.",
-      "tabsNav": "Course sections",
-      "certification": "PMI certification for this course",
-      "certificationHint": "The certification name and description shown on the public certification pages. Changes here apply to every course linked to the same certification."
+      "tabsNav": "Course sections"
     },
     "requestKinds": {
       "contact": "Contact messages",
       "registration": "Interest registrations",
       "quotation": "Quotation requests",
-      "interest": "Pathway interest"
+      "interest": "Course interest"
     },
     "requestStatus": {
       "new": "New",
@@ -532,8 +512,6 @@
     "ratings": "Ratings",
     "aiTutor": "AI tutor",
     "audit": "Audit log",
-    "pathways": "Pathways",
-    "allPathways": "All pathways",
     "resultCount": "Requests: {count}",
     "trainers": "Trainers",
     "trainersIntro": "Only published trainers appear on the site. Enter verified information only, and use a photo with its owner’s consent.",
@@ -552,7 +530,8 @@
       "phone": "Phone number",
       "email": "Email",
       "contactHint": "Admins only; not shown on the site."
-    }
+    },
+    "allCourses": "All courses"
   },
   "Ops": {
     "newGroup": "New group",
@@ -728,7 +707,6 @@
     "newQuestion": "New question",
     "bankNote": "Questions are written by your team. Don't copy questions from real PMI exams or from protected prep material.",
     "all": "All",
-    "allTracks": "All tracks",
     "noQuestions": "No questions yet.",
     "question": "Question",
     "answers": "Answers",
@@ -767,7 +745,6 @@
     "notReady": "Not ready yet",
     "lastResult": "Last result",
     "fields": {
-      "certification": "Certification track",
       "none": "—",
       "domain": "Domain",
       "topic": "Topic",
@@ -855,7 +832,6 @@
       "statusAll": "All",
       "statusApproved": "Approved",
       "statusPending": "Draft / in review",
-      "certification": "Certification",
       "domain": "Domain",
       "difficulty": "Difficulty",
       "any": "All",
@@ -1361,7 +1337,7 @@
     "interestCta": "Register Your Interest",
     "details": "Details",
     "notify": "Notify Me",
-    "heroPanel": "Training pathways",
+    "heroPanel": "Training courses",
     "aboutTitle": "About the platform",
     "missionTitle": "Our mission",
     "mission": "To help professionals build practical project management competencies and prepare for professional certifications with structured content and clear progress tracking.",
@@ -1390,7 +1366,7 @@
       },
       "i2": {
         "t": "Choose",
-        "b": "Select your training pathway."
+        "b": "Choose the training course that suits you."
       },
       "i3": {
         "t": "Learn",
@@ -1459,8 +1435,6 @@
     "formTitle": "Be the first to know when our upcoming programs launch.",
     "formBody": "Register your interest and we will notify you when registration opens.",
     "whatsapp": "WhatsApp or mobile number",
-    "pathway": "Preferred pathway",
-    "choosePathway": "Choose a pathway",
     "format": "Preferred format",
     "consent": "I agree that my details may be used to contact me about training programs, as described in the privacy policy.",
     "consentRequired": "Please agree to continue.",
@@ -1478,52 +1452,6 @@
     "eligibilityText": "PMI sets the exam eligibility requirements and may change them. Check them on PMI's website before applying.",
     "tba": "Details will be announced when registration opens.",
     "goal": "Objective",
-    "pathways": {
-      "PMP": {
-        "title": "Project Management Professional",
-        "summary": "Preparation for the PMP certification.",
-        "audience": "Project managers and project team leaders.",
-        "outcomes": {
-          "i1": "Lead a project team",
-          "i2": "Manage work with predictive, agile and hybrid approaches",
-          "i3": "Connect projects to organizational goals"
-        },
-        "goal": "Prepare for the PMP exam."
-      },
-      "CAPM": {
-        "title": "Certified Associate in Project Management",
-        "summary": "A structured introduction to project management fundamentals.",
-        "audience": "Beginners, project coordinators and graduates.",
-        "outcomes": {
-          "i1": "Understand project management concepts and terms",
-          "i2": "Tell predictive and agile approaches apart",
-          "i3": "Understand business analysis basics"
-        },
-        "goal": "Prepare for the CAPM exam."
-      },
-      "PMI-RMP": {
-        "title": "Risk Management",
-        "summary": "Preparation for the risk management professional certification.",
-        "audience": "People who manage project risk.",
-        "outcomes": {
-          "i1": "Build a risk strategy",
-          "i2": "Identify and analyze risks",
-          "i3": "Plan and monitor responses"
-        },
-        "goal": "Prepare for the PMI-RMP exam."
-      },
-      "PMI-ACP": {
-        "title": "Agile Practices",
-        "summary": "Preparation for the agile practitioner certification.",
-        "audience": "Members and leaders of agile teams.",
-        "outcomes": {
-          "i1": "Apply the agile mindset and principles",
-          "i2": "Manage product and delivery value",
-          "i3": "Improve team performance continuously"
-        },
-        "goal": "Prepare for the PMI-ACP exam."
-      }
-    },
     "freeStart": "Start learning for free",
     "freeIntro": "An introductory lesson, a short quiz and practice questions, with no sign-up.",
     "anonymous": "Learner",
@@ -1533,7 +1461,9 @@
       "qualifications": "Academic qualifications",
       "experience": "Experience",
       "expertise": "Areas of expertise"
-    }
+    },
+    "course": "Course",
+    "chooseCourse": "Choose a course"
   },
   "Free": {
     "title": "Free learning",
@@ -1920,7 +1850,6 @@
       "stem": "the question text is empty.",
       "answers": "a question needs 2 to 6 answers, with no empty answer.",
       "correct": "the right answer is missing or points to an empty answer.",
-      "certification": "unknown certification track. Use a code from the certification list, or leave it empty.",
       "difficulty": "difficulty must be easy, medium or hard (or سهل, متوسط, صعب).",
       "tooLong": "a text is longer than allowed (question 5,000 characters, answer 1,000).",
       "tooMany": "over the limit of 1,000 questions per file (or 5 MB).",
@@ -1930,7 +1859,7 @@
     "colLine": "Line",
     "colItem": "#",
     "colQuestion": "Question",
-    "colTrack": "Track",
+    "colTrack": "Domain",
     "colAnswers": "Answers",
     "answersCount": "{count} answers, {correct} correct",
     "more": "And {count} more.",
@@ -1945,8 +1874,6 @@
     "languageHint": "This format holds one language. Where a text is missing in this language, the other one is used.",
     "statusFilter": "Status",
     "allStatuses": "All statuses",
-    "trackFilter": "Certification track",
-    "allTracks": "All tracks",
     "aikenNote": "Aiken holds one right answer per question and no explanation. Questions with several right answers are left out.",
     "exportButton": "Download",
     "exportEmpty": "No questions match these filters.",
@@ -1968,11 +1895,10 @@
       "xlsx": "One row per question on the first sheet, with the column names in the first row. Columns can be in any order; extra columns are ignored. Both languages and every field are kept.",
       "csv": "The same columns as Excel. Save as “CSV UTF-8” so Arabic text is kept. Commas, semicolons or tabs are accepted as separators.",
       "json": "Keeps every field in both languages. Use it to move questions between Aldaleel sites or to keep a backup.",
-      "gift": "Moodle's text format. Multiple choice (one or several right answers) and true/false are imported; $CATEGORY: TRACK/DOMAIN sets the track and domain. One language per file: Arabic text goes to the Arabic fields, other text to the English ones.",
+      "gift": "Moodle's text format. Multiple choice (one or several right answers) and true/false are imported; the last part of the $CATEGORY line is read as the question domain. One language per file: Arabic text goes to the Arabic fields, other text to the English ones.",
       "aiken": "The simplest Moodle format: the question on one line, lettered answers, then ANSWER: and the letter. One right answer, one language, no explanation."
     },
     "columns": {
-      "certification_code": "the certification track code, such as PMP (optional, must exist on the site).",
       "domain": "the exam domain (optional).",
       "topic": "the topic (optional).",
       "difficulty": "easy, medium or hard (optional).",
@@ -2014,10 +1940,6 @@
       "programs": {
         "title": "Training courses",
         "keywords": "courses, programs, enroll, register for a course, PMP, CAPM"
-      },
-      "certifications": {
-        "title": "Certification tracks",
-        "keywords": "PMI certifications, PMP, CAPM, PMI-ACP, credentials"
       },
       "free": {
         "title": "Free learning",
@@ -2198,10 +2120,6 @@
       "adminUsers": {
         "title": "Manage users",
         "keywords": "users, roles, permissions, accounts"
-      },
-      "adminCategories": {
-        "title": "Categories",
-        "keywords": "program categories"
       },
       "adminArticles": {
         "title": "Manage articles",

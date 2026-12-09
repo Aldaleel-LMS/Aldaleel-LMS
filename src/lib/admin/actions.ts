@@ -6,8 +6,6 @@ import { NotAllowedError, requireRoleForAction } from "@/lib/auth/guard";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
 import {
   articleSchema,
-  categorySchema,
-  certificationSchema,
   courseSchema,
   deliveryModesSchema,
   lessonSchema,
@@ -41,28 +39,12 @@ function refreshPublic() {
   revalidatePath("/", "layout");
 }
 
-// ------------------------------------------------------------------ categories
-export async function saveCategory(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
-  if (!ctx) return { error: "notAllowed" };
-  const raw = formToObject(formData);
-  const parsed = categorySchema.safeParse(raw);
-  if (!parsed.success) return zodToState(parsed.error);
-  const id = typeof raw.id === "string" && raw.id ? raw.id : null;
-  const { error } = id
-    ? await ctx.supabase.from("program_categories").update(parsed.data).eq("id", id)
-    : await ctx.supabase.from("program_categories").insert(parsed.data);
-  if (error) return { error: dbErrorKey(error) };
-  refreshPublic();
-  return { ok: true };
-}
-
+// ------------------------------------------------------------------ delete
 export async function deleteRow(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await guard();
   if (!ctx) return { error: "notAllowed" };
   const raw = formToObject(formData);
   const tables = [
-    "program_categories",
     "courses",
     "course_pricing",
     "course_modules",
@@ -87,19 +69,6 @@ export async function deleteRow(_prev: FormState, formData: FormData): Promise<F
       ? raw.redirect
       : null;
   if (back) redirect(back);
-  return { ok: true };
-}
-
-// ------------------------------------------------------------------ certifications
-export async function saveCertification(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
-  if (!ctx) return { error: "notAllowed" };
-  const parsed = certificationSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return zodToState(parsed.error);
-  const { code, ...rest } = parsed.data;
-  const { error } = await ctx.supabase.from("professional_certifications").update(rest).eq("code", code);
-  if (error) return { error: dbErrorKey(error) };
-  refreshPublic();
   return { ok: true };
 }
 

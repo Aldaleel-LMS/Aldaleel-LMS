@@ -31,14 +31,10 @@ describe("catalog schemas", () => {
       title_en: "A",
       status: "draft",
       level: "",
-      category_id: "",
-      certification_code: "",
     });
     expect(ok.success && ok.data).toMatchObject({
       slug: "pmp-prep",
       level: null,
-      category_id: null,
-      certification_code: null,
       sort_order: 0,
     });
     expect(ok.success && "program_id" in ok.data).toBe(false);
@@ -48,13 +44,11 @@ describe("catalog schemas", () => {
       title_en: "A",
       status: "live",
       level: "expert",
-      category_id: "x",
     });
     expect(issues(r)).toMatchObject({
       slug: "slug",
       status: "invalid",
       level: "invalid",
-      category_id: "invalid",
     });
   });
   it("requires a price amount and orders the dates", () => {

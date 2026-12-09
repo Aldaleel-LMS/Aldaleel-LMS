@@ -31,7 +31,6 @@ export function parseJson(text: string): ParseResult {
     result.questions.push({
       item,
       question: {
-        certification_code: clean(q.certification_code),
         domain: clean(q.domain),
         topic: clean(q.topic),
         difficulty,
@@ -56,7 +55,6 @@ export function parseJson(text: string): ParseResult {
 
 export function toQuestionsJson(questions: TransferQuestion[]): string {
   const ordered = questions.map((q) => ({
-    certification_code: q.certification_code,
     domain: q.domain,
     topic: q.topic,
     difficulty: q.difficulty as (typeof DIFFICULTIES)[number] | null,

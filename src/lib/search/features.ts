@@ -29,7 +29,6 @@ export const FEATURES: readonly Feature[] = [
   // Public site
   { id: "home", href: "/", group: "site", audience: "everyone" },
   { id: "programs", href: "/courses", group: "site", audience: "everyone" },
-  { id: "certifications", href: "/certifications", group: "site", audience: "everyone" },
   { id: "free", href: "/free", group: "site", audience: "everyone" },
   { id: "knowledge", href: "/knowledge", group: "site", audience: "everyone" },
   { id: "news", href: "/news", group: "site", audience: "everyone" },
@@ -88,7 +87,6 @@ export const FEATURES: readonly Feature[] = [
   { id: "adminCertificates", href: "/admin/certificates", group: "admin", audience: STAFF },
   { id: "adminRatings", href: "/admin/ratings", group: "admin", audience: STAFF },
   { id: "adminUsers", href: "/admin/users", group: "admin", audience: STAFF },
-  { id: "adminCategories", href: "/admin/categories", group: "admin", audience: STAFF },
   { id: "adminArticles", href: "/admin/articles", group: "admin", audience: STAFF },
   { id: "adminArticleNew", href: "/admin/articles/new", group: "admin", audience: STAFF },
   { id: "adminRequests", href: "/admin/requests", group: "admin", audience: STAFF },

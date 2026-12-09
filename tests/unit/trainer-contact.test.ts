@@ -8,10 +8,12 @@ describe("trainerContactSchema", () => {
   });
 
   it("keeps a valid phone and lowercases the email", () => {
-    expect(trainerContactSchema.parse({ phone: "+218 91-123-4567", email: " Trainer@Example.COM " })).toEqual({
-      phone: "+218 911234567",
-      email: "trainer@example.com",
-    });
+    expect(trainerContactSchema.parse({ phone: "+218 91-123-4567", email: " Trainer@Example.COM " })).toEqual(
+      {
+        phone: "+218 911234567",
+        email: "trainer@example.com",
+      },
+    );
   });
 
   it("rejects a bad phone or email with the form error keys", () => {

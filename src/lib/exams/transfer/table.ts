@@ -14,7 +14,6 @@ import {
  * of the right answers, such as "2" or "1,3".
  */
 export const TABLE_COLUMNS = [
-  "certification_code",
   "domain",
   "topic",
   "difficulty",
@@ -106,7 +105,6 @@ export function rowsToQuestions(rows: { line: number; cells: string[] }[]): Pars
     questions.push({
       item: line,
       question: {
-        certification_code: get("certification_code") ?? get("certification"),
         domain: get("domain"),
         topic: get("topic"),
         difficulty,
@@ -131,7 +129,6 @@ export function questionsToRows(questions: TransferQuestion[]): string[][] {
     ]).flat();
     const correct = q.answers.flatMap((a, i) => (a.is_correct ? [String(i + 1)] : [])).join(",");
     return [
-      q.certification_code ?? "",
       q.domain ?? "",
       q.topic ?? "",
       q.difficulty ?? "",

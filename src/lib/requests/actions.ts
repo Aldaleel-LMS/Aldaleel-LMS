@@ -4,7 +4,7 @@ import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/form
 import {
   contactSchema,
   interestSchema,
-  pathwayInterestSchema,
+  courseInterestSchema,
   quotationSchema,
 } from "@/lib/validation/requests";
 
@@ -37,21 +37,21 @@ export async function submitInterest(_prev: FormState, formData: FormData): Prom
   return error ? { error: dbErrorKey(error) } : { ok: true };
 }
 
-/** Interest in a pathway with no published course yet; staff see it under Admin → Requests. */
-export async function submitPathwayInterest(_prev: FormState, formData: FormData): Promise<FormState> {
+/** Interest in one of the five courses before it opens; staff see it under Admin → Requests. */
+export async function submitCourseInterest(_prev: FormState, formData: FormData): Promise<FormState> {
   const raw = formToObject(formData);
   if (spam(raw)) return { ok: true };
-  const parsed = pathwayInterestSchema.safeParse(raw);
+  const parsed = courseInterestSchema.safeParse(raw);
   if (!parsed.success) return zodToState(parsed.error);
-  const { name, email, phone, pathway, preferred_mode, locale } = parsed.data;
+  const { name, email, phone, course, preferred_mode, locale } = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase.from("contact_requests").insert({
     name,
     email,
     phone,
     locale,
-    subject: `${INTEREST_PREFIX} ${pathway}`,
-    message: [`Pathway: ${pathway}`, `Format: ${preferred_mode || "-"}`, "Consent to be contacted: yes"].join(
+    subject: `${INTEREST_PREFIX} ${course}`,
+    message: [`Course: ${course}`, `Format: ${preferred_mode || "-"}`, "Consent to be contacted: yes"].join(
       "\n",
     ),
   });

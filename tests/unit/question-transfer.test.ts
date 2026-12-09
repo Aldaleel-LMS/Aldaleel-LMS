@@ -15,11 +15,9 @@ import { parseCorrect } from "@/lib/exams/transfer/table";
 import { readXlsxRows } from "@/lib/exams/transfer/xlsx";
 import { unzip, zip } from "@/lib/exams/transfer/zip";
 
-const CERTS = ["PMP", "CAPM"];
 const enc = (s: string) => new TextEncoder().encode(s);
 
 const bilingual: TransferQuestion = {
-  certification_code: "PMP",
   domain: "People",
   topic: "Conflict",
   difficulty: "medium",
@@ -36,7 +34,6 @@ const bilingual: TransferQuestion = {
 };
 const multi: TransferQuestion = {
   ...bilingual,
-  certification_code: "CAPM",
   domain: null,
   topic: null,
   difficulty: null,
@@ -55,7 +52,7 @@ const multi: TransferQuestion = {
 async function roundTrip(format: Format, qs: TransferQuestion[], lang: "ar" | "en" = "en") {
   const file = await exportQuestions(format, qs, lang, "2026-12-08");
   const bytes = typeof file.data === "string" ? enc(file.data) : (file.data as Uint8Array);
-  return { file, parsed: await parseQuestions(format, bytes, CERTS) };
+  return { file, parsed: await parseQuestions(format, bytes) };
 }
 
 describe("question import and export", () => {
@@ -78,7 +75,6 @@ describe("question import and export", () => {
     const [a, b] = parsed.questions.map((q) => q.question);
     expect(a.stem_en).toBe(bilingual.stem_en);
     expect(a.stem_ar).toBeNull();
-    expect(a.certification_code).toBe("PMP");
     expect(a.domain).toBe("People");
     expect(a.explanation_en).toBe("Because #1");
     expect(a.answers.map((x) => [x.label_en, x.is_correct])).toEqual([
@@ -87,7 +83,6 @@ describe("question import and export", () => {
       ["-C", false],
     ]);
     expect(b.answers.filter((x) => x.is_correct)).toHaveLength(2);
-    expect(b.certification_code).toBe("CAPM");
   });
 
   it("writes Arabic GIFT text into the Arabic fields", async () => {
@@ -123,11 +118,10 @@ describe("question import and export", () => {
       "",
       "No braces at all",
     ].join("\n");
-    const r = await parseQuestions("gift", enc(gift), CERTS);
+    const r = await parseQuestions("gift", enc(gift));
     expect(r.questions).toHaveLength(1);
     const q = r.questions[0].question;
     expect(q.stem_ar).toBe("الأرض كروية");
-    expect(q.certification_code).toBe("PMP");
     expect(q.domain).toBe("Process");
     expect(q.answers).toEqual([
       { label_ar: "صح", label_en: null, is_correct: true },
@@ -152,12 +146,12 @@ describe("question import and export", () => {
       "سؤال خامس;نعم;لا;;1;;PMI-XYZ",
       '"سؤال\nبسطرين";نعم;لا;;1;;',
     ].join("\r\n");
-    const r = await parseQuestions("csv", enc("﻿" + csv), CERTS);
-    expect(r.questions).toHaveLength(1);
+    const r = await parseQuestions("csv", enc("﻿" + csv));
+    // An old certification_code column is ignored, so row 7 is read like any other.
+    expect(r.questions.map((x) => x.item)).toEqual([2, 7]);
     expect(r.questions[0].question).toMatchObject({
       stem_ar: "سؤال\nبسطرين",
       difficulty: "hard",
-      certification_code: "PMP",
       answers: [
         { label_ar: "نعم", is_correct: false },
         { label_ar: "لا", is_correct: true },
@@ -168,22 +162,17 @@ describe("question import and export", () => {
       { item: 4, reason: "correct" },
       { item: 5, reason: "difficulty" },
       { item: 6, reason: "answers" },
-      { item: 7, reason: "certification" },
       { item: 8, reason: "duplicate" },
     ]);
   });
 
   it("reports a missing question column, a missing right answer and broken JSON", async () => {
-    expect((await parseQuestions("csv", enc("a,b\n1,2"), CERTS)).problems).toEqual([
-      { item: 1, reason: "columns" },
+    expect((await parseQuestions("csv", enc("a,b\n1,2"))).problems).toEqual([{ item: 1, reason: "columns" }]);
+    expect((await parseQuestions("csv", enc("stem_en,answer_1_en,answer_2_en\nQ,a,b"))).problems).toEqual([
+      { item: 2, reason: "correct" },
     ]);
-    expect(
-      (await parseQuestions("csv", enc("stem_en,answer_1_en,answer_2_en\nQ,a,b"), CERTS)).problems,
-    ).toEqual([{ item: 2, reason: "correct" }]);
-    expect((await parseQuestions("json", enc("{oops"), CERTS)).problems).toEqual([
-      { item: 1, reason: "format" },
-    ]);
-    expect((await parseQuestions("xlsx", enc("not a zip"), CERTS)).problems).toEqual([
+    expect((await parseQuestions("json", enc("{oops"))).problems).toEqual([{ item: 1, reason: "format" }]);
+    expect((await parseQuestions("xlsx", enc("not a zip"))).problems).toEqual([
       { item: 0, reason: "format" },
     ]);
   });
@@ -193,7 +182,6 @@ describe("question import and export", () => {
     const r = await parseQuestions(
       "csv",
       enc(["stem_en,answer_1_en,answer_2_en,correct", ...rows].join("\n")),
-      CERTS,
     );
     expect(r.questions).toHaveLength(IMPORT_LIMIT);
     expect(r.problems.filter((p) => p.reason === "tooMany")).toHaveLength(3);

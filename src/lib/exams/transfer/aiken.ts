@@ -45,7 +45,6 @@ export function parseAiken(input: string): ParseResult {
       result.questions.push({
         item,
         question: {
-          certification_code: null,
           domain: null,
           topic: null,
           difficulty: null,

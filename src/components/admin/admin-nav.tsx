@@ -8,7 +8,6 @@ const ITEMS = [
   { href: "/admin/trainers", label: "trainers" },
   { href: "/admin/courses", label: "courses" },
   { href: "/admin/users", label: "users" },
-  { href: "/admin/categories", label: "categories" },
   { href: "/admin/articles", label: "articles" },
   { href: "/admin/requests", label: "requests" },
   { href: "/admin/ai-tutor", label: "aiTutor" },

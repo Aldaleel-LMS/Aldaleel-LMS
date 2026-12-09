@@ -1,6 +1,6 @@
 -- Catalog, articles and requests (migration 0004).
 begin;
-select plan(32);
+select plan(31);
 
 insert into auth.users (id, email) values
   ('a1111111-1111-1111-1111-111111111111', 'c-admin@test.local'),
@@ -21,9 +21,9 @@ grant execute on all functions in schema pg_temp to anon, authenticated;
 
 -- ---------------------------------------------------------------- admin builds catalog
 select pg_temp.as_user('a1111111-1111-1111-1111-111111111111');
-insert into public.programs (id, slug, title_ar, title_en, certification_code, status) values
-  ('b0000000-0000-0000-0000-000000000001', 'pmp-prep', 'تحضير', 'Prep', 'PMP', 'published'),
-  ('b0000000-0000-0000-0000-000000000002', 'draft-prog', 'مسودة', 'Draft', null, 'draft');
+insert into public.programs (id, slug, title_ar, title_en, status) values
+  ('b0000000-0000-0000-0000-000000000001', 'pmp-prep', 'تحضير', 'Prep', 'published'),
+  ('b0000000-0000-0000-0000-000000000002', 'draft-prog', 'مسودة', 'Draft', 'draft');
 insert into public.courses (id, program_id, slug, title_ar, title_en, status) values
   ('c0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'pub-course', 'منشورة', 'Public', 'published'),
   ('c0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'draft-course', 'مسودة', 'Draft', 'draft'),
@@ -62,7 +62,6 @@ select throws_ok($$ select 1 from public.course_modules $$, '42501', null, 'anon
 select results_eq($$ select title_en from public.lessons $$, array['Free'], 'anon reads only free-preview lessons');
 select throws_ok($$ select 1 from public.lesson_resources $$, '42501', null, 'anon has no access to lesson resources');
 select results_eq($$ select slug from public.articles $$, array['pub-article'], 'anon sees only published articles');
-select is((select count(*)::int from public.professional_certifications), 4, 'the four exam tracks are seeded and public');
 select is((select count(*)::int from public.course_outline('c0000000-0000-0000-0000-000000000001')), 2,
   'course_outline lists lesson titles of a public course');
 select is((select count(*)::int from public.course_outline('c0000000-0000-0000-0000-000000000002')), 0,

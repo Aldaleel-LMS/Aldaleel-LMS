@@ -9,12 +9,12 @@ import { Card } from "@/components/ui/card";
 export default async function NewCoursePage({ params }: PageProps<"/[locale]/admin/courses/new">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
-  const [t, options] = await Promise.all([getTranslations("Admin"), courseFormOptions(locale as Locale)]);
+  const [t, options] = await Promise.all([getTranslations("Admin"), courseFormOptions()]);
   return (
     <>
       <AdminHeader title={t("newCourse")} />
       <Card>
-        <CourseForm categories={options.categories} tracks={options.tracks} usedSlugs={options.usedSlugs} />
+        <CourseForm usedSlugs={options.usedSlugs} />
       </Card>
     </>
   );
