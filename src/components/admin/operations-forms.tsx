@@ -60,9 +60,8 @@ export function GroupForm({
           name="code"
           label={t("code")}
           hint={t("codeHint")}
-          dir="ltr"
+          dir="auto"
           required
-          maxLength={40}
           defaultValue={group?.code}
         />
         <SelectInput
