@@ -82,6 +82,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </section>
 
       <div className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-12 sm:px-6">
+        <AtpSection />
         <section aria-labelledby="home-courses" className="flex flex-col gap-4">
           <h2 id="home-courses" className={heading}>
             {s("heroPanel")}
@@ -115,7 +116,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </ol>
         </section>
 
-        <AtpSection />
         <AboutPlatform />
 
         <InterestSection />
