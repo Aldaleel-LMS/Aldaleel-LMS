@@ -688,3 +688,7 @@ The exam page only listed approved questions, so imported questions (always `dra
 ## 2026-12-10 — Home page: course list under the ATP panel
 
 - The «الدورات التدريبية» section now comes after the PMI Authorized Training Partner panel. No migration.
+
+## 2026-12-10 — Free learning: PMBOK 8 definition of a project
+
+- The «ما المشروع؟» card on /free now uses the PMBOK Guide Eighth Edition definition: "a temporary initiative in a unique context undertaken to create value." The source is the PMI slide in "The Evolution of the PMBOK Guide" by Kelly Heuer. Text only, no migration.
