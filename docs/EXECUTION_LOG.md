@@ -684,3 +684,7 @@ The exam page only listed approved questions, so imported questions (always `dra
 - The numbered list of the five courses moved out of the hero's side panel into its own section, «الدورات التدريبية», directly under the hero, as a grid of numbered cards.
 - The hero is now one column. The "upcoming courses" section was removed because it repeated the same courses.
 - No migration.
+
+## 2026-12-10 — Home page: course list under the ATP panel
+
+- The «الدورات التدريبية» section now comes after the PMI Authorized Training Partner panel. No migration.
