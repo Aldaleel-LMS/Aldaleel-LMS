@@ -692,3 +692,8 @@ The exam page only listed approved questions, so imported questions (always `dra
 ## 2026-12-10 — Free learning: PMBOK 8 definition of a project
 
 - The «ما المشروع؟» card on /free now reads «المشروع: مبادرة مؤقتة تُنفذ في سياق فريد لإنشاء قيمة.» (the owner's wording of the PMBOK Guide Eighth Edition definition). The English card reads "a temporary initiative in a unique context undertaken to create value." This was the only place in the code or the live database with a definition of a project. Text only, no migration.
+
+## 2026-12-10 — Group codes: no format rules
+
+- The owner asked to drop every rule on the group code. The form now accepts any text: no character set, no minimum or maximum length, and the input direction follows the text. The code is still required and unique.
+- Migration 20261210020000_group_code_free_text drops `course_groups_code_check`. It is NOT applied yet: the auto-mode classifier blocked apply_migration, so the owner runs project-files/scripts/group-code-free-text-2026-12-10.sql. pgTAP 200 covers it.
