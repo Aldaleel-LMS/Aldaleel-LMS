@@ -691,4 +691,4 @@ The exam page only listed approved questions, so imported questions (always `dra
 
 ## 2026-12-10 — Free learning: PMBOK 8 definition of a project
 
-- The «ما المشروع؟» card on /free now uses the PMBOK Guide Eighth Edition definition: "a temporary initiative in a unique context undertaken to create value." The source is the PMI slide in "The Evolution of the PMBOK Guide" by Kelly Heuer. Text only, no migration.
+- The «ما المشروع؟» card on /free now reads «المشروع: مبادرة مؤقتة تُنفذ في سياق فريد لإنشاء قيمة.» (the owner's wording of the PMBOK Guide Eighth Edition definition). The English card reads "a temporary initiative in a unique context undertaken to create value." This was the only place in the code or the live database with a definition of a project. Text only, no migration.
