@@ -678,3 +678,9 @@ The exam page only listed approved questions, so imported questions (always `dra
 - Interest form: picks one of the five courses (`interest: <slug>`); Admin > Requests filters by course.
 - Migration `20261210010000_remove_certifications_categories` (NOT applied; the owner runs it after the merge): sets titles and order, backs up into schema `backup`, drops `courses/programs.certification_code, category_id`, `question_bank.certification_code`, and the `professional_certifications` and `program_categories` tables. pgTAP 341.
 - Checks: typecheck, lint, 218 unit tests, build, full e2e (140), pgTAP.
+
+## 2026-12-10 — Home page: course list under the hero
+
+- The numbered list of the five courses moved out of the hero's side panel into its own section, «الدورات التدريبية», directly under the hero, as a grid of numbered cards.
+- The hero is now one column. The "upcoming courses" section was removed because it repeated the same courses.
+- No migration.

@@ -23,7 +23,7 @@ for (const [path, heading, empty] of emptyPages) {
 
 test("the home page lists the five courses in the owner's order", async ({ page }) => {
   await page.goto("/ar");
-  const names = page.locator("section").first().locator("li");
+  const names = page.locator('section[aria-labelledby="home-courses"] li');
   await expect(names).toHaveText([
     /التحضير لشهادة إدارة المشاريع الاحترافية PMP/,
     /التحضير لشهادة إدارة المخاطر PMI-RMP/,
