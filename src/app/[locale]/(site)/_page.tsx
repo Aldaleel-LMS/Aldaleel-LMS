@@ -50,8 +50,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <>
       <section className="bg-brand-deep text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[3fr_2fr]">
-          <div className="flex flex-col gap-5">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+          <div className="flex max-w-3xl flex-col gap-5">
             <span className="font-medium text-[#C9CBEF]">{t("eyebrow")}</span>
             <h1 className="text-3xl font-bold leading-snug sm:text-4xl">{t("heroTitle")}</h1>
             <p className="text-lg text-[#DCDDF2]">{t("heroBody")}</p>
@@ -78,64 +78,45 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               </Link>
             </div>
           </div>
-          <div className="rounded-2xl bg-white p-5 text-ink">
-            <p className="mb-3 font-bold text-brand">{s("heroPanel")}</p>
-            <ul className="flex flex-col gap-2">
-              {COURSE_DEFINITIONS.map((d, i) => {
-                const body = (
-                  <>
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-light font-latin font-semibold text-brand">
-                      {i + 1}
-                    </span>
-                    <span className="font-semibold text-brand">{pick(d, "title", l)}</span>
-                  </>
-                );
-                const row =
-                  "flex items-center gap-3 rounded-lg border border-line p-3 text-ink no-underline hover:bg-brand-light";
-                return (
-                  <li key={d.slug}>
-                    {publishedSlugs.has(d.slug) ? (
-                      <Link href={`/courses/view?slug=${d.slug}`} className={row}>
-                        {body}
-                      </Link>
-                    ) : (
-                      <a href="#register" className={row}>
-                        {body}
-                      </a>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
         </div>
       </section>
 
       <div className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-12 sm:px-6">
+        <section aria-labelledby="home-courses" className="flex flex-col gap-4">
+          <h2 id="home-courses" className={heading}>
+            {s("heroPanel")}
+          </h2>
+          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {COURSE_DEFINITIONS.map((d, i) => {
+              const body = (
+                <>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-light font-latin font-semibold text-brand">
+                    {i + 1}
+                  </span>
+                  <span className="font-semibold text-brand">{pick(d, "title", l)}</span>
+                </>
+              );
+              const row =
+                "flex h-full items-center gap-3 rounded-xl border border-line bg-white p-4 text-ink no-underline shadow-sm hover:bg-brand-light";
+              return (
+                <li key={d.slug}>
+                  {publishedSlugs.has(d.slug) ? (
+                    <Link href={`/courses/view?slug=${d.slug}`} className={row}>
+                      {body}
+                    </Link>
+                  ) : (
+                    <a href="#register" className={row}>
+                      {body}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
         <AtpSection />
         <AboutPlatform />
-
-        {courses.length > 0 ? (
-          <section aria-labelledby="upcoming" className="flex flex-col gap-4">
-            <h2 id="upcoming" className={heading}>
-              {t("upcomingTitle")}
-            </h2>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {courses.slice(0, 6).map((c) => (
-                <li key={c.id}>
-                  <Card className="h-full">
-                    <Link
-                      href={`/courses/view?slug=${c.slug}`}
-                      className="text-lg font-bold text-brand no-underline hover:underline"
-                    >
-                      {pick(c, "title", l)}
-                    </Link>
-                  </Card>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
 
         <InterestSection />
 
