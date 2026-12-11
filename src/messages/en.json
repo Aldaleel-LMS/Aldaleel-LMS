@@ -327,6 +327,7 @@
   "Admin": {
     "nav": "Admin menu",
     "overview": "Overview",
+    "training": "Training",
     "programs": "Programs",
     "courses": "Courses",
     "articles": "Articles",
@@ -1954,7 +1955,7 @@
       "site": "Website",
       "account": "Account",
       "student": "Student portal",
-      "trainer": "Trainer portal",
+      "trainer": "Training",
       "admin": "Administration"
     },
     "items": {
@@ -2050,10 +2051,6 @@
         "title": "Student AI tutor",
         "keywords": "artificial intelligence, ask, chat, assistant"
       },
-      "trainerHome": {
-        "title": "Trainer portal",
-        "keywords": "overview, today schedule"
-      },
       "trainerGroups": {
         "title": "My groups (trainer)",
         "keywords": "groups, trainees, roster"
@@ -2069,18 +2066,6 @@
       "trainerReports": {
         "title": "Trainer reports",
         "keywords": "reports, progress, attendance"
-      },
-      "trainerQuestions": {
-        "title": "Question proposals",
-        "keywords": "question bank, propose a question"
-      },
-      "trainerQuestionNew": {
-        "title": "Propose a new question",
-        "keywords": "add question, new question"
-      },
-      "trainerQuestionTransfer": {
-        "title": "Import and export questions (trainer)",
-        "keywords": "Excel, CSV, JSON, GIFT, Aiken, upload question file"
       },
       "trainerTutor": {
         "title": "Trainer AI tutor",
@@ -2177,10 +2162,6 @@
       "adminPermissions": {
         "title": "Permissions by role",
         "keywords": "roles, admin, trainer, learner, access, who can do what"
-      },
-      "trainerPermissions": {
-        "title": "What I can do in the trainer portal",
-        "keywords": "my permissions, access"
       }
     }
   },
@@ -2211,11 +2192,11 @@
     "roles": {
       "admin": {
         "grant": "From Users in this dashboard. The last active administrator cannot be removed.",
-        "portal": "Admin dashboard, plus the trainer portal for every group"
+        "portal": "The whole admin dashboard, including the training sections for every group"
       },
       "trainer": {
         "grant": "From Users, then assigned to a group from the group page.",
-        "portal": "Trainer portal, for their own groups only"
+        "portal": "The admin dashboard, with only the training and proposed-questions sections, for their own groups"
       },
       "student": {
         "grant": "Automatically for every new account at sign-up.",
@@ -2243,7 +2224,7 @@
       "profile": "Own profile"
     },
     "adminSectionsTitle": "What an administrator can do in each dashboard section",
-    "trainerSectionsTitle": "What a trainer can do in each portal section",
+    "trainerSectionsTitle": "What a trainer can do in the admin dashboard's training sections",
     "section": "Section",
     "canDo": "Can do",
     "limits": "Limits the database enforces",
@@ -2376,7 +2357,7 @@
     "trainerTitle": "My permissions",
     "trainerIntro": "These are your permissions as the database enforces them now. They apply only to the groups the administration assigned to you.",
     "myRolesTitle": "Your system permissions",
-    "trainerNever": "The trainer portal never reaches payments, certificates, site requests, users or the audit log.",
+    "trainerNever": "In the admin dashboard a trainer never sees payments, certificates, site requests, users or the audit log.",
     "contactAdmin": "If you need another permission, ask the platform administration.",
     "actions": {
       "viewDashboard": "View figures",

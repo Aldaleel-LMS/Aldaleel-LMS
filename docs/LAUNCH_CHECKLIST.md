@@ -10,7 +10,7 @@ Status key: ✅ done and tested in the repository · 🟡 needs an action from t
 | 3 | Phone and desktop | ✅ | e2e runs a desktop and a mobile project |
 | 4 | Registration and authentication | ✅ | `/auth/*`, proxy guards portals |
 | 5 | Student portal | ✅ | `/learn` |
-| 6 | Trainer portal | ✅ | `/trainer` |
+| 6 | Trainer portal (now the training sections of the admin dashboard) | ✅ | `/admin/sessions` (old `/trainer` links redirect) |
 | 7 | Organization portal | ✅ | `/org` |
 | 8 | Admin | ✅ | `/admin` |
 | 9 | Exams with server-side grading | ✅ | `submit_exam_attempt`, pg_cron auto-submit |

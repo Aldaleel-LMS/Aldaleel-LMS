@@ -19,7 +19,7 @@ async function guard() {
 }
 
 function refresh() {
-  revalidatePath("/[locale]/trainer", "layout");
+  revalidatePath("/[locale]/admin", "layout");
   revalidatePath("/[locale]/learn", "layout");
 }
 

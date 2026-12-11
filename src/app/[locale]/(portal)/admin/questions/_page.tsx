@@ -1,5 +1,7 @@
 import type { PageProps } from "@/lib/runtime/types";
 import type { Locale } from "@/i18n/routing";
+import { isAdmin } from "@/lib/auth/dal";
+import TrainerQuestions from "./_trainer";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -16,6 +18,8 @@ export default async function QuestionsPage({
   searchParams,
 }: PageProps<"/[locale]/admin/questions">) {
   const { locale } = await params;
+  // A trainer without the admin role works on the questions they proposed (staff approve them).
+  if (!(await isAdmin())) return <TrainerQuestions params={params} searchParams={searchParams} />;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const sp = await searchParams;
