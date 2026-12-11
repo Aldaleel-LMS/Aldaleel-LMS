@@ -2,10 +2,10 @@ import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
-import { invalidateCurrentUser } from "./dal";
+import { getCurrentUser, invalidateCurrentUser } from "./dal";
 import { publicEnv } from "@/lib/env";
 import { safeNextPath, splitLocale } from "./paths";
-import { homePortal, isRole } from "./roles";
+import { homePortal } from "./roles";
 import {
   fieldErrors,
   forgotSchema,
@@ -93,9 +93,9 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   const next = str(formData, "next");
   if (next) redirect(safeNextPath(next, locale));
 
-  const { data: rows } = await supabase.from("user_roles").select("role_code").eq("user_id", data.user.id);
-  const roles = (rows ?? []).map((r) => r.role_code).filter(isRole);
-  redirect(`/${locale}${homePortal(roles)}`);
+  // Loads the profile and roles once; the portal page that opens next reuses them.
+  const user = await getCurrentUser();
+  redirect(`/${locale}${homePortal(user?.roles ?? [])}`);
 }
 
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {

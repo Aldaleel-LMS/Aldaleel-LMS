@@ -33,9 +33,9 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
   const { locale, slug } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
-  const course = await getCourseBySlug(slug);
+  // Both reads start together: each is a round trip to the server.
+  const [course, user] = await Promise.all([getCourseBySlug(slug), getCurrentUser()]);
   if (!course) notFound();
-  const user = await getCurrentUser();
   const [t, g, lt, format, details, groups, access] = await Promise.all([
     getTranslations("Catalog"),
     getTranslations("Groups"),

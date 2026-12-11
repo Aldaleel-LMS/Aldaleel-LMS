@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { usePendingSignal } from "@/components/layout/loading-bar";
 import { useLocale, useTranslations } from "next-intl";
 import { requestPasswordReset, signIn, signUp, updatePassword, type AuthState } from "@/lib/auth/actions";
 import { Field } from "@/components/ui/field";
@@ -20,6 +21,7 @@ export function LoginForm({ next }: { next?: string }) {
   const err = useAuthErrorText();
   const locale = useLocale();
   const [state, action, pending] = useActionState(signIn, initial);
+  usePendingSignal(pending);
   return (
     <form action={action} noValidate className="flex flex-col gap-4">
       <input type="hidden" name="locale" value={locale} />
@@ -55,6 +57,7 @@ export function RegisterForm() {
   const err = useAuthErrorText();
   const locale = useLocale();
   const [state, action, pending] = useActionState(signUp, initial);
+  usePendingSignal(pending);
   return (
     <form action={action} noValidate className="flex flex-col gap-4">
       <input type="hidden" name="locale" value={locale} />
@@ -99,6 +102,7 @@ export function ForgotPasswordForm() {
   const err = useAuthErrorText();
   const locale = useLocale();
   const [state, action, pending] = useActionState(requestPasswordReset, initial);
+  usePendingSignal(pending);
   return (
     <form action={action} noValidate className="flex flex-col gap-4">
       <input type="hidden" name="locale" value={locale} />
@@ -125,6 +129,7 @@ export function ResetPasswordForm() {
   const err = useAuthErrorText();
   const locale = useLocale();
   const [state, action, pending] = useActionState(updatePassword, initial);
+  usePendingSignal(pending);
   return (
     <form action={action} noValidate className="flex flex-col gap-4">
       <input type="hidden" name="locale" value={locale} />

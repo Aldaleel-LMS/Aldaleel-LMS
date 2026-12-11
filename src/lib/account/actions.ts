@@ -1,4 +1,5 @@
 import { revalidatePath } from "@/lib/runtime/cache";
+import { invalidateCurrentUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { profileSchema } from "@/lib/validation/profile";
 import { fieldErrors, type FieldErrors } from "@/lib/validation/auth";
@@ -24,6 +25,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const { error } = await supabase.from("profiles").update(parsed.data).eq("id", userId);
   if (error) return { error: "generic" };
 
+  invalidateCurrentUser();
   revalidatePath("/", "layout");
   return { ok: true };
 }

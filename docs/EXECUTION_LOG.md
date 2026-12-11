@@ -697,3 +697,13 @@ The exam page only listed approved questions, so imported questions (always `dra
 
 - The owner asked to drop every rule on the group code. The form now accepts any text: no character set, no minimum or maximum length, and the input direction follows the text. The code is still required and unique.
 - Migration 20261210020000_group_code_free_text drops `course_groups_code_check`. It is NOT applied yet: the auto-mode classifier blocked apply_migration, so the owner runs project-files/scripts/group-code-free-text-2026-12-10.sql. pgTAP 200 covers it.
+
+## 2026-12-11 — Faster responses
+
+- The owner reported long delays. Measured: every database query takes a few milliseconds, and the Supabase logs show 100–600 ms per request from Tripoli to eu-west-1. The delay was the number of round trips made one after another, not the database.
+- React's `cache()` does nothing in the browser, so repeated reads were sent again. `src/lib/runtime/browser-cache.ts` shares in-flight reads and keeps public reads for 60 s; any save (revalidatePath) and sign-in or sign-out clear it.
+- The signed-in user (profile + roles) is kept for 2 minutes instead of 4 s, and for the tab in sessionStorage, re-read behind the page. Supabase's public signing keys are kept in localStorage for 6 h, so getClaims no longer fetches them on every page load. RLS still checks every read and write.
+- A page the visitor already opened is shown at once from its last result while fresh data loads (AsyncElement keeps up to 60 results for 10 minutes; cleared by saves and sign-in/out).
+- A loading bar shows while pages read or forms save. The course page reads the course and the user together. Sign-in reuses the user lookup for the next page.
+- When `courses.logo_path` is missing (logo migration not run), the failed request is remembered for the visit instead of repeated on every page.
+- Browser check with 300 ms added to every Supabase request: revisiting a page 330–350 ms → 20–40 ms; reopening the admin dashboard 1,034 → 422 ms; course page signed in 1,021 → 723 ms. No migration.
