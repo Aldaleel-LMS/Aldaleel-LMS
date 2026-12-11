@@ -12,7 +12,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 
-import { QuickActions } from "@/components/permissions/permission-views";
+import { OverviewSwitch, QuickActions } from "@/components/permissions/permission-views";
 import { ADMIN_SECTIONS } from "@/lib/permissions/sections";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin">): Promise<Metadata> {
@@ -69,6 +69,16 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const sp = await searchParams;
+  if (sp.view === "permissions") {
+    const t = await getTranslations("Portal");
+    return (
+      <>
+        <h1 className="text-2xl font-bold text-brand">{t("admin")}</h1>
+        <OverviewSwitch base="/admin" showPermissions mainLabel="viewMainAdmin" />
+        <OverviewSwitch base="/admin" showPermissions={false} mainLabel="viewMainAdmin" />
+      </>
+    );
+  }
   const range = dashboardRange(sp.from, sp.to, tripoliDay(requestTime()));
   const course = typeof sp.course === "string" && uuid.safeParse(sp.course).success ? sp.course : null;
   const supabase = await createClient();

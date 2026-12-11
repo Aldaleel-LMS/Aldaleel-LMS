@@ -30,6 +30,7 @@ export async function QuickActions({
           {t(detailsLabel)}
         </Link>
       </div>
+      <p className="text-sm text-muted">{t("quickIntro")}</p>
       <ul className="flex flex-wrap gap-2">
         {quickActions(sections).map((a) => (
           <li key={a.href + a.key}>
@@ -94,5 +95,41 @@ export async function SectionCards({ sections, scope }: { sections: PermissionSe
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * Two tabs at the top of a portal overview: its usual content, or the permissions panel alone,
+ * so the two never show stacked on one page.
+ */
+export async function OverviewSwitch({
+  base,
+  showPermissions,
+  mainLabel,
+}: {
+  base: "/admin" | "/trainer";
+  showPermissions: boolean;
+  mainLabel: "viewMainAdmin" | "viewMainTrainer";
+}) {
+  const t = await getTranslations("Permissions");
+  const tabs = [
+    { href: base, label: t(mainLabel), on: !showPermissions },
+    { href: `${base}?view=permissions`, label: t("viewPermissions"), on: showPermissions },
+  ];
+  return (
+    <nav aria-label={t("viewSwitch")} className="flex w-fit gap-1 rounded-xl border border-line bg-white p-1">
+      {tabs.map((tab) => (
+        <Link
+          key={tab.href}
+          href={tab.href}
+          aria-current={tab.on ? "page" : undefined}
+          className={`rounded-lg px-4 py-2 text-sm font-semibold no-underline ${
+            tab.on ? "bg-brand text-white hover:text-white" : "text-brand hover:bg-brand-light"
+          }`}
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </nav>
   );
 }

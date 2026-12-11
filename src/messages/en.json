@@ -2257,7 +2257,7 @@
       },
       "trainers": {
         "name": "Trainers",
-        "can": "Create, edit and delete a public trainer profile\nPublish, hide and order profiles",
+        "can": "Add a new trainer\nEdit and delete a trainer profile\nPublish, hide and order profiles",
         "limits": "The public trainer profile is separate from the trainer's account"
       },
       "courseDetails": {
@@ -2407,9 +2407,10 @@
       "viewReports": "Reports",
       "proposeQuestion": "Propose a question",
       "myQuestions": "My questions",
-      "askTutor": "Ask the tutor"
+      "askTutor": "Ask the tutor",
+      "addTrainer": "Add a trainer"
     },
-    "quickTitle": "What you can do now",
+    "quickTitle": "Permissions",
     "seeAll": "All my permissions in detail",
     "seeAllAdmin": "Roles and permissions in detail",
     "staffOnly": "Staff only",
@@ -2417,6 +2418,11 @@
     "menuOpen": "Permissions for {item}",
     "menuTitle": "Your permissions in {item}",
     "menuAll": "All permissions",
-    "menuClose": "Close"
+    "menuClose": "Close",
+    "quickIntro": "Pick the action you want to carry out.",
+    "viewMainAdmin": "Dashboard",
+    "viewMainTrainer": "My schedule and groups",
+    "viewPermissions": "Permissions",
+    "viewSwitch": "View"
   }
 }
