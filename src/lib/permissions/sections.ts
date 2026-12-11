@@ -132,3 +132,25 @@ export const MODULE_ORDER = [
 
 /** Matrix column order. */
 export const ROLE_ORDER = ["admin", "trainer", "student", "org_admin"] as const;
+
+/** Which permission sections drop down from each navigation tab. */
+export const ADMIN_NAV_MENUS: Record<string, string[]> = {
+  "/admin": ["overview"],
+  "/admin/trainers": ["trainers"],
+  "/admin/courses": ["courseDetails", "groups", "payments", "questions", "exams", "certificates", "ratings"],
+  "/admin/users": ["users"],
+  "/admin/articles": ["articles"],
+  "/admin/requests": ["requests"],
+  "/admin/ai-tutor": ["aiTutor"],
+  "/admin/settings": ["settings"],
+  "/admin/audit": ["audit"],
+};
+
+export const TRAINER_NAV_MENUS: Record<string, string[]> = {
+  "/trainer/groups": ["groups"],
+  "/trainer/sessions": ["sessions"],
+  "/trainer/materials": ["materials"],
+  "/trainer/reports": ["reports"],
+  "/trainer/questions": ["questions"],
+  "/trainer/tutor": ["tutor"],
+};

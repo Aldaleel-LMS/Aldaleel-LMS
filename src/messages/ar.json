@@ -2413,6 +2413,10 @@
     "seeAll": "كل صلاحياتي بالتفصيل",
     "seeAllAdmin": "الأدوار والصلاحيات بالتفصيل",
     "staffOnly": "للإدارة فقط",
-    "sectionsJump": "انتقل إلى"
+    "sectionsJump": "انتقل إلى",
+    "menuOpen": "صلاحيات «{item}»",
+    "menuTitle": "صلاحياتك في «{item}»",
+    "menuAll": "كل الصلاحيات",
+    "menuClose": "إغلاق"
   }
 }
