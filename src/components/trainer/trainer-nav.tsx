@@ -1,7 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { PermissionNav } from "@/components/permissions/permission-nav";
+import { TRAINER_NAV_MENUS, TRAINER_SECTIONS } from "@/lib/permissions/sections";
 
 const ITEMS = [
   { href: "/trainer", label: "overview" },
@@ -17,28 +19,22 @@ const ITEMS = [
 export function TrainerNav() {
   const t = useTranslations("Trainer.nav");
   const pathname = usePathname();
+  const items = ITEMS.map((item) => ({
+    href: item.href,
+    label: t(item.label),
+    active:
+      item.href === "/trainer"
+        ? pathname === "/trainer"
+        : pathname === item.href || pathname.startsWith(`${item.href}/`),
+  }));
   return (
-    <nav aria-label={t("label")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-line pb-px">
-      {ITEMS.map((item) => {
-        const active =
-          item.href === "/trainer"
-            ? pathname === "/trainer"
-            : pathname === item.href || pathname.startsWith(`${item.href}/`);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap border-b-2 px-3 py-2.5 text-sm no-underline ${
-              active
-                ? "border-brand font-semibold text-brand"
-                : "border-transparent text-muted hover:text-brand"
-            }`}
-          >
-            {t(item.label)}
-          </Link>
-        );
-      })}
-    </nav>
+    <PermissionNav
+      items={items}
+      ariaLabel={t("label")}
+      scope="trainer"
+      sections={TRAINER_SECTIONS}
+      menus={TRAINER_NAV_MENUS}
+      detailsHref="/trainer/permissions"
+    />
   );
 }

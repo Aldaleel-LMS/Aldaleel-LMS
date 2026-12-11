@@ -2413,6 +2413,10 @@
     "seeAll": "All my permissions in detail",
     "seeAllAdmin": "Roles and permissions in detail",
     "staffOnly": "Staff only",
-    "sectionsJump": "Jump to"
+    "sectionsJump": "Jump to",
+    "menuOpen": "Permissions for {item}",
+    "menuTitle": "Your permissions in {item}",
+    "menuAll": "All permissions",
+    "menuClose": "Close"
   }
 }

@@ -1,7 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { PermissionNav } from "@/components/permissions/permission-nav";
+import { ADMIN_NAV_MENUS, ADMIN_SECTIONS } from "@/lib/permissions/sections";
 
 const ITEMS = [
   { href: "/admin", label: "overview" },
@@ -30,29 +32,23 @@ const within = (pathname: string, href: string) => pathname === href || pathname
 export function AdminNav() {
   const t = useTranslations("Admin");
   const pathname = usePathname();
+  const items = ITEMS.map((item) => ({
+    href: item.href,
+    label: t(item.label),
+    active:
+      item.href === "/admin"
+        ? pathname === "/admin"
+        : within(pathname, item.href) ||
+          (item.href === "/admin/courses" && UNDER_COURSES.some((h) => within(pathname, h))),
+  }));
   return (
-    <nav aria-label={t("nav")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-line pb-px">
-      {ITEMS.map((item) => {
-        const active =
-          item.href === "/admin"
-            ? pathname === "/admin"
-            : within(pathname, item.href) ||
-              (item.href === "/admin/courses" && UNDER_COURSES.some((h) => within(pathname, h)));
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap border-b-2 px-3 py-2.5 text-sm no-underline ${
-              active
-                ? "border-brand font-semibold text-brand"
-                : "border-transparent text-muted hover:text-brand"
-            }`}
-          >
-            {t(item.label)}
-          </Link>
-        );
-      })}
-    </nav>
+    <PermissionNav
+      items={items}
+      ariaLabel={t("nav")}
+      scope="admin"
+      sections={ADMIN_SECTIONS}
+      menus={ADMIN_NAV_MENUS}
+      detailsHref="/admin/permissions"
+    />
   );
 }
