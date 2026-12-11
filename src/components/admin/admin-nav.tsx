@@ -13,6 +13,7 @@ const ITEMS = [
   { href: "/admin/ai-tutor", label: "aiTutor" },
   { href: "/admin/settings", label: "settings" },
   { href: "/admin/audit", label: "audit" },
+  { href: "/admin/permissions", label: "permissions" },
 ] as const;
 
 /* These lists now live as tabs inside each course; their own pages stay reachable (all courses). */

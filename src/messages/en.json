@@ -554,7 +554,8 @@
       "linkText": "link text",
       "boldText": "bold text",
       "italicText": "italic text"
-    }
+    },
+    "permissions": "Permissions"
   },
   "Ops": {
     "newGroup": "New group",
@@ -1024,7 +1025,8 @@
       "materials": "Materials",
       "reports": "Reports",
       "questions": "Question proposals",
-      "tutor": "AI tutor"
+      "tutor": "AI tutor",
+      "permissions": "My permissions"
     },
     "noGroups": "No groups are assigned to you yet. The training team assigns trainers to groups.",
     "noUpcoming": "No sessions today or coming up.",
@@ -2171,6 +2173,14 @@
       "adminAudit": {
         "title": "Audit log",
         "keywords": "logs, activity, who changed what"
+      },
+      "adminPermissions": {
+        "title": "Permissions by role",
+        "keywords": "roles, admin, trainer, learner, access, who can do what"
+      },
+      "trainerPermissions": {
+        "title": "What I can do in the trainer portal",
+        "keywords": "my permissions, access"
       }
     }
   },
@@ -2188,5 +2198,221 @@
     "typeByHand": "Type the translation yourself.",
     "translateNow": "Translate now",
     "notEnabled": "Automatic translation is not enabled yet. Type the second language yourself."
+  },
+  "Permissions": {
+    "adminTitle": "Roles and permissions",
+    "adminIntro": "This page shows the permissions as the database enforces them right now. Every read and write is checked by the database, not only by the interface, and a deactivated account loses all its permissions at once.",
+    "manageUsers": "Grant and revoke roles",
+    "rolesTitle": "Roles",
+    "accounts": "{count, plural, =0 {No accounts} one {# account} other {# accounts}}",
+    "howGranted": "How it is granted",
+    "portal": "Portal",
+    "permissionsCount": "{count} permissions",
+    "roles": {
+      "admin": {
+        "grant": "From Users in this dashboard. The last active administrator cannot be removed.",
+        "portal": "Admin dashboard, plus the trainer portal for every group"
+      },
+      "trainer": {
+        "grant": "From Users, then assigned to a group from the group page.",
+        "portal": "Trainer portal, for their own groups only"
+      },
+      "student": {
+        "grant": "Automatically for every new account at sign-up.",
+        "portal": "Learner portal"
+      },
+      "org_admin": {
+        "grant": "Not granted from the interface yet (database only), and needs a manager membership in an active organization.",
+        "portal": "This role has no portal yet"
+      }
+    },
+    "matrixTitle": "Permission matrix",
+    "matrixIntro": "Read live from the role_permissions table. A ✓ means the role holds the permission.",
+    "permission": "Permission",
+    "allowed": "Allowed",
+    "notAllowed": "Not allowed",
+    "modules": {
+      "catalog": "Courses and content",
+      "operations": "Groups and operations",
+      "sales": "Enrollment and sales",
+      "assessment": "Questions, exams and certificates",
+      "organizations": "Organizations",
+      "reports": "Reports",
+      "system": "System",
+      "ai": "AI tutor",
+      "profile": "Own profile"
+    },
+    "adminSectionsTitle": "What an administrator can do in each dashboard section",
+    "trainerSectionsTitle": "What a trainer can do in each portal section",
+    "section": "Section",
+    "canDo": "Can do",
+    "limits": "Limits the database enforces",
+    "cannotDo": "Cannot do",
+    "open": "Open section",
+    "admin": {
+      "overview": {
+        "name": "Overview",
+        "can": "View enrollment, payment and revenue figures\nFilter by period and course",
+        "limits": "View only"
+      },
+      "trainers": {
+        "name": "Trainers",
+        "can": "Create, edit and delete a public trainer profile\nPublish, hide and order profiles",
+        "limits": "The public trainer profile is separate from the trainer's account"
+      },
+      "courseDetails": {
+        "name": "Courses → Details",
+        "can": "Create, edit and delete a course\nDelivery methods, prices and publishing them\nModules, lessons and attachments",
+        "limits": "—"
+      },
+      "groups": {
+        "name": "Courses → Groups",
+        "can": "Create, edit and delete a group\nAdd sessions and meeting links\nAssign or remove a trainer\nEnroll a trainee by email and change enrollment status",
+        "limits": "No enrollment beyond the group's capacity"
+      },
+      "payments": {
+        "name": "Courses → Payments",
+        "can": "Record a payment\nAccept or reject a transfer notice with a note",
+        "limits": "Accepting a payment confirms the enrollment automatically"
+      },
+      "questions": {
+        "name": "Courses → Questions",
+        "can": "Create, edit and delete questions\nApprove and archive proposed questions\nImport and export Aiken and GIFT files",
+        "limits": "Approval needs 2 to 6 answers with at least one correct\nAn approved question's text is locked; it can only be archived"
+      },
+      "exams": {
+        "name": "Courses → Exams",
+        "can": "Create, edit, publish and delete an exam\nPick its questions\nView attempts and answers",
+        "limits": "Attempts close automatically when time runs out"
+      },
+      "certificates": {
+        "name": "Courses → Certificates",
+        "can": "Issue a certificate by hand\nRevoke a certificate with a reason",
+        "limits": "No automatic issuing"
+      },
+      "ratings": {
+        "name": "Courses → Ratings",
+        "can": "Approve a rating for publishing or withdraw it\nDelete a rating",
+        "limits": "A rating is never published without its author's consent"
+      },
+      "users": {
+        "name": "Users",
+        "can": "View every account with email and phone\nGrant or revoke the learner, trainer and administrator roles\nDeactivate or reactivate an account",
+        "limits": "The last administrator cannot be removed or deactivated\nAn administrator cannot grant themselves the administrator role"
+      },
+      "articles": {
+        "name": "Articles",
+        "can": "Create, edit, publish and delete articles",
+        "limits": "—"
+      },
+      "requests": {
+        "name": "Requests",
+        "can": "View contact, registration and quotation requests\nChange status, add a note and a quoted amount",
+        "limits": "Requests cannot be deleted"
+      },
+      "aiTutor": {
+        "name": "AI tutor",
+        "can": "View daily usage",
+        "limits": "Chat text is never stored"
+      },
+      "settings": {
+        "name": "Site content",
+        "can": "Edit site settings and bank details\nSupabase monitoring and its alerts",
+        "limits": "—"
+      },
+      "audit": {
+        "name": "Audit log",
+        "can": "View every change to enrollments, payments, questions, roles and attendance",
+        "limits": "The log cannot be edited or deleted"
+      },
+      "permissions": {
+        "name": "Roles and permissions",
+        "can": "View the roles and the current permission matrix",
+        "limits": "View only"
+      }
+    },
+    "trainer": {
+      "overview": {
+        "name": "Overview",
+        "can": "See your groups, trainee counts and next session",
+        "cannot": "—"
+      },
+      "groups": {
+        "name": "My groups",
+        "can": "See only the groups assigned to you\nTrainee list: name, progress, attendance and exam results",
+        "cannot": "See a trainee's email or phone\nEnroll or unenroll a trainee"
+      },
+      "sessions": {
+        "name": "Sessions",
+        "can": "See your groups' sessions and meeting links\nRecord attendance: present, late, absent, excused",
+        "cannot": "Create, edit or delete a session\nRecord attendance more than 15 minutes before a session starts\nDelete an attendance record"
+      },
+      "materials": {
+        "name": "Materials",
+        "can": "Add, edit and delete materials for your groups\nShow or hide a material for trainees",
+        "cannot": "Add materials to a group you don't teach\nEdit the course's core lessons"
+      },
+      "reports": {
+        "name": "Reports",
+        "can": "See attendance and exam results per group",
+        "cannot": "—"
+      },
+      "questions": {
+        "name": "Proposed questions",
+        "can": "Write a question or import questions from a file\nEdit your questions while draft or in review\nSend them for review and delete your drafts",
+        "cannot": "Approve or archive a question (staff only)\nEdit a question after approval\nSee the whole question bank"
+      },
+      "tutor": {
+        "name": "AI tutor",
+        "can": "Up to 30 messages a day",
+        "cannot": "—"
+      },
+      "permissions": {
+        "name": "My permissions",
+        "can": "See your current permissions",
+        "cannot": "—"
+      }
+    },
+    "trainerTitle": "My permissions",
+    "trainerIntro": "These are your permissions as the database enforces them now. They apply only to the groups the administration assigned to you.",
+    "myRolesTitle": "Your system permissions",
+    "trainerNever": "The trainer portal never reaches payments, certificates, site requests, users or the audit log.",
+    "contactAdmin": "If you need another permission, ask the platform administration.",
+    "actions": {
+      "viewDashboard": "View figures",
+      "newCourse": "New course",
+      "allCourses": "All courses",
+      "newGroup": "New group",
+      "allGroups": "All groups",
+      "reviewPayments": "Review payments",
+      "reviewQuestions": "Approve proposed questions",
+      "newQuestion": "New question",
+      "importQuestions": "Import questions from a file",
+      "newExam": "New exam",
+      "allExams": "All exams",
+      "issueCertificates": "Issue certificates",
+      "reviewRatings": "Review ratings",
+      "manageTrainers": "Trainer profiles",
+      "manageUsers": "Grant roles and permissions",
+      "handleRequests": "Handle requests",
+      "newArticle": "New article",
+      "allArticles": "All articles",
+      "editSite": "Edit site content",
+      "supabase": "Supabase monitoring",
+      "tutorUsage": "Tutor usage",
+      "readAudit": "Audit log",
+      "recordAttendance": "Record attendance",
+      "viewTrainees": "Trainee list",
+      "addMaterial": "Add material",
+      "viewReports": "Reports",
+      "proposeQuestion": "Propose a question",
+      "myQuestions": "My questions",
+      "askTutor": "Ask the tutor"
+    },
+    "quickTitle": "What you can do now",
+    "seeAll": "All my permissions in detail",
+    "seeAllAdmin": "Roles and permissions in detail",
+    "staffOnly": "Staff only",
+    "sectionsJump": "Jump to"
   }
 }

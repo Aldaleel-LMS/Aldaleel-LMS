@@ -12,6 +12,8 @@ import { StatRow } from "@/components/trainer/stat-row";
 import { StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
+import { QuickActions } from "@/components/permissions/permission-views";
+import { TRAINER_SECTIONS } from "@/lib/permissions/sections";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/trainer">): Promise<Metadata> {
   const { locale } = await params;
@@ -49,6 +51,8 @@ export default async function Page({ params }: PageProps<"/[locale]/trainer">) {
           {name ? p("welcome", { name }) : p("welcomeNoName")}
         </h1>
       </div>
+
+      <QuickActions sections={TRAINER_SECTIONS} detailsHref="/trainer/permissions" detailsLabel="seeAll" />
 
       {groups.length === 0 ? (
         <EmptyState>{t("noGroups")}</EmptyState>
