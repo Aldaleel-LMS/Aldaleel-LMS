@@ -14,6 +14,8 @@ import { buttonStyles } from "@/components/ui/button";
 
 import { OverviewSwitch, QuickActions } from "@/components/permissions/permission-views";
 import { ADMIN_SECTIONS } from "@/lib/permissions/sections";
+import { getCurrentUser } from "@/lib/auth/dal";
+import TrainerOverview from "./_trainer-overview";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin">): Promise<Metadata> {
   const { locale } = await params;
@@ -68,14 +70,17 @@ const ALL_COURSES_ONLY: Metric[] = ["new_users", "ai_messages"];
 export default async function AdminPage({ params, searchParams }: PageProps<"/[locale]/admin">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
+  // A trainer without the admin role gets the trainer overview: their groups and today's sessions.
+  const user = await getCurrentUser();
+  if (!user?.roles.includes("admin")) return <TrainerOverview params={params} searchParams={searchParams} />;
   const sp = await searchParams;
   if (sp.view === "permissions") {
     const t = await getTranslations("Portal");
     return (
       <>
         <h1 className="text-2xl font-bold text-brand">{t("admin")}</h1>
-        <OverviewSwitch base="/admin" showPermissions mainLabel="viewMainAdmin" />
-        <OverviewSwitch base="/admin" showPermissions={false} mainLabel="viewMainAdmin" />
+        <OverviewSwitch showPermissions mainLabel="viewMainAdmin" />
+        <QuickActions sections={ADMIN_SECTIONS} detailsHref="/admin/permissions" detailsLabel="seeAllAdmin" />
       </>
     );
   }
@@ -106,7 +111,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
     <>
       <h1 className="text-2xl font-bold text-brand">{t("admin")}</h1>
 
-      <QuickActions sections={ADMIN_SECTIONS} detailsHref="/admin/permissions" detailsLabel="seeAllAdmin" />
+      <OverviewSwitch showPermissions={false} mainLabel="viewMainAdmin" />
 
       <form
         method="get"

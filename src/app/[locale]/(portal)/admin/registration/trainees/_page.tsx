@@ -15,7 +15,10 @@ import { CourseName } from "@/components/content/course-logo";
 import { EditTraineeForm, EnrollForm, NewTraineeForm } from "@/components/registrar/forms";
 import { PayStatus } from "@/components/registrar/pay-status";
 
-export default async function Page({ params, searchParams }: PageProps<"/[locale]/registrar/trainees">) {
+export default async function Page({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/admin/registration/trainees">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
@@ -103,7 +106,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
                     <PayStatus balance={b} />
                     {e.status !== "cancelled" && b?.payment_status !== "paid" && b?.amount_due_lyd != null ? (
                       <Link
-                        href={`/registrar/payments?enrollment=${e.id}`}
+                        href={`/admin/registration/payments?enrollment=${e.id}`}
                         className={`${buttonStyles.secondary} min-h-9 px-3 text-sm no-underline`}
                       >
                         {t("payments.record")}
@@ -133,7 +136,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
                 key={r.id}
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white p-3 text-sm"
               >
-                <Link href={`/registrar/receipts/view?id=${r.id}`} className="font-semibold">
+                <Link href={`/admin/registration/receipts/view?id=${r.id}`} className="font-semibold">
                   <bdi dir="ltr">{r.receipt_no}</bdi>
                 </Link>
                 <span>{pick(r, "course_title", l)}</span>
@@ -181,7 +184,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white p-4 text-sm"
             >
               <div className="flex flex-col">
-                <Link href={`/registrar/trainees?id=${u.id}`} className="font-semibold">
+                <Link href={`/admin/registration/trainees?id=${u.id}`} className="font-semibold">
                   {personName(u, l) ?? u.email}
                 </Link>
                 <span dir="ltr" className="text-muted">

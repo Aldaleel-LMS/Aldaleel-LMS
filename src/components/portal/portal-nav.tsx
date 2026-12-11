@@ -6,13 +6,12 @@ import type { Role } from "@/lib/auth/roles";
 
 const ITEMS: {
   href: string;
-  label: "student" | "trainer" | "registrar" | "admin" | "account";
+  label: "student" | "admin" | "registrar" | "account";
   roles: Role[] | "all";
 }[] = [
   { href: "/learn", label: "student", roles: ["student"] },
-  { href: "/trainer", label: "trainer", roles: ["trainer"] },
-  { href: "/registrar", label: "registrar", roles: ["registrar"] },
-  { href: "/admin", label: "admin", roles: ["admin"] },
+  { href: "/admin", label: "admin", roles: ["admin", "trainer"] },
+  { href: "/admin/registration", label: "registrar", roles: ["registrar"] },
   { href: "/account", label: "account", roles: "all" },
 ];
 
@@ -25,7 +24,10 @@ export function PortalNav({ roles }: { roles: Role[] }) {
   return (
     <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto md:flex-col">
       {visible.map((item) => {
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const within = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+        // The deepest matching item wins (/admin/registration is inside /admin).
+        const active =
+          within(item.href) && !visible.some((o) => o.href.length > item.href.length && within(o.href));
         return (
           <Link
             key={item.href}

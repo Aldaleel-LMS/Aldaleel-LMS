@@ -145,7 +145,7 @@ export async function createTrainee(_prev: FormState, formData: FormData): Promi
     if (error) return { error: dbErrorKey(error) };
   }
   refresh();
-  redirect(`/${locale}/registrar/trainees/?id=${trainee.id}&created=1`);
+  redirect(`/${locale}/admin/registration/trainees/?id=${trainee.id}&created=1`);
 }
 
 export async function updateTrainee(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -235,7 +235,7 @@ export async function recordTraineePayment(_prev: FormState, formData: FormData)
   });
   if (error) return { error: dbErrorKey(error) };
   refresh();
-  redirect(`/${localeOf(raw.locale)}/registrar/receipts/view/?id=${receiptId}&issued=1`);
+  redirect(`/${localeOf(raw.locale)}/admin/registration/receipts/view/?id=${receiptId}&issued=1`);
 }
 
 export async function confirmReportedPayment(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -246,7 +246,7 @@ export async function confirmReportedPayment(_prev: FormState, formData: FormDat
   const { data: receiptId, error } = await ctx.supabase.rpc("registrar_confirm_payment", { p_payment: id });
   if (error) return { error: dbErrorKey(error) };
   refresh();
-  redirect(`/${localeOf(raw.locale)}/registrar/receipts/view/?id=${receiptId}&issued=1`);
+  redirect(`/${localeOf(raw.locale)}/admin/registration/receipts/view/?id=${receiptId}&issued=1`);
 }
 
 /** Admins only (receipts.void): the documented correction of a wrong receipt. */

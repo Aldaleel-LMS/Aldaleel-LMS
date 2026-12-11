@@ -58,7 +58,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <h1 className="text-3xl font-bold leading-snug sm:text-4xl">{t("heroTitle")}</h1>
             <p className="text-lg text-[#DCDDF2]">{t("heroBody")}</p>
             {atpIsActive() ? (
-              <Link href="/atp" className="self-start font-semibold text-white underline hover:text-white">
+              <Link href="/about#atp" className="self-start font-semibold text-white underline hover:text-white">
                 {s("atpTitle")}
               </Link>
             ) : null}

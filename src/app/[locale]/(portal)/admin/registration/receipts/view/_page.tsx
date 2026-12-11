@@ -12,7 +12,10 @@ import { PrintButtons } from "@/components/registrar/print-buttons";
 import { VoidReceiptForm } from "@/components/registrar/forms";
 import { ReceiptDocument } from "@/components/registrar/receipt-document";
 
-export default async function Page({ params, searchParams }: PageProps<"/[locale]/registrar/receipts/view">) {
+export default async function Page({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/admin/registration/receipts/view">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
@@ -36,7 +39,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href="/registrar/receipts" className="text-sm">
+        <Link href="/admin/registration/receipts" className="text-sm">
           ← {t("receipts.back")}
         </Link>
         <PrintButtons fileName={r.receipt_no} />

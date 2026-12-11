@@ -40,7 +40,6 @@ export async function SiteFooter() {
       title: t("company"),
       links: [
         { href: "/about", label: nav("about") },
-        { href: "/atp", label: nav("atp") },
         { href: "/corporate", label: nav("corporate") },
         { href: "/consulting", label: t("consulting") },
         { href: "/contact", label: nav("contact") },

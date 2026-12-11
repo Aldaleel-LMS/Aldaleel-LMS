@@ -24,7 +24,10 @@ const REQUEST_STYLE: Record<string, string> = {
   closed: "rejected",
 };
 
-export default async function Page({ params, searchParams }: PageProps<"/[locale]/registrar/requests">) {
+export default async function Page({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/admin/registration/requests">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
@@ -72,7 +75,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
         {(["open", "done"] as const).map((v) => (
           <Link
             key={v}
-            href={v === "open" ? "/registrar/requests" : "/registrar/requests?view=done"}
+            href={v === "open" ? "/admin/registration/requests" : "/admin/registration/requests?view=done"}
             aria-current={view === v ? "page" : undefined}
             className={`rounded-lg px-4 py-2 text-sm font-semibold no-underline ${
               view === v ? "bg-brand text-white hover:text-white" : "text-brand hover:bg-brand-light"
@@ -159,7 +162,10 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
               <Card key={e.id} className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-start justify-between gap-2 text-sm">
                   <div className="flex flex-col gap-1">
-                    <Link href={`/registrar/trainees?id=${e.user_id}`} className="text-base font-semibold">
+                    <Link
+                      href={`/admin/registration/trainees?id=${e.user_id}`}
+                      className="text-base font-semibold"
+                    >
                       {personName(e.profiles, l) ?? "—"}
                     </Link>
                     <span>
@@ -194,7 +200,10 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
               <Card key={u.id} className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-start justify-between gap-2 text-sm">
                   <div className="flex flex-col gap-1">
-                    <Link href={`/registrar/trainees?id=${u.id}`} className="text-base font-semibold">
+                    <Link
+                      href={`/admin/registration/trainees?id=${u.id}`}
+                      className="text-base font-semibold"
+                    >
                       {personName(u, l) ?? u.email}
                     </Link>
                     <span dir="ltr" className="text-muted">

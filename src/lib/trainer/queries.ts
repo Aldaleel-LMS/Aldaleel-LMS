@@ -2,7 +2,7 @@ import { browserCache as cache } from "@/lib/runtime/browser-cache";
 import type { CurrentUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 
-// Reads for the trainer portal. The RPCs check assignment in the database;
+// Reads for the training sections of the admin dashboard. The RPCs check assignment in the database;
 // table reads go through RLS (private.can_manage_group).
 
 export type TrainerGroup = {

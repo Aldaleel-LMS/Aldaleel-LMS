@@ -22,7 +22,7 @@ test("language switch keeps the current page", async ({ page }) => {
   await expect(page).toHaveURL(/\/ar\/auth\/login\/$/);
 });
 
-for (const portal of ["learn", "trainer", "admin", "account"]) {
+for (const portal of ["learn", "admin", "account"]) {
   test(`signed-out visitor is sent to sign in from /${portal}`, async ({ page }) => {
     await page.goto(`/en/${portal}`);
     await expect(page).toHaveURL(new RegExp(`/en/auth/login/\\?next=%2Fen%2F${portal}$`));
@@ -79,10 +79,10 @@ test("no horizontal scroll", async ({ page }) => {
   }
 });
 
-test("ATP page shows the PMI seal and certificate", async ({ page }) => {
+test("About page shows the PMI seal and certificate", async ({ page }) => {
   // Fixed date inside the authorization period, so the test does not expire with the certificate.
   await page.clock.setFixedTime(new Date("2026-12-05T10:00:00Z"));
-  await page.goto("/en/atp");
+  await page.goto("/en/about");
   await expect(page.getByRole("img", { name: "PMI Authorized Training Partner seal" }).first()).toBeVisible();
   await expect(page.getByRole("img", { name: /PMI certificate authorizing/ })).toBeVisible();
 });

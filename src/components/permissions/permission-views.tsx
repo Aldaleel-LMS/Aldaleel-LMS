@@ -103,15 +103,14 @@ export async function SectionCards({ sections, scope }: { sections: PermissionSe
  * so the two never show stacked on one page.
  */
 export async function OverviewSwitch({
-  base,
   showPermissions,
   mainLabel,
 }: {
-  base: "/admin" | "/trainer" | "/registrar";
   showPermissions: boolean;
-  mainLabel: "viewMainAdmin" | "viewMainTrainer" | "viewMainRegistrar";
+  mainLabel: "viewMainAdmin" | "viewMainTrainer";
 }) {
   const t = await getTranslations("Permissions");
+  const base = "/admin";
   const tabs = [
     { href: base, label: t(mainLabel), on: !showPermissions },
     { href: `${base}?view=permissions`, label: t("viewPermissions"), on: showPermissions },

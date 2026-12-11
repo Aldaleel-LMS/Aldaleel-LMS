@@ -8,7 +8,10 @@ import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 
-export default async function Page({ params, searchParams }: PageProps<"/[locale]/registrar/receipts">) {
+export default async function Page({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/admin/registration/receipts">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
@@ -75,7 +78,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
           {rows.map((r) => (
             <tr key={r.id}>
               <td className="px-4 py-3">
-                <Link href={`/registrar/receipts/view?id=${r.id}`} className="font-semibold">
+                <Link href={`/admin/registration/receipts/view?id=${r.id}`} className="font-semibold">
                   <bdi dir="ltr">{r.receipt_no}</bdi>
                 </Link>
               </td>

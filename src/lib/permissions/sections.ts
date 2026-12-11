@@ -31,10 +31,10 @@ export const ADMIN_SECTIONS: PermissionSection[] = [
   },
   {
     key: "receipts",
-    href: "/registrar/receipts",
+    href: "/admin/registration/receipts",
     actions: [
-      { key: "allReceipts", href: "/registrar/receipts" },
-      { key: "registrarPortal", href: "/registrar" },
+      { key: "allReceipts", href: "/admin/registration/receipts" },
+      { key: "registrarPortal", href: "/admin/registration" },
     ],
   },
   {
@@ -98,60 +98,65 @@ export const ADMIN_SECTIONS: PermissionSection[] = [
   { key: "audit", href: "/admin/audit", actions: [{ key: "readAudit", href: "/admin/audit" }] },
 ];
 
+/** The trainer's sections, inside the admin dashboard (the separate trainer portal is gone). */
 export const TRAINER_SECTIONS: PermissionSection[] = [
   {
     key: "sessions",
-    href: "/trainer/sessions",
-    actions: [{ key: "recordAttendance", href: "/trainer/sessions", primary: true }],
+    href: "/admin/sessions",
+    actions: [{ key: "recordAttendance", href: "/admin/sessions", primary: true }],
   },
   {
     key: "groups",
-    href: "/trainer/groups",
-    actions: [{ key: "viewTrainees", href: "/trainer/groups", primary: true }],
+    href: "/admin/my-groups",
+    actions: [{ key: "viewTrainees", href: "/admin/my-groups", primary: true }],
   },
   {
     key: "materials",
-    href: "/trainer/materials",
-    actions: [{ key: "addMaterial", href: "/trainer/materials", primary: true }],
+    href: "/admin/materials",
+    actions: [{ key: "addMaterial", href: "/admin/materials", primary: true }],
   },
-  { key: "reports", href: "/trainer/reports", actions: [{ key: "viewReports", href: "/trainer/reports" }] },
+  { key: "reports", href: "/admin/reports", actions: [{ key: "viewReports", href: "/admin/reports" }] },
   {
     key: "questions",
-    href: "/trainer/questions",
+    href: "/admin/questions",
     actions: [
-      { key: "proposeQuestion", href: "/trainer/questions/new", primary: true },
-      { key: "myQuestions", href: "/trainer/questions" },
-      { key: "importQuestions", href: "/trainer/questions/transfer" },
+      { key: "proposeQuestion", href: "/admin/questions/new", primary: true },
+      { key: "myQuestions", href: "/admin/questions" },
+      { key: "importQuestions", href: "/admin/questions/transfer" },
     ],
   },
-  { key: "tutor", href: "/trainer/tutor", actions: [{ key: "askTutor", href: "/trainer/tutor" }] },
+  { key: "tutor", href: "/admin/tutor", actions: [{ key: "askTutor", href: "/admin/tutor" }] },
 ];
 
-/** The Registration & Payment Officer's portal: exactly the five sections of the brief. */
+/** The Registration & Payment Officer's section of the dashboard: exactly the five pages of the brief. */
 export const REGISTRAR_SECTIONS: PermissionSection[] = [
-  { key: "overview", href: "/registrar", actions: [{ key: "viewDashboard", href: "/registrar" }] },
+  {
+    key: "overview",
+    href: "/admin/registration",
+    actions: [{ key: "viewDashboard", href: "/admin/registration" }],
+  },
   {
     key: "requests",
-    href: "/registrar/requests",
-    actions: [{ key: "reviewRequests", href: "/registrar/requests", primary: true }],
+    href: "/admin/registration/requests",
+    actions: [{ key: "reviewRequests", href: "/admin/registration/requests", primary: true }],
   },
   {
     key: "trainees",
-    href: "/registrar/trainees",
+    href: "/admin/registration/trainees",
     actions: [
-      { key: "newTrainee", href: "/registrar/trainees#new-trainee", primary: true },
-      { key: "allTrainees", href: "/registrar/trainees" },
+      { key: "newTrainee", href: "/admin/registration/trainees#new-trainee", primary: true },
+      { key: "allTrainees", href: "/admin/registration/trainees" },
     ],
   },
   {
     key: "payments",
-    href: "/registrar/payments",
-    actions: [{ key: "recordPayment", href: "/registrar/payments", primary: true }],
+    href: "/admin/registration/payments",
+    actions: [{ key: "recordPayment", href: "/admin/registration/payments", primary: true }],
   },
   {
     key: "receipts",
-    href: "/registrar/receipts",
-    actions: [{ key: "allReceipts", href: "/registrar/receipts" }],
+    href: "/admin/registration/receipts",
+    actions: [{ key: "allReceipts", href: "/admin/registration/receipts" }],
   },
 ];
 
@@ -198,18 +203,37 @@ export const ADMIN_NAV_MENUS: Record<string, string[]> = {
   "/admin/audit": ["audit"],
 };
 
+/** The trainer's sections under the same tabs (a tab a role cannot see is never shown to it). */
 export const TRAINER_NAV_MENUS: Record<string, string[]> = {
-  "/trainer/groups": ["groups"],
-  "/trainer/sessions": ["sessions"],
-  "/trainer/materials": ["materials"],
-  "/trainer/reports": ["reports"],
-  "/trainer/questions": ["questions"],
-  "/trainer/tutor": ["tutor"],
+  "/admin/sessions": ["sessions", "groups", "materials", "reports"],
+  "/admin/questions": ["questions"],
+  "/admin/tutor": ["tutor"],
+  "/admin/ai-tutor": ["tutor"],
 };
 
+/** The officer's sections under their one tab. */
 export const REGISTRAR_NAV_MENUS: Record<string, string[]> = {
-  "/registrar/requests": ["requests"],
-  "/registrar/trainees": ["trainees"],
-  "/registrar/payments": ["payments"],
-  "/registrar/receipts": ["receipts"],
+  "/admin/registration": ["overview", "requests", "trainees", "payments", "receipts"],
 };
+
+export type PermissionScope = "admin" | "trainer" | "registrar";
+export type NavMenuEntry = { scope: PermissionScope; section: PermissionSection };
+
+/** The ▾ menu of every admin tab for a user with these roles: admin sections, then trainer ones. */
+export function adminNavMenus(roles: readonly string[]): Record<string, NavMenuEntry[]> {
+  const out: Record<string, NavMenuEntry[]> = {};
+  const add = (menus: Record<string, string[]>, scope: PermissionScope, sections: PermissionSection[]) => {
+    for (const [href, keys] of Object.entries(menus)) {
+      for (const key of keys) {
+        const section = sections.find((s) => s.key === key);
+        if (section) (out[href] ??= []).push({ scope, section });
+      }
+    }
+  };
+  if (roles.includes("admin")) add(ADMIN_NAV_MENUS, "admin", ADMIN_SECTIONS);
+  if (roles.includes("admin") || roles.includes("trainer"))
+    add(TRAINER_NAV_MENUS, "trainer", TRAINER_SECTIONS);
+  if (roles.includes("admin") || roles.includes("registrar"))
+    add(REGISTRAR_NAV_MENUS, "registrar", REGISTRAR_SECTIONS);
+  return out;
+}

@@ -1,24 +1,16 @@
 import type { PageProps } from "@/lib/runtime/types";
 import type { Metadata } from "next";
-import type { Locale } from "@/i18n/routing";
-import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
-import { PageContainer, PageHeader } from "@/components/content/page-header";
-import { AtpSection } from "@/components/content/atp-section";
+import { getTranslations } from "@/lib/runtime/intl-server";
+import { MovedTo } from "@/components/content/moved-to";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Site" });
-  return { title: t("atpName") };
+  return { title: t("atpName"), robots: { index: false } };
 }
 
+/** The ATP details now live on the About page; old links land there. */
 export default async function Page({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
-  setRequestLocale(locale as Locale);
-  const t = await getTranslations("Site");
-  return (
-    <PageContainer>
-      <PageHeader title={t("atpName")} />
-      <AtpSection certificate />
-    </PageContainer>
-  );
+  return <MovedTo href={`/${locale}/about/#atp`} />;
 }

@@ -44,7 +44,7 @@ describe("safeNextPath", () => {
 describe("homePortal", () => {
   it("prefers admin, then trainer, then student", () => {
     expect(homePortal(["student", "admin"])).toBe("/admin");
-    expect(homePortal(["student", "trainer"])).toBe("/trainer");
+    expect(homePortal(["student", "trainer"])).toBe("/admin");
     expect(homePortal(["student"])).toBe("/learn");
     expect(homePortal([])).toBe("/learn");
   });

@@ -13,7 +13,6 @@ const PRIMARY = [
   { href: "/courses", label: "programs" },
   { href: "/about", label: "about" },
   { href: "/contact", label: "contact" },
-  { href: "/atp", label: "atp" },
 ] as const;
 
 // In the scrolling row on small screens, under "More" on wide ones.

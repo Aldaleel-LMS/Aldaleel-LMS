@@ -19,7 +19,10 @@ import { PayStatus } from "@/components/registrar/pay-status";
 const ENROLLMENT_SELECT =
   "id, status, user_id, profiles(full_name_ar, full_name_en, phone), course_groups(code, courses(title_ar, title_en))" as const;
 
-export default async function Page({ params, searchParams }: PageProps<"/[locale]/registrar/payments">) {
+export default async function Page({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/admin/registration/payments">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
@@ -91,7 +94,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
           {t("trainees.searchButton")}
         </button>
         {one || q ? (
-          <Link href="/registrar/payments" className="text-sm">
+          <Link href="/admin/registration/payments" className="text-sm">
             {t("payments.showOwing")}
           </Link>
         ) : null}
@@ -109,7 +112,10 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
             <Card key={e.id} className="flex flex-col gap-3">
               <div className="flex flex-wrap items-start justify-between gap-2 text-sm">
                 <div className="flex flex-col gap-1">
-                  <Link href={`/registrar/trainees?id=${e.user_id}`} className="text-base font-semibold">
+                  <Link
+                    href={`/admin/registration/trainees?id=${e.user_id}`}
+                    className="text-base font-semibold"
+                  >
                     {personName(e.profiles, l) ?? "—"}
                   </Link>
                   <span>

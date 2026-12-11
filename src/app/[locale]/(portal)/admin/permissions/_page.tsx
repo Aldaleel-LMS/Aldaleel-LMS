@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { createClient } from "@/lib/supabase/server";
+import { isAdmin } from "@/lib/auth/dal";
+import TrainerPermissions from "./_trainer";
 import { pick } from "@/lib/i18n/pick";
 import { AdminHeader } from "@/components/admin/ui";
 import { SectionCards } from "@/components/permissions/permission-views";
@@ -19,12 +21,14 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/admin/permissions">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Permissions" });
-  return { title: t("adminTitle") };
+  return { title: t((await isAdmin()) ? "adminTitle" : "trainerTitle") };
 }
 
-export default async function Page({ params }: PageProps<"/[locale]/admin/permissions">) {
+export default async function Page({ params, searchParams }: PageProps<"/[locale]/admin/permissions">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
+  // A trainer without the admin role sees only their own permissions.
+  if (!(await isAdmin())) return <TrainerPermissions params={params} searchParams={searchParams} />;
   const l = locale as Locale;
   const supabase = await createClient();
   const [t, rolesRes, permsRes, grantsRes, holdersRes] = await Promise.all([

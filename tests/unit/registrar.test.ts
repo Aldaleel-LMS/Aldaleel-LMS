@@ -15,7 +15,7 @@ describe("Registration & Payment Officer", () => {
     expect(ROLES).toContain("registrar");
     expect(GRANTABLE).toContain("registrar");
     expect(ROLE_ORDER).toContain("registrar");
-    expect(homePortal(["student", "registrar"])).toBe("/registrar");
+    expect(homePortal(["student", "registrar"])).toBe("/admin/registration");
     expect(homePortal(["admin", "registrar"])).toBe("/admin");
   });
 

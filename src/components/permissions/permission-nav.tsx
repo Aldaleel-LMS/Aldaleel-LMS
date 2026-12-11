@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
-import type { PermissionSection } from "@/lib/permissions/sections";
+import type { NavMenuEntry } from "@/lib/permissions/sections";
 
 type Item = { href: string; label: string; active: boolean };
 
@@ -18,16 +18,12 @@ const lines = (text: string) => text.split("\n").filter((l) => l.trim() && l.tri
 export function PermissionNav({
   items,
   ariaLabel,
-  scope,
-  sections,
   menus,
   detailsHref,
 }: {
   items: Item[];
   ariaLabel: string;
-  scope: "admin" | "trainer" | "registrar";
-  sections: PermissionSection[];
-  menus: Record<string, string[]>;
+  menus: Record<string, NavMenuEntry[]>;
   detailsHref: string;
 }) {
   const t = useTranslations("Permissions");
@@ -46,10 +42,7 @@ export function PermissionNav({
   }, [openHref]);
 
   const openItem = items.find((i) => i.href === openHref);
-  const openSections = (openHref ? (menus[openHref] ?? []) : [])
-    .map((key) => sections.find((s) => s.key === key))
-    .filter((s): s is PermissionSection => Boolean(s));
-  const limitKey = scope === "admin" ? "limits" : "cannot";
+  const openSections = openHref ? (menus[openHref] ?? []) : [];
 
   return (
     <div className="flex flex-col gap-2">
@@ -112,11 +105,11 @@ export function PermissionNav({
             </div>
           </div>
           <div className={`grid gap-4 ${openSections.length > 1 ? "md:grid-cols-2 xl:grid-cols-3" : ""}`}>
-            {openSections.map((s) => {
+            {openSections.map(({ scope, section: s }) => {
               const can = lines(t(`${scope}.${s.key}.can`));
-              const locked = lines(t(`${scope}.${s.key}.${limitKey}`));
+              const locked = lines(t(`${scope}.${s.key}.${scope === "admin" ? "limits" : "cannot"}`));
               return (
-                <section key={s.key} className="flex flex-col gap-2">
+                <section key={`${scope}.${s.key}`} className="flex flex-col gap-2">
                   {openSections.length > 1 ? (
                     <h3 className="text-sm font-bold text-brand">{t(`${scope}.${s.key}.name`)}</h3>
                   ) : null}

@@ -30,7 +30,7 @@ describe("feature registry", () => {
   });
 
   it.each(FEATURES.map((f) => [f.href]))("%s is a real page", (href) => {
-    const found = GROUPS.some((g) => existsSync(path.join(APP, g, href, "page.tsx")));
+    const found = GROUPS.some((g) => existsSync(path.join(APP, g, href.split("#")[0], "page.tsx")));
     expect(found).toBe(true);
   });
 
@@ -69,14 +69,20 @@ describe("visibility by role", () => {
     expect(list.some((h) => /^\/(trainer|org|admin)/.test(h))).toBe(false);
   });
 
-  it("keeps the administration out of trainer results", () => {
-    expect(hrefs(["trainer"]).some((h) => h.startsWith("/admin"))).toBe(false);
-    expect(hrefs(["trainer"])).toContain("/trainer/questions/transfer");
+  it("shows a trainer only the trainer's sections of the admin dashboard", () => {
+    const list = hrefs(["trainer"]);
+    for (const h of ["/admin", "/admin/sessions", "/admin/my-groups", "/admin/questions/transfer"]) {
+      expect(list).toContain(h);
+    }
+    for (const h of ["/admin/payments", "/admin/users", "/admin/certificates", "/admin/audit"]) {
+      expect(list).not.toContain(h);
+    }
+    expect(list.some((h) => h.startsWith("/trainer"))).toBe(false);
   });
 
   it("lets an admin see every portal, like the portal guards", () => {
     const list = hrefs(["admin"]);
-    for (const h of ["/admin/settings/supabase", "/trainer", "/learn"]) expect(list).toContain(h);
+    for (const h of ["/admin/settings/supabase", "/admin/sessions", "/learn"]) expect(list).toContain(h);
   });
 
   it("shows nothing role-bound to an account without roles", () => {
@@ -113,7 +119,7 @@ describe("searchFeatures", () => {
 
   it("finds features through keywords", () => {
     expect(first(admin, "صلاحيات")).toBe("/admin/permissions");
-    expect(first(admin, "attendance", "en")).toMatch(/^\/trainer\/(sessions|reports)$/);
+    expect(first(admin, "attendance", "en")).toMatch(/^\/admin\/(sessions|reports)$/);
     expect(searchFeatures(admin, "GIFT", textIn("en")).map((f) => f.href)).toContain(
       "/admin/questions/transfer",
     );

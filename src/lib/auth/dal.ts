@@ -57,7 +57,9 @@ function keptJwks(): unknown[] | undefined {
  * The kept signing keys, or (with a session to check) a fresh copy that is then kept.
  * Without a session there is nothing to verify, so nothing is fetched.
  */
-async function signingKeys(supabase: Awaited<ReturnType<typeof createClient>>): Promise<unknown[] | undefined> {
+async function signingKeys(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+): Promise<unknown[] | undefined> {
   if (typeof window === "undefined") return undefined;
   const kept = keptJwks();
   if (kept) return kept;
@@ -183,6 +185,11 @@ export async function requireUser(locale: Locale, nextPath: string): Promise<Cur
 /** True when the user holds at least one of the given roles. Admins pass every check. */
 export function hasAnyRole(user: CurrentUser, allowed: readonly Role[]): boolean {
   return user.roles.includes("admin") || user.roles.some((r) => allowed.includes(r));
+}
+
+/** True when the signed-in user holds the admin role itself (trainers share the admin dashboard). */
+export async function isAdmin(): Promise<boolean> {
+  return (await getCurrentUser())?.roles.includes("admin") ?? false;
 }
 
 export function displayName(user: CurrentUser, locale: Locale): string | null {

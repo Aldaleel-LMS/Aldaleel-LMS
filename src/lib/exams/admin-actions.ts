@@ -44,7 +44,6 @@ function localeFrom(raw: Record<string, unknown>): Locale {
 function refresh() {
   revalidatePath("/[locale]/admin", "layout");
   revalidatePath("/[locale]/learn", "layout");
-  revalidatePath("/[locale]/trainer", "layout");
 }
 
 /** Creates a question (then opens it to add answers) or updates one. */
@@ -68,8 +67,7 @@ export async function saveQuestion(_prev: FormState, formData: FormData): Promis
   const { data, error } = await ctx.supabase.from("question_bank").insert(row).select("id").single();
   if (error || !data) return { error: error ? dbErrorKey(error) : "generic" };
   refresh();
-  const base = raw.base === "trainer" ? "trainer" : "admin";
-  redirect(`/${localeFrom(raw)}/${base}/questions/edit/?id=${data.id}`);
+  redirect(`/${localeFrom(raw)}/admin/questions/edit/?id=${data.id}`);
 }
 
 export async function addAnswer(_prev: FormState, formData: FormData): Promise<FormState> {
