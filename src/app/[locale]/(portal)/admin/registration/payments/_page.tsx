@@ -1,0 +1,193 @@
+import type { PageProps } from "@/lib/runtime/types";
+import type { Locale } from "@/i18n/routing";
+import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
+import { Link } from "@/i18n/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { personName } from "@/lib/admin/ops-queries";
+import { pick } from "@/lib/i18n/pick";
+import { balancesFor } from "@/lib/registrar/queries";
+import { requestTime } from "@/lib/trainer/stats";
+import { AdminHeader } from "@/components/admin/ui";
+import { Card } from "@/components/ui/card";
+import { Alert } from "@/components/ui/alert";
+import { EmptyState } from "@/components/ui/empty-state";
+import { buttonStyles } from "@/components/ui/button";
+import { CourseName } from "@/components/content/course-logo";
+import { ConfirmPaymentForm, PaymentForm } from "@/components/registrar/forms";
+import { PayStatus } from "@/components/registrar/pay-status";
+
+const ENROLLMENT_SELECT =
+  "id, status, user_id, profiles(full_name_ar, full_name_en, phone), course_groups(code, courses(title_ar, title_en))" as const;
+
+export default async function Page({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/admin/registration/payments">) {
+  const { locale } = await params;
+  setRequestLocale(locale as Locale);
+  const l = locale as Locale;
+  const sp = await searchParams;
+  const one = typeof sp.enrollment === "string" ? sp.enrollment : null;
+  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
+  const supabase = await createClient();
+  const [t, pm, format] = await Promise.all([
+    getTranslations("Registrar"),
+    getTranslations("Payments.methods"),
+    getFormatter(),
+  ]);
+  const money = (n: number | null) =>
+    n == null ? "—" : format.number(n, { style: "currency", currency: "LYD" });
+  const day = (d: string) => format.dateTime(new Date(d), { dateStyle: "medium" });
+
+  // Which enrollments to show: the one asked for, the search matches, or those still owing.
+  let query = supabase.from("enrollments").select(ENROLLMENT_SELECT).neq("status", "cancelled");
+  if (one) {
+    query = query.eq("id", one);
+  } else if (q) {
+    const { data: people } = await supabase.rpc("registrar_list_trainees", { p_search: q, p_limit: 50 });
+    query = query.in(
+      "user_id",
+      (people ?? []).map((p) => p.id).concat("00000000-0000-0000-0000-000000000000"),
+    );
+  } else {
+    const { data: owing } = await supabase
+      .from("enrollment_balances")
+      .select("enrollment_id")
+      .neq("payment_status", "paid")
+      .limit(50);
+    query = query.in(
+      "id",
+      (owing ?? []).map((o) => o.enrollment_id).concat("00000000-0000-0000-0000-000000000000"),
+    );
+  }
+  const [{ data: enrollments }, pendingRes] = await Promise.all([
+    query.order("created_at", { ascending: false }).limit(50),
+    supabase
+      .from("payments")
+      .select(
+        "id, amount_lyd, method, reference, paid_on, payer_note, created_at, enrollments!inner(id, user_id, profiles(full_name_ar, full_name_en), course_groups(code, courses(title_ar, title_en)))",
+      )
+      .eq("status", "pending")
+      .order("created_at"),
+  ]);
+  const list = enrollments ?? [];
+  // Libya is UTC+2 all year.
+  const today = new Date(requestTime() + 2 * 3600_000).toISOString().slice(0, 10);
+  const balances = await balancesFor(list.map((e) => e.id));
+
+  return (
+    <>
+      <AdminHeader title={t("payments.title")} />
+      <p className="max-w-3xl text-sm text-muted">{t("payments.intro")}</p>
+
+      <form role="search" className="flex flex-wrap items-end gap-3">
+        <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-medium">
+          {t("payments.search")}
+          <input
+            name="q"
+            defaultValue={q}
+            className="min-h-11 rounded-lg border border-line bg-white px-3 font-normal"
+            dir="auto"
+          />
+        </label>
+        <button type="submit" className={buttonStyles.secondary}>
+          {t("trainees.searchButton")}
+        </button>
+        {one || q ? (
+          <Link href="/admin/registration/payments" className="text-sm">
+            {t("payments.showOwing")}
+          </Link>
+        ) : null}
+      </form>
+
+      <section className="flex flex-col gap-3" aria-labelledby="owing">
+        <h2 id="owing" className="text-lg font-bold text-brand">
+          {one || q ? t("payments.results") : t("payments.owing")}
+        </h2>
+        {list.length === 0 ? <EmptyState>{t("payments.none")}</EmptyState> : null}
+        {list.map((e) => {
+          const b = balances.get(e.id);
+          const canPay = b != null && b.amount_due_lyd != null && (b.balance_lyd ?? 0) > 0;
+          return (
+            <Card key={e.id} className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-2 text-sm">
+                <div className="flex flex-col gap-1">
+                  <Link
+                    href={`/admin/registration/trainees?id=${e.user_id}`}
+                    className="text-base font-semibold"
+                  >
+                    {personName(e.profiles, l) ?? "—"}
+                  </Link>
+                  <span>
+                    {e.course_groups?.courses ? (
+                      <CourseName title={pick(e.course_groups.courses, "title", l)} />
+                    ) : (
+                      "—"
+                    )}{" "}
+                    · <bdi dir="ltr">{e.course_groups?.code}</bdi>
+                  </span>
+                  <span className="text-muted">
+                    {t("fields.fee")}: <bdi dir="ltr">{money(b?.amount_due_lyd ?? null)}</bdi> ·{" "}
+                    {t("fields.paid")}: <bdi dir="ltr">{money(b?.paid_lyd ?? 0)}</bdi> · {t("fields.balance")}
+                    : <bdi dir="ltr">{money(b?.balance_lyd ?? null)}</bdi>
+                  </span>
+                </div>
+                <PayStatus balance={b} />
+              </div>
+              {canPay ? (
+                <details open={Boolean(one)} className="rounded-lg border border-line p-3">
+                  <summary className="cursor-pointer font-semibold text-brand">
+                    {t("payments.record")}
+                  </summary>
+                  <div className="mt-3">
+                    <PaymentForm enrollmentId={e.id} balance={Number(b.balance_lyd)} today={today} />
+                  </div>
+                </details>
+              ) : b?.amount_due_lyd == null ? (
+                <Alert tone="info">{t("payments.feeNotSetHelp")}</Alert>
+              ) : null}
+            </Card>
+          );
+        })}
+      </section>
+
+      <section className="flex flex-col gap-3" aria-labelledby="reported">
+        <h2 id="reported" className="text-lg font-bold text-brand">
+          {t("payments.reported")}
+        </h2>
+        <p className="text-sm text-muted">{t("payments.reportedIntro")}</p>
+        {(pendingRes.data ?? []).length === 0 ? <EmptyState>{t("payments.noReported")}</EmptyState> : null}
+        {(pendingRes.data ?? []).map((p) => (
+          <Card key={p.id} className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2 text-sm">
+              <div className="flex flex-col gap-1">
+                <span className="font-semibold text-brand">
+                  {personName(p.enrollments?.profiles, l) ?? "—"}
+                </span>
+                <span>
+                  {p.enrollments?.course_groups?.courses ? (
+                    <CourseName title={pick(p.enrollments.course_groups.courses, "title", l)} />
+                  ) : null}{" "}
+                  · <bdi dir="ltr">{p.enrollments?.course_groups?.code}</bdi>
+                </span>
+                <span>
+                  <bdi dir="ltr">{money(Number(p.amount_lyd))}</bdi> · {pm(p.method as "cash")}
+                  {p.reference ? (
+                    <>
+                      {" · "}
+                      <bdi dir="ltr">{p.reference}</bdi>
+                    </>
+                  ) : null}
+                  {p.paid_on ? ` · ${day(p.paid_on)}` : ""}
+                </span>
+                {p.payer_note ? <span className="text-muted">“{p.payer_note}”</span> : null}
+              </div>
+              <span className="text-xs text-muted">{day(p.created_at)}</span>
+            </div>
+            <ConfirmPaymentForm paymentId={p.id} />
+          </Card>
+        ))}
+      </section>
+    </>
+  );
+}

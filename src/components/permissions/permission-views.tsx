@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { quickActions, type PermissionSection } from "@/lib/permissions/sections";
 
-type Scope = "admin" | "trainer";
+type Scope = "admin" | "trainer" | "registrar";
 const lines = (text: string) => text.split("\n").filter((l) => l.trim() && l.trim() !== "—");
 
 /** The role's main actions as one row of buttons, at the top of its portal overview. */

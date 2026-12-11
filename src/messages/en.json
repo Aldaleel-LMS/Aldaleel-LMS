@@ -145,8 +145,10 @@
       "student": "Student",
       "trainer": "Trainer",
       "org_admin": "Organization manager",
-      "admin": "System administrator"
-    }
+      "admin": "System administrator",
+      "registrar": "Registration & Payment Officer"
+    },
+    "registrar": "Registration & payments"
   },
   "Account": {
     "title": "My account",
@@ -225,7 +227,23 @@
       "importEmpty": "No valid rows were found. Each line needs a name and an email.",
       "ratingNotAllowed": "Only an active or completed registration can be rated.",
       "contactsNotReady": "The trainer was saved, but the phone and email were not, because the database update has not been applied yet.",
-      "pickCourse": "Pick the course from the list."
+      "pickCourse": "Pick the course from the list.",
+      "feeNotSet": "The fee for this enrollment is not set yet. Setting fees is for the administration.",
+      "overBalance": "The amount is more than the remaining balance.",
+      "notTrainee": "This is not a trainee account, so it cannot be handled here.",
+      "notPending": "This request was already handled.",
+      "invalidDate": "Invalid payment date (it cannot be in the future).",
+      "noEnrollment": "A payment needs a trainee enrolled in a course.",
+      "receiptImmutable": "An issued receipt cannot be changed or deleted.",
+      "paymentHasReceipt": "This payment has an issued receipt; void the receipt first.",
+      "receiptAlreadyVoided": "This receipt is already voided.",
+      "signupFailed": "The account could not be created. Try again.",
+      "signupRateLimited": "The email service limit was reached for now. Try again shortly.",
+      "signupDisabled": "New sign-ups are turned off in the auth settings.",
+      "emailStaff": "This email belongs to a staff or trainer account and cannot be used here.",
+      "passwordShort": "The password needs at least 8 characters.",
+      "passwordWeak": "The password needs at least one letter and one digit.",
+      "network": "Could not connect. Check the internet connection."
     },
     "remove": "Remove"
   },
@@ -1957,7 +1975,8 @@
       "account": "Account",
       "student": "Student portal",
       "trainer": "Training",
-      "admin": "Administration"
+      "admin": "Administration",
+      "registrar": "Registration & payments"
     },
     "items": {
       "home": {
@@ -2163,6 +2182,26 @@
       "adminPermissions": {
         "title": "Permissions by role",
         "keywords": "roles, admin, trainer, learner, access, who can do what"
+      },
+      "registrarHome": {
+        "title": "Registration & payments portal",
+        "keywords": "dashboard, registration officer"
+      },
+      "registrarRequests": {
+        "title": "Registration requests",
+        "keywords": "accept, reject, new request, new accounts"
+      },
+      "registrarTrainees": {
+        "title": "Trainees",
+        "keywords": "create trainee account, enroll, edit details"
+      },
+      "registrarPayments": {
+        "title": "Record payments",
+        "keywords": "payment, fee, balance, transfer, cash"
+      },
+      "registrarReceipts": {
+        "title": "Receipts",
+        "keywords": "receipt, print, PDF, receipt number"
       }
     }
   },
@@ -2206,6 +2245,10 @@
       "org_admin": {
         "grant": "Not granted from the interface yet (database only), and needs a manager membership in an active organization.",
         "portal": "This role has no portal yet"
+      },
+      "registrar": {
+        "grant": "From Users in the admin dashboard (the “Registration & Payment Officer” button).",
+        "portal": "Registration & payments portal: requests, trainees, payments and receipts"
       }
     },
     "matrixTitle": "Permission matrix",
@@ -2311,6 +2354,11 @@
         "name": "Roles and permissions",
         "can": "View the roles and the current permission matrix",
         "limits": "View only"
+      },
+      "receipts": {
+        "name": "Courses → Receipts",
+        "can": "See and print every receipt\nVoid an issued receipt with a documented reason (correction)",
+        "limits": "Every approved payment gets an automatic receipt with a unique serial number\nA receipt is never edited or deleted; it can only be voided with a reason, then the correct payment is recorded with a new receipt"
       }
     },
     "trainer": {
@@ -2390,7 +2438,13 @@
       "proposeQuestion": "Propose a question",
       "myQuestions": "My questions",
       "askTutor": "Ask the tutor",
-      "addTrainer": "Add a trainer"
+      "addTrainer": "Add a trainer",
+      "reviewRequests": "Review registration requests",
+      "newTrainee": "Create a trainee account",
+      "allTrainees": "All trainees",
+      "recordPayment": "Record a payment and issue a receipt",
+      "allReceipts": "Receipts",
+      "registrarPortal": "Registration & payments portal"
     },
     "quickTitle": "Permissions",
     "seeAll": "All my permissions in detail",
@@ -2405,6 +2459,207 @@
     "viewMainAdmin": "Dashboard",
     "viewMainTrainer": "My schedule and groups",
     "viewPermissions": "Permissions",
-    "viewSwitch": "View"
+    "viewSwitch": "View",
+    "registrarSectionsTitle": "What the Registration & Payment Officer can do in each section",
+    "registrarNever": "This portal never reaches user or role management, course prices, editing payments, deleting receipts or refunds, financial reports and revenue, content and exams, or system, Supabase, email or API key settings.",
+    "viewMainRegistrar": "Dashboard",
+    "registrar": {
+      "overview": {
+        "name": "Dashboard",
+        "can": "Counts of new, accepted and rejected requests\nCounts of enrolled trainees, recorded payments and issued receipts",
+        "cannot": "Revenue and profit amounts, or overall financial reports"
+      },
+      "requests": {
+        "name": "Registration requests",
+        "can": "See registration-form requests and applicant details\nAccept a request by creating the account and enrolling it in an open group\nReject with a reason, or mark under review with a note\nAccept or reject enrollment requests from trainee accounts\nEnroll new accounts in available courses",
+        "cannot": "Enroll in a group that is not open or is full"
+      },
+      "trainees": {
+        "name": "Trainees",
+        "can": "Create a new trainee account\nEnroll a trainee in a course\nSee trainees' details, fees and receipts\nEdit name and phone",
+        "cannot": "Delete a trainee account\nCreate or edit staff and trainer accounts\nChange the email or roles"
+      },
+      "payments": {
+        "name": "Record payments",
+        "can": "See the fee, paid amount and balance per trainee and course\nRecord a payment once the money is received: amount, date, method and reference\nConfirm a transfer the trainee reported once it is seen in the account",
+        "cannot": "Change fees or prices\nEdit or delete a recorded payment\nRefund or cancel payments\nRecord more than the balance"
+      },
+      "receipts": {
+        "name": "Receipts",
+        "can": "An automatic receipt with a unique serial number for every payment\nSee, print or save receipts as PDF",
+        "cannot": "Edit or delete a receipt\nVoid a receipt (admins only, with a documented reason)"
+      }
+    },
+    "registrarIntro": "These are your permissions as the database enforces them now."
+  },
+  "Registrar": {
+    "nav": {
+      "label": "Registration sections",
+      "overview": "Dashboard",
+      "requests": "Registration requests",
+      "trainees": "Trainees",
+      "payments": "Record payments",
+      "receipts": "Receipts",
+      "section": "Registration & payments"
+    },
+    "loadError": "The figures could not be loaded right now.",
+    "dash": {
+      "requests": "Registration requests",
+      "openRequests": "Open requests",
+      "trainees": "Trainees and payments",
+      "note": "Counts only, from recorded rows; the dashboard shows no revenue amounts."
+    },
+    "stat": {
+      "newRequests": "New requests (form)",
+      "pendingEnrollments": "Requests from trainee accounts",
+      "newAccounts": "New accounts not enrolled",
+      "accepted": "Accepted requests",
+      "rejected": "Rejected requests",
+      "traineesEnrolled": "Enrolled trainees",
+      "paymentsRecorded": "Recorded payments",
+      "paymentsPending": "Transfers awaiting confirmation",
+      "receiptsIssued": "Issued receipts"
+    },
+    "fields": {
+      "group": "Group (available course)",
+      "groupHint": "Only groups open for enrollment.",
+      "noOpenGroups": "No group of this course is open now; the administration opens groups.",
+      "groupOptional": "Enroll in a group (optional)",
+      "noGroup": "No enrollment now",
+      "fullNameAr": "Name in Arabic",
+      "fullNameEn": "Name in English",
+      "email": "Email",
+      "phone": "Phone",
+      "password": "Initial password",
+      "passwordHint": "At least 8 characters with a letter and a digit. Give it to the trainee to change from My account.",
+      "note": "Note",
+      "adminNote": "Administrative note",
+      "reasonHint": "Required when rejecting.",
+      "fee": "Fee due",
+      "paid": "Paid",
+      "balance": "Balance",
+      "amount": "Amount received (LYD)",
+      "method": "Payment method",
+      "paidOn": "Payment date",
+      "reference": "Transaction reference",
+      "paymentNote": "Payment note"
+    },
+    "requests": {
+      "title": "Registration requests",
+      "intro": "Requests from the website registration form, enrollment requests trainees sent from their accounts, and new accounts not enrolled in a course yet.",
+      "tab": {
+        "open": "New requests",
+        "done": "Accepted and rejected"
+      },
+      "formRequests": "Registration form requests",
+      "pendingEnrollments": "Requests from trainee accounts",
+      "pendingIntro": "Trainees who enrolled in a group from their accounts and await acceptance.",
+      "newAccounts": "New accounts not enrolled in a course",
+      "newAccountsIntro": "People who created an account on the platform. Enroll them in the available course they want.",
+      "none": "Nothing here.",
+      "status": {
+        "new": "New",
+        "contacted": "Under review",
+        "converted": "Accepted",
+        "closed": "Rejected"
+      },
+      "acceptNew": "Accept: create the applicant's account and enroll it",
+      "acceptExisting": "Accept: the applicant has an account, enroll it in a group",
+      "markReview": "Under review",
+      "reject": "Reject",
+      "accept": "Accept",
+      "acceptAndEnroll": "Accept and enroll",
+      "enroll": "Enroll",
+      "enrolled": "Enrolled."
+    },
+    "trainees": {
+      "title": "Trainees",
+      "intro": "Trainee accounts only; staff and trainer accounts never appear here.",
+      "search": "Search by name, email or phone",
+      "searchButton": "Search",
+      "none": "No matching trainees.",
+      "notFound": "This trainee was not found.",
+      "joined": "Joined",
+      "inactive": "Deactivated",
+      "enrollmentCount": "{count, plural, =0 {Not enrolled} one {# enrollment} other {# enrollments}}",
+      "newTitle": "Create a trainee account",
+      "newIntro": "The account is created with the Student role only.",
+      "createNote": "If the platform asks for email confirmation, the trainee gets a confirmation link and then signs in with the initial password.",
+      "create": "Create the account",
+      "acceptAndCreate": "Accept, create the account and enroll",
+      "created": "The account was created.",
+      "basicData": "Basic details",
+      "save": "Save",
+      "noDelete": "Trainee accounts cannot be deleted.",
+      "enrollments": "Enrollments and fees",
+      "noEnrollments": "Not enrolled in any course yet.",
+      "enrollIn": "Enroll in another course"
+    },
+    "payments": {
+      "title": "Record payments",
+      "intro": "Record a payment only once the money is actually received. A receipt with a unique serial number is issued automatically, and the payment cannot be edited afterwards.",
+      "search": "Find a trainee by name, email or phone",
+      "showOwing": "Show who still owes",
+      "owing": "Enrollments with a balance",
+      "results": "Results",
+      "none": "No enrollments here.",
+      "record": "Record a payment",
+      "recordAndIssue": "Record the payment and issue the receipt",
+      "maxHint": "Up to the remaining balance.",
+      "confirmNote": "By submitting you confirm the money was received. Only an administrator can undo it, by voiding the receipt.",
+      "feeNotSet": "Not set",
+      "feeNotSetHelp": "The fee for this enrollment is not set; the administration sets it before any payment.",
+      "reported": "Transfers reported by trainees",
+      "reportedIntro": "Confirm a transfer only once you see it in the company account; the receipt is issued on confirmation.",
+      "noReported": "No transfers awaiting confirmation.",
+      "confirmReceived": "Confirm receipt and issue receipt"
+    },
+    "payStatus": {
+      "unpaid": "Unpaid",
+      "partial": "Partly paid",
+      "paid": "Paid in full",
+      "noFee": "Fee not set"
+    },
+    "receipts": {
+      "title": "Receipts",
+      "intro": "Every receipt is linked to the trainee, the course and the payment, and is never edited or deleted once issued.",
+      "search": "Search by receipt number or trainee name",
+      "none": "No receipts.",
+      "notFound": "This receipt was not found.",
+      "status": {
+        "valid": "Valid",
+        "voided": "Voided"
+      },
+      "back": "All receipts",
+      "issued": "The payment was recorded and the receipt issued.",
+      "print": "Print",
+      "downloadPdf": "Download PDF",
+      "pdfHint": "To download a PDF choose “Save as PDF” in the print dialog.",
+      "voidTitle": "Void the receipt (administrators)",
+      "voidIntro": "Voiding is a documented correction: the receipt stays on file marked voided with the reason, its payment no longer counts toward the balance, and the correct payment is then recorded with a new receipt.",
+      "voidReason": "Reason for voiding",
+      "voidHint": "At least 5 characters; kept on the receipt and in the audit log.",
+      "voidButton": "Void the receipt",
+      "voided": "The receipt was voided.",
+      "voidedOn": "Voided on {date}:"
+    },
+    "receipt": {
+      "title": "Payment receipt",
+      "number": "Receipt no.",
+      "date": "Issued on",
+      "trainee": "Trainee",
+      "course": "Course",
+      "totalDue": "Total fee due",
+      "paid": "Amount paid",
+      "totalPaid": "Total paid so far",
+      "balance": "Remaining balance",
+      "method": "Payment method",
+      "reference": "Payment reference",
+      "paidOn": "Payment date",
+      "issuedBy": "Issued by",
+      "status": "Status",
+      "signature": "Signature and stamp",
+      "footer": "This receipt was issued electronically by the Aldaleel Raqamee platform and cannot be changed once issued."
+    }
   }
 }

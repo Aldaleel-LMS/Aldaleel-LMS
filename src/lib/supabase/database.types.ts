@@ -479,6 +479,96 @@ export type Database = {
           },
         ];
       };
+      payment_receipts: {
+        Row: {
+          id: string;
+          receipt_no: string;
+          payment_id: string;
+          enrollment_id: string;
+          trainee_id: string;
+          course_id: string;
+          group_id: string;
+          trainee_name_ar: string | null;
+          trainee_name_en: string | null;
+          course_title_ar: string;
+          course_title_en: string;
+          group_code: string;
+          amount_due_lyd: number | null;
+          amount_paid_lyd: number;
+          total_paid_lyd: number;
+          balance_lyd: number | null;
+          method: string;
+          reference: string | null;
+          paid_on: string | null;
+          issued_by: string | null;
+          issued_by_name_ar: string | null;
+          issued_by_name_en: string | null;
+          issued_at: string;
+          status: string;
+          voided_at: string | null;
+          voided_by: string | null;
+          void_reason: string | null;
+        };
+        Insert: {
+          id?: string;
+          receipt_no: string;
+          payment_id: string;
+          enrollment_id: string;
+          trainee_id: string;
+          course_id: string;
+          group_id: string;
+          trainee_name_ar?: string | null;
+          trainee_name_en?: string | null;
+          course_title_ar: string;
+          course_title_en: string;
+          group_code: string;
+          amount_due_lyd?: number | null;
+          amount_paid_lyd: number;
+          total_paid_lyd: number;
+          balance_lyd?: number | null;
+          method: string;
+          reference?: string | null;
+          paid_on?: string | null;
+          issued_by?: string | null;
+          issued_by_name_ar?: string | null;
+          issued_by_name_en?: string | null;
+          issued_at?: string;
+          status?: string;
+          voided_at?: string | null;
+          voided_by?: string | null;
+          void_reason?: string | null;
+        };
+        Update: {
+          id?: string;
+          receipt_no?: string;
+          payment_id?: string;
+          enrollment_id?: string;
+          trainee_id?: string;
+          course_id?: string;
+          group_id?: string;
+          trainee_name_ar?: string | null;
+          trainee_name_en?: string | null;
+          course_title_ar?: string;
+          course_title_en?: string;
+          group_code?: string;
+          amount_due_lyd?: number | null;
+          amount_paid_lyd?: number;
+          total_paid_lyd?: number;
+          balance_lyd?: number | null;
+          method?: string;
+          reference?: string | null;
+          paid_on?: string | null;
+          issued_by?: string | null;
+          issued_by_name_ar?: string | null;
+          issued_by_name_en?: string | null;
+          issued_at?: string;
+          status?: string;
+          voided_at?: string | null;
+          voided_by?: string | null;
+          void_reason?: string | null;
+        };
+        Relationships: [];
+      };
       trainer_contacts: {
         Row: {
           trainer_id: string;
@@ -1946,7 +2036,20 @@ export type Database = {
         Relationships: [];
       };
     };
-    Views: { [_ in never]: never };
+    Views: {
+      enrollment_balances: {
+        Row: {
+          enrollment_id: string;
+          user_id: string;
+          group_id: string;
+          amount_due_lyd: number | null;
+          paid_lyd: number;
+          balance_lyd: number | null;
+          payment_status: "unpaid" | "partial" | "paid";
+        };
+        Relationships: [];
+      };
+    };
     Functions: {
       published_testimonials: {
         Args: Record<PropertyKey, never>;
@@ -2183,6 +2286,65 @@ export type Database = {
         }[];
       };
       admin_user_email: { Args: { p_user: string }; Returns: string };
+      registrar_dashboard: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      registrar_list_trainees: {
+        Args: {
+          p_search?: string;
+          p_without_enrollment?: boolean;
+          p_id?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: {
+          id: string;
+          email: string;
+          full_name_ar: string | null;
+          full_name_en: string | null;
+          phone: string | null;
+          is_active: boolean;
+          created_at: string;
+          active_enrollments: number;
+          total: number;
+        }[];
+      };
+      registrar_update_trainee: {
+        Args: { p_user: string; p_full_name_ar: string; p_full_name_en: string; p_phone: string };
+        Returns: undefined;
+      };
+      registrar_enroll: {
+        Args: { p_user: string; p_group: string; p_request?: string; p_note?: string };
+        Returns: string;
+      };
+      registrar_decide_enrollment: {
+        Args: { p_enrollment: string; p_decision: string; p_note?: string };
+        Returns: undefined;
+      };
+      registrar_handle_request: {
+        Args: { p_request: string; p_status: string; p_note?: string };
+        Returns: undefined;
+      };
+      registrar_record_payment: {
+        Args: {
+          p_enrollment: string;
+          p_amount: number;
+          p_method: string;
+          p_paid_on: string;
+          p_reference?: string;
+          p_note?: string;
+        };
+        Returns: string;
+      };
+      registrar_confirm_payment: {
+        Args: { p_payment: string };
+        Returns: string;
+      };
+      void_receipt: {
+        Args: { p_receipt: string; p_reason: string };
+        Returns: undefined;
+      };
       admin_list_users: {
         Args: { p_search?: string; p_limit?: number; p_offset?: number };
         Returns: {

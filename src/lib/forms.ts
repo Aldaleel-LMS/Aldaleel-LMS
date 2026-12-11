@@ -52,6 +52,17 @@ export function dbErrorKey(error: { code?: string; hint?: string | null; message
   if (error.hint === "certificate_revoked") return "certificateRevoked";
   if (error.hint === "not_org_member") return "notOrgMember";
   if (error.hint === "rating_not_allowed") return "ratingNotAllowed";
+  if (error.hint === "fee_not_set") return "feeNotSet";
+  if (error.hint === "over_balance") return "overBalance";
+  if (error.hint === "not_trainee") return "notTrainee";
+  if (error.hint === "not_pending") return "notPending";
+  if (error.hint === "reason_required") return "reasonRequired";
+  if (error.hint === "invalid_date") return "invalidDate";
+  if (error.hint === "invalid_amount") return "number";
+  if (error.hint === "no_enrollment") return "noEnrollment";
+  if (error.hint === "receipt_immutable") return "receiptImmutable";
+  if (error.hint === "payment_has_receipt") return "paymentHasReceipt";
+  if (error.hint === "not_valid") return "receiptAlreadyVoided";
   if (error.code === "23505") return "duplicate";
   if (error.code === "23503") return "inUse";
   if (error.code === "42501") return "notAllowed";
