@@ -123,11 +123,32 @@ describe("enrollment schemas", () => {
       code: "PMP-2027-01",
       capacity: "20",
       status: "open",
-      delivery_option_id: "",
+      delivery_mode: "",
     });
-    expect(ok.success && ok.data).toMatchObject({ capacity: 20, delivery_option_id: null, starts_on: null });
+    expect(ok.success && ok.data).toMatchObject({ capacity: 20, delivery_mode: null, starts_on: null });
+    for (const mode of ["in_person", "live_online", "self_paced", "blended"]) {
+      const r = groupSchema.safeParse({
+        course_id: id,
+        code: "G",
+        capacity: "5",
+        status: "draft",
+        delivery_mode: mode,
+      });
+      expect(r.success && r.data.delivery_mode).toBe(mode);
+    }
+    expect(
+      groupSchema.safeParse({
+        course_id: id,
+        code: "G",
+        capacity: "5",
+        status: "draft",
+        delivery_mode: "radio",
+      }).success,
+    ).toBe(false);
     for (const code of ["MicroSoft -1", "مجموعة 1", "PMP_2027/01"]) {
-      expect(groupSchema.safeParse({ course_id: id, code, capacity: "5", status: "draft" }).success).toBe(true);
+      expect(groupSchema.safeParse({ course_id: id, code, capacity: "5", status: "draft" }).success).toBe(
+        true,
+      );
     }
     const bad = groupSchema.safeParse({
       course_id: id,

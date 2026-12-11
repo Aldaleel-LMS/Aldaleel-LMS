@@ -6,6 +6,7 @@ import { NotAllowedError, requireRoleForAction } from "@/lib/auth/guard";
 import { sendEmail } from "@/lib/email/send";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
 import { email as emailSchema, uuid } from "@/lib/validation/common";
+import type { DeliveryMode } from "@/lib/validation/catalog";
 import {
   enrollmentUpdateSchema,
   groupSchema,
@@ -34,13 +35,43 @@ const localeOf = (v: unknown): Locale =>
 const refresh = () => revalidatePath("/", "layout");
 
 // ------------------------------------------------------------------ groups
+/**
+ * The course's delivery option for a method, added to the course when it is missing,
+ * so a group can name any method and the course page lists it.
+ */
+async function deliveryOptionFor(
+  supabase: NonNullable<Awaited<ReturnType<typeof guard>>>["supabase"],
+  courseId: string,
+  mode: DeliveryMode | null,
+): Promise<{ id: string | null } | { error: string }> {
+  if (!mode) return { id: null };
+  const { data: found, error: readError } = await supabase
+    .from("course_delivery_options")
+    .select("id")
+    .eq("course_id", courseId)
+    .eq("mode", mode)
+    .maybeSingle();
+  if (readError) return { error: dbErrorKey(readError) };
+  if (found) return { id: found.id };
+  const { data, error } = await supabase
+    .from("course_delivery_options")
+    .insert({ course_id: courseId, mode })
+    .select("id")
+    .single();
+  if (error) return { error: dbErrorKey(error) };
+  return { id: data.id };
+}
+
 export async function saveGroup(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await guard();
   if (!ctx) return { error: "notAllowed" };
   const raw = formToObject(formData);
   const parsed = groupSchema.safeParse(raw);
   if (!parsed.success) return zodToState(parsed.error);
-  const row = { ...parsed.data, capacity: parsed.data.capacity as number };
+  const { delivery_mode, ...fields } = parsed.data;
+  const option = await deliveryOptionFor(ctx.supabase, fields.course_id, delivery_mode);
+  if ("error" in option) return { error: option.error };
+  const row = { ...fields, delivery_option_id: option.id, capacity: fields.capacity as number };
   const id = typeof raw.id === "string" && uuid.safeParse(raw.id).success ? raw.id : null;
   if (id) {
     const { error } = await ctx.supabase.from("course_groups").update(row).eq("id", id);

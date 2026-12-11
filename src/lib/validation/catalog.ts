@@ -13,6 +13,7 @@ import {
 } from "./common";
 
 export const DELIVERY_MODES = ["in_person", "live_online", "self_paced", "blended"] as const;
+export type DeliveryMode = (typeof DELIVERY_MODES)[number];
 export const LEVELS = ["beginner", "intermediate", "advanced"] as const;
 export const LESSON_TYPES = ["video", "text", "file", "link"] as const;
 export const ARTICLE_TYPES = ["article", "news", "knowledge"] as const;

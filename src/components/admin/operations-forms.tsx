@@ -17,6 +17,7 @@ import {
   updateEnrollment,
 } from "@/lib/admin/operations";
 import { ENROLLMENT_STATUSES, GROUP_STATUSES } from "@/lib/validation/enrollment";
+import { DELIVERY_MODES } from "@/lib/validation/catalog";
 import type { Tables } from "@/lib/supabase/database.types";
 
 type Option = { value: string; label: string };
@@ -34,15 +35,17 @@ const small = "min-h-9 px-3 text-sm";
 export function GroupForm({
   group,
   courses,
-  modes,
+  mode,
   defaultCourseId,
 }: {
   group?: Tables<"course_groups">;
   courses: Option[];
-  modes: Option[];
+  /** The group's current delivery method, if any. */
+  mode?: string | null;
   defaultCourseId?: string;
 }) {
   const t = useTranslations("Ops.fields");
+  const m = useTranslations("Catalog.modes");
   const s = useTranslations("Admin.status");
   const f = useTranslations("Forms");
   return (
@@ -73,10 +76,13 @@ export function GroupForm({
       </div>
       <div className="grid gap-4 md:grid-cols-4">
         <SelectInput
-          name="delivery_option_id"
+          name="delivery_mode"
           label={t("mode")}
-          defaultValue={group?.delivery_option_id ?? ""}
-          options={[{ value: "", label: t("noMode") }, ...modes]}
+          defaultValue={mode ?? ""}
+          options={[
+            { value: "", label: t("noMode") },
+            ...DELIVERY_MODES.map((x) => ({ value: x, label: m(x) })),
+          ]}
         />
         <TextInput
           name="starts_on"
