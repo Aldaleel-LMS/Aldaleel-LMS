@@ -52,7 +52,14 @@ export const ADMIN_SECTIONS: PermissionSection[] = [
     actions: [{ key: "issueCertificates", href: "/admin/certificates", primary: true }],
   },
   { key: "ratings", href: "/admin/ratings", actions: [{ key: "reviewRatings", href: "/admin/ratings" }] },
-  { key: "trainers", href: "/admin/trainers", actions: [{ key: "manageTrainers", href: "/admin/trainers" }] },
+  {
+    key: "trainers",
+    href: "/admin/trainers",
+    actions: [
+      { key: "addTrainer", href: "/admin/trainers#new-trainer", primary: true },
+      { key: "manageTrainers", href: "/admin/trainers" },
+    ],
+  },
   {
     key: "users",
     href: "/admin/users",

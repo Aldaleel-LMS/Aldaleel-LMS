@@ -12,7 +12,7 @@ import { StatRow } from "@/components/trainer/stat-row";
 import { StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
-import { QuickActions } from "@/components/permissions/permission-views";
+import { OverviewSwitch, QuickActions } from "@/components/permissions/permission-views";
 import { TRAINER_SECTIONS } from "@/lib/permissions/sections";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/trainer">): Promise<Metadata> {
@@ -21,8 +21,9 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/trainer"
   return { title: t("trainer") };
 }
 
-export default async function Page({ params }: PageProps<"/[locale]/trainer">) {
+export default async function Page({ params, searchParams }: PageProps<"/[locale]/trainer">) {
   const { locale } = await params;
+  const showPermissions = (await searchParams).view === "permissions";
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const user = await requireUser(l, `/${locale}/trainer`);
@@ -52,9 +53,11 @@ export default async function Page({ params }: PageProps<"/[locale]/trainer">) {
         </h1>
       </div>
 
-      <QuickActions sections={TRAINER_SECTIONS} detailsHref="/trainer/permissions" detailsLabel="seeAll" />
+      <OverviewSwitch base="/trainer" showPermissions={showPermissions} mainLabel="viewMainTrainer" />
 
-      {groups.length === 0 ? (
+      {showPermissions ? (
+        <QuickActions sections={TRAINER_SECTIONS} detailsHref="/trainer/permissions" detailsLabel="seeAll" />
+      ) : groups.length === 0 ? (
         <EmptyState>{t("noGroups")}</EmptyState>
       ) : (
         <>

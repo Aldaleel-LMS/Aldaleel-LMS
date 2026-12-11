@@ -34,7 +34,7 @@ export default async function AdminTrainersPage({ params }: PageProps<"/[locale]
           </details>
         </Card>
       ))}
-      <Card className="flex flex-col gap-3">
+      <Card id="new-trainer" className="flex scroll-mt-24 flex-col gap-3">
         <h2 className="text-lg font-bold text-brand">{t("newTrainer")}</h2>
         <TrainerForm />
       </Card>
