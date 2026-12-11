@@ -23,8 +23,7 @@ export default async function NewGroupPage({
         <EmptyState>{o("noCourses")}</EmptyState>
       ) : (
         <Card>
-          {/* Delivery modes depend on the course: pick them after the first save. */}
-          <GroupForm courses={courses} modes={[]} defaultCourseId={courseId} />
+          <GroupForm courses={courses} defaultCourseId={courseId} />
         </Card>
       )}
     </>

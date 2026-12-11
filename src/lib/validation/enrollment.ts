@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { optionalDate, optionalNumber, optionalText, optionalUuid, requiredText, uuid } from "./common";
+import { DELIVERY_MODES } from "./catalog";
 
 export const GROUP_STATUSES = ["draft", "open", "closed", "completed", "cancelled"] as const;
 export const ENROLLMENT_STATUSES = ["pending", "confirmed", "cancelled", "completed"] as const;
@@ -8,11 +9,11 @@ export const ROLES = ["student", "trainer", "admin"] as const;
 export const groupSchema = z
   .object({
     course_id: uuid,
-    delivery_option_id: z
-      .string()
+    delivery_mode: z
+      .enum(DELIVERY_MODES, { error: "invalid" })
+      .or(z.literal(""))
       .optional()
-      .transform((v) => (v ? v : null))
-      .refine((v) => v === null || uuid.safeParse(v).success, "invalid"),
+      .transform((v) => (v ? v : null)),
     code: z.string({ error: "required" }).trim().min(1, "required"),
     starts_on: optionalDate,
     ends_on: optionalDate,

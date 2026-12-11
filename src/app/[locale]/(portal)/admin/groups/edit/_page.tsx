@@ -31,40 +31,40 @@ export default async function EditGroupPage({
   const l = locale as Locale;
   const sp = await searchParams;
   const supabase = await createClient();
-  const [o, f, m, pm, format, courses, groupRes, sessions, trainers, enrollments, people] = await Promise.all(
-    [
-      getTranslations("Ops"),
-      getTranslations("Forms"),
-      getTranslations("Catalog.modes"),
-      getTranslations("Payments.methods"),
-      getFormatter(),
-      courseOptions(l),
-      supabase.from("course_groups").select("*").eq("id", id).maybeSingle(),
-      supabase
-        .from("group_sessions")
-        .select("id, starts_at, ends_at, title_ar, title_en, location_ar, location_en")
-        .eq("group_id", id)
-        .order("starts_at"),
-      supabase
-        .from("group_trainers")
-        .select("trainer_id, profiles(full_name_ar, full_name_en)")
-        .eq("group_id", id),
-      supabase
-        .from("enrollments")
-        .select(
-          "*, profiles(full_name_ar, full_name_en, phone), payments(id, amount_lyd, method, status, reference)",
-        )
-        .eq("group_id", id)
-        .order("created_at"),
-      supabase.rpc("admin_list_users", { p_limit: 200 }),
-    ],
-  );
+  const [o, f, pm, format, courses, groupRes, sessions, trainers, enrollments, people] = await Promise.all([
+    getTranslations("Ops"),
+    getTranslations("Forms"),
+    getTranslations("Payments.methods"),
+    getFormatter(),
+    courseOptions(l),
+    supabase.from("course_groups").select("*").eq("id", id).maybeSingle(),
+    supabase
+      .from("group_sessions")
+      .select("id, starts_at, ends_at, title_ar, title_en, location_ar, location_en")
+      .eq("group_id", id)
+      .order("starts_at"),
+    supabase
+      .from("group_trainers")
+      .select("trainer_id, profiles(full_name_ar, full_name_en)")
+      .eq("group_id", id),
+    supabase
+      .from("enrollments")
+      .select(
+        "*, profiles(full_name_ar, full_name_en, phone), payments(id, amount_lyd, method, status, reference)",
+      )
+      .eq("group_id", id)
+      .order("created_at"),
+    supabase.rpc("admin_list_users", { p_limit: 200 }),
+  ]);
   const group = groupRes.data;
   if (!group) notFound();
-  const { data: modes } = await supabase
-    .from("course_delivery_options")
-    .select("id, mode")
-    .eq("course_id", group.course_id);
+  const { data: option } = group.delivery_option_id
+    ? await supabase
+        .from("course_delivery_options")
+        .select("mode")
+        .eq("id", group.delivery_option_id)
+        .maybeSingle()
+    : { data: null };
   const { data: links } = await supabase.rpc("group_session_links", { p_group_id: id });
   const enrolledIds = (enrollments.data ?? []).map((e) => e.user_id);
   const { data: memberships } = enrolledIds.length
@@ -101,11 +101,7 @@ export default async function EditGroupPage({
       <p className="text-sm text-muted">{o("seats", { taken, capacity: group.capacity })}</p>
 
       <Card className="flex flex-col gap-3">
-        <GroupForm
-          group={group}
-          courses={courses}
-          modes={(modes ?? []).map((x) => ({ value: x.id, label: m(x.mode as "in_person") }))}
-        />
+        <GroupForm group={group} courses={courses} mode={option?.mode} />
       </Card>
 
       <Card className="flex flex-col gap-4">
