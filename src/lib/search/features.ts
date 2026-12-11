@@ -34,7 +34,7 @@ export const FEATURES: readonly Feature[] = [
   { id: "news", href: "/news", group: "site", audience: "everyone" },
   { id: "corporate", href: "/corporate", group: "site", audience: "everyone" },
   { id: "consulting", href: "/consulting", group: "site", audience: "everyone" },
-  { id: "atp", href: "/atp", group: "site", audience: "everyone" },
+  { id: "atp", href: "/about#atp", group: "site", audience: "everyone" },
   { id: "verify", href: "/verify", group: "site", audience: "everyone" },
   { id: "about", href: "/about", group: "site", audience: "everyone" },
   { id: "contact", href: "/contact", group: "site", audience: "everyone" },

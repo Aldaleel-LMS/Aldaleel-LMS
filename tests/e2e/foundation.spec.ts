@@ -79,10 +79,10 @@ test("no horizontal scroll", async ({ page }) => {
   }
 });
 
-test("ATP page shows the PMI seal and certificate", async ({ page }) => {
+test("About page shows the PMI seal and certificate", async ({ page }) => {
   // Fixed date inside the authorization period, so the test does not expire with the certificate.
   await page.clock.setFixedTime(new Date("2026-12-05T10:00:00Z"));
-  await page.goto("/en/atp");
+  await page.goto("/en/about");
   await expect(page.getByRole("img", { name: "PMI Authorized Training Partner seal" }).first()).toBeVisible();
   await expect(page.getByRole("img", { name: /PMI certificate authorizing/ })).toBeVisible();
 });
