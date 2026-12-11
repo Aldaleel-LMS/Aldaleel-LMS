@@ -82,7 +82,6 @@ export async function importQuestions(
     added += chunk.length;
   }
   revalidatePath("/[locale]/admin", "layout");
-  revalidatePath("/[locale]/trainer", "layout");
   return { added };
 }
 

@@ -171,7 +171,7 @@ export function QuestionTransfer({ base, course }: Props) {
     );
   }
 
-  const bank = course ? `/admin/courses/edit?id=${course.id}&tab=questions` : `/${base}/questions`;
+  const bank = course ? `/admin/courses/edit?id=${course.id}&tab=questions` : "/admin/questions";
   const preview = result?.questions.slice(0, PREVIEW_ROWS) ?? [];
 
   return (

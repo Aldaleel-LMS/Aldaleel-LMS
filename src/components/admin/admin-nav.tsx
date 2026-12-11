@@ -3,20 +3,21 @@
 import { useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
 import { PermissionNav } from "@/components/permissions/permission-nav";
-import { ADMIN_NAV_MENUS, ADMIN_SECTIONS } from "@/lib/permissions/sections";
+import { adminNavMenus } from "@/lib/permissions/sections";
+import { TRAINING_PATHS } from "@/lib/permissions/admin-access";
+import type { Role } from "@/lib/auth/roles";
+import { TrainingTabs } from "@/components/trainer/training-tabs";
 
-const ITEMS = [
-  { href: "/admin", label: "overview" },
-  { href: "/admin/trainers", label: "trainers" },
-  { href: "/admin/courses", label: "courses" },
-  { href: "/admin/users", label: "users" },
-  { href: "/admin/articles", label: "articles" },
-  { href: "/admin/requests", label: "requests" },
-  { href: "/admin/ai-tutor", label: "aiTutor" },
-  { href: "/admin/settings", label: "settings" },
-  { href: "/admin/audit", label: "audit" },
-  { href: "/admin/permissions", label: "permissions" },
-] as const;
+type Who = "all" | "admin" | "trainerOnly";
+type NavItem = {
+  href: string;
+  label: string;
+  /** Messages namespace of the label. */
+  ns: "Admin" | "Trainer";
+  who: Who;
+  /** Other pages that count as this tab. */
+  also?: string[];
+};
 
 /* These lists now live as tabs inside each course; their own pages stay reachable (all courses). */
 const UNDER_COURSES = [
@@ -27,28 +28,54 @@ const UNDER_COURSES = [
   "/admin/certificates",
   "/admin/ratings",
 ];
+
+/**
+ * One dashboard for admins and trainers (the trainer portal was folded in here). A trainer
+ * without the admin role sees only the tabs marked "all" or "trainerOnly".
+ */
+const ITEMS: NavItem[] = [
+  { href: "/admin", label: "overview", ns: "Admin", who: "all" },
+  { href: "/admin/sessions", label: "training", ns: "Admin", who: "all", also: TRAINING_PATHS },
+  { href: "/admin/trainers", label: "trainers", ns: "Admin", who: "admin" },
+  { href: "/admin/courses", label: "courses", ns: "Admin", who: "admin", also: UNDER_COURSES },
+  { href: "/admin/questions", label: "nav.questions", ns: "Trainer", who: "trainerOnly" },
+  { href: "/admin/users", label: "users", ns: "Admin", who: "admin" },
+  { href: "/admin/articles", label: "articles", ns: "Admin", who: "admin" },
+  { href: "/admin/requests", label: "requests", ns: "Admin", who: "admin" },
+  { href: "/admin/ai-tutor", label: "aiTutor", ns: "Admin", who: "admin", also: ["/admin/tutor"] },
+  { href: "/admin/tutor", label: "nav.tutor", ns: "Trainer", who: "trainerOnly" },
+  { href: "/admin/settings", label: "settings", ns: "Admin", who: "admin" },
+  { href: "/admin/audit", label: "audit", ns: "Admin", who: "admin" },
+  { href: "/admin/permissions", label: "permissions", ns: "Admin", who: "all" },
+];
+
 const within = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-export function AdminNav() {
-  const t = useTranslations("Admin");
+export function AdminNav({ roles }: { roles: Role[] }) {
+  const ta = useTranslations("Admin");
+  const tt = useTranslations("Trainer");
   const pathname = usePathname();
-  const items = ITEMS.map((item) => ({
+  const admin = roles.includes("admin");
+  const shown = ITEMS.filter((i) => i.who === "all" || (admin ? i.who === "admin" : i.who === "trainerOnly"));
+  const items = shown.map((item) => ({
     href: item.href,
-    label: t(item.label),
+    label: item.ns === "Admin" ? ta(item.label) : tt(item.label),
     active:
       item.href === "/admin"
         ? pathname === "/admin"
-        : within(pathname, item.href) ||
-          (item.href === "/admin/courses" && UNDER_COURSES.some((h) => within(pathname, h))),
+        : within(pathname, item.href) || (item.also ?? []).some((h) => within(pathname, h)),
   }));
+  const inTraining = TRAINING_PATHS.some((h) => within(pathname, h));
   return (
-    <PermissionNav
-      items={items}
-      ariaLabel={t("nav")}
-      scope="admin"
-      sections={ADMIN_SECTIONS}
-      menus={ADMIN_NAV_MENUS}
-      detailsHref="/admin/permissions"
-    />
+    <>
+      <PermissionNav
+        items={items}
+        ariaLabel={ta("nav")}
+        menus={adminNavMenus(roles)}
+        detailsHref="/admin/permissions"
+      />
+      {/* The training section's own sub-tabs: sessions, groups, materials, reports. */}
+      {inTraining ? <TrainingTabs /> : null}
+    </>
   );
 }

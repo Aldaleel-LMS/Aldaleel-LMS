@@ -36,13 +36,13 @@ Short guides for each role. Screens are in Arabic by default; use the language b
 ## 2. Trainer · المدرب
 
 **English**
-- Open `/ar/trainer`. You see only the groups you are assigned to.
+- Open `/ar/admin` (the admin dashboard; trainers see only the training sections). You see only the groups you are assigned to.
 - **Groups**: roster (names only), sessions with meeting links, attendance, and exam results for your group.
 - **Materials**: add learning materials for a group. **Questions**: propose questions for the bank; staff approve them before use.
 - **Reports** summarise attendance and results. The **AI tutor** answers study questions (30 messages per day, conversations are not stored).
 
 **العربية**
-- افتح `/ar/trainer`. تظهر لك المجموعات المسندة إليك فقط.
+- افتح `/ar/admin` (لوحة الإدارة؛ يرى المدرب أقسام التدريب فقط). تظهر لك المجموعات المسندة إليك فقط.
 - **المجموعات**: قائمة المتدربين (الأسماء فقط)، الجلسات وروابط الاجتماع، الحضور، ونتائج الاختبارات لمجموعتك.
 - **المواد**: أضف مواد تعليمية للمجموعة. **الأسئلة**: اقترح أسئلة لبنك الأسئلة ويعتمدها الفريق قبل استخدامها.
 - **التقارير** تلخص الحضور والنتائج. **المساعد الذكي** يجيب عن أسئلة الدراسة (30 رسالة يومياً ولا تُحفظ المحادثات).

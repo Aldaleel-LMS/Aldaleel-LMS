@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { scopedCourse } from "@/lib/admin/course-scope";
 import { createClient } from "@/lib/supabase/server";
+import { isAdmin } from "@/lib/auth/dal";
 import { pick } from "@/lib/i18n/pick";
 import { QuestionTransfer } from "@/components/exams/question-transfer";
 
@@ -21,6 +22,8 @@ export default async function Page({
 }: PageProps<"/[locale]/admin/questions/transfer">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
+  // A trainer without the admin role imports into, and exports, the questions they proposed.
+  if (!(await isAdmin())) return <QuestionTransfer base="trainer" />;
   const courseId = scopedCourse(await searchParams);
   const supabase = await createClient();
   const { data: c } = courseId

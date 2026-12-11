@@ -22,7 +22,7 @@ test("language switch keeps the current page", async ({ page }) => {
   await expect(page).toHaveURL(/\/ar\/auth\/login\/$/);
 });
 
-for (const portal of ["learn", "trainer", "admin", "account"]) {
+for (const portal of ["learn", "admin", "account"]) {
   test(`signed-out visitor is sent to sign in from /${portal}`, async ({ page }) => {
     await page.goto(`/en/${portal}`);
     await expect(page).toHaveURL(new RegExp(`/en/auth/login/\\?next=%2Fen%2F${portal}$`));

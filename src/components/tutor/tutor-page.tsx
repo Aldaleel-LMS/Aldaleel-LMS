@@ -4,7 +4,7 @@ import { tutorConfigured } from "@/lib/tutor/config";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TutorChat } from "./tutor-chat";
 
-/** Shared by /learn/tutor and /trainer/tutor. */
+/** Shared by /learn/tutor and /admin/tutor. */
 export async function TutorPage() {
   const supabase = await createClient();
   const [t, { data }] = await Promise.all([getTranslations("Tutor"), supabase.rpc("ai_usage_today")]);

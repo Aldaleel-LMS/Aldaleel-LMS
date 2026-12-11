@@ -707,3 +707,10 @@ The exam page only listed approved questions, so imported questions (always `dra
 - A loading bar shows while pages read or forms save. The course page reads the course and the user together. Sign-in reuses the user lookup for the next page.
 - When `courses.logo_path` is missing (logo migration not run), the failed request is remembered for the visit instead of repeated on every page.
 - Browser check with 300 ms added to every Supabase request: revisiting a page 330–350 ms → 20–40 ms; reopening the admin dashboard 1,034 → 422 ms; course page signed in 1,021 → 723 ms. No migration.
+
+## 2026-12-11 — Trainer portal folded into the admin dashboard
+
+- The owner asked to delete the trainer portal and move all its features into the admin dashboard without duplication. `/trainer` is gone; its old addresses redirect (query kept) to the admin pages.
+- Trainers now sign in to `/admin`. A trainer without the admin role sees only: overview (their schedule and groups), Training (sessions and attendance, my groups, materials, reports as sub-tabs), proposed questions (`/admin/questions`, same address as the admin review page, showing their own questions), the AI tutor chat (`/admin/tutor`) and their permissions. Every other admin page shows "no access" (`src/lib/permissions/admin-access.ts`).
+- No duplicate screens: questions new/edit/import, permissions and the overview each have one admin address that shows the trainer's version to a trainer. Admins get the Training tab too (all groups, as before via `trainer_groups(p_all)`).
+- Enforcement is unchanged: RLS and the trainer_* RPCs still limit trainers to their own groups and questions. No migration, no data or role changed.

@@ -29,12 +29,10 @@ function Pair({ children }: { children: React.ReactNode }) {
 // ------------------------------------------------------------------ questions
 export function QuestionForm({
   question,
-  base = "admin",
   courses,
   defaultCourseId,
 }: {
   question?: Tables<"question_bank">;
-  base?: "admin" | "trainer";
   /** Shows the course bank picker (admin). */
   courses?: Option[];
   defaultCourseId?: string;
@@ -46,7 +44,6 @@ export function QuestionForm({
   return (
     <ActionForm action={saveQuestion}>
       <input type="hidden" name="locale" value={useLocale()} />
-      <input type="hidden" name="base" value={base} />
       {question ? <input type="hidden" name="id" value={question.id} /> : null}
       {courses ? (
         <SelectInput
