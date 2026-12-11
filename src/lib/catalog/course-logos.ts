@@ -5,41 +5,34 @@ import { publicEnv } from "@/lib/env";
  *
  * The admin uploads each course's logo in the course form (Admin > Courses >
  * the course). It is stored in the public "course-logos" bucket and its path
- * in courses.logo_path. Until a logo is uploaded, the course shows a text badge
- * (its short code) in one of the brand colours. No official or trademarked
- * artwork is bundled: only images the owner uploads are shown.
+ * in courses.logo_path. The owner wants the official mark for each course
+ * (e.g. the PMI certification logo from the ATP brand kit) and official
+ * representation wherever it exists, so nothing is drawn in its place. Order:
+ * uploaded logo, then the official file bundled below, then a neutral tile
+ * with the company's own mark.
  */
-export type CourseBadge = {
-  /** Short code shown on the badge. */
-  mark: string;
-  /** Badge colours (brand palette). */
-  tone: "brand" | "teal" | "gold" | "brand-2" | "deep";
-};
-
 export const COURSE_LOGO_BUCKET = "course-logos";
 /** Upload limits; the bucket enforces the same ones. */
 export const COURSE_LOGO_MAX_BYTES = 512 * 1024;
 export const COURSE_LOGO_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } as const;
 
-const BADGES: Record<string, CourseBadge> = {
-  "pmp-preparation": { mark: "PMP", tone: "brand" },
-  "pmi-rmp-preparation": { mark: "RMP", tone: "teal" },
-  "pmi-acp-preparation": { mark: "ACP", tone: "gold" },
-  "capm-preparation": { mark: "CAPM", tone: "brand-2" },
-  "microsoft-project": { mark: "MSP", tone: "deep" },
+/**
+ * Official logos the owner supplied (2026-12-11), served from
+ * public/brand/courses/. Used as files, never redrawn; the two large PNGs were
+ * only scaled down. An uploaded logo (courses.logo_path) takes precedence.
+ */
+const OFFICIAL_LOGOS: Record<string, string> = {
+  "pmp-preparation": "pmp.png",
+  "pmi-rmp-preparation": "pmi-rmp.jpg",
+  "pmi-acp-preparation": "pmi-acp.jpg",
+  "capm-preparation": "capm.png",
+  "microsoft-project": "microsoft-project.jpg",
 };
 
-/** Badge for a course; a course with no entry gets one from its slug's first letters. */
-export function courseBadge(slug: string | null | undefined): CourseBadge {
-  const known = slug ? BADGES[slug] : undefined;
-  if (known) return known;
-  const mark = (slug ?? "")
-    .split("-")
-    .filter(Boolean)
-    .slice(0, 3)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
-  return { mark: mark || "•", tone: "brand" };
+/** URL of the official logo bundled with the site for a course, or null. */
+export function officialCourseLogoUrl(slug: string | null | undefined): string | null {
+  const file = slug ? OFFICIAL_LOGOS[slug] : undefined;
+  return file ? `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/courses/${file}` : null;
 }
 
 const PATH = /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}$/;

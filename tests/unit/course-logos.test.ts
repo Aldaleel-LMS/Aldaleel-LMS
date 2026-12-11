@@ -1,26 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { courseBadge, courseLogoUrl, isCourseLogoPath, newCourseLogoPath } from "@/lib/catalog/course-logos";
+import { courseLogoUrl, isCourseLogoPath, newCourseLogoPath } from "@/lib/catalog/course-logos";
 import { buildCourseLogoLookup } from "@/lib/catalog/course-logo-lookup";
-import { COURSE_DEFINITIONS } from "@/lib/admin/course-definitions";
 
 const ID = "3f1c2b9e-1111-4a2b-9c3d-123456789abc";
-
-describe("course badges", () => {
-  it("gives every defined course its own badge", () => {
-    expect(COURSE_DEFINITIONS.map((d) => courseBadge(d.slug).mark)).toEqual([
-      "PMP",
-      "RMP",
-      "ACP",
-      "CAPM",
-      "MSP",
-    ]);
-  });
-
-  it("builds a badge from the slug for an unknown course", () => {
-    expect(courseBadge("risk-basics-course").mark).toBe("RBC");
-    expect(courseBadge(undefined).mark).toBe("•");
-  });
-});
 
 describe("course logo paths", () => {
   it("names a new upload inside the course's folder, by type", () => {
@@ -57,5 +39,19 @@ describe("course logo lookup", () => {
     expect(lookup.find({ title: "  pmp exam   preparation " })?.slug).toBe("pmp-preparation");
     expect(lookup.find({ title: "التحضير لشهادة PMP" })?.slug).toBe("pmp-preparation");
     expect(lookup.find({ title: "Unknown" })).toBeUndefined();
+  });
+});
+
+describe("official course logos", () => {
+  it("has the owner's file for each of the five courses, and nothing for others", async () => {
+    const { officialCourseLogoUrl } = await import("@/lib/catalog/course-logos");
+    const { COURSE_DEFINITIONS } = await import("@/lib/admin/course-definitions");
+    const fs = await import("node:fs");
+    for (const d of COURSE_DEFINITIONS) {
+      const url = officialCourseLogoUrl(d.slug);
+      expect(url).toMatch(/\/brand\/courses\//);
+      expect(fs.existsSync(`public${url!.replace(process.env.NEXT_PUBLIC_BASE_PATH ?? "", "")}`)).toBe(true);
+    }
+    expect(officialCourseLogoUrl("made-up")).toBeNull();
   });
 });
