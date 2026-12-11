@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/trainer/reports", label: "reports" },
   { href: "/trainer/questions", label: "questions" },
   { href: "/trainer/tutor", label: "tutor" },
+  { href: "/trainer/permissions", label: "permissions" },
 ] as const;
 
 export function TrainerNav() {

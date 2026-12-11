@@ -112,7 +112,7 @@ describe("searchFeatures", () => {
   });
 
   it("finds features through keywords", () => {
-    expect(first(admin, "صلاحيات")).toBe("/admin/users");
+    expect(first(admin, "صلاحيات")).toBe("/admin/permissions");
     expect(first(admin, "attendance", "en")).toMatch(/^\/trainer\/(sessions|reports)$/);
     expect(searchFeatures(admin, "GIFT", textIn("en")).map((f) => f.href)).toContain(
       "/admin/questions/transfer",

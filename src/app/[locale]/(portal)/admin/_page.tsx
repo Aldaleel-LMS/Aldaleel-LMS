@@ -12,6 +12,9 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 
+import { QuickActions } from "@/components/permissions/permission-views";
+import { ADMIN_SECTIONS } from "@/lib/permissions/sections";
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Portal" });
@@ -92,6 +95,8 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{t("admin")}</h1>
+
+      <QuickActions sections={ADMIN_SECTIONS} detailsHref="/admin/permissions" detailsLabel="seeAllAdmin" />
 
       <form
         method="get"
