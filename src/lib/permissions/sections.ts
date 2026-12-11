@@ -30,6 +30,14 @@ export const ADMIN_SECTIONS: PermissionSection[] = [
     actions: [{ key: "reviewPayments", href: "/admin/payments", primary: true }],
   },
   {
+    key: "receipts",
+    href: "/registrar/receipts",
+    actions: [
+      { key: "allReceipts", href: "/registrar/receipts" },
+      { key: "registrarPortal", href: "/registrar" },
+    ],
+  },
+  {
     key: "questions",
     href: "/admin/questions",
     actions: [
@@ -119,6 +127,34 @@ export const TRAINER_SECTIONS: PermissionSection[] = [
   { key: "tutor", href: "/trainer/tutor", actions: [{ key: "askTutor", href: "/trainer/tutor" }] },
 ];
 
+/** The Registration & Payment Officer's portal: exactly the five sections of the brief. */
+export const REGISTRAR_SECTIONS: PermissionSection[] = [
+  { key: "overview", href: "/registrar", actions: [{ key: "viewDashboard", href: "/registrar" }] },
+  {
+    key: "requests",
+    href: "/registrar/requests",
+    actions: [{ key: "reviewRequests", href: "/registrar/requests", primary: true }],
+  },
+  {
+    key: "trainees",
+    href: "/registrar/trainees",
+    actions: [
+      { key: "newTrainee", href: "/registrar/trainees#new-trainee", primary: true },
+      { key: "allTrainees", href: "/registrar/trainees" },
+    ],
+  },
+  {
+    key: "payments",
+    href: "/registrar/payments",
+    actions: [{ key: "recordPayment", href: "/registrar/payments", primary: true }],
+  },
+  {
+    key: "receipts",
+    href: "/registrar/receipts",
+    actions: [{ key: "allReceipts", href: "/registrar/receipts" }],
+  },
+];
+
 /** The shortcuts shown at the top of each portal's overview: every primary action, in order. */
 export function quickActions(sections: PermissionSection[]): PermissionAction[] {
   return sections.flatMap((s) => s.actions.filter((a) => a.primary));
@@ -138,13 +174,22 @@ export const MODULE_ORDER = [
 ] as const;
 
 /** Matrix column order. */
-export const ROLE_ORDER = ["admin", "trainer", "student", "org_admin"] as const;
+export const ROLE_ORDER = ["admin", "registrar", "trainer", "student", "org_admin"] as const;
 
 /** Which permission sections drop down from each navigation tab. */
 export const ADMIN_NAV_MENUS: Record<string, string[]> = {
   "/admin": ["overview"],
   "/admin/trainers": ["trainers"],
-  "/admin/courses": ["courseDetails", "groups", "payments", "questions", "exams", "certificates", "ratings"],
+  "/admin/courses": [
+    "courseDetails",
+    "groups",
+    "payments",
+    "receipts",
+    "questions",
+    "exams",
+    "certificates",
+    "ratings",
+  ],
   "/admin/users": ["users"],
   "/admin/articles": ["articles"],
   "/admin/requests": ["requests"],
@@ -160,4 +205,11 @@ export const TRAINER_NAV_MENUS: Record<string, string[]> = {
   "/trainer/reports": ["reports"],
   "/trainer/questions": ["questions"],
   "/trainer/tutor": ["tutor"],
+};
+
+export const REGISTRAR_NAV_MENUS: Record<string, string[]> = {
+  "/registrar/requests": ["requests"],
+  "/registrar/trainees": ["trainees"],
+  "/registrar/payments": ["payments"],
+  "/registrar/receipts": ["receipts"],
 };

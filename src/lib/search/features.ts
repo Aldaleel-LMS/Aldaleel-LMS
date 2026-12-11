@@ -9,7 +9,7 @@ import type { Role } from "@/lib/auth/roles";
  */
 export type Audience = "everyone" | "guest" | "signedIn" | readonly Role[];
 
-export type FeatureGroup = "site" | "student" | "trainer" | "admin" | "account";
+export type FeatureGroup = "site" | "student" | "trainer" | "registrar" | "admin" | "account";
 
 export type Feature = {
   /** Key under Search.items in the message files. */
@@ -71,6 +71,13 @@ export const FEATURES: readonly Feature[] = [
   },
   { id: "trainerTutor", href: "/trainer/tutor", group: "trainer", audience: ["trainer"] },
   { id: "trainerPermissions", href: "/trainer/permissions", group: "trainer", audience: ["trainer"] },
+
+  // Registration & Payment Officer
+  { id: "registrarHome", href: "/registrar", group: "registrar", audience: ["registrar"] },
+  { id: "registrarRequests", href: "/registrar/requests", group: "registrar", audience: ["registrar"] },
+  { id: "registrarTrainees", href: "/registrar/trainees", group: "registrar", audience: ["registrar"] },
+  { id: "registrarPayments", href: "/registrar/payments", group: "registrar", audience: ["registrar"] },
+  { id: "registrarReceipts", href: "/registrar/receipts", group: "registrar", audience: ["registrar"] },
 
   // Administration
   { id: "adminHome", href: "/admin", group: "admin", audience: STAFF },

@@ -1,9 +1,10 @@
-export const ROLES = ["student", "trainer", "admin"] as const;
+export const ROLES = ["student", "trainer", "admin", "registrar"] as const;
 export type Role = (typeof ROLES)[number];
 
 /** Where each role lands after sign-in, in priority order. */
 const PORTAL_BY_ROLE: [Role, string][] = [
   ["admin", "/admin"],
+  ["registrar", "/registrar"],
   ["trainer", "/trainer"],
   ["student", "/learn"],
 ];

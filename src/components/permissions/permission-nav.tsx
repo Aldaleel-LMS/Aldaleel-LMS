@@ -25,7 +25,7 @@ export function PermissionNav({
 }: {
   items: Item[];
   ariaLabel: string;
-  scope: "admin" | "trainer";
+  scope: "admin" | "trainer" | "registrar";
   sections: PermissionSection[];
   menus: Record<string, string[]>;
   detailsHref: string;

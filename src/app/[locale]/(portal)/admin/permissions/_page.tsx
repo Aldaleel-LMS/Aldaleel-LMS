@@ -6,7 +6,13 @@ import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import { AdminHeader } from "@/components/admin/ui";
 import { SectionCards } from "@/components/permissions/permission-views";
-import { ADMIN_SECTIONS, MODULE_ORDER, ROLE_ORDER, TRAINER_SECTIONS } from "@/lib/permissions/sections";
+import {
+  ADMIN_SECTIONS,
+  MODULE_ORDER,
+  REGISTRAR_SECTIONS,
+  ROLE_ORDER,
+  TRAINER_SECTIONS,
+} from "@/lib/permissions/sections";
 
 export async function generateMetadata({
   params,
@@ -61,6 +67,8 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/permis
         <span aria-hidden="true">·</span>
         <a href="#admin-sections">{t("adminSectionsTitle")}</a>
         <span aria-hidden="true">·</span>
+        <a href="#registrar-sections">{t("registrarSectionsTitle")}</a>
+        <span aria-hidden="true">·</span>
         <a href="#trainer-sections">{t("trainerSectionsTitle")}</a>
       </nav>
 
@@ -68,7 +76,7 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/permis
         <h2 id="roles" className="scroll-mt-24 text-lg font-bold text-brand">
           {t("rolesTitle")}
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {roles.map((r) => (
             <li
               key={r.code}
@@ -181,6 +189,13 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/permis
           {t("adminSectionsTitle")}
         </h2>
         <SectionCards sections={ADMIN_SECTIONS} scope="admin" />
+      </section>
+
+      <section aria-labelledby="registrar-sections" className="flex flex-col gap-3">
+        <h2 id="registrar-sections" className="scroll-mt-24 text-lg font-bold text-brand">
+          {t("registrarSectionsTitle")}
+        </h2>
+        <SectionCards sections={REGISTRAR_SECTIONS} scope="registrar" />
       </section>
 
       <section aria-labelledby="trainer-sections" className="flex flex-col gap-3">
