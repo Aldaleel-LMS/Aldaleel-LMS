@@ -3,7 +3,7 @@ import { courseLogoLookup, type CourseRef } from "@/lib/catalog/course-logo-look
 
 const TONES: Record<CourseBadge["tone"], string> = {
   brand: "bg-brand text-white",
-  teal: "bg-teal text-white",
+  teal: "bg-[#0B6466] text-white",
   gold: "bg-gold-light text-gold-text ring-1 ring-gold/40",
   "brand-2": "bg-brand-2 text-white",
   deep: "bg-brand-deep text-white",
