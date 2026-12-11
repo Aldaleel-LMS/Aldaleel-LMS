@@ -13,7 +13,7 @@ import { TransferForm } from "@/components/portal/transfer-form";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
 import { buttonStyles } from "@/components/ui/button";
-import { CourseName } from "@/components/content/course-logo";
+import { CourseHeader } from "@/components/content/course-card";
 
 export default async function EnrollmentPage({ params }: PageProps<"/[locale]/learn/enrollments/[id]">) {
   const { locale, id } = await params;
@@ -30,7 +30,7 @@ export default async function EnrollmentPage({ params }: PageProps<"/[locale]/le
     supabase
       .from("enrollments")
       .select(
-        "id, user_id, status, amount_due_lyd, created_at, group_id, course_groups(code, starts_on, ends_on, location_ar, location_en, delivery_option_id, courses(slug, title_ar, title_en)), payments(id, amount_lyd, method, reference, status, review_note, created_at)",
+        "id, user_id, status, amount_due_lyd, created_at, group_id, course_groups(code, starts_on, ends_on, location_ar, location_en, delivery_option_id, courses(id, slug, title_ar, title_en, description_ar, description_en, audience_ar, audience_en, level, duration_hours)), payments(id, amount_lyd, method, reference, status, review_note, created_at)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -68,26 +68,20 @@ export default async function EnrollmentPage({ params }: PageProps<"/[locale]/le
       <Link href="/learn" className="text-sm">
         {lt("back")}
       </Link>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span className="text-sm text-muted">{lt("group", { code: g?.code ?? "" })}</span>
-          <h1 className="text-2xl font-bold text-brand">
-            {g?.courses ? (
-              <Link href={`/courses/view?slug=${g.courses.slug}`} className="no-underline">
-                <CourseName
-                  slug={g.courses.slug}
-                  title={pick(g.courses, "title", l)}
-                  size="md"
-                  className="gap-3"
-                />
-              </Link>
-            ) : (
-              lt("enrollment")
-            )}
-          </h1>
+      {g?.courses ? (
+        <CourseHeader
+          course={g.courses}
+          locale={l}
+          eyebrow={lt("group", { code: g.code ?? "" })}
+          href={`/courses/view?slug=${g.courses.slug}`}
+          aside={<StatusBadge status={e.status} />}
+        />
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold text-brand">{lt("enrollment")}</h1>
+          <StatusBadge status={e.status} />
         </div>
-        <StatusBadge status={e.status} />
-      </div>
+      )}
 
       {e.status === "confirmed" ? <Alert tone="success">{lt("confirmedBody")}</Alert> : null}
       {(e.status === "confirmed" || e.status === "completed") && g?.courses ? (

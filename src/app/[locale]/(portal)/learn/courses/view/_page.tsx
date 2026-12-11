@@ -24,7 +24,7 @@ import { ProgressBar } from "@/components/learning/progress-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { buttonStyles } from "@/components/ui/button";
-import { CourseLogo } from "@/components/content/course-logo";
+import { CourseHeader } from "@/components/content/course-card";
 
 export async function generateMetadata({
   params,
@@ -74,10 +74,7 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
         <Link href="/learn" className="text-sm">
           {t("back")}
         </Link>
-        <div className="flex items-center gap-3">
-          <CourseLogo id={course.id} slug={course.slug} size="md" />
-          <h1 className="text-2xl font-bold text-brand">{pick(course, "title", l)}</h1>
-        </div>
+        <CourseHeader course={course} locale={l} brief />
       </div>
 
       {!access ? (

@@ -3,7 +3,8 @@ import type { Locale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { Card } from "@/components/ui/card";
-import { getPublicSettings, listPublishedCourseOptions } from "@/lib/catalog/queries";
+import { getPublicSettings, searchCourses } from "@/lib/catalog/queries";
+import { CourseCard } from "@/components/content/course-card";
 import { pick } from "@/lib/i18n/pick";
 import { AtpSection } from "@/components/content/atp-section";
 import { AboutPlatform } from "@/components/content/about-platform";
@@ -13,7 +14,7 @@ import { TestimonialsSection } from "@/components/content/testimonials-section";
 import { FaqList } from "@/components/content/faq-list";
 import { PlainText } from "@/components/content/plain-text";
 import { atpIsActive } from "@/lib/site/content";
-import { COURSE_DEFINITIONS } from "@/lib/admin/course-definitions";
+import { COURSE_DEFINITIONS, orderByDefinitions } from "@/lib/admin/course-definitions";
 import { CourseLogo } from "@/components/content/course-logo";
 
 const STEPS = ["i1", "i2", "i3", "i4", "i5"] as const;
@@ -35,10 +36,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
-  const [t, s, courses, settings] = await Promise.all([
+  const [t, s, found, settings] = await Promise.all([
     getTranslations("Home"),
     getTranslations("Site"),
-    listPublishedCourseOptions(),
+    searchCourses({}),
     getPublicSettings(),
   ]);
   const value = (key: string) => {
@@ -46,7 +47,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     return row ? pick(row, "value", l) : null;
   };
   const freeContent = value("page.free_content");
-  const publishedSlugs = new Set(courses.map((c) => c.slug));
+  const catalog = orderByDefinitions(found);
+  const publishedSlugs = new Set(catalog.map((c) => c.slug));
 
   return (
     <>
@@ -88,31 +90,42 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <h2 id="home-courses" className={heading}>
             {s("heroPanel")}
           </h2>
-          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {COURSE_DEFINITIONS.map((d) => {
-              const body = (
-                <>
-                  <CourseLogo slug={d.slug} size="sm" />
-                  <span className="font-semibold text-brand">{pick(d, "title", l)}</span>
-                </>
-              );
-              const row =
-                "flex h-full items-center gap-3 rounded-xl border border-line bg-white p-4 text-ink no-underline shadow-sm hover:bg-brand-light";
-              return (
-                <li key={d.slug}>
-                  {publishedSlugs.has(d.slug) ? (
-                    <Link href={`/courses/view?slug=${d.slug}`} className={row}>
-                      {body}
-                    </Link>
-                  ) : (
-                    <a href="#register" className={row}>
-                      {body}
-                    </a>
-                  )}
+          {catalog.length > 0 ? (
+            <ol className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {catalog.map((c) => (
+                <li key={c.id}>
+                  <CourseCard course={c} locale={l} headingLevel={3} />
                 </li>
-              );
-            })}
-          </ol>
+              ))}
+            </ol>
+          ) : (
+            /* No published course could be read: list the course names so the section is never empty. */
+            <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {COURSE_DEFINITIONS.map((d) => {
+                const body = (
+                  <>
+                    <CourseLogo slug={d.slug} size="sm" />
+                    <span className="font-semibold text-brand">{pick(d, "title", l)}</span>
+                  </>
+                );
+                const row =
+                  "flex h-full items-center gap-3 rounded-xl border border-line bg-white p-4 text-ink no-underline shadow-sm hover:bg-brand-light";
+                return (
+                  <li key={d.slug}>
+                    {publishedSlugs.has(d.slug) ? (
+                      <Link href={`/courses/view?slug=${d.slug}`} className={row}>
+                        {body}
+                      </Link>
+                    ) : (
+                      <a href="#register" className={row}>
+                        {body}
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          )}
         </section>
 
         <AboutPlatform />
