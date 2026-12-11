@@ -54,7 +54,7 @@ const within = (pathname: string, href: string) => pathname === href || pathname
 export function AdminNav({ roles }: { roles: Role[] }) {
   const ta = useTranslations("Admin");
   const tt = useTranslations("Trainer");
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
   const admin = roles.includes("admin");
   const shown = ITEMS.filter((i) => i.who === "all" || (admin ? i.who === "admin" : i.who === "trainerOnly"));
   const items = shown.map((item) => ({
