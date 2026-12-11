@@ -4,17 +4,16 @@ import { useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
 import { PermissionNav } from "@/components/permissions/permission-nav";
 import { adminNavMenus } from "@/lib/permissions/sections";
-import { REGISTRATION_PATH, TRAINING_PATHS } from "@/lib/permissions/admin-access";
+import { TRAINING_PATHS } from "@/lib/permissions/admin-access";
 import type { Role } from "@/lib/auth/roles";
 import { TrainingTabs } from "@/components/trainer/training-tabs";
-import { RegistrationTabs } from "@/components/registrar/registration-tabs";
 
-type Who = "all" | "admin" | "trainerOnly" | "registrar";
+type Who = "all" | "admin" | "trainerOnly";
 type NavItem = {
   href: string;
   label: string;
   /** Messages namespace of the label. */
-  ns: "Admin" | "Trainer" | "Registrar";
+  ns: "Admin" | "Trainer";
   who: Who;
   /** Other pages that count as this tab. */
   also?: string[];
@@ -37,7 +36,6 @@ const UNDER_COURSES = [
 const ITEMS: NavItem[] = [
   { href: "/admin", label: "overview", ns: "Admin", who: "all" },
   { href: "/admin/sessions", label: "training", ns: "Admin", who: "all", also: TRAINING_PATHS },
-  { href: REGISTRATION_PATH, label: "nav.section", ns: "Registrar", who: "registrar" },
   { href: "/admin/trainers", label: "trainers", ns: "Admin", who: "admin" },
   { href: "/admin/courses", label: "courses", ns: "Admin", who: "admin", also: UNDER_COURSES },
   { href: "/admin/questions", label: "nav.questions", ns: "Trainer", who: "trainerOnly" },
@@ -56,28 +54,18 @@ const within = (pathname: string, href: string) => pathname === href || pathname
 export function AdminNav({ roles }: { roles: Role[] }) {
   const ta = useTranslations("Admin");
   const tt = useTranslations("Trainer");
-  const tr = useTranslations("Registrar");
   const pathname = usePathname().replace(/(.)\/$/, "$1");
   const admin = roles.includes("admin");
-  const trainer = roles.includes("trainer");
-  const registrar = admin || roles.includes("registrar");
-  // "all" means every trainer or admin; the permissions tab is for everyone who gets in here.
-  const shown = ITEMS.filter((i) => {
-    if (i.who === "registrar") return registrar;
-    if (i.href === "/admin/permissions") return true;
-    if (!admin && !trainer) return false;
-    return i.who === "all" || (admin ? i.who === "admin" : i.who === "trainerOnly");
-  });
+  const shown = ITEMS.filter((i) => i.who === "all" || (admin ? i.who === "admin" : i.who === "trainerOnly"));
   const items = shown.map((item) => ({
     href: item.href,
-    label: item.ns === "Admin" ? ta(item.label) : item.ns === "Trainer" ? tt(item.label) : tr(item.label),
+    label: item.ns === "Admin" ? ta(item.label) : tt(item.label),
     active:
       item.href === "/admin"
         ? pathname === "/admin"
         : within(pathname, item.href) || (item.also ?? []).some((h) => within(pathname, h)),
   }));
   const inTraining = TRAINING_PATHS.some((h) => within(pathname, h));
-  const inRegistration = within(pathname, REGISTRATION_PATH);
   return (
     <>
       <PermissionNav
@@ -88,8 +76,6 @@ export function AdminNav({ roles }: { roles: Role[] }) {
       />
       {/* The training section's own sub-tabs: sessions, groups, materials, reports. */}
       {inTraining ? <TrainingTabs /> : null}
-      {/* The registration section's five pages: dashboard, requests, trainees, payments, receipts. */}
-      {inRegistration ? <RegistrationTabs /> : null}
     </>
   );
 }

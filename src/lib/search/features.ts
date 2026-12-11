@@ -9,7 +9,7 @@ import type { Role } from "@/lib/auth/roles";
  */
 export type Audience = "everyone" | "guest" | "signedIn" | readonly Role[];
 
-export type FeatureGroup = "site" | "student" | "trainer" | "registrar" | "admin" | "account";
+export type FeatureGroup = "site" | "student" | "trainer" | "admin" | "account";
 
 export type Feature = {
   /** Key under Search.items in the message files. */
@@ -63,33 +63,6 @@ export const FEATURES: readonly Feature[] = [
   { id: "trainerMaterials", href: "/admin/materials", group: "trainer", audience: ["trainer"] },
   { id: "trainerReports", href: "/admin/reports", group: "trainer", audience: ["trainer"] },
   { id: "trainerTutor", href: "/admin/tutor", group: "trainer", audience: ["trainer"] },
-
-  // Registration & Payment Officer
-  { id: "registrarHome", href: "/admin/registration", group: "registrar", audience: ["registrar"] },
-  {
-    id: "registrarRequests",
-    href: "/admin/registration/requests",
-    group: "registrar",
-    audience: ["registrar"],
-  },
-  {
-    id: "registrarTrainees",
-    href: "/admin/registration/trainees",
-    group: "registrar",
-    audience: ["registrar"],
-  },
-  {
-    id: "registrarPayments",
-    href: "/admin/registration/payments",
-    group: "registrar",
-    audience: ["registrar"],
-  },
-  {
-    id: "registrarReceipts",
-    href: "/admin/registration/receipts",
-    group: "registrar",
-    audience: ["registrar"],
-  },
 
   // Administration
   { id: "adminHome", href: "/admin", group: "admin", audience: STAFF_AND_TRAINERS },

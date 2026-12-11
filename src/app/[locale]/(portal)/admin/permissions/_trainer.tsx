@@ -5,10 +5,10 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/dal";
 import { pick } from "@/lib/i18n/pick";
 import { SectionCards } from "@/components/permissions/permission-views";
-import { REGISTRAR_SECTIONS, TRAINER_SECTIONS } from "@/lib/permissions/sections";
+import { TRAINER_SECTIONS } from "@/lib/permissions/sections";
 import { Alert } from "@/components/ui/alert";
 
-/** /admin/permissions for a trainer or registration officer without the admin role: their own permissions only. */
+/** /admin/permissions for a trainer without the admin role: their own permissions only. */
 export default async function TrainerPermissions({ params }: PageProps<"/[locale]/admin/permissions">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
@@ -21,15 +21,13 @@ export default async function TrainerPermissions({ params }: PageProps<"/[locale
     // Both tables are readable by every signed-in user; only the user's own roles count.
     supabase.from("role_permissions").select("role_code, permission_code").in("role_code", user.roles),
   ]);
-  const trainer = user.roles.includes("trainer");
-  const registrar = user.roles.includes("registrar");
   const mine = new Set((grantsRes.data ?? []).map((g) => g.permission_code));
   const perms = (permsRes.data ?? []).filter((p) => mine.has(p.code));
 
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{t("trainerTitle")}</h1>
-      <p className="max-w-3xl text-sm text-muted">{trainer ? t("trainerIntro") : t("registrarIntro")}</p>
+      <p className="max-w-3xl text-sm text-muted">{t("trainerIntro")}</p>
 
       <section
         aria-labelledby="my-perms"
@@ -47,11 +45,10 @@ export default async function TrainerPermissions({ params }: PageProps<"/[locale
         </ul>
       </section>
 
-      {trainer ? <SectionCards sections={TRAINER_SECTIONS} scope="trainer" /> : null}
-      {registrar ? <SectionCards sections={REGISTRAR_SECTIONS} scope="registrar" /> : null}
+      <SectionCards sections={TRAINER_SECTIONS} scope="trainer" />
 
       <Alert tone="info">
-        {trainer ? t("trainerNever") : null} {registrar ? t("registrarNever") : null} {t("contactAdmin")}
+        {t("trainerNever")} {t("contactAdmin")}
       </Alert>
     </>
   );

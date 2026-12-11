@@ -9,8 +9,8 @@ import { SupabaseAlertBanner } from "@/components/admin/supabase-alert-banner";
 export default async function AdminLayout({ children, params }: LayoutProps<"/[locale]/admin">) {
   const { locale } = await params;
   const user = await requireUser(locale as Locale, `/${locale}/admin`);
-  // Admins, trainers and registration officers share this dashboard; each sees only their sections.
-  if (!hasAnyRole(user, ["trainer", "registrar"])) return <NoAccess roles={user.roles} />;
+  // Admins and trainers share this dashboard; a trainer sees only the trainer's sections.
+  if (!hasAnyRole(user, ["trainer"])) return <NoAccess roles={user.roles} />;
   const isAdmin = user.roles.includes("admin");
   return (
     <>
