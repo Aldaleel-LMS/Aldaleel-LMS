@@ -15,7 +15,7 @@ const TABS = [
 /** Sub-tabs of the admin dashboard's registration & payments section. */
 export function RegistrationTabs() {
   const t = useTranslations("Registrar.nav");
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
   return (
     <nav
       aria-label={t("label")}

@@ -17,7 +17,7 @@ const ITEMS: {
 
 export function PortalNav({ roles }: { roles: Role[] }) {
   const t = useTranslations("Portal");
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
   const visible = ITEMS.filter(
     (i) => i.roles === "all" || roles.includes("admin") || i.roles.some((r) => roles.includes(r)),
   );

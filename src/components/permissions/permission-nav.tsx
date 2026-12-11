@@ -53,15 +53,15 @@ export function PermissionNav({
           return (
             <div
               key={item.href}
-              className={`flex shrink-0 items-center border-b-2 ${
-                item.active ? "border-brand" : "border-transparent"
+              className={`flex shrink-0 items-center rounded-t-lg border-b-[3px] transition-colors ${
+                item.active ? "border-brand bg-brand-light" : "border-transparent hover:bg-brand-light/60"
               }`}
             >
               <Link
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
                 className={`whitespace-nowrap py-2.5 ps-3 text-sm no-underline ${hasMenu ? "pe-1" : "pe-3"} ${
-                  item.active ? "font-semibold text-brand" : "text-muted hover:text-brand"
+                  item.active ? "font-bold text-brand" : "text-muted hover:text-brand"
                 }`}
               >
                 {item.label}
@@ -74,7 +74,7 @@ export function PermissionNav({
                   title={t("menuOpen", { item: item.label })}
                   onClick={() => setOpen(expanded ? null : { href: item.href, path: pathname })}
                   className={`me-1 flex size-7 items-center justify-center rounded-md text-xs hover:bg-brand-light ${
-                    expanded ? "bg-brand-light text-brand" : "text-muted"
+                    expanded ? "bg-white text-brand" : item.active ? "text-brand" : "text-muted"
                   }`}
                 >
                   <span aria-hidden="true" className={expanded ? "rotate-180" : undefined}>

@@ -57,7 +57,7 @@ export function AdminNav({ roles }: { roles: Role[] }) {
   const ta = useTranslations("Admin");
   const tt = useTranslations("Trainer");
   const tr = useTranslations("Registrar");
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
   const admin = roles.includes("admin");
   const trainer = roles.includes("trainer");
   const registrar = admin || roles.includes("registrar");
