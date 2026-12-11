@@ -27,6 +27,8 @@ import {
 } from "@/components/admin/forms";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
+import { CourseLogo } from "@/components/content/course-logo";
+import { CourseLogoUpload } from "@/components/admin/course-logo-upload";
 
 export default async function EditCoursePage({
   params,
@@ -74,7 +76,10 @@ export default async function EditCoursePage({
 
   return (
     <>
-      <AdminHeader title={pick(c, "title", l) ?? ""} />
+      <AdminHeader
+        title={pick(c, "title", l) ?? ""}
+        logo={<CourseLogo id={c.id} slug={c.slug} size="md" />}
+      />
       <CourseTabs courseId={c.id} active="details" />
       {sp.created ? <Alert tone="success">{f("saved")}</Alert> : null}
       {c.status === "published" ? (
@@ -82,6 +87,11 @@ export default async function EditCoursePage({
           {t("course.viewPublic")}
         </Link>
       ) : null}
+
+      <Card className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold text-brand">{t("logo.title")}</h2>
+        <CourseLogoUpload courseId={c.id} slug={c.slug} logoPath={c.logo_path ?? null} />
+      </Card>
 
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-brand">{t("course.details")}</h2>
@@ -196,7 +206,7 @@ async function CourseSection({
   const List = SECTIONS[tab];
   return (
     <>
-      <AdminHeader title={pick(c, "title", l) ?? ""} />
+      <AdminHeader title={pick(c, "title", l) ?? ""} logo={<CourseLogo id={c.id} size="md" />} />
       <CourseTabs courseId={c.id} active={tab} />
       <List
         params={Promise.resolve({ locale })}

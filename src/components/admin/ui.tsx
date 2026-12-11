@@ -7,19 +7,25 @@ export function AdminHeader({
   title,
   action,
   sub,
+  logo,
 }: {
   title: string;
+  /** Shown before the title (a course logo). */
+  logo?: React.ReactNode;
   action?: { href: string; label: string };
   /** A section heading inside another page (such as a course tab) instead of the page title. */
   sub?: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      {sub ? (
-        <h2 className="text-lg font-bold text-brand">{title}</h2>
-      ) : (
-        <h1 className="text-2xl font-bold text-brand">{title}</h1>
-      )}
+      <div className="flex min-w-0 items-center gap-3">
+        {logo}
+        {sub ? (
+          <h2 className="text-lg font-bold text-brand">{title}</h2>
+        ) : (
+          <h1 className="text-2xl font-bold text-brand">{title}</h1>
+        )}
+      </div>
       {action ? (
         <Link href={action.href} className={buttonStyles.primary}>
           {action.label}

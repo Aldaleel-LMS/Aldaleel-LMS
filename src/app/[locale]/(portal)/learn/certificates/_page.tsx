@@ -10,6 +10,7 @@ import { pick } from "@/lib/i18n/pick";
 import { TRIPOLI } from "@/lib/trainer/stats";
 import { StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CourseName } from "@/components/content/course-logo";
 
 export async function generateMetadata({
   params,
@@ -46,7 +47,7 @@ export default async function Page({ params }: PageProps<"/[locale]/learn/certif
             <li key={c.id} className="flex flex-col gap-2 rounded-xl border border-line bg-white p-4">
               <div className="flex items-start justify-between gap-2">
                 <Link href={`/learn/certificates/view?id=${c.id}`} className="font-semibold">
-                  {pick(c, "course_title", l)}
+                  <CourseName title={pick(c, "course_title", l)} size="sm" />
                 </Link>
                 <StatusBadge status={c.revoked_at ? "revoked" : "valid"} />
               </div>

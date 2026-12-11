@@ -13,6 +13,7 @@ import { TransferForm } from "@/components/portal/transfer-form";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
 import { buttonStyles } from "@/components/ui/button";
+import { CourseName } from "@/components/content/course-logo";
 
 export default async function EnrollmentPage({ params }: PageProps<"/[locale]/learn/enrollments/[id]">) {
   const { locale, id } = await params;
@@ -73,7 +74,12 @@ export default async function EnrollmentPage({ params }: PageProps<"/[locale]/le
           <h1 className="text-2xl font-bold text-brand">
             {g?.courses ? (
               <Link href={`/courses/view?slug=${g.courses.slug}`} className="no-underline">
-                {pick(g.courses, "title", l)}
+                <CourseName
+                  slug={g.courses.slug}
+                  title={pick(g.courses, "title", l)}
+                  size="md"
+                  className="gap-3"
+                />
               </Link>
             ) : (
               lt("enrollment")
@@ -85,7 +91,10 @@ export default async function EnrollmentPage({ params }: PageProps<"/[locale]/le
 
       {e.status === "confirmed" ? <Alert tone="success">{lt("confirmedBody")}</Alert> : null}
       {(e.status === "confirmed" || e.status === "completed") && g?.courses ? (
-        <Link href={`/learn/courses/view?slug=${g.courses.slug}`} className={`${buttonStyles.primary} self-start`}>
+        <Link
+          href={`/learn/courses/view?slug=${g.courses.slug}`}
+          className={`${buttonStyles.primary} self-start`}
+        >
           {lt("openCourse")}
         </Link>
       ) : null}

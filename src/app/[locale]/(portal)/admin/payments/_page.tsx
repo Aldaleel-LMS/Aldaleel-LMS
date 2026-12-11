@@ -10,6 +10,7 @@ import { AdminHeader, StatusBadge } from "@/components/admin/ui";
 import { ReviewPaymentForm } from "@/components/admin/operations-forms";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CourseName } from "@/components/content/course-logo";
 
 const SELECT =
   "id, amount_lyd, method, reference, paid_on, payer_note, status, review_note, created_at, reviewed_at, enrollments!inner(id, amount_due_lyd, group_id, profiles(full_name_ar, full_name_en, phone), course_groups!inner(code, course_id, courses(title_ar, title_en)))" as const;
@@ -52,7 +53,12 @@ export default async function AdminPaymentsPage({
               <bdi dir="ltr">{g.code}</bdi>
             </Link>
           ) : null}
-          {g?.courses ? ` · ${pick(g.courses, "title", l)}` : ""}
+          {g?.courses ? (
+            <>
+              {" · "}
+              <CourseName title={pick(g.courses, "title", l)} />
+            </>
+          ) : null}
         </span>
         <span>
           <bdi dir="ltr">{money(Number(p.amount_lyd))}</bdi> · {pm(p.method as "cash")}

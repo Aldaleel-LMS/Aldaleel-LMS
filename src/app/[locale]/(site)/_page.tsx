@@ -14,6 +14,7 @@ import { FaqList } from "@/components/content/faq-list";
 import { PlainText } from "@/components/content/plain-text";
 import { atpIsActive } from "@/lib/site/content";
 import { COURSE_DEFINITIONS } from "@/lib/admin/course-definitions";
+import { CourseLogo } from "@/components/content/course-logo";
 
 const STEPS = ["i1", "i2", "i3", "i4", "i5"] as const;
 const INCLUDES = [
@@ -88,12 +89,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             {s("heroPanel")}
           </h2>
           <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {COURSE_DEFINITIONS.map((d, i) => {
+            {COURSE_DEFINITIONS.map((d) => {
               const body = (
                 <>
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-light font-latin font-semibold text-brand">
-                    {i + 1}
-                  </span>
+                  <CourseLogo slug={d.slug} size="sm" />
                   <span className="font-semibold text-brand">{pick(d, "title", l)}</span>
                 </>
               );

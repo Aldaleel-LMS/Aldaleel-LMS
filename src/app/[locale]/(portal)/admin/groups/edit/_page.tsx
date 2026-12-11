@@ -19,6 +19,7 @@ import {
 } from "@/components/admin/operations-forms";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
+import { CourseLogo } from "@/components/content/course-logo";
 
 export default async function EditGroupPage({
   params,
@@ -92,7 +93,10 @@ export default async function EditGroupPage({
 
   return (
     <>
-      <AdminHeader title={`${o("group")} ${group.code}`} />
+      <AdminHeader
+        title={`${o("group")} ${group.code}`}
+        logo={<CourseLogo id={group.course_id} size="sm" />}
+      />
       {sp.created ? <Alert tone="success">{f("saved")}</Alert> : null}
       <p className="text-sm text-muted">{o("seats", { taken, capacity: group.capacity })}</p>
 

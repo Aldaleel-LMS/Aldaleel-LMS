@@ -10,6 +10,7 @@ import { TRIPOLI } from "@/lib/trainer/stats";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
+import { CourseName } from "@/components/content/course-logo";
 
 export default async function Page({ params, searchParams }: PageProps<"/[locale]/admin/certificates">) {
   const { locale } = await params;
@@ -68,7 +69,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
               <li key={g.group_id}>
                 <Link href={`/admin/certificates/group?id=${g.group_id}`} className={buttonStyles.secondary}>
                   <span className="font-latin">{g.code}</span>
-                  <span className="text-sm font-normal text-muted">{pick(g, "course_title", l)}</span>
+                  <CourseName title={pick(g, "course_title", l)} className="text-sm font-normal text-muted" />
                 </Link>
               </li>
             ))}
@@ -110,7 +111,9 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
                     {pick(c, "holder_name", l)}
                   </Link>
                 </td>
-                <td className="px-4 py-3">{pick(c, "course_title", l)}</td>
+                <td className="px-4 py-3">
+                  <CourseName title={pick(c, "course_title", l)} />
+                </td>
                 <td className="px-4 py-3">
                   {t(`types.${c.type === "attendance" ? "attendance" : "completion"}`)}
                 </td>

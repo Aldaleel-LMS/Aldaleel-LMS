@@ -11,6 +11,7 @@ import { SessionList } from "@/components/trainer/session-list";
 import { StatRow } from "@/components/trainer/stat-row";
 import { StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CourseName } from "@/components/content/course-logo";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/trainer">): Promise<Metadata> {
   const { locale } = await params;
@@ -92,7 +93,12 @@ export default async function Page({ params }: PageProps<"/[locale]/trainer">) {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <Link href={`/trainer/groups/view?id=${g.group_id}`} className="font-semibold">
-                      {pick(g, "course_title", l)}
+                      <CourseName
+                        id={g.course_id}
+                        slug={g.course_slug}
+                        title={pick(g, "course_title", l)}
+                        size="sm"
+                      />
                     </Link>
                     <StatusBadge status={g.status} />
                   </div>

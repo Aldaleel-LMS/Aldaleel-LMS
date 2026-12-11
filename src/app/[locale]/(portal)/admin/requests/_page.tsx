@@ -12,6 +12,7 @@ import { RequestForm } from "@/components/admin/forms";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PlainText } from "@/components/content/plain-text";
+import { CourseName } from "@/components/content/course-logo";
 
 type Kind = keyof typeof REQUEST_STATUSES;
 const KINDS = Object.keys(REQUEST_STATUSES) as Kind[];
@@ -131,7 +132,7 @@ export default async function AdminRequestsPage({
               aria-current={d?.slug === course?.slug ? "page" : undefined}
               className={`rounded-full border px-3 py-1 text-sm no-underline ${d?.slug === course?.slug ? "border-brand bg-brand-light font-semibold text-brand" : "border-line bg-white text-ink"}`}
             >
-              {d ? pick(d, "title", l) : t("allCourses")}
+              {d ? <CourseName slug={d.slug} title={pick(d, "title", l)} /> : t("allCourses")}
             </Link>
           ))}
           <span className="text-sm text-muted">{t("resultCount", { count: items.length })}</span>

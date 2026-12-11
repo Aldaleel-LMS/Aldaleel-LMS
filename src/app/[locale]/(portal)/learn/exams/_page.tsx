@@ -11,6 +11,7 @@ import { StartExamButton } from "@/components/exams/start-exam-button";
 import { StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
+import { CourseName } from "@/components/content/course-logo";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/exams">): Promise<Metadata> {
   const { locale } = await params;
@@ -54,7 +55,9 @@ export default async function MyExamsPage({ params }: PageProps<"/[locale]/learn
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <span className="flex flex-col">
                     <span className="font-semibold text-brand">{pick(x, "title", l)}</span>
-                    <span className="text-sm text-muted">{courseTitle.get(x.course_id)}</span>
+                    <span className="text-sm text-muted">
+                      <CourseName id={x.course_id} title={courseTitle.get(x.course_id)} />
+                    </span>
                   </span>
                   <span className="rounded-full bg-brand-light px-2 py-0.5 text-xs text-brand-deep">
                     {t(`types.${x.type}` as "types.practice")}
@@ -97,7 +100,10 @@ export default async function MyExamsPage({ params }: PageProps<"/[locale]/learn
                 ) : null}
                 <div className="flex flex-wrap items-center gap-2">
                   {x.open_attempt ? (
-                    <Link href={`/learn/exams/attempt?attemptId=${x.open_attempt}`} className={buttonStyles.primary}>
+                    <Link
+                      href={`/learn/exams/attempt?attemptId=${x.open_attempt}`}
+                      className={buttonStyles.primary}
+                    >
                       {t("resume")}
                     </Link>
                   ) : canStart ? (

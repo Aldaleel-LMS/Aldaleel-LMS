@@ -7,6 +7,7 @@ import { pick } from "@/lib/i18n/pick";
 import { scopedCourse } from "@/lib/admin/course-scope";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CourseName } from "@/components/content/course-logo";
 
 export default async function AdminGroupsPage({ params, searchParams }: PageProps<"/[locale]/admin/groups">) {
   const { locale } = await params;
@@ -55,7 +56,9 @@ export default async function AdminGroupsPage({ params, searchParams }: PageProp
                 <td className="px-4 py-3 font-latin" dir="ltr">
                   <Link href={`/admin/groups/edit?id=${g.id}`}>{g.code}</Link>
                 </td>
-                <td className="px-4 py-3">{g.courses ? pick(g.courses, "title", l) : "—"}</td>
+                <td className="px-4 py-3">
+                  {g.courses ? <CourseName title={pick(g.courses, "title", l)} /> : "—"}
+                </td>
                 <td className="px-4 py-3 text-muted">
                   {g.starts_on ? format.dateTime(new Date(g.starts_on), { dateStyle: "medium" }) : "—"}
                 </td>

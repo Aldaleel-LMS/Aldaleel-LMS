@@ -7,6 +7,7 @@ import { pick } from "@/lib/i18n/pick";
 import { scopedCourse } from "@/lib/admin/course-scope";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CourseName } from "@/components/content/course-logo";
 
 export default async function ExamsPage({ params, searchParams }: PageProps<"/[locale]/admin/exams">) {
   const { locale } = await params;
@@ -52,7 +53,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
                 <Link href={`/admin/exams/edit?id=${x.id}`}>{pick(x, "title", l)}</Link>
               </td>
               <td className="px-4 py-3 text-muted">
-                {x.courses ? pick(x.courses, "title", l) : "—"}
+                {x.courses ? <CourseName title={pick(x.courses, "title", l)} /> : "—"}
                 {x.course_groups ? <span className="font-latin"> · {x.course_groups.code}</span> : null}
               </td>
               <td className="px-4 py-3">{t(`types.${x.type}` as "types.practice")}</td>

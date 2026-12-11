@@ -9,6 +9,7 @@ import { QUESTION_STATUSES } from "@/lib/validation/exams";
 import { AdminHeader, StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { QuestionBulkTable } from "@/components/admin/question-selection";
+import { CourseName } from "@/components/content/course-logo";
 
 export default async function QuestionsPage({
   params,
@@ -128,8 +129,10 @@ export default async function QuestionsPage({
                 {pick(r, "stem", l)}
               </Link>,
               <span key="c" className="text-muted">
-                {[r.courses ? pick(r.courses, "title", l) : null, r.domain].filter(Boolean).join(" · ") ||
-                  "—"}
+                {r.courses ? <CourseName title={pick(r.courses, "title", l)} /> : null}
+                {r.courses && r.domain ? " · " : null}
+                {r.domain}
+                {!r.courses && !r.domain ? "—" : null}
               </span>,
               <span key="a" className="font-latin">
                 {r.question_answers.length}
