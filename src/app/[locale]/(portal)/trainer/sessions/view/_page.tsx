@@ -12,6 +12,7 @@ import type { AttendanceStatus } from "@/lib/validation/trainer";
 import { AttendanceSheet } from "@/components/trainer/attendance-sheet";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CourseName } from "@/components/content/course-logo";
 
 export default async function Page({ params }: PageProps<"/[locale]/trainer/sessions/[id]">) {
   const { locale, id } = await params;
@@ -36,7 +37,8 @@ export default async function Page({ params }: PageProps<"/[locale]/trainer/sess
     <>
       <div className="flex flex-col gap-1">
         <Link href={`/trainer/groups/view?id=${group.group_id}`} className="text-sm">
-          {pick(group, "course_title", l)} · {group.code}
+          <CourseName id={group.course_id} slug={group.course_slug} title={pick(group, "course_title", l)} />{" "}
+          · {group.code}
         </Link>
         <h1 className="text-2xl font-bold text-brand">
           {format.dateTime(new Date(session.starts_at), {

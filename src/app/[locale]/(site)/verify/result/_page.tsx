@@ -9,6 +9,7 @@ import { TRIPOLI } from "@/lib/trainer/stats";
 import { PageContainer, PageHeader } from "@/components/content/page-header";
 import { VerifyForm } from "@/components/certificates/verify-form";
 import { Card } from "@/components/ui/card";
+import { CourseName } from "@/components/content/course-logo";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/verify/[code]">): Promise<Metadata> {
   const { locale } = await params;
@@ -66,7 +67,9 @@ export default async function Page({ params }: PageProps<"/[locale]/verify/[code
             <dt className="text-muted">{t("holder")}</dt>
             <dd className="font-semibold">{pick(cert, "holder_name", l)}</dd>
             <dt className="text-muted">{t("course")}</dt>
-            <dd className="font-semibold">{pick(cert, "course_title", l)}</dd>
+            <dd className="font-semibold">
+              <CourseName title={pick(cert, "course_title", l)} size="sm" />
+            </dd>
             <dt className="text-muted">{t("type")}</dt>
             <dd>{t(`types.${cert.type === "attendance" ? "attendance" : "completion"}`)}</dd>
             <dt className="text-muted">{t("issued")}</dt>

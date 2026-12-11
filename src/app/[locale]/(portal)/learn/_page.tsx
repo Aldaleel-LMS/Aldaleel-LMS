@@ -16,6 +16,7 @@ import { StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { buttonStyles } from "@/components/ui/button";
+import { CourseLogo, CourseName } from "@/components/content/course-logo";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn">): Promise<Metadata> {
   const { locale } = await params;
@@ -135,7 +136,10 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
                       href={`/learn/courses/view?slug=${c.slug}`}
                       className="flex h-full flex-col gap-3 rounded-xl border border-line bg-white p-4 no-underline hover:border-brand-2"
                     >
-                      <span className="font-semibold text-brand">{c.title}</span>
+                      <span className="flex items-center gap-3 font-semibold text-brand">
+                        <CourseLogo id={c.id} slug={c.slug} size="sm" />
+                        {c.title}
+                      </span>
                       {p && p.total > 0 ? (
                         <>
                           <ProgressBar percent={percent} label={lg("progress", { percent })} />
@@ -202,7 +206,16 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
                     >
                       <span className="flex flex-col">
                         <span className="font-semibold text-brand">
-                          {g?.courses ? pick(g.courses, "title", l) : "—"}
+                          {g?.courses ? (
+                            <CourseName
+                              id={g.courses.id}
+                              slug={g.courses.slug}
+                              title={pick(g.courses, "title", l)}
+                              size="sm"
+                            />
+                          ) : (
+                            "—"
+                          )}
                         </span>
                         <span className="text-sm text-muted">
                           {lt("group", { code: g?.code ?? "" })}

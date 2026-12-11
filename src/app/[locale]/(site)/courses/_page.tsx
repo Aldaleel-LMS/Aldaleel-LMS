@@ -67,7 +67,7 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
                 {/* Choosing a course opens its brief in place; the full page is one link away. */}
                 <details className="group rounded-xl border border-line bg-white shadow-sm open:border-brand-2 open:shadow-md">
                   <summary className="flex cursor-pointer list-none items-center gap-4 rounded-xl p-4 hover:bg-brand-light [&::-webkit-details-marker]:hidden">
-                    <CourseLogo slug={p.slug} />
+                    <CourseLogo id={p.id} slug={p.slug} />
                     <h2 className="flex-1 text-base font-bold leading-7 text-brand">{title}</h2>
                     <svg
                       aria-hidden="true"
@@ -107,7 +107,10 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
                         ) : null}
                       </dl>
                     ) : null}
-                    <Link href={`/courses/view?slug=${p.slug}`} className={`${buttonStyles.primary} self-start no-underline`}>
+                    <Link
+                      href={`/courses/view?slug=${p.slug}`}
+                      className={`${buttonStyles.primary} self-start no-underline`}
+                    >
                       {t("courseDetails")}
                     </Link>
                   </div>

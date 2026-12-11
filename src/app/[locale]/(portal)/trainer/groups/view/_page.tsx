@@ -22,6 +22,7 @@ import { MaterialForm, TrainerDeleteButton } from "@/components/trainer/forms";
 import { StatusBadge, Table } from "@/components/admin/ui";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CourseLogo } from "@/components/content/course-logo";
 
 export default async function Page({ params }: PageProps<"/[locale]/trainer/groups/[id]">) {
   const { locale, id } = await params;
@@ -62,6 +63,7 @@ export default async function Page({ params }: PageProps<"/[locale]/trainer/grou
           {t("nav.groups")}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
+          <CourseLogo id={group.course_id} slug={group.course_slug} size="md" />
           <h1 className="text-2xl font-bold text-brand">
             {pick(group, "course_title", l)} · <span className="font-latin">{group.code}</span>
           </h1>

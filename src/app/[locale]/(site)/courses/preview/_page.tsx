@@ -14,6 +14,7 @@ import { LessonNav } from "@/components/learning/lesson-nav";
 import { PageContainer, PageHeader } from "@/components/content/page-header";
 import { Card } from "@/components/ui/card";
 import { buttonStyles } from "@/components/ui/button";
+import { CourseName } from "@/components/content/course-logo";
 
 type Props = PageProps<"/[locale]/courses/[slug]/preview/[lessonId]">;
 
@@ -43,7 +44,11 @@ export default async function PreviewPage({ params }: Props) {
   return (
     <PageContainer>
       <PageHeader
-        eyebrow={<Link href={`/courses/view?slug=${slug}`}>{pick(course, "title", l)}</Link>}
+        eyebrow={
+          <Link href={`/courses/view?slug=${slug}`}>
+            <CourseName id={course.id} slug={course.slug} title={pick(course, "title", l)} />
+          </Link>
+        }
         title={entry.title}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">

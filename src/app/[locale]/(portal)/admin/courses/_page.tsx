@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CourseName } from "@/components/content/course-logo";
 
 export default async function AdminCoursesPage({ params }: PageProps<"/[locale]/admin/courses">) {
   const { locale } = await params;
@@ -28,7 +29,9 @@ export default async function AdminCoursesPage({ params }: PageProps<"/[locale]/
           {rows.map((c) => (
             <tr key={c.id}>
               <td className="px-4 py-3">
-                <Link href={`/admin/courses/edit?id=${c.id}`}>{pick(c, "title", l)}</Link>
+                <Link href={`/admin/courses/edit?id=${c.id}`}>
+                  <CourseName id={c.id} title={pick(c, "title", l)} size="sm" />
+                </Link>
               </td>
               <td className="px-4 py-3">
                 <StatusBadge status={c.status} />

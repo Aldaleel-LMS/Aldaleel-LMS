@@ -15,6 +15,7 @@ import { LessonBody } from "@/components/learning/lesson-body";
 import { LessonNav } from "@/components/learning/lesson-nav";
 import { Card } from "@/components/ui/card";
 import { buttonStyles } from "@/components/ui/button";
+import { CourseName } from "@/components/content/course-logo";
 
 type Props = PageProps<"/[locale]/learn/courses/[slug]/lessons/[lessonId]">;
 
@@ -58,7 +59,7 @@ export default async function LessonPage({ params }: Props) {
     <>
       <div className="flex flex-col gap-1">
         <Link href={`/learn/courses/view?slug=${slug}`} className="text-sm">
-          {pick(course, "title", l)}
+          <CourseName id={course.id} slug={slug} title={pick(course, "title", l)} />
         </Link>
         <h1 className="text-2xl font-bold text-brand">{entry.title}</h1>
       </div>

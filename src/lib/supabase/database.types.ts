@@ -597,6 +597,7 @@ export type Database = {
           audience_ar: string | null;
           audience_en: string | null;
           level: string | null;
+          logo_path: string | null;
         };
         Insert: {
           id?: string;
@@ -620,6 +621,7 @@ export type Database = {
           audience_ar?: string | null;
           audience_en?: string | null;
           level?: string | null;
+          logo_path?: string | null;
         };
         Update: {
           id?: string;
@@ -643,6 +645,7 @@ export type Database = {
           audience_ar?: string | null;
           audience_en?: string | null;
           level?: string | null;
+          logo_path?: string | null;
         };
         Relationships: [
           {

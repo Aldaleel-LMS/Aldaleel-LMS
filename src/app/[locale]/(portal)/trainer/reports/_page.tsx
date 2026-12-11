@@ -9,6 +9,7 @@ import { myGroups, roster } from "@/lib/trainer/queries";
 import { groupSummary } from "@/lib/trainer/stats";
 import { StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CourseName } from "@/components/content/course-logo";
 
 export async function generateMetadata({
   params,
@@ -53,7 +54,9 @@ export default async function Page({ params }: PageProps<"/[locale]/trainer/repo
                   {g.code}
                 </Link>
               </td>
-              <td className="px-4 py-3">{pick(g, "course_title", l)}</td>
+              <td className="px-4 py-3">
+                <CourseName id={g.course_id} slug={g.course_slug} title={pick(g, "course_title", l)} />
+              </td>
               <td className="px-4 py-3 font-latin">{s.trainees}</td>
               <td className="px-4 py-3 font-latin">
                 {g.sessions_done}/{g.sessions_total}

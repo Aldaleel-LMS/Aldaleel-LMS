@@ -53,7 +53,9 @@ select pg_temp.as_user('f9000000-0000-0000-0000-000000000001');
 select ok((public.admin_supabase_db_stats() -> 'gauges' ->> 'db_size_bytes')::numeric > 0, 'admin reads database size');
 select is((public.admin_supabase_db_stats() -> 'gauges' ->> 'storage_bytes')::numeric, 4500::numeric, 'storage bytes summed from objects');
 select is((public.admin_supabase_db_stats(now() - interval '1 day') -> 'auth' ->> 'mau_calculated')::int, 1, 'MAU counts sign-ins in the cycle');
-select is(jsonb_array_length(public.admin_supabase_db_stats() -> 'storage' -> 'buckets'), 2, 'per-bucket usage listed');
+-- Every bucket is listed: the two made here plus any a migration created (course-logos).
+select is(jsonb_array_length(public.admin_supabase_db_stats() -> 'storage' -> 'buckets'),
+  (select count(*)::int from storage.buckets), 'per-bucket usage listed');
 select is((public.admin_supabase_db_stats() -> 'storage' -> 'largest_files' -> 0 ->> 'name'), 'b.pdf', 'largest file first');
 select lives_ok($$ update public.supabase_monitor_settings set thresholds = '{50,90}', billing_cycle_day = 12 $$, 'admin updates settings');
 select lives_ok($$ insert into public.supabase_usage_daily (day, metric, value, kind) values (current_date, 'egress_bytes', 10, 'estimated') $$,

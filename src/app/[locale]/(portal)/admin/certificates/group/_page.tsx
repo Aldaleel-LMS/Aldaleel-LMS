@@ -12,6 +12,7 @@ import { AdminHeader, StatusBadge } from "@/components/admin/ui";
 import { IssueForm } from "@/components/certificates/forms";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CourseLogo } from "@/components/content/course-logo";
 
 export default async function Page({ params }: PageProps<"/[locale]/admin/certificates/groups/[id]">) {
   const { locale, id } = await params;
@@ -47,7 +48,10 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/certif
         <Link href="/admin/certificates" className="text-sm">
           {t("adminTitle")}
         </Link>
-        <AdminHeader title={`${pick(group, "course_title", l)} · ${group.code}`} />
+        <AdminHeader
+          title={`${pick(group, "course_title", l)} · ${group.code}`}
+          logo={<CourseLogo title={pick(group, "course_title", l)} size="sm" />}
+        />
       </div>
       <p className="text-sm text-muted">{t("criteriaNote")}</p>
       {roster.length === 0 ? (
@@ -67,7 +71,11 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/certif
                     <h2 className="font-semibold">{name ?? t("unnamed")}</h2>
                     <div className="flex flex-wrap gap-1">
                       {mine.map((c) => (
-                        <Link key={c.id} href={`/admin/certificates/view?id=${c.id}`} className="no-underline">
+                        <Link
+                          key={c.id}
+                          href={`/admin/certificates/view?id=${c.id}`}
+                          className="no-underline"
+                        >
                           <StatusBadge
                             status={c.revoked_at ? "revoked" : "valid"}
                             label={`${t(`types.${c.type === "attendance" ? "attendance" : "completion"}`)} · ${t(c.revoked_at ? "revokedShort" : "validShort")}`}

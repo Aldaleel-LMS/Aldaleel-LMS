@@ -9,6 +9,7 @@ import { TRIPOLI } from "@/lib/trainer/stats";
 import { TestimonialApproval } from "@/components/admin/trainer-forms";
 import { AdminHeader, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CourseName } from "@/components/content/course-logo";
 
 export default async function Page({ params, searchParams }: PageProps<"/[locale]/admin/ratings">) {
   const { locale } = await params;
@@ -45,7 +46,9 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
           <Table head={[t("course"), t("count"), t("average")]}>
             {[...byCourse.entries()].map(([id, c]) => (
               <tr key={id}>
-                <td className="px-4 py-3 font-semibold">{c.title}</td>
+                <td className="px-4 py-3 font-semibold">
+                  <CourseName id={id} title={c.title} size="sm" />
+                </td>
                 <td className="px-4 py-3 font-latin">{c.n}</td>
                 <td className="px-4 py-3 font-latin">
                   {format.number(c.sum / c.n, { maximumFractionDigits: 1 })} / 5
@@ -58,11 +61,14 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
               <tr key={r.id}>
                 <td className="px-4 py-3">{personName(r.profiles, l) ?? "—"}</td>
                 <td className="px-4 py-3">
-                  {pick(
-                    r.enrollments?.course_groups?.courses ?? { title_ar: null, title_en: null },
-                    "title",
-                    l,
-                  ) ?? "—"}
+                  {r.enrollments?.course_groups?.courses ? (
+                    <CourseName
+                      id={r.enrollments.course_groups.courses.id}
+                      title={pick(r.enrollments.course_groups.courses, "title", l)}
+                    />
+                  ) : (
+                    "—"
+                  )}
                   <div className="font-latin text-xs text-muted">{r.enrollments?.course_groups?.code}</div>
                 </td>
                 <td className="px-4 py-3 font-latin" aria-label={t("ratingOf", { rating: r.rating })}>
