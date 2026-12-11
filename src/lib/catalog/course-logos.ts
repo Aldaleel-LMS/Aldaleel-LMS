@@ -26,7 +26,7 @@ const OFFICIAL_LOGOS: Record<string, string> = {
   "pmi-rmp-preparation": "pmi-rmp.jpg",
   "pmi-acp-preparation": "pmi-acp.jpg",
   "capm-preparation": "capm.png",
-  "microsoft-project": "microsoft-project.jpg",
+  "microsoft-project": "microsoft-project.png",
 };
 
 /** URL of the official logo bundled with the site for a course, or null. */
