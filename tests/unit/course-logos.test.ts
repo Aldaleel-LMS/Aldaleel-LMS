@@ -1,26 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { courseBadge, courseLogoUrl, isCourseLogoPath, newCourseLogoPath } from "@/lib/catalog/course-logos";
+import { courseLogoUrl, isCourseLogoPath, newCourseLogoPath } from "@/lib/catalog/course-logos";
 import { buildCourseLogoLookup } from "@/lib/catalog/course-logo-lookup";
-import { COURSE_DEFINITIONS } from "@/lib/admin/course-definitions";
 
 const ID = "3f1c2b9e-1111-4a2b-9c3d-123456789abc";
-
-describe("course badges", () => {
-  it("gives every defined course its own badge", () => {
-    expect(COURSE_DEFINITIONS.map((d) => courseBadge(d.slug).mark)).toEqual([
-      "PMP",
-      "RMP",
-      "ACP",
-      "CAPM",
-      "MSP",
-    ]);
-  });
-
-  it("builds a badge from the slug for an unknown course", () => {
-    expect(courseBadge("risk-basics-course").mark).toBe("RBC");
-    expect(courseBadge(undefined).mark).toBe("•");
-  });
-});
 
 describe("course logo paths", () => {
   it("names a new upload inside the course's folder, by type", () => {

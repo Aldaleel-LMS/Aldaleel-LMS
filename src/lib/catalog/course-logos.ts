@@ -5,42 +5,15 @@ import { publicEnv } from "@/lib/env";
  *
  * The admin uploads each course's logo in the course form (Admin > Courses >
  * the course). It is stored in the public "course-logos" bucket and its path
- * in courses.logo_path. Until a logo is uploaded, the course shows a text badge
- * (its short code) in one of the brand colours. No official or trademarked
- * artwork is bundled: only images the owner uploads are shown.
+ * in courses.logo_path. The owner wants the official mark for each course
+ * (e.g. the PMI certification logo from the ATP brand kit) and official
+ * representation wherever it exists, so nothing is drawn in its place: until a
+ * logo is uploaded, a neutral tile with the company's own mark is shown.
  */
-export type CourseBadge = {
-  /** Short code shown on the badge. */
-  mark: string;
-  /** Badge colours (brand palette). */
-  tone: "brand" | "teal" | "gold" | "brand-2" | "deep";
-};
-
 export const COURSE_LOGO_BUCKET = "course-logos";
 /** Upload limits; the bucket enforces the same ones. */
 export const COURSE_LOGO_MAX_BYTES = 512 * 1024;
 export const COURSE_LOGO_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } as const;
-
-const BADGES: Record<string, CourseBadge> = {
-  "pmp-preparation": { mark: "PMP", tone: "brand" },
-  "pmi-rmp-preparation": { mark: "RMP", tone: "teal" },
-  "pmi-acp-preparation": { mark: "ACP", tone: "gold" },
-  "capm-preparation": { mark: "CAPM", tone: "brand-2" },
-  "microsoft-project": { mark: "MSP", tone: "deep" },
-};
-
-/** Badge for a course; a course with no entry gets one from its slug's first letters. */
-export function courseBadge(slug: string | null | undefined): CourseBadge {
-  const known = slug ? BADGES[slug] : undefined;
-  if (known) return known;
-  const mark = (slug ?? "")
-    .split("-")
-    .filter(Boolean)
-    .slice(0, 3)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
-  return { mark: mark || "•", tone: "brand" };
-}
 
 const PATH = /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}$/;
 

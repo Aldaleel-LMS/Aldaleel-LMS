@@ -1,19 +1,11 @@
-import { courseBadge, courseLogoUrl, type CourseBadge } from "@/lib/catalog/course-logos";
+import { courseLogoUrl } from "@/lib/catalog/course-logos";
 import { courseLogoLookup, type CourseRef } from "@/lib/catalog/course-logo-lookup";
 
-const TONES: Record<CourseBadge["tone"], string> = {
-  brand: "bg-brand text-white",
-  teal: "bg-[#0B6466] text-white",
-  gold: "bg-gold-light text-gold-text ring-1 ring-gold/40",
-  "brand-2": "bg-brand-2 text-white",
-  deep: "bg-brand-deep text-white",
-};
-
 const SIZES = {
-  xs: "size-7 rounded-md text-[0.55rem]",
-  sm: "size-10 rounded-lg text-[0.65rem]",
-  md: "size-16 rounded-xl text-sm",
-  lg: "size-24 rounded-2xl text-lg",
+  xs: "size-7 rounded-md",
+  sm: "size-10 rounded-lg",
+  md: "size-16 rounded-xl",
+  lg: "size-24 rounded-2xl",
 } as const;
 
 type Size = keyof typeof SIZES;
@@ -43,14 +35,20 @@ export function CourseLogoMark({
       />
     );
   }
-  const badge = courseBadge(slug);
+  // No official logo uploaded yet: a neutral tile with the company's own mark,
+  // never a made-up course emblem (the owner wants official marks only).
+  void slug;
   return (
     <span
       aria-hidden="true"
-      dir="ltr"
-      className={`${box} flex items-center justify-center font-latin font-bold tracking-wide ${TONES[badge.tone]}`}
+      className={`${box} flex items-center justify-center border border-line bg-brand-light`}
     >
-      {badge.mark}
+      {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer */}
+      <img
+        src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/logo-mark.png`}
+        alt=""
+        className="h-1/2 w-auto opacity-60"
+      />
     </span>
   );
 }
