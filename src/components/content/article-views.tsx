@@ -7,7 +7,7 @@ import { pick } from "@/lib/i18n/pick";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageContainer, PageHeader } from "./page-header";
-import { PlainText } from "./plain-text";
+import { RichText } from "./rich-text";
 
 type Section = "knowledge" | "news";
 const TYPES: Record<Section, ("article" | "news" | "knowledge")[]> = {
@@ -74,7 +74,7 @@ export async function ArticleDetail({ section, slug }: { section: Section; slug:
         </p>
       ) : null}
       <Card>
-        <PlainText text={pick(article, "body", l)} className="max-w-3xl" />
+        <RichText text={pick(article, "body", l)} />
       </Card>
     </PageContainer>
   );

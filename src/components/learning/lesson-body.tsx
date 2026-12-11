@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { pick } from "@/lib/i18n/pick";
 import { safeHttpsUrl, toEmbed } from "@/lib/learning/embed";
 import type { getLesson } from "@/lib/learning/queries";
-import { PlainText } from "@/components/content/plain-text";
+import { RichText } from "@/components/content/rich-text";
 import { buttonStyles } from "@/components/ui/button";
 
 type Lesson = NonNullable<Awaited<ReturnType<typeof getLesson>>>;
@@ -43,7 +43,7 @@ export async function LessonBody({ lesson, locale }: { lesson: Lesson; locale: L
           {lesson.type === "video" ? t("watchVideo") : t("openLink")}
         </a>
       ) : null}
-      {body ? <PlainText text={body} /> : null}
+      {body ? <RichText text={body} /> : null}
       {resources.length > 0 ? (
         <section className="flex flex-col gap-2">
           <h2 className="text-lg font-bold text-brand">{t("resources")}</h2>
