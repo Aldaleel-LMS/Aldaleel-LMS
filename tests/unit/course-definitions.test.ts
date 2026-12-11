@@ -56,3 +56,21 @@ describe("course definitions", () => {
     expect(applyCourseDefinition(legacy, false)).toEqual(legacy);
   });
 });
+
+describe("orderByDefinitions", () => {
+  it("follows the owner's order, not the database sort_order", async () => {
+    const { orderByDefinitions } = await import("@/lib/admin/course-definitions");
+    const rows = [
+      { slug: "capm-preparation", sort_order: 2 },
+      { slug: "extra-course", sort_order: 0 },
+      { slug: "pmi-rmp-preparation", sort_order: 3 },
+      { slug: "pmp-preparation", sort_order: 1 },
+    ];
+    expect(orderByDefinitions(rows).map((r) => r.slug)).toEqual([
+      "pmp-preparation",
+      "pmi-rmp-preparation",
+      "capm-preparation",
+      "extra-course",
+    ]);
+  });
+});

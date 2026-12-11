@@ -8,7 +8,9 @@ export async function searchCourses(filters: { q?: string }) {
   const supabase = await createClient();
   let query = supabase
     .from("courses")
-    .select("id, slug, title_ar, title_en, description_ar, description_en, level, duration_hours")
+    .select(
+      "id, slug, title_ar, title_en, description_ar, description_en, audience_ar, audience_en, level, duration_hours, sort_order",
+    )
     .eq("status", "published")
     .order("sort_order")
     .order("published_at", { ascending: false });

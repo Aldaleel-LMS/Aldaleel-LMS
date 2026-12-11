@@ -115,3 +115,13 @@ export function applyCourseDefinition<T extends CourseIdentity & DefinedText>(
   }
   return out;
 }
+
+/**
+ * Puts courses in the owner's order (their definition's position), whatever
+ * sort_order the database row still carries; courses with no definition follow,
+ * in their own sort_order.
+ */
+export function orderByDefinitions<T extends { slug: string; sort_order?: number | null }>(courses: T[]): T[] {
+  const rank = (c: T) => findCourseDefinition(c.slug)?.sort_order ?? 1000 + (c.sort_order ?? 0);
+  return [...courses].sort((a, b) => rank(a) - rank(b));
+}
