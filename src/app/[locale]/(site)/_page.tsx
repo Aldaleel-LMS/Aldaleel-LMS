@@ -9,7 +9,6 @@ import { pick } from "@/lib/i18n/pick";
 import { AtpSection } from "@/components/content/atp-section";
 import { AboutPlatform } from "@/components/content/about-platform";
 import { InterestSection } from "@/components/content/interest-section";
-import { TrainersSection } from "@/components/content/trainers-section";
 import { TestimonialsSection } from "@/components/content/testimonials-section";
 import { FaqList } from "@/components/content/faq-list";
 import { PlainText } from "@/components/content/plain-text";
@@ -189,7 +188,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </Card>
         </section>
 
-        <TrainersSection />
         <TestimonialsSection />
 
         <section aria-labelledby="home-faq" className="flex flex-col gap-4">
