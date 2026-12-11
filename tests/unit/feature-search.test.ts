@@ -30,7 +30,7 @@ describe("feature registry", () => {
   });
 
   it.each(FEATURES.map((f) => [f.href]))("%s is a real page", (href) => {
-    const found = GROUPS.some((g) => existsSync(path.join(APP, g, href, "page.tsx")));
+    const found = GROUPS.some((g) => existsSync(path.join(APP, g, href.split("#")[0], "page.tsx")));
     expect(found).toBe(true);
   });
 

@@ -1357,6 +1357,7 @@
     "atpSealAlt": "PMI Authorized Training Partner seal",
     "atpCertAlt": "PMI certificate authorizing Aldaleel Raqamee for IT & GIS as an Authorized Training Partner from 4 May 2026 to 4 May 2027",
     "atpCertTitle": "Certificate of authorization",
+    "atpCertOpen": "Select the certificate to view it full size",
     "atpMore": "Authorization details",
     "atpExpired": "Authorization information is being updated.",
     "explore": "Explore Training Programs",

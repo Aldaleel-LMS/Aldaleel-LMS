@@ -27,7 +27,7 @@ export async function AtpSection({ certificate = false }: { certificate?: boolea
     return certificate ? <p className="text-muted">{t("atpExpired")}</p> : null;
   }
   return (
-    <section id="atp" aria-labelledby="atp-title" className="flex flex-col gap-4">
+    <section id="atp" aria-labelledby="atp-title" className="flex scroll-mt-28 flex-col gap-6">
       <Card className="flex flex-col items-center gap-6 sm:flex-row">
         <div className="p-3">
           <AtpSeal size={144} />
@@ -44,22 +44,38 @@ export async function AtpSection({ certificate = false }: { certificate?: boolea
           {certificate ? (
             <p className="text-muted">{t("atpHolder")}</p>
           ) : (
-            <Link href="/atp" className="font-semibold">
+            <Link href="/about#atp" className="font-semibold">
               {t("atpMore")}
             </Link>
           )}
         </div>
       </Card>
       {certificate ? (
-        <figure className="mx-auto flex w-full max-w-3xl flex-col gap-2">
-          <Image
-            src={`${base}/brand/pmi-atp-certificate.jpg`}
-            alt={t("atpCertAlt")}
-            width={1600}
-            height={1236}
-            className="h-auto w-full rounded-lg border border-line"
-          />
-          <figcaption className="text-center text-sm text-muted">{t("atpCertTitle")}</figcaption>
+        <figure className="mx-auto flex w-full max-w-3xl flex-col items-center gap-3">
+          {/* A certificate frame: gold mat inside a deep brand border. The image itself is untouched. */}
+          <a
+            href={`${base}/brand/pmi-atp-certificate.jpg`}
+            target="_blank"
+            rel="noopener"
+            title={t("atpCertOpen")}
+            className="group block w-full rounded-2xl bg-brand-deep p-2 shadow-[0_18px_40px_-12px_rgba(36,39,94,0.45)] transition-transform hover:-translate-y-0.5 sm:p-3"
+          >
+            <span className="block rounded-xl bg-gradient-to-br from-gold via-[#E6C77F] to-gold p-1.5 sm:p-2">
+              <span className="block rounded-lg bg-white p-2 ring-1 ring-gold/40 sm:p-4">
+                <Image
+                  src={`${base}/brand/pmi-atp-certificate.jpg`}
+                  alt={t("atpCertAlt")}
+                  width={1600}
+                  height={1236}
+                  className="h-auto w-full rounded-sm"
+                />
+              </span>
+            </span>
+          </a>
+          <figcaption className="flex flex-col items-center gap-0.5 text-center">
+            <span className="font-semibold text-brand">{t("atpCertTitle")}</span>
+            <span className="text-sm text-muted">{t("atpCertOpen")}</span>
+          </figcaption>
         </figure>
       ) : null}
     </section>
