@@ -30,8 +30,13 @@ function str(formData: FormData, key: string): string {
   return typeof v === "string" ? v : "";
 }
 
-/** True when the request never got an answer from Supabase (offline, DNS, CORS, timeout). */
+/**
+ * True when the request never got an answer from Supabase (offline, DNS, CORS, timeout).
+ * supabase-js also raises AuthRetryableFetchError for HTTP 5xx answers, so the name alone
+ * is not enough: only a missing status (0) means the server was not reached.
+ */
 function isNetworkError(error: AuthErrorLike): boolean {
+  if (error.status !== undefined && error.status >= 500) return false;
   return error.name === "AuthRetryableFetchError" || error.name === "TypeError" || error.status === 0;
 }
 
