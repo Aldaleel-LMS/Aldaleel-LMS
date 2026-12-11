@@ -1,10 +1,10 @@
-import { cache } from "react";
+import { browserCache as cache } from "@/lib/runtime/browser-cache";
 import { createClient } from "@/lib/supabase/server";
 
 // Public reads. RLS already limits visitors to published rows; the explicit
 // status filters keep staff previews out of public pages too.
 
-export async function searchCourses(filters: { q?: string }) {
+export const searchCourses = cache(async (filters: { q?: string }) => {
   const supabase = await createClient();
   let query = supabase
     .from("courses")
@@ -24,7 +24,7 @@ export async function searchCourses(filters: { q?: string }) {
   }
   const { data } = await query;
   return data ?? [];
-}
+});
 
 export const getCourseBySlug = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -37,7 +37,7 @@ export const getCourseBySlug = cache(async (slug: string) => {
   return data;
 });
 
-export async function getCourseDetails(courseId: string) {
+export const getCourseDetails = cache(async (courseId: string) => {
   const supabase = await createClient();
   const [modes, prices, outline] = await Promise.all([
     supabase.from("course_delivery_options").select("id, mode, notes_ar, notes_en").eq("course_id", courseId),
@@ -50,9 +50,9 @@ export async function getCourseDetails(courseId: string) {
     supabase.rpc("course_outline", { p_course_id: courseId }),
   ]);
   return { modes: modes.data ?? [], prices: prices.data ?? [], outline: outline.data ?? [] };
-}
+});
 
-export async function listArticles(types: ("article" | "news" | "knowledge")[]) {
+export const listArticles = cache(async (types: ("article" | "news" | "knowledge")[]) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("articles")
@@ -63,7 +63,7 @@ export async function listArticles(types: ("article" | "news" | "knowledge")[]) 
     .order("published_at", { ascending: false })
     .limit(50);
   return data ?? [];
-}
+});
 
 export const getArticle = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -77,7 +77,7 @@ export const getArticle = cache(async (slug: string) => {
   return data;
 });
 
-export async function listPublishedCourseOptions() {
+export const listPublishedCourseOptions = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("courses")
@@ -86,7 +86,7 @@ export async function listPublishedCourseOptions() {
     .order("sort_order")
     .order("title_en");
   return data ?? [];
-}
+});
 
 /** Public site settings (page texts, contact details) by key. */
 export const getPublicSettings = cache(async () => {

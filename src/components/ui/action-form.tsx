@@ -4,6 +4,7 @@ import { createContext, useActionState, useContext, useRef, startTransition } fr
 import { useTranslations } from "next-intl";
 import type { FormState } from "@/lib/forms";
 import { Alert } from "./alert";
+import { usePendingSignal } from "@/components/layout/loading-bar";
 
 const FieldErrorContext = createContext<Record<string, string> | undefined>(undefined);
 
@@ -36,6 +37,7 @@ export function ActionForm({ action, children, successMessage, resetOnSuccess, c
     if (next.ok && resetOnSuccess) ref.current?.reset();
     return next;
   }, {} as FormState);
+  usePendingSignal(pending);
 
   return (
     <form

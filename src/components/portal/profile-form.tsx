@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { usePendingSignal } from "@/components/layout/loading-bar";
 import { useTranslations } from "next-intl";
 import { updateProfile, type ProfileState } from "@/lib/account/actions";
 import type { Tables } from "@/lib/supabase/database.types";
@@ -12,6 +13,7 @@ export function ProfileForm({ profile }: { profile: Tables<"profiles"> }) {
   const t = useTranslations("Account");
   const common = useTranslations("Common");
   const [state, action, pending] = useActionState(updateProfile, {} as ProfileState);
+  usePendingSignal(pending);
   const err = (k?: string) => (k ? t(`errors.${k}` as "errors.generic") : undefined);
 
   return (

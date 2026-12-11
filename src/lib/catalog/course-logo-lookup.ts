@@ -44,11 +44,32 @@ if (typeof window !== "undefined") {
   });
 }
 
+// Before the logo migration runs the column is missing. Asking for it anyway costs a failed
+// request and a second one on every page, so the answer is remembered for the visit.
+const NO_LOGO_COLUMN = "aldaleel:no-logo-column";
+
+function logoColumnMissing() {
+  try {
+    return sessionStorage.getItem(NO_LOGO_COLUMN) === "1";
+  } catch {
+    return false;
+  }
+}
+
 async function load(): Promise<CourseLogoLookup> {
   const supabase = await createClient();
-  const withLogo = await supabase.from("courses").select("id, slug, title_ar, title_en, logo_path");
-  if (!withLogo.error) return buildCourseLogoLookup(withLogo.data ?? []);
-  // Before the logo migration runs, the column is missing: badges only.
+  if (!logoColumnMissing()) {
+    const withLogo = await supabase.from("courses").select("id, slug, title_ar, title_en, logo_path");
+    if (!withLogo.error) return buildCourseLogoLookup(withLogo.data ?? []);
+    // 42703: undefined column. Any other error (offline, timeout) is not remembered.
+    if (withLogo.error.code === "42703") {
+      try {
+        sessionStorage.setItem(NO_LOGO_COLUMN, "1");
+      } catch {
+        /* private mode: ask again next time */
+      }
+    }
+  }
   const plain = await supabase.from("courses").select("id, slug, title_ar, title_en");
   return buildCourseLogoLookup(plain.data ?? []);
 }

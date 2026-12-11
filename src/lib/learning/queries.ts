@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { browserCache as cache } from "@/lib/runtime/browser-cache";
 import type { CurrentUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 

@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
+import { LoadingBar } from "@/components/layout/loading-bar";
 
 /**
  * next-intl's server entry is an async component that reads its configuration from a
@@ -13,6 +14,7 @@ import en from "@/messages/en.json";
 export function IntlProvider({ locale, children }: { locale: "ar" | "en"; children: ReactNode }) {
   return (
     <NextIntlClientProvider locale={locale} messages={locale === "ar" ? ar : en} timeZone="Africa/Tripoli">
+      <LoadingBar />
       {children}
     </NextIntlClientProvider>
   );

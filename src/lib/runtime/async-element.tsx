@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import { isValidElement, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import { beginPending } from "./pending";
 
 /**
  * GitHub Pages hosts static files only, so the server components of the
@@ -12,10 +13,66 @@ import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
  *   own redirect and not-found boundaries handle them as before.
  * - revalidatePath() (see ./cache) re-runs every async element, which is how
  *   a page refreshes after a form action.
+ * - The last result for the same address and props is kept for a while and shown at
+ *   once when the visitor comes back, while fresh data loads behind it. Saving a form
+ *   and signing in or out clear these copies (clearRenderedCache).
  */
 export const REVALIDATE_EVENT = "aldaleel:revalidate";
 
 type Fn = (props: Record<string, unknown>) => Promise<ReactNode> | ReactNode;
+
+const RENDERED_MAX = 60;
+const RENDERED_TTL_MS = 10 * 60_000;
+const rendered = new Map<string, { at: number; node: ReactNode }>();
+const fnIds = new WeakMap<Fn, number>();
+let nextFnId = 1;
+
+/** Forgets every kept page result. */
+export function clearRenderedCache() {
+  rendered.clear();
+}
+
+/**
+ * Where and with what an async element renders, or null when its props can't be told
+ * apart reliably (functions, React elements), in which case nothing is kept.
+ */
+function renderKey(fn: Fn, props: Record<string, unknown>): string | null {
+  if (typeof window === "undefined") return null;
+  let id = fnIds.get(fn);
+  if (!id) {
+    id = nextFnId++;
+    fnIds.set(fn, id);
+  }
+  try {
+    const json = JSON.stringify(props, (_k, v: unknown) => {
+      if (typeof v === "function" || isValidElement(v)) throw new Error("uncacheable");
+      // Page and layout props are promises of the address's own params, already in the key.
+      if (v instanceof Promise) return "~";
+      return v;
+    });
+    return `${id}|${window.location.pathname}${window.location.search}|${json}`;
+  } catch {
+    return null;
+  }
+}
+
+function readRendered(key: string | null): ReactNode | undefined {
+  if (!key) return undefined;
+  const hit = rendered.get(key);
+  if (!hit) return undefined;
+  if (Date.now() - hit.at > RENDERED_TTL_MS) {
+    rendered.delete(key);
+    return undefined;
+  }
+  return hit.node;
+}
+
+function keepRendered(key: string | null, node: ReactNode) {
+  if (!key) return;
+  rendered.delete(key);
+  rendered.set(key, { at: Date.now(), node });
+  if (rendered.size > RENDERED_MAX) rendered.delete(rendered.keys().next().value as string);
+}
 
 function samePropsShallow(a: Record<string, unknown>, b: Record<string, unknown>) {
   const ak = Object.keys(a);
@@ -24,7 +81,7 @@ function samePropsShallow(a: Record<string, unknown>, b: Record<string, unknown>
 }
 
 export function AsyncElement({ fn, props }: { fn: Fn; props: Record<string, unknown> }) {
-  const [node, setNode] = useState<ReactNode>(null);
+  const [node, setNode] = useState<ReactNode>(() => readRendered(renderKey(fn, props)) ?? null);
   const [error, setError] = useState<unknown>(null);
   const [tick, bump] = useReducer((n: number) => n + 1, 0);
   /* Keeps props referentially stable so the effect only re-runs on real changes. */
@@ -42,10 +99,16 @@ export function AsyncElement({ fn, props }: { fn: Fn; props: Record<string, unkn
 
   useEffect(() => {
     let cancelled = false;
+    const key = renderKey(fn, stable);
+    // Another address for the same component (a new ?slug=): show its kept copy at once.
+    const kept = readRendered(key);
+    if (kept !== undefined) setNode(kept);
+    const end = beginPending();
     (async () => {
       try {
         const out = await fn(stable);
         if (!cancelled) {
+          keepRendered(key, out);
           setNode(out);
           setError(null);
         }
@@ -69,9 +132,10 @@ export function AsyncElement({ fn, props }: { fn: Fn; props: Record<string, unkn
         }
         setError(e ?? new Error("async component failed"));
       }
-    })();
+    })().finally(end);
     return () => {
       cancelled = true;
+      end();
     };
   }, [fn, stable, tick]);
 
