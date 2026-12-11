@@ -21,3 +21,12 @@ describe("authErrorKey", () => {
     expect(authErrorKey({ code: "over_email_send_rate_limit", status: 429 })).toBe("rateLimited");
   });
 });
+
+describe("registrar signupErrorKey", () => {
+  it("names the mail-server failure when Auth answers 5xx", async () => {
+    const { signupErrorKey } = await import("@/lib/registrar/actions");
+    expect(signupErrorKey({ status: 500, code: "unexpected_failure" })).toBe("signupEmailFailed");
+    expect(signupErrorKey({ status: 429 })).toBe("signupRateLimited");
+    expect(signupErrorKey({ status: 400 })).toBe("signupFailed");
+  });
+});

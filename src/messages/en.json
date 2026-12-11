@@ -239,6 +239,7 @@
       "receiptAlreadyVoided": "This receipt is already voided.",
       "signupFailed": "The account could not be created. Try again.",
       "signupRateLimited": "The email service limit was reached for now. Try again shortly.",
+      "signupEmailFailed": "The account could not be created because the mail server refused to send the confirmation email (Supabase SMTP settings). The platform owner must fix the email settings, then try again.",
       "signupDisabled": "New sign-ups are turned off in the auth settings.",
       "emailStaff": "This email belongs to a staff or trainer account and cannot be used here.",
       "passwordShort": "The password needs at least 8 characters.",

@@ -37,7 +37,7 @@ const refresh = () => revalidatePath("/", "layout");
 
 type AuthErrorLike = { code?: string; status?: number; message?: string };
 
-function signupErrorKey(error: AuthErrorLike): string {
+export function signupErrorKey(error: AuthErrorLike): string {
   if (
     error.status === 429 ||
     error.code === "over_email_send_rate_limit" ||
@@ -47,6 +47,8 @@ function signupErrorKey(error: AuthErrorLike): string {
   if (error.code === "weak_password") return "passwordWeak";
   if (error.code === "email_address_invalid") return "email";
   if (error.code === "signup_disabled") return "signupDisabled";
+  // 5xx, usually "unexpected_failure" when Auth cannot send the confirmation email (SMTP login).
+  if (error.status !== undefined && error.status >= 500) return "signupEmailFailed";
   return "signupFailed";
 }
 
