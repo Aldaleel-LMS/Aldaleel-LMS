@@ -11,12 +11,12 @@ import { pick } from "@/lib/i18n/pick";
 import { groupOutline } from "@/lib/learning/outline";
 import { hasCourseAccess } from "@/lib/learning/queries";
 import { buttonStyles } from "@/components/ui/button";
-import { PageContainer, PageHeader } from "@/components/content/page-header";
+import { PageContainer } from "@/components/content/page-header";
 import { PlainText } from "@/components/content/plain-text";
 import { InterestForm } from "@/components/content/request-forms";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
-import { CourseLogo } from "@/components/content/course-logo";
+import { CourseHeader } from "@/components/content/course-card";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/courses/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -60,11 +60,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
 
   return (
     <PageContainer>
-      <PageHeader
-        eyebrow={<Link href="/courses">{t("programsTitle")}</Link>}
-        title={pick(course, "title", l) ?? ""}
-        logo={<CourseLogo id={course.id} slug={course.slug} size="lg" />}
-      />
+      <CourseHeader course={course} locale={l} eyebrow={<Link href="/courses">{t("programsTitle")}</Link>} />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
           {sections.map((s) => (

@@ -42,7 +42,7 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
     supabase
       .from("enrollments")
       .select(
-        "id, status, created_at, course_groups(id, code, starts_on, courses(id, slug, title_ar, title_en), group_sessions(id, starts_at, ends_at, title_ar, title_en))",
+        "id, status, created_at, course_groups(id, code, starts_on, courses(id, slug, title_ar, title_en, description_ar, description_en), group_sessions(id, starts_at, ends_at, title_ar, title_en))",
       )
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }),
@@ -70,11 +70,16 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
   const active = rows.filter((e) => e.status === "confirmed");
   const upcoming = countUpcoming(active.flatMap((e) => e.course_groups?.group_sessions ?? []));
   // Courses the trainee can open: confirmed or completed registrations, one entry per course.
-  const courses = new Map<string, { id: string; slug: string; title: string }>();
+  const courses = new Map<string, { id: string; slug: string; title: string; brief: string | null }>();
   for (const e of rows) {
     const c = e.course_groups?.courses;
     if (c && (e.status === "confirmed" || e.status === "completed") && !courses.has(c.id)) {
-      courses.set(c.id, { id: c.id, slug: c.slug, title: pick(c, "title", l) ?? "" });
+      courses.set(c.id, {
+        id: c.id,
+        slug: c.slug,
+        title: pick(c, "title", l) ?? "",
+        brief: pick(c, "description", l),
+      });
     }
   }
   const { data: progress } = courses.size
@@ -140,6 +145,7 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
                         <CourseLogo id={c.id} slug={c.slug} size="sm" />
                         {c.title}
                       </span>
+                      {c.brief ? <span className="line-clamp-2 text-sm text-muted">{c.brief}</span> : null}
                       {p && p.total > 0 ? (
                         <>
                           <ProgressBar percent={percent} label={lg("progress", { percent })} />
