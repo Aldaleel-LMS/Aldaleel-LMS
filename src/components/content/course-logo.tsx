@@ -1,4 +1,4 @@
-import { courseLogoUrl } from "@/lib/catalog/course-logos";
+import { courseLogoUrl, officialCourseLogoUrl } from "@/lib/catalog/course-logos";
 import { courseLogoLookup, type CourseRef } from "@/lib/catalog/course-logo-lookup";
 
 const SIZES = {
@@ -22,7 +22,7 @@ export function CourseLogoMark({
   size?: Size;
   className?: string;
 }) {
-  const src = courseLogoUrl(logoPath);
+  const src = courseLogoUrl(logoPath) ?? officialCourseLogoUrl(slug);
   const box = `${SIZES[size]} shrink-0 ${className}`;
   if (src) {
     return (
@@ -37,7 +37,6 @@ export function CourseLogoMark({
   }
   // No official logo uploaded yet: a neutral tile with the company's own mark,
   // never a made-up course emblem (the owner wants official marks only).
-  void slug;
   return (
     <span
       aria-hidden="true"

@@ -41,3 +41,17 @@ describe("course logo lookup", () => {
     expect(lookup.find({ title: "Unknown" })).toBeUndefined();
   });
 });
+
+describe("official course logos", () => {
+  it("has the owner's file for each of the five courses, and nothing for others", async () => {
+    const { officialCourseLogoUrl } = await import("@/lib/catalog/course-logos");
+    const { COURSE_DEFINITIONS } = await import("@/lib/admin/course-definitions");
+    const fs = await import("node:fs");
+    for (const d of COURSE_DEFINITIONS) {
+      const url = officialCourseLogoUrl(d.slug);
+      expect(url).toMatch(/\/brand\/courses\//);
+      expect(fs.existsSync(`public${url!.replace(process.env.NEXT_PUBLIC_BASE_PATH ?? "", "")}`)).toBe(true);
+    }
+    expect(officialCourseLogoUrl("made-up")).toBeNull();
+  });
+});
