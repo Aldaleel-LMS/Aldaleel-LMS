@@ -29,6 +29,7 @@ import {
   type CourseDefinition,
 } from "@/lib/admin/course-definitions";
 import { useFieldError } from "@/components/ui/action-form";
+import { RichTextArea } from "@/components/admin/rich-text-editor";
 
 type Option = { value: string; label: string };
 
@@ -454,22 +455,22 @@ export function LessonForm({
         />
       </div>
       <Pair>
-        <TextArea
+        <RichTextArea
           name="body_ar"
           id={`lesson-body_ar-${key}`}
           label={t("bodyAr")}
-          hint={t("bodyHint")}
+          hint={t("richHint")}
           dir="rtl"
-          rows={lesson ? 10 : 3}
+          rows={lesson ? 14 : 5}
           defaultValue={lesson?.body_ar ?? ""}
         />
-        <TextArea
+        <RichTextArea
           name="body_en"
           id={`lesson-body_en-${key}`}
           label={t("bodyEn")}
-          hint={t("bodyHint")}
+          hint={t("richHint")}
           dir="ltr"
-          rows={lesson ? 10 : 3}
+          rows={lesson ? 14 : 5}
           defaultValue={lesson?.body_en ?? ""}
         />
       </Pair>
@@ -600,18 +601,18 @@ export function ArticleForm({ article }: { article?: Tables<"articles"> }) {
         />
       </Pair>
       <Pair>
-        <TextArea
+        <RichTextArea
           name="body_ar"
           label={t("bodyAr")}
-          hint={t("bodyHint")}
+          hint={t("richHint")}
           dir="rtl"
           rows={14}
           defaultValue={article?.body_ar ?? ""}
         />
-        <TextArea
+        <RichTextArea
           name="body_en"
           label={t("bodyEn")}
-          hint={t("bodyHint")}
+          hint={t("richHint")}
           dir="ltr"
           rows={14}
           defaultValue={article?.body_en ?? ""}

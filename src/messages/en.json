@@ -417,7 +417,8 @@
       "fromDefinition": "Objectives and requirements fill automatically from the course definitions and are not typed here.",
       "noDefinition": "This course is not in the course definitions, so its objectives and requirements stay as they are.",
       "definitionEmpty": "No text for this course in the definitions yet.",
-      "useDefinition": "Replace with the definition's text"
+      "useDefinition": "Replace with the definition's text",
+      "richHint": "Use the toolbar for headings, lists and bold text. Leave a blank line to start a new paragraph, and press Preview to see the text as learners will."
     },
     "articleTypes": {
       "article": "Article",
@@ -549,7 +550,26 @@
       "email": "Email",
       "contactHint": "Admins only; not shown on the site."
     },
-    "allCourses": "All courses"
+    "allCourses": "All courses",
+    "editor": {
+      "toolbar": "Formatting tools for {field}",
+      "heading": "Heading",
+      "subheading": "Subheading",
+      "bold": "Bold (Ctrl+B)",
+      "italic": "Italic (Ctrl+I)",
+      "bullets": "Bulleted list",
+      "numbers": "Numbered list",
+      "note": "Highlighted note",
+      "link": "Link (Ctrl+K)",
+      "divider": "Divider",
+      "preview": "Preview",
+      "edit": "Edit",
+      "previewLabel": "Preview of the text as learners see it",
+      "empty": "No text yet.",
+      "linkText": "link text",
+      "boldText": "bold text",
+      "italicText": "italic text"
+    }
   },
   "Ops": {
     "newGroup": "New group",
