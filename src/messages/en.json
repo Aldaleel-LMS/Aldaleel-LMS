@@ -425,21 +425,6 @@
       "news": "News",
       "knowledge": "Knowledge reference"
     },
-    "logo": {
-      "title": "Course logo",
-      "upload": "Upload a logo",
-      "replace": "Replace the logo",
-      "remove": "Remove the logo",
-      "hint": "PNG, JPG or WebP, up to 512 KB. A square image looks best.",
-      "badgeNote": "Use the course's official logo (for PMI certifications, the mark from your PMI ATP brand kit). Until you upload one, a neutral placeholder shows.",
-      "working": "Saving…",
-      "uploaded": "Logo saved. It now shows wherever this course appears.",
-      "removed": "Logo removed. The placeholder shows again.",
-      "badType": "Choose a PNG, JPG or WebP image.",
-      "tooBig": "The image is larger than 512 KB.",
-      "failed": "The logo couldn't be saved. Try again.",
-      "notReady": "Logos need a database update that hasn't been run yet."
-    },
     "course": {
       "details": "Course details",
       "delivery": "Delivery modes",
