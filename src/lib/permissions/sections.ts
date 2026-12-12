@@ -128,7 +128,7 @@ export const TRAINER_SECTIONS: PermissionSection[] = [
   { key: "tutor", href: "/admin/tutor", actions: [{ key: "askTutor", href: "/admin/tutor" }] },
 ];
 
-/** The Registration & Payment Officer's section of the dashboard: exactly the five pages of the brief. */
+/** The Registration & Payment Officer's section of the dashboard. */
 export const REGISTRAR_SECTIONS: PermissionSection[] = [
   {
     key: "overview",
@@ -147,6 +147,16 @@ export const REGISTRAR_SECTIONS: PermissionSection[] = [
       { key: "newTrainee", href: "/admin/registration/trainees#new-trainee", primary: true },
       { key: "allTrainees", href: "/admin/registration/trainees" },
     ],
+  },
+  {
+    key: "enrollments",
+    href: "/admin/registration/enrollments",
+    actions: [{ key: "allEnrollments", href: "/admin/registration/enrollments" }],
+  },
+  {
+    key: "groups",
+    href: "/admin/registration/groups",
+    actions: [{ key: "allGroups", href: "/admin/registration/groups" }],
   },
   {
     key: "payments",
@@ -213,7 +223,15 @@ export const TRAINER_NAV_MENUS: Record<string, string[]> = {
 
 /** The officer's sections under their one tab. */
 export const REGISTRAR_NAV_MENUS: Record<string, string[]> = {
-  "/admin/registration": ["overview", "requests", "trainees", "payments", "receipts"],
+  "/admin/registration": [
+    "overview",
+    "requests",
+    "trainees",
+    "enrollments",
+    "groups",
+    "payments",
+    "receipts",
+  ],
 };
 
 export type PermissionScope = "admin" | "trainer" | "registrar";

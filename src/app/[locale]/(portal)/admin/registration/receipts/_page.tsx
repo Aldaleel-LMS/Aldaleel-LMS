@@ -32,16 +32,35 @@ export default async function Page({
   let query = supabase
     .from("payment_receipts")
     .select(
-      "id, receipt_no, issued_at, trainee_name_ar, trainee_name_en, course_title_ar, course_title_en, amount_paid_lyd, method, status",
+      "id, receipt_no, issued_at, trainee_name_ar, trainee_name_en, course_title_ar, course_title_en, group_code, amount_paid_lyd, method, status",
     )
     .order("issued_at", { ascending: false })
     .limit(100);
   if (q) {
-    query = query.or(`receipt_no.ilike.%${q}%,trainee_name_ar.ilike.%${q}%,trainee_name_en.ilike.%${q}%`);
+    // Phone and email live on the account, not on the receipt snapshot.
+    const { data: people } = await supabase.rpc("registrar_list_trainees", { p_search: q, p_limit: 50 });
+    const ids = (people ?? []).map((p) => p.id);
+    query = query.or(
+      [
+        `receipt_no.ilike.%${q}%`,
+        `trainee_name_ar.ilike.%${q}%`,
+        `trainee_name_en.ilike.%${q}%`,
+        `course_title_ar.ilike.%${q}%`,
+        `course_title_en.ilike.%${q}%`,
+        `group_code.ilike.%${q}%`,
+        ...(ids.length > 0 ? [`trainee_id.in.(${ids.join(",")})`] : []),
+      ].join(","),
+    );
   }
   const { data } = await query;
   const rows = data ?? [];
-  const money = (n: number) => format.number(n, { style: "currency", currency: "LYD" });
+  const money = (n: number) =>
+    format.number(n, {
+      style: "currency",
+      currency: "LYD",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
 
   return (
     <>
@@ -84,7 +103,12 @@ export default async function Page({
               </td>
               <td className="px-4 py-3">{format.dateTime(new Date(r.issued_at), { dateStyle: "medium" })}</td>
               <td className="px-4 py-3">{pick(r, "trainee_name", l) ?? "—"}</td>
-              <td className="px-4 py-3">{pick(r, "course_title", l)}</td>
+              <td className="px-4 py-3">
+                {pick(r, "course_title", l)}
+                <div className="text-xs text-muted">
+                  <bdi dir="ltr">{r.group_code}</bdi>
+                </div>
+              </td>
               <td className="px-4 py-3">
                 <bdi dir="ltr">{money(Number(r.amount_paid_lyd))}</bdi>
               </td>

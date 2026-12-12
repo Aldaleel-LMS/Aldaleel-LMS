@@ -7,6 +7,7 @@ import { publicEnv } from "@/lib/env";
 import { NotAllowedError, requireRoleForAction } from "@/lib/auth/guard";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
 import {
+  correctPaymentSchema,
   decideEnrollmentSchema,
   enrollSchema,
   handleRequestSchema,
@@ -110,32 +111,39 @@ export async function createTrainee(_prev: FormState, formData: FormData): Promi
   const v = parsed.data;
   const locale = localeOf(raw.locale);
 
-  const { data: before, error: findError } = await ctx.supabase.rpc("registrar_list_trainees", {
-    p_search: v.email,
-    p_limit: 5,
+  // No second account for the same person: check the email AND the phone first.
+  const { data: matches, error: findError } = await ctx.supabase.rpc("registrar_find_accounts", {
+    p_email: v.email,
+    p_phone: v.phone ?? undefined,
   });
   if (findError) return { error: dbErrorKey(findError) };
-  let trainee = (before ?? []).find((t) => t.email?.toLowerCase() === v.email);
+  const staff = (matches ?? []).filter((m) => !m.is_trainee);
+  if (staff.length > 0) {
+    return {
+      fieldErrors: staff.some((m) => m.match_email) ? { email: "emailStaff" } : { phone: "phoneStaff" },
+    };
+  }
+  const existing = (matches ?? []).find((m) => m.is_trainee && m.id);
+  if (existing?.id) {
+    const by = existing.match_email ? "email" : "phone";
+    redirect(`/${locale}/admin/registration/trainees/?id=${existing.id}&existing=${by}`);
+  }
 
-  if (!trainee) {
-    const signup = await signUpTrainee({ ...v, locale });
-    if (signup.error) return { error: signup.error };
-    const { data: after, error } = await ctx.supabase.rpc("registrar_list_trainees", {
-      p_search: v.email,
-      p_limit: 5,
+  const signup = await signUpTrainee({ ...v, locale });
+  if (signup.error) return { error: signup.error };
+  const { data: after, error } = await ctx.supabase.rpc("registrar_find_accounts", { p_email: v.email });
+  if (error) return { error: dbErrorKey(error) };
+  const created = (after ?? []).find((m) => m.is_trainee && m.match_email && m.id);
+  // The address belongs to a staff account, which the officer may not touch.
+  if (!created?.id) return { fieldErrors: { email: "emailStaff" } };
+  const trainee = { id: created.id };
+  if (v.phone) {
+    await ctx.supabase.rpc("registrar_update_trainee", {
+      p_user: trainee.id,
+      p_full_name_ar: v.full_name_ar ?? "",
+      p_full_name_en: v.full_name_en ?? "",
+      p_phone: v.phone,
     });
-    if (error) return { error: dbErrorKey(error) };
-    trainee = (after ?? []).find((t) => t.email?.toLowerCase() === v.email);
-    // The address belongs to a staff account, which the officer may not touch.
-    if (!trainee) return { fieldErrors: { email: "emailStaff" } };
-    if (v.phone) {
-      await ctx.supabase.rpc("registrar_update_trainee", {
-        p_user: trainee.id,
-        p_full_name_ar: v.full_name_ar ?? "",
-        p_full_name_en: v.full_name_en ?? "",
-        p_phone: v.phone,
-      });
-    }
   }
 
   if (v.group_id) {
@@ -246,6 +254,36 @@ export async function confirmReportedPayment(_prev: FormState, formData: FormDat
   const raw = formToObject(formData);
   const id = typeof raw.id === "string" ? raw.id : "";
   const { data: receiptId, error } = await ctx.supabase.rpc("registrar_confirm_payment", { p_payment: id });
+  if (error) return { error: dbErrorKey(error) };
+  refresh();
+  redirect(`/${localeOf(raw.locale)}/admin/registration/receipts/view/?id=${receiptId}&issued=1`);
+}
+
+/**
+ * Admins only (receipts.void): correct a recorded payment. The original receipt is kept,
+ * marked voided with the reason, and the corrected payment gets a new receipt linked to it.
+ */
+export async function correctPayment(_prev: FormState, formData: FormData): Promise<FormState> {
+  let ctx;
+  try {
+    ctx = await requireRoleForAction(["admin"]);
+  } catch (e) {
+    if (e instanceof NotAllowedError) return { error: "notAllowed" };
+    throw e;
+  }
+  const raw = formToObject(formData);
+  const parsed = correctPaymentSchema.safeParse(raw);
+  if (!parsed.success) return zodToState(parsed.error);
+  const v = parsed.data;
+  const { data: receiptId, error } = await ctx.supabase.rpc("correct_payment", {
+    p_receipt: v.id,
+    p_amount: v.amount_lyd as number,
+    p_method: v.method,
+    p_paid_on: v.paid_on as string,
+    p_reference: v.reference ?? undefined,
+    p_note: v.note ?? undefined,
+    p_reason: v.reason,
+  });
   if (error) return { error: dbErrorKey(error) };
   refresh();
   redirect(`/${localeOf(raw.locale)}/admin/registration/receipts/view/?id=${receiptId}&issued=1`);

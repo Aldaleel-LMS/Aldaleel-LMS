@@ -79,6 +79,18 @@ export const FEATURES: readonly Feature[] = [
     audience: ["registrar"],
   },
   {
+    id: "registrarEnrollments",
+    href: "/admin/registration/enrollments",
+    group: "registrar",
+    audience: ["registrar"],
+  },
+  {
+    id: "registrarGroups",
+    href: "/admin/registration/groups",
+    group: "registrar",
+    audience: ["registrar"],
+  },
+  {
     id: "registrarPayments",
     href: "/admin/registration/payments",
     group: "registrar",

@@ -3,11 +3,14 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
-// Exactly the five sections of the officer's brief.
+// The officer's sections: dashboard, requests, trainees, enrollments, courses & groups,
+// payments and receipts.
 const TABS = [
   { href: "/admin/registration", label: "overview" },
   { href: "/admin/registration/requests", label: "requests" },
   { href: "/admin/registration/trainees", label: "trainees" },
+  { href: "/admin/registration/enrollments", label: "enrollments" },
+  { href: "/admin/registration/groups", label: "groups" },
   { href: "/admin/registration/payments", label: "payments" },
   { href: "/admin/registration/receipts", label: "receipts" },
 ] as const;

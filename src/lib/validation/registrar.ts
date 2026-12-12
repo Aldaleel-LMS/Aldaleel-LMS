@@ -73,3 +73,8 @@ export const voidReceiptSchema = z.object({
   id: uuid,
   reason: z.string({ error: "required" }).trim().min(5, "tooShort").max(1000, "tooLong"),
 });
+
+export const correctPaymentSchema = registrarPaymentSchema.omit({ enrollment_id: true }).extend({
+  id: uuid,
+  reason: z.string({ error: "required" }).trim().min(5, "tooShort").max(1000, "tooLong"),
+});

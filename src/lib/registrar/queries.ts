@@ -3,21 +3,24 @@ import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import type { GroupOption } from "@/components/registrar/forms";
 
-/** Open groups, the only ones the officer may enroll trainees in, labelled "course · code". */
-export async function openGroups(locale: Locale): Promise<GroupOption[]> {
+/**
+ * Every group the officer can see (drafts excluded) with its course, seats and state:
+ * open, full or closed. Only open groups can be picked; the others are shown, disabled.
+ */
+export async function registrarGroups(locale: Locale): Promise<GroupOption[]> {
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("course_groups")
-    .select("id, code, course_id, starts_on, courses(title_ar, title_en)")
-    .eq("status", "open")
-    .order("starts_on", { ascending: true, nullsFirst: false });
-  return (data ?? []).map((g) => ({
-    value: g.id,
-    courseId: g.course_id,
-    label: [g.courses ? pick(g.courses, "title", locale) : null, g.code, g.starts_on]
-      .filter(Boolean)
-      .join(" · "),
-  }));
+  const { data } = await supabase.rpc("registrar_groups", {});
+  return (data ?? [])
+    .filter((g) => g.status !== "cancelled" && g.status !== "completed")
+    .map((g) => ({
+      value: g.id,
+      courseId: g.course_id,
+      courseLabel: pick(g, "course_title", locale) ?? g.course_title_ar,
+      label: [g.code, g.starts_on].filter(Boolean).join(" · "),
+      state: g.state,
+      seatsLeft: Math.max(g.capacity - Number(g.taken), 0),
+      fee: g.fee_lyd == null ? null : Number(g.fee_lyd),
+    }));
 }
 
 export type Balance = {

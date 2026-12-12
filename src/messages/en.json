@@ -244,7 +244,9 @@
       "emailStaff": "This email belongs to a staff or trainer account and cannot be used here.",
       "passwordShort": "The password needs at least 8 characters.",
       "passwordWeak": "The password needs at least one letter and one digit.",
-      "network": "Could not connect. Check the internet connection."
+      "network": "Could not connect. Check the internet connection.",
+      "phoneStaff": "This phone belongs to a staff or trainer account and cannot be used here.",
+      "paymentFinal": "An approved payment cannot be edited or deleted; an admin corrects it with a documented step."
     },
     "remove": "Remove"
   },
@@ -2203,6 +2205,14 @@
       "registrarReceipts": {
         "title": "Receipts",
         "keywords": "receipt, print, PDF, receipt number"
+      },
+      "registrarEnrollments": {
+        "title": "Enrollments",
+        "keywords": "enrollment, group, course, registered"
+      },
+      "registrarGroups": {
+        "title": "Courses & groups",
+        "keywords": "group, seats, full, closed, open"
       }
     }
   },
@@ -2414,7 +2424,7 @@
       "newCourse": "New course",
       "allCourses": "All courses",
       "newGroup": "New group",
-      "allGroups": "All groups",
+      "allGroups": "Courses & groups",
       "reviewPayments": "Review payments",
       "reviewQuestions": "Approve proposed questions",
       "newQuestion": "New question",
@@ -2445,7 +2455,8 @@
       "allTrainees": "All trainees",
       "recordPayment": "Record a payment and issue a receipt",
       "allReceipts": "Receipts",
-      "registrarPortal": "Registration & payments portal"
+      "registrarPortal": "Registration & payments portal",
+      "allEnrollments": "All enrollments"
     },
     "quickTitle": "Permissions",
     "seeAll": "All my permissions in detail",
@@ -2467,8 +2478,8 @@
     "registrar": {
       "overview": {
         "name": "Dashboard",
-        "can": "Counts of new, accepted and rejected requests\nCounts of enrolled trainees, recorded payments and issued receipts",
-        "cannot": "Revenue and profit amounts, or overall financial reports"
+        "can": "Total trainees, enrollments and new trainees\nTotal due, collected and remaining\nNumber of full and partial payments\nEnrollments by course and by group",
+        "cannot": "Profits and full accounting reports"
       },
       "requests": {
         "name": "Registration requests",
@@ -2489,6 +2500,16 @@
         "name": "Receipts",
         "can": "An automatic receipt with a unique serial number for every payment\nSee, print or save receipts as PDF",
         "cannot": "Edit or delete a receipt\nVoid a receipt (admins only, with a documented reason)"
+      },
+      "enrollments": {
+        "name": "Enrollments",
+        "can": "See every enrollment with its date and who registered it\nSearch by name, phone, email, course and group\nFilter by course, group and payment status",
+        "cannot": "Change fees or delete an enrollment"
+      },
+      "groups": {
+        "name": "Courses & groups",
+        "can": "See each course's groups, seats, state (open, full, closed) and fee",
+        "cannot": "Create or edit a group, or change its capacity or price\nEdit course content or exam questions"
       }
     },
     "registrarIntro": "These are your permissions as the database enforces them now."
@@ -2501,14 +2522,23 @@
       "trainees": "Trainees",
       "payments": "Record payments",
       "receipts": "Receipts",
-      "section": "Registration & payments"
+      "section": "Registration & payments",
+      "enrollments": "Enrollments",
+      "groups": "Courses & groups"
     },
     "loadError": "The figures could not be loaded right now.",
     "dash": {
       "requests": "Registration requests",
       "openRequests": "Open requests",
       "trainees": "Trainees and payments",
-      "note": "Counts only, from recorded rows; the dashboard shows no revenue amounts."
+      "note": "Every figure comes from recorded rows. Amounts cover enrollments that are not cancelled; collected means approved payments only.",
+      "people": "Trainees and enrollments",
+      "money": "Collections",
+      "byCourse": "Enrollments by course",
+      "byGroup": "Enrollments by group",
+      "enrollments": "Enrollments",
+      "noEnrollments": "No enrollments yet.",
+      "feeNotSet": "{count, plural, one {# enrollment has} other {# enrollments have}} no fee set, so {count, plural, one {it is} other {they are}} not counted in the amounts due until the administration sets a price."
     },
     "stat": {
       "newRequests": "New requests (form)",
@@ -2516,14 +2546,23 @@
       "newAccounts": "New accounts not enrolled",
       "accepted": "Accepted requests",
       "rejected": "Rejected requests",
-      "traineesEnrolled": "Enrolled trainees",
+      "traineesEnrolled": "Trainees enrolled in courses",
       "paymentsRecorded": "Recorded payments",
       "paymentsPending": "Transfers awaiting confirmation",
-      "receiptsIssued": "Issued receipts"
+      "receiptsIssued": "Issued receipts",
+      "totalTrainees": "Total trainees",
+      "totalEnrollments": "Total enrollments",
+      "newTrainees": "New trainees (last 30 days)",
+      "totalDue": "Total due",
+      "totalCollected": "Total collected",
+      "totalRemaining": "Total remaining",
+      "paymentsFull": "Paid in full",
+      "paymentsPartial": "Partly paid",
+      "paymentsUnpaid": "Unpaid"
     },
     "fields": {
-      "group": "Group (available course)",
-      "groupHint": "Only groups open for enrollment.",
+      "group": "Group",
+      "groupHint": "Full and closed groups are shown but cannot be picked.",
       "noOpenGroups": "No group of this course is open now; the administration opens groups.",
       "groupOptional": "Enroll in a group (optional)",
       "noGroup": "No enrollment now",
@@ -2543,7 +2582,18 @@
       "method": "Payment method",
       "paidOn": "Payment date",
       "reference": "Transaction reference",
-      "paymentNote": "Payment note"
+      "paymentNote": "Payment note",
+      "course": "Course",
+      "courseOptional": "Course (optional)",
+      "groupCode": "Group",
+      "state": {
+        "open": "Open ({seats, plural, one {# seat} other {# seats}} left)",
+        "full": "Full",
+        "closed": "Closed",
+        "openShort": "Open",
+        "fullShort": "Full",
+        "closedShort": "Closed"
+      }
     },
     "requests": {
       "title": "Registration requests",
@@ -2585,7 +2635,7 @@
       "enrollmentCount": "{count, plural, =0 {Not enrolled} one {# enrollment} other {# enrollments}}",
       "newTitle": "Create a trainee account",
       "newIntro": "The account is created with the Student role only.",
-      "createNote": "If the platform asks for email confirmation, the trainee gets a confirmation link and then signs in with the initial password.",
+      "createNote": "Before creating, we look up the email and the phone number; if an account exists we open it instead of creating a duplicate. If the platform asks for email confirmation, the trainee gets a confirmation link and then signs in with the initial password.",
       "create": "Create the account",
       "acceptAndCreate": "Accept, create the account and enroll",
       "created": "The account was created.",
@@ -2594,12 +2644,16 @@
       "noDelete": "Trainee accounts cannot be deleted.",
       "enrollments": "Enrollments and fees",
       "noEnrollments": "Not enrolled in any course yet.",
-      "enrollIn": "Enroll in another course"
+      "enrollIn": "Enroll in another course",
+      "existing": {
+        "email": "An account with this email already exists, so no new account was created. This is that account; enroll the trainee from here.",
+        "phone": "An account with the same phone number already exists, so no new account was created. Make sure it is the same person, then enroll them from here."
+      }
     },
     "payments": {
       "title": "Record payments",
       "intro": "Record a payment only once the money is actually received. A receipt with a unique serial number is issued automatically, and the payment cannot be edited afterwards.",
-      "search": "Find a trainee by name, email or phone",
+      "search": "Search by name, phone, email, course or receipt number",
       "showOwing": "Show who still owes",
       "owing": "Enrollments with a balance",
       "results": "Results",
@@ -2613,7 +2667,12 @@
       "reported": "Transfers reported by trainees",
       "reportedIntro": "Confirm a transfer only once you see it in the company account; the receipt is issued on confirmation.",
       "noReported": "No transfers awaiting confirmation.",
-      "confirmReceived": "Confirm receipt and issue receipt"
+      "confirmReceived": "Confirm receipt and issue receipt",
+      "history": "Payment history",
+      "historyIntro": "Every approved payment with its receipt, who approved it and when. Corrected payments stay listed with a voided receipt.",
+      "noHistory": "No payments recorded.",
+      "approvedBy": "Approved by",
+      "correction": "Correction of an earlier payment"
     },
     "payStatus": {
       "unpaid": "Unpaid",
@@ -2624,7 +2683,7 @@
     "receipts": {
       "title": "Receipts",
       "intro": "Every receipt is linked to the trainee, the course and the payment, and is never edited or deleted once issued.",
-      "search": "Search by receipt number or trainee name",
+      "search": "Search by receipt number, name, phone, email or course",
       "none": "No receipts.",
       "notFound": "This receipt was not found.",
       "status": {
@@ -2642,7 +2701,12 @@
       "voidHint": "At least 5 characters; kept on the receipt and in the audit log.",
       "voidButton": "Void the receipt",
       "voided": "The receipt was voided.",
-      "voidedOn": "Voided on {date}:"
+      "voidedOn": "Voided on {date}:",
+      "replacedBy": "This receipt was corrected by receipt",
+      "correctTitle": "Correct the payment (admin)",
+      "correctIntro": "This receipt stays on file, marked voided with the reason, and the correct payment gets a new receipt that points to it. No record is deleted.",
+      "correctReason": "Reason for the correction",
+      "correctButton": "Void this receipt and record the correct payment"
     },
     "receipt": {
       "title": "Payment receipt",
@@ -2657,10 +2721,46 @@
       "method": "Payment method",
       "reference": "Payment reference",
       "paidOn": "Payment date",
-      "issuedBy": "Issued by",
+      "issuedBy": "Payment approved by",
       "status": "Status",
       "signature": "Signature and stamp",
-      "footer": "This receipt was issued electronically by the Aldaleel Raqamee platform and cannot be changed once issued."
+      "footer": "This receipt was issued electronically by the Aldaleel Raqamee platform and cannot be changed once issued.",
+      "account": "Trainee account no.",
+      "group": "Group",
+      "notes": "Notes",
+      "replaces": "This receipt corrects voided receipt no."
+    },
+    "enrollments": {
+      "title": "Enrollments",
+      "intro": "Every enrollment in a course and group, with its date, who registered it, and the fee, amount paid and balance.",
+      "search": "Search by name, phone, email, course or group",
+      "allCourses": "All courses",
+      "allGroups": "All groups",
+      "allPayments": "Any payment status",
+      "status": "Status",
+      "payment": "Payment status",
+      "active": "Active (not cancelled)",
+      "registered": "Registered",
+      "self": "Self-registered from their account",
+      "by": "By {name}",
+      "count": "{count, plural, =0 {No results} one {# enrollment} other {# enrollments}}",
+      "none": "No matching enrollments.",
+      "pages": "Pages",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "groups": {
+      "title": "Courses & groups",
+      "intro": "Each course's groups with dates, seats, state (open, full, closed) and approved fee.",
+      "search": "Search by course name or group code",
+      "none": "No published groups.",
+      "dates": "Dates",
+      "seats": "Seats taken",
+      "state": "State",
+      "payments": "Payments",
+      "payCounts": "Full {full} · Partial {partial} · Unpaid {unpaid}",
+      "viewEnrollments": "View enrollments",
+      "adminNote": "Creating groups, setting capacity and prices, and opening or closing a group are done by the administration."
     }
   }
 }
