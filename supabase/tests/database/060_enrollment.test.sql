@@ -110,7 +110,7 @@ select throws_ok($$ select public.enroll_in_group('f0000000-0000-0000-0000-00000
 
 -- ---------------------------------------------------------------- trainer
 select pg_temp.as_user('a4444444-4444-4444-4444-444444444444');
-select is((select count(*)::int from public.enrollments), 2, 'trainer sees enrollments of the group they teach');
+select is((select count(*)::int from public.enrollments), 0, 'trainer reads enrollments only through the roster RPCs (no staff note or amount due)');
 select is((select count(*)::int from public.payments), 0, 'trainer cannot see payments');
 
 -- ---------------------------------------------------------------- staff review
