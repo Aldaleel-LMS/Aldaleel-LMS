@@ -733,3 +733,7 @@ The exam page only listed approved questions, so imported questions (always `dra
 - Receipts also show the trainee's account number (first 10 characters of the account id), the group on its own line, the payment note, the staff member who approved the payment and, for a correction, the receipt it replaces.
 - An approved payment can no longer be deleted or have its amount, method, date or reference changed, even by the database owner (trigger). A correction is an admin step (`correct_payment`, receipts.void): the original receipt stays, voided with the reason, and the corrected payment gets a new receipt linked to it. Every step is in the audit log with the user and time.
 - Live check (2026-12-12): the one open group PMP-2027-01 has no published price, so its 2 enrollments have no fee and no payment can be recorded until the admin publishes a price. Officer-created accounts still depend on the Supabase SMTP fix (sign-up sends a confirmation email).
+
+## 2026-12-12 — Registrar dashboard: amount due = what is still owed
+
+- The owner's rule: «الرسوم المستحقة تساوي القيمة في عدد المنتسبين الذين لم يدفعوا». `total_due` is now the sum of balances: the full fee of every unpaid enrollment plus the remaining balance of partial payers; enrollments paid in full add nothing. The sum of all fees moves to `total_fees` (shown as its own card). Migration 20261212021121_registrar_due_is_unpaid (function only) APPLIED live. Live check: PMP-2027-01, 2 unpaid enrollments × 4000 → due 8000, collected 0. pgTAP 230 adds the "2 unpaid × fee" case.
