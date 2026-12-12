@@ -83,14 +83,14 @@ export const ADMIN_SECTIONS: PermissionSection[] = [
     href: "/admin/articles",
     actions: [
       { key: "newArticle", href: "/admin/articles/new" },
-      { key: "allArticles", href: "/admin/articles" },
+      { key: "allArticles", href: "/admin/articles", primary: true },
     ],
   },
   {
     key: "settings",
     href: "/admin/settings",
     actions: [
-      { key: "editSite", href: "/admin/settings" },
+      { key: "editSite", href: "/admin/settings", primary: true },
       { key: "supabase", href: "/admin/settings/supabase" },
     ],
   },
