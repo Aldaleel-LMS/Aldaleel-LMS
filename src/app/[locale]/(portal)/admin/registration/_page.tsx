@@ -49,6 +49,7 @@ type Dash = Record<
   | "new_trainees"
   | "total_enrollments"
   | "total_due"
+  | "total_fees"
   | "total_collected"
   | "total_remaining"
   | "payments_full"
@@ -126,7 +127,7 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/regist
           items={[
             { label: t("stat.totalDue"), value: money("total_due") },
             { label: t("stat.totalCollected"), value: money("total_collected") },
-            { label: t("stat.totalRemaining"), value: money("total_remaining") },
+            { label: t("stat.totalFees"), value: money("total_fees") },
             { label: t("stat.receiptsIssued"), value: n("receipts_issued") },
           ]}
         />
@@ -167,14 +168,7 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/regist
           {t("dash.byCourse")}
         </h2>
         {c && c.by_course.length > 0 ? (
-          <Table
-            head={[
-              t("receipt.course"),
-              t("dash.enrollments"),
-              t("stat.totalCollected"),
-              t("stat.totalRemaining"),
-            ]}
-          >
+          <Table head={[t("receipt.course"), t("dash.enrollments"), t("stat.totalCollected"), t("dash.due")]}>
             {c.by_course.map((r) => (
               <tr key={r.title_ar}>
                 <td className="px-4 py-3">
@@ -212,7 +206,7 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/regist
               t("dash.enrollments"),
               t("groups.state"),
               t("stat.totalCollected"),
-              t("stat.totalRemaining"),
+              t("dash.due"),
             ]}
           >
             {c.by_group.map((r) => (

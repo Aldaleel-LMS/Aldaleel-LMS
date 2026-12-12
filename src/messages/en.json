@@ -2531,14 +2531,15 @@
       "requests": "Registration requests",
       "openRequests": "Open requests",
       "trainees": "Trainees and payments",
-      "note": "Every figure comes from recorded rows. Amounts cover enrollments that are not cancelled; collected means approved payments only.",
+      "note": "Every figure comes from recorded rows of enrollments that are not cancelled. Due = the full fee of trainees who have not paid plus the balance of those who paid in part; trainees paid in full add nothing. Collected means approved payments only.",
       "people": "Trainees and enrollments",
       "money": "Collections",
       "byCourse": "Enrollments by course",
       "byGroup": "Enrollments by group",
       "enrollments": "Enrollments",
       "noEnrollments": "No enrollments yet.",
-      "feeNotSet": "{count, plural, one {# enrollment has} other {# enrollments have}} no fee set, so {count, plural, one {it is} other {they are}} not counted in the amounts due until the administration sets a price."
+      "feeNotSet": "{count, plural, one {# enrollment has} other {# enrollments have}} no fee set, so {count, plural, one {it is} other {they are}} not counted in the amounts due until the administration sets a price.",
+      "due": "Due"
     },
     "stat": {
       "newRequests": "New requests (form)",
@@ -2553,12 +2554,13 @@
       "totalTrainees": "Total trainees",
       "totalEnrollments": "Total enrollments",
       "newTrainees": "New trainees (last 30 days)",
-      "totalDue": "Total due",
+      "totalDue": "Fees due (not yet paid)",
       "totalCollected": "Total collected",
       "totalRemaining": "Total remaining",
       "paymentsFull": "Paid in full",
       "paymentsPartial": "Partly paid",
-      "paymentsUnpaid": "Unpaid"
+      "paymentsUnpaid": "Unpaid",
+      "totalFees": "Total fees of enrollments"
     },
     "fields": {
       "group": "Group",

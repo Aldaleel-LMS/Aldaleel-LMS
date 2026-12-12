@@ -1,7 +1,7 @@
 -- Registration & payments, full brief (migration 20261212002702): registration paths,
 -- groups by state, lists and search, dashboard totals, receipts and corrections.
 begin;
-select plan(36);
+select plan(38);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('f1111111-1111-1111-1111-111111111111', 'f-admin@test.local', '{"full_name_ar":"المدير"}'),
@@ -91,6 +91,9 @@ select is((select count(*)::int from public.registrar_list_enrollments('f-self@'
 select is((select count(*)::int from public.registrar_list_enrollments(null, null, null, null, 'unpaid')), 2,
   'enrollments filter by payment status');
 
+select is((select d ->> 'total_due' from public.registrar_dashboard() d), '4000.00',
+  'before any payment, amount due = fee x number of trainees who have not paid (2 x 2000)');
+
 -- ---------------------------------------------------------------- payments: partial, full, receipt fields, history
 select lives_ok($$ select public.registrar_record_payment(
   (select id from public.enrollments where user_id = 'f3333333-3333-3333-3333-333333333333'), 500, 'cash', current_date, null, 'الدفعة الأولى') $$,
@@ -115,8 +118,10 @@ select is((select count(*)::int from public.registrar_list_payments('TRX-9')), 1
 select is((select row(d ->> 'total_enrollments', d ->> 'total_due', d ->> 'total_collected', d ->> 'total_remaining',
                       d ->> 'payments_full', d ->> 'payments_partial')::text
            from public.registrar_dashboard() d),
-  row('2', '4000.00', '2500.00', '1500.00', '1', '1')::text,
-  'the dashboard gives enrollments, amounts due, collected, remaining, full and partial');
+  row('2', '1500.00', '2500.00', '1500.00', '1', '1')::text,
+  'amount due counts only what is still owed: the partial payer''s balance, nothing for the one paid in full');
+select is((select d ->> 'total_fees' from public.registrar_dashboard() d), '4000.00',
+  'the dashboard also gives the sum of all fees');
 select ok((select (d ->> 'total_trainees')::int >= 2 and (d ->> 'new_trainees')::int >= 2 from public.registrar_dashboard() d),
   'the dashboard counts trainees and new trainees');
 select is((select jsonb_array_length(d -> 'by_group') from public.registrar_dashboard() d), 2,
