@@ -37,7 +37,13 @@ export default async function EditGroupPage({
     getTranslations("Payments.methods"),
     getFormatter(),
     courseOptions(l),
-    supabase.from("course_groups").select("*").eq("id", id).maybeSingle(),
+    supabase
+      .from("course_groups")
+      .select(
+        "id, course_id, delivery_option_id, code, starts_on, ends_on, capacity, status, location_ar, location_en, notes_ar, notes_en, created_by, created_at, updated_at",
+      )
+      .eq("id", id)
+      .maybeSingle(),
     supabase
       .from("group_sessions")
       .select("id, starts_at, ends_at, title_ar, title_en, location_ar, location_en")
