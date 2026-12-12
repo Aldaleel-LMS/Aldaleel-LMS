@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { personName } from "@/lib/admin/ops-queries";
 import { pick } from "@/lib/i18n/pick";
-import { openGroups } from "@/lib/registrar/queries";
+import { registrarGroups } from "@/lib/registrar/queries";
 import { AdminHeader, StatusBadge } from "@/components/admin/ui";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -38,7 +38,7 @@ export default async function Page({
     getTranslations("Registrar"),
     getTranslations("Catalog.modes"),
     getFormatter(),
-    openGroups(l),
+    registrarGroups(l),
     supabase
       .from("registration_requests")
       .select(
@@ -59,7 +59,13 @@ export default async function Page({
     supabase.rpc("registrar_list_trainees", { p_limit: 200 }),
   ]);
   const day = (d: string) => format.dateTime(new Date(d), { dateStyle: "medium" });
-  const money = (n: number) => format.number(n, { style: "currency", currency: "LYD" });
+  const money = (n: number) =>
+    format.number(n, {
+      style: "currency",
+      currency: "LYD",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
   const byEmail = new Map((trainees.data ?? []).map((u) => [u.email.toLowerCase(), u]));
   const reqLabel = (s: string) => t(`requests.status.${s as "new"}`);
 

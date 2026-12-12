@@ -13,3 +13,12 @@ export async function PayStatus({ balance }: { balance: Balance | undefined }) {
   }
   return <StatusBadge status={STYLE[balance.payment_status]} label={t(balance.payment_status)} />;
 }
+
+const STATE_STYLE = { open: "approved", full: "pending", closed: "draft" } as const;
+
+/** A group as the officer sees it: open, full or closed. */
+export async function GroupState({ state, seats }: { state: "open" | "full" | "closed"; seats?: number }) {
+  const t = await getTranslations("Registrar.fields.state");
+  const label = state === "open" && seats != null ? t("open", { seats }) : t(`${state}Short`);
+  return <StatusBadge status={STATE_STYLE[state]} label={label} />;
+}

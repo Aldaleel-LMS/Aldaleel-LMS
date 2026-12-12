@@ -12,6 +12,9 @@ const PRINT_CSS = `@media print {
   #receipt { position: absolute; inset: 0 auto auto 0; width: 100%; border: 0 !important; box-shadow: none !important; }
 }`;
 
+/** The trainee's account number on receipts: the start of the account id, upper case. */
+export const accountNo = (id: string) => id.replace(/-/g, "").slice(0, 10).toUpperCase();
+
 type Setting = { value_ar: string | null; value_en: string | null };
 
 /** The printable receipt: logo, company and contact details, and the snapshot taken at issue time. */
@@ -19,10 +22,16 @@ export async function ReceiptDocument({
   receipt: r,
   settings,
   locale: l,
+  fallbackNote,
+  replacesNo,
 }: {
   receipt: Tables<"payment_receipts">;
   settings: Map<string, Setting>;
   locale: Locale;
+  /** The payment's note, for receipts issued before receipts kept their own copy. */
+  fallbackNote?: string | null;
+  /** Number of the voided receipt this one corrects. */
+  replacesNo?: string | null;
 }) {
   const [t, meta, pm, format] = await Promise.all([
     getTranslations("Registrar"),
@@ -37,17 +46,31 @@ export async function ReceiptDocument({
   const contacts = [value("contact.phone"), value("contact.email")].filter(Boolean) as string[];
   const address = value("contact.address");
   const money = (n: number | null) =>
-    n == null ? "—" : format.number(Number(n), { style: "currency", currency: "LYD" });
+    n == null
+      ? "—"
+      : format.number(Number(n), {
+          style: "currency",
+          currency: "LYD",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        });
   const date = (d: string) => format.dateTime(new Date(d), { dateStyle: "long" });
   const voided = r.status === "voided";
 
   const rows: [string, React.ReactNode][] = [
     [t("receipt.trainee"), pick(r, "trainee_name", l) ?? "—"],
     [
-      t("receipt.course"),
-      <>
-        {pick(r, "course_title", l)} · <bdi dir="ltr">{r.group_code}</bdi>
-      </>,
+      t("receipt.account"),
+      <bdi key="a" dir="ltr" className="font-latin">
+        {accountNo(r.trainee_id)}
+      </bdi>,
+    ],
+    [t("receipt.course"), pick(r, "course_title", l)],
+    [
+      t("receipt.group"),
+      <bdi key="g" dir="ltr">
+        {r.group_code}
+      </bdi>,
     ],
     [
       t("receipt.totalDue"),
@@ -87,6 +110,7 @@ export async function ReceiptDocument({
     [t("receipt.paidOn"), r.paid_on ? date(r.paid_on) : "—"],
     [t("receipt.issuedBy"), pick(r, "issued_by_name", l) ?? "—"],
   ];
+  const notes = r.notes ?? fallbackNote ?? null;
 
   return (
     <>
@@ -145,6 +169,21 @@ export async function ReceiptDocument({
             </div>
           ))}
         </dl>
+
+        {notes ? (
+          <div className="flex flex-col gap-1 text-sm">
+            <span className="text-xs text-muted">{t("receipt.notes")}</span>
+            <p className="whitespace-pre-line">{notes}</p>
+          </div>
+        ) : null}
+        {replacesNo ? (
+          <p className="text-sm text-muted">
+            {t("receipt.replaces")}{" "}
+            <bdi dir="ltr" className="font-latin">
+              {replacesNo}
+            </bdi>
+          </p>
+        ) : null}
 
         {voided ? (
           <p className="rounded-lg bg-danger-light p-3 text-sm text-danger">

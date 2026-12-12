@@ -100,7 +100,10 @@ export function SelectInput({
   id,
   options,
   ...rest
-}: Base & SelectHTMLAttributes<HTMLSelectElement> & { options: { value: string; label: string }[] }) {
+}: Base &
+  SelectHTMLAttributes<HTMLSelectElement> & {
+    options: { value: string; label: string; disabled?: boolean }[];
+  }) {
   const error = useFieldError(name);
   const auto = useId();
   const inputId = id ?? `in-${name}-${auto}`;
@@ -115,7 +118,7 @@ export function SelectInput({
         {...rest}
       >
         {options.map((o) => (
-          <option key={o.value} value={o.value}>
+          <option key={o.value} value={o.value} disabled={o.disabled}>
             {o.label}
           </option>
         ))}

@@ -19,11 +19,13 @@ describe("Registration & Payment Officer", () => {
     expect(homePortal(["admin", "registrar"])).toBe("/admin");
   });
 
-  it("has exactly the five sections of the brief, each a real page", () => {
+  it("has the sections of the brief, each a real page", () => {
     expect(REGISTRAR_SECTIONS.map((s) => s.key)).toEqual([
       "overview",
       "requests",
       "trainees",
+      "enrollments",
+      "groups",
       "payments",
       "receipts",
     ]);

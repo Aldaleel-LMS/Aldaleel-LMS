@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { personName } from "@/lib/admin/ops-queries";
 import { pick } from "@/lib/i18n/pick";
-import { balancesFor, openGroups } from "@/lib/registrar/queries";
+import { balancesFor, registrarGroups } from "@/lib/registrar/queries";
 import { AdminHeader, StatusBadge } from "@/components/admin/ui";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
@@ -14,6 +14,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { CourseName } from "@/components/content/course-logo";
 import { EditTraineeForm, EnrollForm, NewTraineeForm } from "@/components/registrar/forms";
 import { PayStatus } from "@/components/registrar/pay-status";
+import { accountNo } from "@/components/registrar/receipt-document";
 
 export default async function Page({
   params,
@@ -29,11 +30,18 @@ export default async function Page({
   const [t, format, groups] = await Promise.all([
     getTranslations("Registrar"),
     getFormatter(),
-    openGroups(l),
+    registrarGroups(l),
   ]);
   const day = (d: string) => format.dateTime(new Date(d), { dateStyle: "medium" });
   const money = (n: number | null) =>
-    n == null ? "—" : format.number(n, { style: "currency", currency: "LYD" });
+    n == null
+      ? "—"
+      : format.number(n, {
+          style: "currency",
+          currency: "LYD",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        });
 
   if (id) {
     const { data: found } = await supabase.rpc("registrar_list_trainees", { p_id: id, p_limit: 1 });
@@ -64,8 +72,16 @@ export default async function Page({
       <>
         <AdminHeader title={personName(trainee, l) ?? trainee.email} />
         {sp.created ? <Alert tone="success">{t("trainees.created")}</Alert> : null}
-        <p className="text-sm text-muted" dir="ltr">
-          {[trainee.email, trainee.phone].filter(Boolean).join(" · ")}
+        {sp.existing === "email" || sp.existing === "phone" ? (
+          <Alert tone="info">{t(`trainees.existing.${sp.existing}`)}</Alert>
+        ) : null}
+        <p className="text-sm text-muted">
+          {t("receipt.account")}:{" "}
+          <bdi dir="ltr" className="font-latin">
+            {accountNo(trainee.id)}
+          </bdi>{" "}
+          · <bdi dir="ltr">{[trainee.email, trainee.phone].filter(Boolean).join(" · ")}</bdi> ·{" "}
+          {t("trainees.joined")} {day(trainee.created_at)}
         </p>
         <Card className="flex flex-col gap-3">
           <h2 className="text-lg font-bold text-brand">{t("trainees.basicData")}</h2>

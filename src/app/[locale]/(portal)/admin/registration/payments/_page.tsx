@@ -7,7 +7,7 @@ import { personName } from "@/lib/admin/ops-queries";
 import { pick } from "@/lib/i18n/pick";
 import { balancesFor } from "@/lib/registrar/queries";
 import { requestTime } from "@/lib/trainer/stats";
-import { AdminHeader } from "@/components/admin/ui";
+import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -36,7 +36,14 @@ export default async function Page({
     getFormatter(),
   ]);
   const money = (n: number | null) =>
-    n == null ? "—" : format.number(n, { style: "currency", currency: "LYD" });
+    n == null
+      ? "—"
+      : format.number(n, {
+          style: "currency",
+          currency: "LYD",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        });
   const day = (d: string) => format.dateTime(new Date(d), { dateStyle: "medium" });
 
   // Which enrollments to show: the one asked for, the search matches, or those still owing.
@@ -44,11 +51,13 @@ export default async function Page({
   if (one) {
     query = query.eq("id", one);
   } else if (q) {
-    const { data: people } = await supabase.rpc("registrar_list_trainees", { p_search: q, p_limit: 50 });
-    query = query.in(
-      "user_id",
-      (people ?? []).map((p) => p.id).concat("00000000-0000-0000-0000-000000000000"),
-    );
+    // Name, phone, email, course or group code.
+    const { data: found } = await supabase.rpc("registrar_list_enrollments", {
+      p_search: q,
+      p_status: "active",
+      p_limit: 50,
+    });
+    query = query.in("id", (found ?? []).map((e) => e.id).concat("00000000-0000-0000-0000-000000000000"));
   } else {
     const { data: owing } = await supabase
       .from("enrollment_balances")
@@ -60,7 +69,7 @@ export default async function Page({
       (owing ?? []).map((o) => o.enrollment_id).concat("00000000-0000-0000-0000-000000000000"),
     );
   }
-  const [{ data: enrollments }, pendingRes] = await Promise.all([
+  const [{ data: enrollments }, pendingRes, historyRes] = await Promise.all([
     query.order("created_at", { ascending: false }).limit(50),
     supabase
       .from("payments")
@@ -69,7 +78,13 @@ export default async function Page({
       )
       .eq("status", "pending")
       .order("created_at"),
+    supabase.rpc("registrar_list_payments", {
+      p_search: q || undefined,
+      p_enrollment: one ?? undefined,
+      p_limit: 50,
+    }),
   ]);
+  const history = (historyRes.data ?? []).filter((p) => p.status !== "pending");
   const list = enrollments ?? [];
   // Libya is UTC+2 all year.
   const today = new Date(requestTime() + 2 * 3600_000).toISOString().slice(0, 10);
@@ -187,6 +202,88 @@ export default async function Page({
             <ConfirmPaymentForm paymentId={p.id} />
           </Card>
         ))}
+      </section>
+      <section className="flex flex-col gap-3" aria-labelledby="history">
+        <h2 id="history" className="text-lg font-bold text-brand">
+          {t("payments.history")}
+        </h2>
+        <p className="text-sm text-muted">{t("payments.historyIntro")}</p>
+        {history.length === 0 ? (
+          <EmptyState>{t("payments.noHistory")}</EmptyState>
+        ) : (
+          <Table
+            head={[
+              t("receipt.number"),
+              t("receipt.trainee"),
+              t("receipt.course"),
+              t("fields.amount"),
+              t("receipt.paidOn"),
+              t("payments.approvedBy"),
+              t("receipt.status"),
+            ]}
+          >
+            {history.map((p) => (
+              <tr key={p.id} className="align-top">
+                <td className="px-4 py-3">
+                  {p.receipt_id ? (
+                    <Link
+                      href={`/admin/registration/receipts/view?id=${p.receipt_id}`}
+                      className="font-semibold"
+                    >
+                      <bdi dir="ltr">{p.receipt_no}</bdi>
+                    </Link>
+                  ) : (
+                    "—"
+                  )}
+                  {p.corrects_payment_id ? (
+                    <div className="text-xs text-muted">{t("payments.correction")}</div>
+                  ) : null}
+                </td>
+                <td className="px-4 py-3">
+                  <Link href={`/admin/registration/trainees?id=${p.user_id}`}>
+                    {personName({ full_name_ar: p.trainee_name_ar, full_name_en: p.trainee_name_en }, l) ??
+                      p.email}
+                  </Link>
+                  {p.phone ? (
+                    <div dir="ltr" className="text-xs text-muted">
+                      {p.phone}
+                    </div>
+                  ) : null}
+                </td>
+                <td className="px-4 py-3">
+                  {pick(p, "course_title", l)}
+                  <div className="text-xs text-muted">
+                    <bdi dir="ltr">{p.group_code}</bdi>
+                  </div>
+                </td>
+                <td className="px-4 py-3">
+                  <bdi dir="ltr">{money(Number(p.amount_lyd))}</bdi>
+                  <div className="text-xs text-muted">
+                    {pm(p.method as "cash")}
+                    {p.reference ? (
+                      <>
+                        {" · "}
+                        <bdi dir="ltr">{p.reference}</bdi>
+                      </>
+                    ) : null}
+                  </div>
+                </td>
+                <td className="px-4 py-3">{p.paid_on ? day(p.paid_on) : "—"}</td>
+                <td className="px-4 py-3">
+                  {pick(p, "approved_by", l) ?? "—"}
+                  {p.reviewed_at ? <div className="text-xs text-muted">{day(p.reviewed_at)}</div> : null}
+                </td>
+                <td className="px-4 py-3">
+                  {p.receipt_status === "voided" ? (
+                    <StatusBadge status="revoked" label={t("receipts.status.voided")} />
+                  ) : (
+                    <StatusBadge status={p.status} />
+                  )}
+                </td>
+              </tr>
+            ))}
+          </Table>
+        )}
       </section>
     </>
   );

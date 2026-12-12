@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { SelectInput, TextArea, TextInput } from "@/components/ui/form-fields";
 import { Button } from "@/components/ui/button";
 import {
   confirmReportedPayment,
+  correctPayment,
   createTrainee,
   decideEnrollment,
   enrollTrainee,
@@ -15,7 +17,15 @@ import {
   voidReceipt,
 } from "@/lib/registrar/actions";
 
-export type GroupOption = { value: string; label: string; courseId: string };
+export type GroupOption = {
+  value: string;
+  label: string;
+  courseId: string;
+  courseLabel: string;
+  state: "open" | "full" | "closed";
+  seatsLeft: number;
+  fee: number | null;
+};
 
 const small = "min-h-9 px-3 text-sm";
 
@@ -23,20 +33,70 @@ function LocaleField() {
   return <input type="hidden" name="locale" value={useLocale()} />;
 }
 
-function GroupSelect({ groups, id, courseId }: { groups: GroupOption[]; id: string; courseId?: string }) {
+/**
+ * Course first, then the course's groups with their state. Full and closed groups are
+ * listed but cannot be picked; the database refuses them too.
+ */
+function CourseGroupPicker({
+  groups,
+  id,
+  courseId,
+  optional,
+}: {
+  groups: GroupOption[];
+  id: string;
+  courseId?: string;
+  optional?: boolean;
+}) {
   const t = useTranslations("Registrar.fields");
-  const list = courseId ? groups.filter((g) => g.courseId === courseId) : groups;
+  const courses = [...new Map(groups.map((g) => [g.courseId, g.courseLabel])).entries()];
+  const firstOpen = groups.find((g) => g.state === "open")?.courseId;
+  const [course, setCourse] = useState(courseId ?? (optional ? "" : (firstOpen ?? courses[0]?.[0] ?? "")));
+  const list = groups.filter((g) => g.courseId === course);
+  const openCount = list.filter((g) => g.state === "open").length;
+  const stateLabel = (g: GroupOption) =>
+    g.state === "open" ? t("state.open", { seats: g.seatsLeft }) : t(`state.${g.state}`);
   return (
-    <SelectInput
-      name="group_id"
-      id={id}
-      label={t("group")}
-      hint={list.length === 0 ? t("noOpenGroups") : t("groupHint")}
-      options={list.map((g) => ({ value: g.value, label: g.label }))}
-      required
-    />
+    <>
+      <SelectInput
+        name="course_pick"
+        id={`${id}-course`}
+        label={optional ? t("courseOptional") : t("course")}
+        value={course}
+        onChange={(e) => setCourse(e.target.value)}
+        disabled={Boolean(courseId)}
+        options={[
+          ...(optional ? [{ value: "", label: t("noGroup") }] : []),
+          ...courses.map(([value, label]) => ({ value, label })),
+        ]}
+      />
+      {course ? (
+        <SelectInput
+          key={course}
+          name="group_id"
+          id={id}
+          label={t("group")}
+          hint={openCount === 0 ? t("noOpenGroups") : t("groupHint")}
+          defaultValue={list.find((g) => g.state === "open")?.value ?? ""}
+          required
+          options={[
+            ...(openCount === 0 ? [{ value: "", label: t("noOpenGroups") }] : []),
+            ...list.map((g) => ({
+              value: g.value,
+              label: `${g.label} — ${stateLabel(g)}`,
+              disabled: g.state !== "open",
+            })),
+          ]}
+        />
+      ) : (
+        <input type="hidden" name="group_id" value="" />
+      )}
+    </>
   );
 }
+
+const hasOpen = (groups: GroupOption[], courseId?: string) =>
+  groups.some((g) => g.state === "open" && (!courseId || g.courseId === courseId));
 
 /** New trainee account; when a group is picked the trainee is enrolled at once. */
 export function NewTraineeForm({
@@ -55,7 +115,6 @@ export function NewTraineeForm({
   const t = useTranslations("Registrar.fields");
   const a = useTranslations("Registrar.trainees");
   const key = requestId ?? "new";
-  const list = courseId ? groups.filter((g) => g.courseId === courseId) : groups;
   return (
     <ActionForm action={createTrainee}>
       <LocaleField />
@@ -98,23 +157,11 @@ export function NewTraineeForm({
           required
           minLength={8}
         />
-        {requireGroup ? (
-          <GroupSelect groups={groups} id={`gr-${key}`} courseId={courseId} />
-        ) : (
-          <SelectInput
-            name="group_id"
-            id={`gr-${key}`}
-            label={t("groupOptional")}
-            options={[
-              { value: "", label: t("noGroup") },
-              ...list.map((g) => ({ value: g.value, label: g.label })),
-            ]}
-          />
-        )}
+        <CourseGroupPicker groups={groups} id={`gr-${key}`} courseId={courseId} optional={!requireGroup} />
       </div>
       <p className="text-sm text-muted">{a("createNote")}</p>
       <div>
-        <Button type="submit" disabled={requireGroup && list.length === 0}>
+        <Button type="submit" disabled={requireGroup && !hasOpen(groups, courseId)}>
           {requestId ? a("acceptAndCreate") : a("create")}
         </Button>
       </div>
@@ -172,14 +219,13 @@ export function EnrollForm({
 }) {
   const a = useTranslations("Registrar.requests");
   const key = `${userId}-${requestId ?? ""}`;
-  const list = courseId ? groups.filter((g) => g.courseId === courseId) : groups;
   return (
     <ActionForm action={enrollTrainee} successMessage={a("enrolled")}>
       <input type="hidden" name="user_id" value={userId} />
       {requestId ? <input type="hidden" name="request_id" value={requestId} /> : null}
-      <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
-        <GroupSelect groups={groups} id={`enr-${key}`} courseId={courseId} />
-        <Button type="submit" className={small} disabled={list.length === 0}>
+      <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
+        <CourseGroupPicker groups={groups} id={`enr-${key}`} courseId={courseId} />
+        <Button type="submit" className={small} disabled={!hasOpen(groups, courseId)}>
           {requestId ? a("acceptAndEnroll") : a("enroll")}
         </Button>
       </div>
@@ -352,6 +398,78 @@ export function VoidReceiptForm({ receiptId }: { receiptId: string }) {
       <div>
         <Button type="submit" variant="ghost" className="text-danger hover:bg-danger-light">
           {a("voidButton")}
+        </Button>
+      </div>
+    </ActionForm>
+  );
+}
+
+/** Admins only: void this receipt with a reason and record the corrected payment in one step. */
+export function CorrectPaymentForm({
+  receiptId,
+  today,
+  defaults,
+}: {
+  receiptId: string;
+  today: string;
+  defaults: { amount: number; method: string; paidOn: string | null };
+}) {
+  const t = useTranslations("Registrar.fields");
+  const a = useTranslations("Registrar.receipts");
+  const m = useTranslations("Payments.methods");
+  const id = receiptId;
+  return (
+    <ActionForm action={correctPayment}>
+      <LocaleField />
+      <input type="hidden" name="id" value={id} />
+      <div className="grid gap-3 md:grid-cols-4">
+        <TextInput
+          name="amount_lyd"
+          id={`camt-${id}`}
+          type="number"
+          min={0.01}
+          step="0.01"
+          dir="ltr"
+          required
+          label={t("amount")}
+          defaultValue={defaults.amount}
+        />
+        <SelectInput
+          name="method"
+          id={`cmth-${id}`}
+          label={t("method")}
+          defaultValue={defaults.method === "bank_transfer" ? "bank_transfer" : "cash"}
+          options={[
+            { value: "cash", label: m("cash") },
+            { value: "bank_transfer", label: m("bank_transfer") },
+          ]}
+        />
+        <TextInput
+          name="paid_on"
+          id={`cpd-${id}`}
+          type="date"
+          label={t("paidOn")}
+          dir="ltr"
+          required
+          max={today}
+          defaultValue={defaults.paidOn ?? today}
+        />
+        <TextInput name="reference" id={`cref-${id}`} label={t("reference")} dir="ltr" maxLength={120} />
+      </div>
+      <TextInput name="note" id={`cpn-${id}`} label={t("paymentNote")} maxLength={1000} />
+      <TextArea
+        name="reason"
+        id={`crs-${id}`}
+        label={a("correctReason")}
+        hint={a("voidHint")}
+        rows={2}
+        required
+        minLength={5}
+        maxLength={1000}
+      />
+      <div>
+        <Button type="submit" variant="secondary">
+          {a("correctButton")}
         </Button>
       </div>
     </ActionForm>

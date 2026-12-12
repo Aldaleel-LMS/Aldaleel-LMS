@@ -508,6 +508,8 @@ export type Database = {
           voided_at: string | null;
           voided_by: string | null;
           void_reason: string | null;
+          notes: string | null;
+          replaces_receipt_id: string | null;
         };
         Insert: {
           id?: string;
@@ -537,6 +539,8 @@ export type Database = {
           voided_at?: string | null;
           voided_by?: string | null;
           void_reason?: string | null;
+          notes?: string | null;
+          replaces_receipt_id?: string | null;
         };
         Update: {
           id?: string;
@@ -566,6 +570,8 @@ export type Database = {
           voided_at?: string | null;
           voided_by?: string | null;
           void_reason?: string | null;
+          notes?: string | null;
+          replaces_receipt_id?: string | null;
         };
         Relationships: [];
       };
@@ -1529,6 +1535,7 @@ export type Database = {
           recorded_by: string | null;
           reviewed_by: string | null;
           reviewed_at: string | null;
+          corrects_payment_id: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -1546,6 +1553,7 @@ export type Database = {
           recorded_by?: string | null;
           reviewed_by?: string | null;
           reviewed_at?: string | null;
+          corrects_payment_id?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -1563,6 +1571,7 @@ export type Database = {
           recorded_by?: string | null;
           reviewed_by?: string | null;
           reviewed_at?: string | null;
+          corrects_payment_id?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -2339,6 +2348,126 @@ export type Database = {
       };
       registrar_confirm_payment: {
         Args: { p_payment: string };
+        Returns: string;
+      };
+      registrar_find_accounts: {
+        Args: { p_email: string; p_phone?: string };
+        Returns: {
+          id: string | null;
+          email: string | null;
+          full_name_ar: string | null;
+          full_name_en: string | null;
+          phone: string | null;
+          is_trainee: boolean;
+          match_email: boolean;
+          match_phone: boolean;
+        }[];
+      };
+      registrar_groups: {
+        Args: { p_course?: string; p_search?: string };
+        Returns: {
+          id: string;
+          course_id: string;
+          course_title_ar: string;
+          course_title_en: string;
+          course_slug: string;
+          code: string;
+          starts_on: string | null;
+          ends_on: string | null;
+          capacity: number;
+          taken: number;
+          status: string;
+          state: "open" | "full" | "closed";
+          fee_lyd: number | null;
+          enrollments: number;
+          paid_full: number;
+          paid_partial: number;
+          unpaid: number;
+        }[];
+      };
+      registrar_list_enrollments: {
+        Args: {
+          p_search?: string;
+          p_course?: string;
+          p_group?: string;
+          p_status?: string;
+          p_payment_status?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: {
+          id: string;
+          user_id: string;
+          trainee_name_ar: string | null;
+          trainee_name_en: string | null;
+          email: string;
+          phone: string | null;
+          course_id: string;
+          course_title_ar: string;
+          course_title_en: string;
+          group_id: string;
+          group_code: string;
+          status: string;
+          created_at: string;
+          self_registered: boolean;
+          registered_by_ar: string | null;
+          registered_by_en: string | null;
+          amount_due_lyd: number | null;
+          paid_lyd: number;
+          balance_lyd: number | null;
+          payment_status: "unpaid" | "partial" | "paid";
+          total: number;
+        }[];
+      };
+      registrar_list_payments: {
+        Args: {
+          p_search?: string;
+          p_status?: string;
+          p_enrollment?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: {
+          id: string;
+          enrollment_id: string;
+          user_id: string;
+          trainee_name_ar: string | null;
+          trainee_name_en: string | null;
+          email: string;
+          phone: string | null;
+          course_title_ar: string;
+          course_title_en: string;
+          group_code: string;
+          amount_lyd: number;
+          method: string;
+          reference: string | null;
+          paid_on: string | null;
+          note: string | null;
+          status: string;
+          review_note: string | null;
+          created_at: string;
+          reviewed_at: string | null;
+          recorded_by_ar: string | null;
+          recorded_by_en: string | null;
+          approved_by_ar: string | null;
+          approved_by_en: string | null;
+          receipt_id: string | null;
+          receipt_no: string | null;
+          receipt_status: string | null;
+          corrects_payment_id: string | null;
+          total: number;
+        }[];
+      };
+      correct_payment: {
+        Args: {
+          p_receipt: string;
+          p_amount: number;
+          p_method: string;
+          p_paid_on: string;
+          p_reference?: string;
+          p_note?: string;
+          p_reason?: string;
+        };
         Returns: string;
       };
       void_receipt: {
