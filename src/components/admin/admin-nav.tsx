@@ -30,6 +30,12 @@ const UNDER_COURSES = [
   "/admin/ratings",
 ];
 
+/*
+ * Articles, requests, AI tutor, site content, audit log and permissions were taken off this row at
+ * the owner's request. Their pages still work: the overview links to each (quick actions, tiles,
+ * the audit card), and every tab's ▾ menu links to the permissions page.
+ */
+
 /**
  * One dashboard for admins and trainers (the trainer portal was folded in here). A trainer
  * without the admin role sees only the tabs marked "all" or "trainerOnly".
@@ -42,13 +48,7 @@ const ITEMS: NavItem[] = [
   { href: "/admin/courses", label: "courses", ns: "Admin", who: "admin", also: UNDER_COURSES },
   { href: "/admin/questions", label: "nav.questions", ns: "Trainer", who: "trainerOnly" },
   { href: "/admin/users", label: "users", ns: "Admin", who: "admin" },
-  { href: "/admin/articles", label: "articles", ns: "Admin", who: "admin" },
-  { href: "/admin/requests", label: "requests", ns: "Admin", who: "admin" },
-  { href: "/admin/ai-tutor", label: "aiTutor", ns: "Admin", who: "admin", also: ["/admin/tutor"] },
   { href: "/admin/tutor", label: "nav.tutor", ns: "Trainer", who: "trainerOnly" },
-  { href: "/admin/settings", label: "settings", ns: "Admin", who: "admin" },
-  { href: "/admin/audit", label: "audit", ns: "Admin", who: "admin" },
-  { href: "/admin/permissions", label: "permissions", ns: "Admin", who: "all" },
 ];
 
 const within = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -61,10 +61,9 @@ export function AdminNav({ roles }: { roles: Role[] }) {
   const admin = roles.includes("admin");
   const trainer = roles.includes("trainer");
   const registrar = admin || roles.includes("registrar");
-  // "all" means every trainer or admin; the permissions tab is for everyone who gets in here.
+  // "all" means every trainer or admin.
   const shown = ITEMS.filter((i) => {
     if (i.who === "registrar") return registrar;
-    if (i.href === "/admin/permissions") return true;
     if (!admin && !trainer) return false;
     return i.who === "all" || (admin ? i.who === "admin" : i.who === "trainerOnly");
   });
