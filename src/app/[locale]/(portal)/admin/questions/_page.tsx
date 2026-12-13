@@ -167,6 +167,7 @@ export default async function QuestionsPage({
           exams={exams}
           defaultExam={forExam?.id}
           head={[
+            "#",
             t("fields.stemEn"),
             t("fields.stemAr"),
             t("fields.course"),
@@ -174,9 +175,13 @@ export default async function QuestionsPage({
             t("explanationCol"),
             t("fields.status"),
           ]}
-          rows={rows.map((r) => ({
+          rows={rows.map((r, i) => ({
             id: r.id,
             cells: [
+              // Serial number in the list, continuing across pages.
+              <span key="n" className="font-latin text-muted">
+                {page * PAGE + i + 1}
+              </span>,
               ...(["en", "ar"] as const).map((lang) =>
                 r[`stem_${lang}`]?.trim() ? (
                   <Link
