@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
+import { QuestionAssist, type AssistItem } from "@/components/admin/question-assist";
 import {
   addExamQuestions,
   bulkQuestions,
@@ -31,7 +32,8 @@ function useSelection(ids: string[]) {
       return n;
     });
   const toggleAll = (on: boolean) => setPicked(on ? new Set(ids) : new Set());
-  return { selected, all, some: selected.length > 0 && !all, toggle, toggleAll };
+  const pickOnly = (only: string[]) => setPicked(new Set(only));
+  return { selected, all, some: selected.length > 0 && !all, toggle, toggleAll, pickOnly };
 }
 
 function HeaderBox({
@@ -127,6 +129,7 @@ export function QuestionBulkTable({
   rows,
   exams = [],
   defaultExam = "",
+  assist,
 }: {
   mode: "admin" | "trainer";
   head: string[];
@@ -134,8 +137,11 @@ export function QuestionBulkTable({
   /** Exams the ticked questions can be added to (admin). */
   exams?: { id: string; title: string }[];
   defaultExam?: string;
+  /** Translation and explanation requests for the ticked questions (admin). */
+  assist?: AssistItem[];
 }) {
   const t = useTranslations("Exams.bulk");
+  const ta = useTranslations("Exams.assist");
   const sel = useSelection(rows.map((r) => r.id));
   const [confirming, setConfirming] = useState<Op | null>(null);
   const [examId, setExamId] = useState(exams.some((e) => e.id === defaultExam) ? defaultExam : "");
@@ -168,6 +174,25 @@ export function QuestionBulkTable({
   };
 
   return (
+    <div className="flex flex-col gap-3">
+      {assist ? (
+        // Outside the bulk form: each draft below is a form of its own.
+        <>
+          <div className="flex flex-wrap gap-2">
+            {(["translate", "explain"] as const).map((kind) => (
+              <Button
+                key={kind}
+                variant="ghost"
+                className="min-h-9 px-3 text-sm"
+                onClick={() => sel.pickOnly(assist.filter((q) => q[kind]).map((q) => q.id))}
+              >
+                {ta(`pick.${kind}`, { count: assist.filter((q) => q[kind]).length })}
+              </Button>
+            ))}
+          </div>
+          <QuestionAssist questions={assist} selected={sel.selected} />
+        </>
+      ) : null}
     <ActionForm action={action} successMessage={message}>
       {sel.selected.map((id) => (
         <input key={id} type="hidden" name="question_ids" value={id} />
@@ -246,6 +271,7 @@ export function QuestionBulkTable({
         </table>
       </div>
     </ActionForm>
+    </div>
   );
 }
 

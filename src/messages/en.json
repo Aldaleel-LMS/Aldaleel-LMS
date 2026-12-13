@@ -989,8 +989,7 @@
     "courseQuestions": "This course's questions",
     "courseQuestionsNote": "Only this course's question bank is listed here. New questions you add from here, and questions you import from here, go into this course's bank.",
     "assist": {
-      "request": "Request translation and explanation ({count})",
-      "working": "Preparing…",
+      "working": "Preparing {done} of {total}…",
       "review": "Machine draft: check and correct it before saving. Only empty fields are written.",
       "stem": "Question translation",
       "answer": "Answer {n} translation",
@@ -998,7 +997,13 @@
       "explanationEn": "Explanation (English)",
       "save": "Approve and save",
       "notEnabled": "Not enabled yet (the function is not deployed or the AI key is not set).",
-      "failed": "Could not prepare the draft. Try again."
+      "failed": "Could not prepare the draft. Try again.",
+      "translate": "Translate selected ({count})",
+      "explain": "Explain selected ({count})",
+      "pick": {
+        "translate": "Select untranslated ({count})",
+        "explain": "Select without explanation ({count})"
+      }
     }
   },
   "ExamPlayer": {

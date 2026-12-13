@@ -41,19 +41,22 @@ export async function translateText(text: string, from: TranslateLang, to: Trans
   }
 }
 
-export type AssistDraft = {
-  /** The language the stem and answers were translated into. */
-  to: TranslateLang;
-  stem: string;
-  answers: { id: string; label: string }[];
-  explanation_ar: string;
-  explanation_en: string;
-};
+export type AssistMode = "translate" | "explain";
+
+export type AssistDraft =
+  | {
+      mode: "translate";
+      /** The language the stem and answers were translated into. */
+      to: TranslateLang;
+      stem: string;
+      answers: { id: string; label: string }[];
+    }
+  | { mode: "explain"; explanation_ar: string; explanation_en: string };
 
 export type AssistResult = { ok: true; draft: AssistDraft } | { ok: false; reason: "notEnabled" | "failed" };
 
 /** Asks the admin-only `question-assist` Edge Function for a draft of one question. */
-export async function requestAssist(questionId: string): Promise<AssistResult> {
+export async function requestAssist(questionId: string, mode: AssistMode): Promise<AssistResult> {
   try {
     const supabase = await createClient();
     const { data } = await supabase.auth.getSession();
@@ -66,10 +69,10 @@ export async function requestAssist(questionId: string): Promise<AssistResult> {
         Authorization: `Bearer ${token}`,
         apikey: publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
       },
-      body: JSON.stringify({ questionId }),
+      body: JSON.stringify({ questionId, mode }),
     });
-    const body = (await res.json().catch(() => ({}))) as Partial<AssistDraft> & { error?: unknown };
-    if (res.ok && Array.isArray(body.answers)) return { ok: true, draft: body as AssistDraft };
+    const body = (await res.json().catch(() => ({}))) as { mode?: unknown; error?: unknown };
+    if (res.ok && body.mode === mode) return { ok: true, draft: body as AssistDraft };
     if ((res.status === 404 && body.error !== "invalid") || body.error === "notEnabled") {
       return { ok: false, reason: "notEnabled" };
     }
