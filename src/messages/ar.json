@@ -915,6 +915,7 @@
       "noExplanationShort": "بدون شرح"
     },
     "bulk": {
+      "selectAllPages": "تحديد كل الأسئلة في جميع الصفحات ({count})",
       "selectAll": "تحديد الكل",
       "selectRow": "تحديد السؤال",
       "selectAllCount": "تحديد الكل ({count})",

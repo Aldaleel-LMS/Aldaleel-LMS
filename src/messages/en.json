@@ -915,6 +915,7 @@
       "noExplanationShort": "No explanation"
     },
     "bulk": {
+      "selectAllPages": "Select all questions on every page ({count})",
       "selectAll": "Select all",
       "selectRow": "Select question",
       "selectAllCount": "Select all ({count})",

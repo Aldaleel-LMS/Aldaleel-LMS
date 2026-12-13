@@ -55,18 +55,30 @@ export default async function QuestionsPage({
   if (courseId) q = q.eq("course_id", courseId);
   if (status) q = q.eq("status", status);
   if (noExpl) q = q.is("explanation_ar", null).is("explanation_en", null);
+  // The ids on every page, for "select all". Bulk actions take at most 500 at once.
+  let idQuery = supabase
+    .from("question_bank")
+    .select("id")
+    .order("created_at", { ascending: false })
+    .order("id")
+    .limit(500);
+  if (courseId) idQuery = idQuery.eq("course_id", courseId);
+  if (status) idQuery = idQuery.eq("status", status);
+  if (noExpl) idQuery = idQuery.is("explanation_ar", null).is("explanation_en", null);
   let examQuery = supabase
     .from("exams")
     .select("id, title_ar, title_en")
     .order("created_at", { ascending: false });
   if (courseId) examQuery = examQuery.eq("course_id", courseId);
-  const [{ data, count }, { data: courseRows }, { data: examRows }] = await Promise.all([
+  const [{ data, count }, { data: courseRows }, { data: examRows }, { data: idRows }] = await Promise.all([
     q,
     courseId
       ? Promise.resolve({ data: [] as { id: string; title_ar: string; title_en: string }[] })
       : supabase.from("courses").select("id, title_ar, title_en").order("sort_order").order("title_en"),
     examQuery,
+    idQuery,
   ]);
+  const listScope = [courseId, status, noExpl ? "noexpl" : ""].join("|");
   const exams = (examRows ?? []).map((e) => ({ id: e.id, title: pick(e, "title", l) ?? "" }));
   const forExam = exams.find((e) => e.id === examParam);
   const rows = data ?? [];
@@ -140,6 +152,9 @@ export default async function QuestionsPage({
         <EmptyState>{t("noQuestions")}</EmptyState>
       ) : (
         <QuestionBulkTable
+          key={listScope}
+          scope={listScope}
+          everyId={(idRows ?? []).map((r) => r.id)}
           mode="admin"
           assist={rows
             .filter((r) => r.status !== "archived")

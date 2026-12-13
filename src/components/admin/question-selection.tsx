@@ -19,21 +19,50 @@ type Op = "approve" | "archive" | "delete" | "addToExam";
 
 const box = "size-5 accent-brand";
 
-function useSelection(ids: string[]) {
-  const [picked, setPicked] = useState<Set<string>>(new Set());
-  // Only ids still on the page count (deleted rows drop out by themselves).
-  const selected = ids.filter((id) => picked.has(id));
-  const all = ids.length > 0 && selected.length === ids.length;
-  const toggle = (id: string, on: boolean) =>
-    setPicked((s) => {
-      const n = new Set(s);
-      if (on) n.add(id);
-      else n.delete(id);
+/** Ticks kept per list while the reader moves between its pages (until a full reload). */
+const remembered = new Map<string, Set<string>>();
+
+/**
+ * `ids` are the rows on screen; `everyId` also covers the other pages of the
+ * list, and `scope` names the list so its ticks survive a page change.
+ */
+function useSelection(ids: string[], everyId: string[] = ids, scope?: string) {
+  const [picked, setState] = useState<Set<string>>(() => (scope && remembered.get(scope)) || new Set());
+  const setPicked = (next: (s: Set<string>) => Set<string>) =>
+    setState((s) => {
+      const n = next(s);
+      if (scope) remembered.set(scope, n);
       return n;
     });
-  const toggleAll = (on: boolean) => setPicked(on ? new Set(ids) : new Set());
-  const pickOnly = (only: string[]) => setPicked(new Set(only));
-  return { selected, all, some: selected.length > 0 && !all, toggle, toggleAll, pickOnly };
+  // Only ids still in the list count (deleted rows drop out by themselves).
+  const selected = everyId.filter((id) => picked.has(id));
+  const onPage = ids.filter((id) => picked.has(id)).length;
+  const all = ids.length > 0 && onPage === ids.length;
+  const every = everyId.length > 0 && selected.length === everyId.length;
+  const set = (list: string[], on: boolean) =>
+    setPicked((s) => {
+      const n = new Set(s);
+      for (const id of list) {
+        if (on) n.add(id);
+        else n.delete(id);
+      }
+      return n;
+    });
+  const toggle = (id: string, on: boolean) => set([id], on);
+  const toggleAll = (on: boolean) => set(ids, on);
+  const toggleEvery = (on: boolean) => setPicked(() => new Set(on ? everyId : []));
+  const pickOnly = (only: string[]) => setPicked(() => new Set(only));
+  return {
+    selected,
+    all,
+    some: onPage > 0 && !all,
+    every,
+    someEvery: selected.length > 0 && !every,
+    toggle,
+    toggleAll,
+    toggleEvery,
+    pickOnly,
+  };
 }
 
 function HeaderBox({
@@ -130,6 +159,8 @@ export function QuestionBulkTable({
   exams = [],
   defaultExam = "",
   assist,
+  everyId,
+  scope,
 }: {
   mode: "admin" | "trainer";
   head: string[];
@@ -139,10 +170,17 @@ export function QuestionBulkTable({
   defaultExam?: string;
   /** Translation and explanation requests for the ticked questions (admin). */
   assist?: AssistItem[];
+  /** Every question of a paged list, not only the rows shown. */
+  everyId?: string[];
+  scope?: string;
 }) {
   const t = useTranslations("Exams.bulk");
   const ta = useTranslations("Exams.assist");
-  const sel = useSelection(rows.map((r) => r.id));
+  const sel = useSelection(
+    rows.map((r) => r.id),
+    everyId,
+    scope,
+  );
   const [confirming, setConfirming] = useState<Op | null>(null);
   const [examId, setExamId] = useState(exams.some((e) => e.id === defaultExam) ? defaultExam : "");
   const [lastOp, setLastOp] = useState<Op | null>(null);
@@ -234,6 +272,17 @@ export function QuestionBulkTable({
         exam={examTitle}
       />
       <p className="text-xs text-muted">{t(mode === "admin" ? "rulesAdmin" : "rulesTrainer")}</p>
+      {everyId && everyId.length > rows.length ? (
+        <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
+          <HeaderBox
+            all={sel.every}
+            some={sel.someEvery}
+            onChange={sel.toggleEvery}
+            label={t("selectAllPages", { count: everyId.length })}
+          />
+          {t("selectAllPages", { count: everyId.length })}
+        </label>
+      ) : null}
       <div className="overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full min-w-[36rem] border-collapse text-sm">
           <thead>
