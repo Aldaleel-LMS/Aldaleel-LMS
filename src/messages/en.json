@@ -847,7 +847,9 @@
       "submitted": "Submitted",
       "courseBank": "Course bank",
       "courseBankHint": "The course whose Questions tab shows this question. Choose “Shared bank” for a question that isn't tied to one course.",
-      "sharedBank": "Shared bank (no course)"
+      "sharedBank": "Shared bank (no course)",
+      "explanation": "Explanation",
+      "answer": "Answer"
     },
     "difficulty": {
       "easy": "Easy",
@@ -985,7 +987,19 @@
       "tickFirst": "Tick at least one question in the exam's question list."
     },
     "courseQuestions": "This course's questions",
-    "courseQuestionsNote": "Only this course's question bank is listed here. New questions you add from here, and questions you import from here, go into this course's bank."
+    "courseQuestionsNote": "Only this course's question bank is listed here. New questions you add from here, and questions you import from here, go into this course's bank.",
+    "assist": {
+      "request": "Request translation and explanation ({count})",
+      "working": "Preparing…",
+      "review": "Machine draft: check and correct it before saving. Only empty fields are written.",
+      "stem": "Question translation",
+      "answer": "Answer {n} translation",
+      "explanationAr": "Explanation (Arabic)",
+      "explanationEn": "Explanation (English)",
+      "save": "Approve and save",
+      "notEnabled": "Not enabled yet (the function is not deployed or the AI key is not set).",
+      "failed": "Could not prepare the draft. Try again."
+    }
   },
   "ExamPlayer": {
     "title": "Exam",
