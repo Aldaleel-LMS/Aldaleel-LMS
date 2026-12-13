@@ -20,7 +20,7 @@ import {
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { QuestionAssist } from "@/components/admin/question-assist";
-import { needsAssist } from "@/lib/exams/missing";
+import { needsExplanation, needsTranslation } from "@/lib/exams/missing";
 
 export default async function QuestionPage({
   params,
@@ -58,8 +58,18 @@ export default async function QuestionPage({
         </div>
       </div>
 
-      {question.status !== "archived" && sorted.length > 0 && needsAssist(q) ? (
-        <QuestionAssist questions={[{ id, title: pick(question, "stem", l) ?? "" }]} />
+      {question.status !== "archived" && sorted.length > 0 && (needsTranslation(q) || needsExplanation(q)) ? (
+        <QuestionAssist
+          selected={[id]}
+          questions={[
+            {
+              id,
+              title: pick(question, "stem", l) ?? "",
+              translate: needsTranslation(q),
+              explain: correct > 0 && needsExplanation(q),
+            },
+          ]}
+        />
       ) : null}
 
       <Card className="flex flex-col gap-4">

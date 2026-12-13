@@ -12,8 +12,7 @@ import { AdminHeader, StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { QuestionBulkTable } from "@/components/admin/question-selection";
 import { CourseName } from "@/components/content/course-logo";
-import { QuestionAssist } from "@/components/admin/question-assist";
-import { needsAssist } from "@/lib/exams/missing";
+import { needsExplanation, needsTranslation } from "@/lib/exams/missing";
 
 export default async function QuestionsPage({
   params,
@@ -114,16 +113,19 @@ export default async function QuestionsPage({
           )}
         </div>
       ) : null}
-      <QuestionAssist
-        questions={rows
-          .filter((r) => r.status !== "archived" && needsAssist(r))
-          .map((r) => ({ id: r.id, title: pick(r, "stem", l) ?? "" }))}
-      />
       {rows.length === 0 ? (
         <EmptyState>{t("noQuestions")}</EmptyState>
       ) : (
         <QuestionBulkTable
           mode="admin"
+          assist={rows
+            .filter((r) => r.status !== "archived")
+            .map((r) => ({
+              id: r.id,
+              title: pick(r, "stem", l) ?? "",
+              translate: needsTranslation(r),
+              explain: r.question_answers.some((a) => a.is_correct) && needsExplanation(r),
+            }))}
           exams={exams}
           defaultExam={forExam?.id}
           head={[
