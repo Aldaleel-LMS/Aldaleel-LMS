@@ -12,6 +12,8 @@ import { AdminHeader, StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { QuestionBulkTable } from "@/components/admin/question-selection";
 import { CourseName } from "@/components/content/course-logo";
+import { QuestionAssist } from "@/components/admin/question-assist";
+import { needsAssist } from "@/lib/exams/missing";
 
 export default async function QuestionsPage({
   params,
@@ -35,7 +37,7 @@ export default async function QuestionsPage({
   let q = supabase
     .from("question_bank")
     .select(
-      "id, stem_ar, stem_en, status, domain, explanation_ar, explanation_en, question_answers(is_correct), courses(title_ar, title_en)",
+      "id, stem_ar, stem_en, status, domain, explanation_ar, explanation_en, question_answers(is_correct, label_ar, label_en), courses(title_ar, title_en)",
     )
     .order("created_at", { ascending: false })
     .limit(200);
@@ -112,6 +114,11 @@ export default async function QuestionsPage({
           )}
         </div>
       ) : null}
+      <QuestionAssist
+        questions={rows
+          .filter((r) => r.status !== "archived" && needsAssist(r))
+          .map((r) => ({ id: r.id, title: pick(r, "stem", l) ?? "" }))}
+      />
       {rows.length === 0 ? (
         <EmptyState>{t("noQuestions")}</EmptyState>
       ) : (

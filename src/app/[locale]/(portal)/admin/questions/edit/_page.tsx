@@ -19,6 +19,8 @@ import {
 } from "@/components/admin/exam-forms";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
+import { QuestionAssist } from "@/components/admin/question-assist";
+import { needsAssist } from "@/lib/exams/missing";
 
 export default async function QuestionPage({
   params,
@@ -56,6 +58,10 @@ export default async function QuestionPage({
         </div>
       </div>
 
+      {question.status !== "archived" && sorted.length > 0 && needsAssist(q) ? (
+        <QuestionAssist questions={[{ id, title: pick(question, "stem", l) ?? "" }]} />
+      ) : null}
+
       <Card className="flex flex-col gap-4">
         <h2 className="text-lg font-bold text-brand">{t("answers")}</h2>
         {locked ? <Alert tone="info">{t("lockedNote")}</Alert> : null}
@@ -85,7 +91,7 @@ export default async function QuestionPage({
           </ol>
         )}
         {!locked && sorted.length < 6 ? (
-          <AnswerForm questionId={id} nextOrder={(sorted.at(-1)?.sort_order ?? 0) + 1} />
+          <AnswerForm translate questionId={id} nextOrder={(sorted.at(-1)?.sort_order ?? 0) + 1} />
         ) : null}
         <p className="text-xs text-muted">{t("approvalRule", { count: sorted.length, correct })}</p>
         <QuestionStatusButtons id={id} status={question.status} />

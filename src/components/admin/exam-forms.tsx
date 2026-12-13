@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Checkbox, SelectInput, TextArea, TextInput } from "@/components/ui/form-fields";
 import { Button } from "@/components/ui/button";
+import { BilingualField, BilingualScope } from "@/components/ui/bilingual-field";
 import {
   addAnswer,
   removeExamQuestion,
@@ -64,48 +65,74 @@ export function QuestionForm({
           options={[{ value: "", label: t("none") }, ...DIFFICULTIES.map((x) => ({ value: x, label: d(x) }))]}
         />
       </div>
-      <Pair>
-        <TextArea
-          name="stem_ar"
-          label={t("stemAr")}
-          dir="rtl"
-          rows={4}
-          maxLength={5000}
-          readOnly={locked}
-          defaultValue={question?.stem_ar ?? ""}
-        />
-        <TextArea
-          name="stem_en"
-          label={t("stemEn")}
-          dir="ltr"
-          rows={4}
-          maxLength={5000}
-          readOnly={locked}
-          defaultValue={question?.stem_en ?? ""}
-        />
-      </Pair>
-      <Pair>
-        <TextArea
-          name="explanation_ar"
-          label={t("explanationAr")}
-          hint={t("explanationHint")}
-          dir="rtl"
-          rows={3}
-          maxLength={5000}
-          readOnly={question?.status === "archived"}
-          defaultValue={question?.explanation_ar ?? ""}
-        />
-        <TextArea
-          name="explanation_en"
-          label={t("explanationEn")}
-          hint={t("explanationHint")}
-          dir="ltr"
-          rows={3}
-          maxLength={5000}
-          readOnly={question?.status === "archived"}
-          defaultValue={question?.explanation_en ?? ""}
-        />
-      </Pair>
+      {courses && !locked ? (
+        // Admin, unlocked question: type in one language and the other is translated.
+        <BilingualScope defaultSource={question?.stem_en && !question.stem_ar ? "en" : "ar"}>
+          <BilingualField
+            name="stem"
+            label={t("stem")}
+            idPrefix="question"
+            multiline
+            rows={4}
+            maxLength={5000}
+            defaultValues={{ ar: question?.stem_ar, en: question?.stem_en }}
+          />
+          <BilingualField
+            name="explanation"
+            label={t("explanation")}
+            idPrefix="question"
+            multiline
+            rows={3}
+            maxLength={5000}
+            defaultValues={{ ar: question?.explanation_ar, en: question?.explanation_en }}
+          />
+        </BilingualScope>
+      ) : (
+        <>
+          <Pair>
+            <TextArea
+              name="stem_ar"
+              label={t("stemAr")}
+              dir="rtl"
+              rows={4}
+              maxLength={5000}
+              readOnly={locked}
+              defaultValue={question?.stem_ar ?? ""}
+            />
+            <TextArea
+              name="stem_en"
+              label={t("stemEn")}
+              dir="ltr"
+              rows={4}
+              maxLength={5000}
+              readOnly={locked}
+              defaultValue={question?.stem_en ?? ""}
+            />
+          </Pair>
+          <Pair>
+            <TextArea
+              name="explanation_ar"
+              label={t("explanationAr")}
+              hint={t("explanationHint")}
+              dir="rtl"
+              rows={3}
+              maxLength={5000}
+              readOnly={question?.status === "archived"}
+              defaultValue={question?.explanation_ar ?? ""}
+            />
+            <TextArea
+              name="explanation_en"
+              label={t("explanationEn")}
+              hint={t("explanationHint")}
+              dir="ltr"
+              rows={3}
+              maxLength={5000}
+              readOnly={question?.status === "archived"}
+              defaultValue={question?.explanation_en ?? ""}
+            />
+          </Pair>
+        </>
+      )}
       <Pair>
         <TextInput
           name="source"
@@ -128,16 +155,32 @@ export function QuestionForm({
   );
 }
 
-export function AnswerForm({ questionId, nextOrder }: { questionId: string; nextOrder: number }) {
+export function AnswerForm({
+  questionId,
+  nextOrder,
+  translate = false,
+}: {
+  questionId: string;
+  nextOrder: number;
+  /** Admin: type one language, the other is translated. */
+  translate?: boolean;
+}) {
   const t = useTranslations("Exams.fields");
   return (
     <ActionForm action={addAnswer} resetOnSuccess>
       <input type="hidden" name="question_id" value={questionId} />
       <input type="hidden" name="sort_order" value={nextOrder} />
-      <Pair>
-        <TextInput name="label_ar" label={t("answerAr")} dir="rtl" maxLength={1000} />
-        <TextInput name="label_en" label={t("answerEn")} dir="ltr" maxLength={1000} />
-      </Pair>
+      {translate ? (
+        // Keyed by position so the fields start empty again after each added answer.
+        <BilingualScope key={nextOrder} defaultSource="en">
+          <BilingualField name="label" label={t("answer")} idPrefix="answer" maxLength={1000} />
+        </BilingualScope>
+      ) : (
+        <Pair>
+          <TextInput name="label_ar" label={t("answerAr")} dir="rtl" maxLength={1000} />
+          <TextInput name="label_en" label={t("answerEn")} dir="ltr" maxLength={1000} />
+        </Pair>
+      )}
       <Checkbox name="is_correct" label={t("isCorrect")} />
       <Button type="submit" variant="secondary" className="self-start">
         {t("addAnswer")}

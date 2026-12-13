@@ -40,3 +40,41 @@ export async function translateText(text: string, from: TranslateLang, to: Trans
     return { ok: false, reason: "notEnabled" };
   }
 }
+
+export type AssistDraft = {
+  /** The language the stem and answers were translated into. */
+  to: TranslateLang;
+  stem: string;
+  answers: { id: string; label: string }[];
+  explanation_ar: string;
+  explanation_en: string;
+};
+
+export type AssistResult = { ok: true; draft: AssistDraft } | { ok: false; reason: "notEnabled" | "failed" };
+
+/** Asks the admin-only `question-assist` Edge Function for a draft of one question. */
+export async function requestAssist(questionId: string): Promise<AssistResult> {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return { ok: false, reason: "failed" };
+    const res = await fetch(`${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/question-assist`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        apikey: publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      },
+      body: JSON.stringify({ questionId }),
+    });
+    const body = (await res.json().catch(() => ({}))) as Partial<AssistDraft> & { error?: unknown };
+    if (res.ok && Array.isArray(body.answers)) return { ok: true, draft: body as AssistDraft };
+    if ((res.status === 404 && body.error !== "invalid") || body.error === "notEnabled") {
+      return { ok: false, reason: "notEnabled" };
+    }
+    return { ok: false, reason: "failed" };
+  } catch {
+    return { ok: false, reason: "notEnabled" };
+  }
+}

@@ -70,6 +70,51 @@ export async function saveQuestion(_prev: FormState, formData: FormData): Promis
   redirect(`/${localeFrom(raw)}/admin/questions/edit/?id=${data.id}`);
 }
 
+/**
+ * Saves a reviewed translation/explanation draft. Only fields that are still empty are
+ * written, so nothing a person typed is ever replaced.
+ */
+export async function saveQuestionAssist(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const id = uuid.safeParse(raw.question_id);
+  if (!id.success) return { error: "invalid" };
+  const { data: q, error: readError } = await ctx.supabase
+    .from("question_bank")
+    .select("stem_ar, stem_en, explanation_ar, explanation_en, question_answers(id, label_ar, label_en)")
+    .eq("id", id.data)
+    .maybeSingle();
+  if (readError || !q) return { error: readError ? dbErrorKey(readError) : "invalid" };
+
+  const value = (key: string, max: number) => {
+    const v = raw[key];
+    return typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+  };
+  // Answers first: a failure here leaves the question still listed as missing its translation.
+  for (const a of q.question_answers) {
+    const patch: { label_ar?: string; label_en?: string } = {};
+    for (const lang of ["ar", "en"] as const) {
+      const next = value(`answer_${lang}_${a.id}`, 1000);
+      if (next && !a[`label_${lang}`]?.trim()) patch[`label_${lang}`] = next;
+    }
+    if (Object.keys(patch).length === 0) continue;
+    const { error } = await ctx.supabase.from("question_answers").update(patch).eq("id", a.id);
+    if (error) return { error: dbErrorKey(error) };
+  }
+  const row: Partial<Record<"stem_ar" | "stem_en" | "explanation_ar" | "explanation_en", string>> = {};
+  for (const key of ["stem_ar", "stem_en", "explanation_ar", "explanation_en"] as const) {
+    const next = value(key, 5000);
+    if (next && !q[key]?.trim()) row[key] = next;
+  }
+  if (Object.keys(row).length > 0) {
+    const { error } = await ctx.supabase.from("question_bank").update(row).eq("id", id.data);
+    if (error) return { error: dbErrorKey(error) };
+  }
+  refresh();
+  return { ok: true };
+}
+
 export async function addAnswer(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await questionGuard();
   if (!ctx) return { error: "notAllowed" };
