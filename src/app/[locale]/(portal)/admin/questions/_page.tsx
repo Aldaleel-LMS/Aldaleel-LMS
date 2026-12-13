@@ -174,6 +174,7 @@ export default async function QuestionsPage({
             t("fields.answers"),
             t("explanationCol"),
             t("fields.status"),
+            t("editCol"),
           ]}
           rows={rows.map((r, i) => ({
             id: r.id,
@@ -218,6 +219,13 @@ export default async function QuestionsPage({
                 </span>
               ),
               <StatusBadge key="st" status={r.status} />,
+              <Link
+                key="ed"
+                href={`/admin/questions/edit?id=${r.id}`}
+                className={`${buttonStyles.secondary} min-h-9 whitespace-nowrap px-3 text-sm`}
+              >
+                {t("editCol")}
+              </Link>,
             ],
           }))}
         />

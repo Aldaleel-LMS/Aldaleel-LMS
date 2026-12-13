@@ -749,6 +749,7 @@
     "tutor": "AI tutor"
   },
   "Exams": {
+    "editCol": "Edit",
     "paging": {
       "label": "Pages",
       "page": "Page {n} of {total}",

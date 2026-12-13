@@ -749,6 +749,7 @@
     "tutor": "المساعد الذكي"
   },
   "Exams": {
+    "editCol": "تعديل",
     "paging": {
       "label": "الصفحات",
       "page": "صفحة {n} من {total}",
