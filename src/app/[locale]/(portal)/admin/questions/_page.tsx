@@ -129,7 +129,8 @@ export default async function QuestionsPage({
           exams={exams}
           defaultExam={forExam?.id}
           head={[
-            t("fields.stem"),
+            t("fields.stemEn"),
+            t("fields.stemAr"),
             t("fields.course"),
             t("fields.answers"),
             t("explanationCol"),
@@ -138,9 +139,23 @@ export default async function QuestionsPage({
           rows={rows.map((r) => ({
             id: r.id,
             cells: [
-              <Link key="s" href={`/admin/questions/edit?id=${r.id}`} className="line-clamp-2">
-                {pick(r, "stem", l)}
-              </Link>,
+              ...(["en", "ar"] as const).map((lang) =>
+                r[`stem_${lang}`]?.trim() ? (
+                  <Link
+                    key={lang}
+                    href={`/admin/questions/edit?id=${r.id}`}
+                    lang={lang}
+                    dir={lang === "ar" ? "rtl" : "ltr"}
+                    className="line-clamp-3 min-w-48 max-w-xs"
+                  >
+                    {r[`stem_${lang}`]}
+                  </Link>
+                ) : (
+                  <span key={lang} className="text-muted">
+                    —
+                  </span>
+                ),
+              ),
               <span key="c" className="text-muted">
                 {r.courses ? <CourseName title={pick(r.courses, "title", l)} /> : null}
                 {r.courses && r.domain ? " · " : null}
