@@ -751,9 +751,11 @@
   "Exams": {
     "paging": {
       "label": "الصفحات",
-      "page": "صفحة {n}",
+      "page": "صفحة {n} من {total}",
+      "first": "الأولى",
       "prev": "السابق",
-      "next": "التالي"
+      "next": "التالي",
+      "last": "الأخيرة"
     },
     "questionBank": "بنك الأسئلة",
     "newQuestion": "سؤال جديد",

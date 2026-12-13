@@ -45,12 +45,13 @@ export default async function QuestionsPage({
     .from("question_bank")
     .select(
       "id, stem_ar, stem_en, status, domain, explanation_ar, explanation_en, question_answers(is_correct, label_ar, label_en), courses(title_ar, title_en)",
+      // The total tells us where the last page is.
+      { count: "exact" },
     )
     .order("created_at", { ascending: false })
     // Imported questions can share a timestamp; a second key keeps pages from overlapping.
     .order("id")
-    // One extra row tells us whether there is a next page.
-    .range(page * PAGE, page * PAGE + PAGE);
+    .range(page * PAGE, page * PAGE + PAGE - 1);
   if (courseId) q = q.eq("course_id", courseId);
   if (status) q = q.eq("status", status);
   if (noExpl) q = q.is("explanation_ar", null).is("explanation_en", null);
@@ -59,7 +60,7 @@ export default async function QuestionsPage({
     .select("id, title_ar, title_en")
     .order("created_at", { ascending: false });
   if (courseId) examQuery = examQuery.eq("course_id", courseId);
-  const [{ data }, { data: courseRows }, { data: examRows }] = await Promise.all([
+  const [{ data, count }, { data: courseRows }, { data: examRows }] = await Promise.all([
     q,
     courseId
       ? Promise.resolve({ data: [] as { id: string; title_ar: string; title_en: string }[] })
@@ -68,8 +69,9 @@ export default async function QuestionsPage({
   ]);
   const exams = (examRows ?? []).map((e) => ({ id: e.id, title: pick(e, "title", l) ?? "" }));
   const forExam = exams.find((e) => e.id === examParam);
-  const rows = (data ?? []).slice(0, PAGE);
-  const more = (data ?? []).length > PAGE;
+  const rows = data ?? [];
+  const pages = Math.ceil((count ?? 0) / PAGE);
+  const more = page < pages - 1;
   const chip = (href: string, label: string, active: boolean) => (
     <Link
       key={href}
@@ -201,17 +203,29 @@ export default async function QuestionsPage({
         />
       )}
       {page > 0 || more ? (
-        <nav aria-label={t("paging.label")} className="flex items-center gap-3">
+        <nav aria-label={t("paging.label")} className="flex flex-wrap items-center gap-3">
           {page > 0 ? (
-            <Link href={pageHref(page - 1)} className={buttonStyles.secondary}>
-              {t("paging.prev")}
-            </Link>
+            <>
+              <Link href={pageHref(0)} className={buttonStyles.secondary}>
+                {t("paging.first")}
+              </Link>
+              <Link href={pageHref(page - 1)} className={buttonStyles.secondary}>
+                {t("paging.prev")}
+              </Link>
+            </>
           ) : null}
-          <span className="text-sm text-muted">{t("paging.page", { n: page + 1 })}</span>
+          <span className="text-sm text-muted">
+            {t("paging.page", { n: page + 1, total: Math.max(pages, page + 1) })}
+          </span>
           {more ? (
-            <Link href={pageHref(page + 1)} className={buttonStyles.secondary}>
-              {t("paging.next")}
-            </Link>
+            <>
+              <Link href={pageHref(page + 1)} className={buttonStyles.secondary}>
+                {t("paging.next")}
+              </Link>
+              <Link href={pageHref(pages - 1)} className={buttonStyles.secondary}>
+                {t("paging.last")}
+              </Link>
+            </>
           ) : null}
         </nav>
       ) : null}

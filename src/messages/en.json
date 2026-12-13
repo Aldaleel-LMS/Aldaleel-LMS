@@ -751,9 +751,11 @@
   "Exams": {
     "paging": {
       "label": "Pages",
-      "page": "Page {n}",
+      "page": "Page {n} of {total}",
+      "first": "First",
       "prev": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "last": "Last"
     },
     "questionBank": "Question bank",
     "newQuestion": "New question",
