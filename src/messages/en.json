@@ -749,6 +749,12 @@
     "tutor": "AI tutor"
   },
   "Exams": {
+    "paging": {
+      "label": "Pages",
+      "page": "Page {n}",
+      "prev": "Previous",
+      "next": "Next"
+    },
     "questionBank": "Question bank",
     "newQuestion": "New question",
     "bankNote": "Questions are written by your team. Don't copy questions from real PMI exams or from protected prep material.",

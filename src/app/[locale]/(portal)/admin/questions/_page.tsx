@@ -9,10 +9,13 @@ import { pick } from "@/lib/i18n/pick";
 import { listHref, scopedCourse } from "@/lib/admin/course-scope";
 import { QUESTION_STATUSES } from "@/lib/validation/exams";
 import { AdminHeader, StatusBadge } from "@/components/admin/ui";
+import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { QuestionBulkTable } from "@/components/admin/question-selection";
 import { CourseName } from "@/components/content/course-logo";
 import { needsExplanation, needsTranslation } from "@/lib/exams/missing";
+
+const PAGE = 20;
 
 export default async function QuestionsPage({
   params,
@@ -28,6 +31,11 @@ export default async function QuestionsPage({
   const status = QUESTION_STATUSES.find((s) => s === sp.status);
   const examParam = typeof sp.exam === "string" ? sp.exam : "";
   const noExpl = sp.noexpl === "1";
+  // Zero-based; the first page has no `page` parameter.
+  const page = Math.max(
+    0,
+    Math.min(1000, Number.parseInt(typeof sp.page === "string" ? sp.page : "0", 10) || 0),
+  );
   const [t, s, supabase] = await Promise.all([
     getTranslations("Exams"),
     getTranslations("Admin.status"),
@@ -39,7 +47,10 @@ export default async function QuestionsPage({
       "id, stem_ar, stem_en, status, domain, explanation_ar, explanation_en, question_answers(is_correct, label_ar, label_en), courses(title_ar, title_en)",
     )
     .order("created_at", { ascending: false })
-    .limit(200);
+    // Imported questions can share a timestamp; a second key keeps pages from overlapping.
+    .order("id")
+    // One extra row tells us whether there is a next page.
+    .range(page * PAGE, page * PAGE + PAGE);
   if (courseId) q = q.eq("course_id", courseId);
   if (status) q = q.eq("status", status);
   if (noExpl) q = q.is("explanation_ar", null).is("explanation_en", null);
@@ -57,7 +68,8 @@ export default async function QuestionsPage({
   ]);
   const exams = (examRows ?? []).map((e) => ({ id: e.id, title: pick(e, "title", l) ?? "" }));
   const forExam = exams.find((e) => e.id === examParam);
-  const rows = data ?? [];
+  const rows = (data ?? []).slice(0, PAGE);
+  const more = (data ?? []).length > PAGE;
   const chip = (href: string, label: string, active: boolean) => (
     <Link
       key={href}
@@ -75,6 +87,15 @@ export default async function QuestionsPage({
     if (forExam) p.set("exam", forExam.id);
     if (next.noexpl ?? noExpl) p.set("noexpl", "1");
     if (next.status) p.set("status", next.status);
+    return listHref("/admin/questions", "questions", courseId, p);
+  };
+
+  const pageHref = (n: number) => {
+    const p = new URLSearchParams();
+    if (forExam) p.set("exam", forExam.id);
+    if (noExpl) p.set("noexpl", "1");
+    if (status) p.set("status", status);
+    if (n > 0) p.set("page", String(n));
     return listHref("/admin/questions", "questions", courseId, p);
   };
 
@@ -179,6 +200,21 @@ export default async function QuestionsPage({
           }))}
         />
       )}
+      {page > 0 || more ? (
+        <nav aria-label={t("paging.label")} className="flex items-center gap-3">
+          {page > 0 ? (
+            <Link href={pageHref(page - 1)} className={buttonStyles.secondary}>
+              {t("paging.prev")}
+            </Link>
+          ) : null}
+          <span className="text-sm text-muted">{t("paging.page", { n: page + 1 })}</span>
+          {more ? (
+            <Link href={pageHref(page + 1)} className={buttonStyles.secondary}>
+              {t("paging.next")}
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </>
   );
 }
