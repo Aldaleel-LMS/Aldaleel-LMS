@@ -168,8 +168,8 @@ export default async function QuestionsPage({
           defaultExam={forExam?.id}
           head={[
             "#",
-            t("fields.stemEn"),
             t("fields.stemAr"),
+            t("fields.stemEn"),
             t("fields.course"),
             t("fields.answers"),
             t("explanationCol"),
@@ -182,7 +182,7 @@ export default async function QuestionsPage({
               <span key="n" className="font-latin text-muted">
                 {page * PAGE + i + 1}
               </span>,
-              ...(["en", "ar"] as const).map((lang) =>
+              ...(["ar", "en"] as const).map((lang) =>
                 r[`stem_${lang}`]?.trim() ? (
                   <Link
                     key={lang}
