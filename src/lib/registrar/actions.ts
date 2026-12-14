@@ -263,6 +263,7 @@ export async function recordDirectPayment(_prev: FormState, formData: FormData):
     p_kind: v.kind,
     p_amount: v.amount_lyd as number,
     p_paid_on: v.paid_on as string,
+    p_method: v.method,
     p_reference: v.reference ?? undefined,
     p_note: v.note ?? undefined,
   });

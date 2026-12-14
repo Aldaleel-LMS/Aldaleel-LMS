@@ -2346,6 +2346,7 @@ export type Database = {
           p_paid_on: string;
           p_reference?: string;
           p_note?: string;
+          p_method?: string;
         };
         Returns: string;
       };

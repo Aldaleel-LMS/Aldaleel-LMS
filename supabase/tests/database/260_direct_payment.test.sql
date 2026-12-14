@@ -1,6 +1,6 @@
 -- Direct / cash payment and receipt verification (migration 20261215000000).
 begin;
-select plan(26);
+select plan(30);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('d1111111-1111-1111-1111-111111111111', 'd-admin@test.local', '{}'),
@@ -126,6 +126,21 @@ select lives_ok($$ select public.void_receipt(
 select results_eq(
   $$ select status, admits from public.verify_receipt(current_setting('test.code')) $$,
   $$ values ('voided', false) $$, 'the link now says voided and no longer admits');
+
+-- ---------------------------------------------------------------- payment methods
+select pg_temp.as_user('d2222222-2222-2222-2222-222222222222');
+select lives_ok($$ select public.registrar_direct_payment('d5555555-5555-5555-5555-555555555555',
+  'd0000000-0000-0000-0000-0000000000f1', 'partial', 100, current_date, 'CHQ-1', null, 'cheque') $$,
+  'a bank cheque is accepted');
+select lives_ok($$ select public.registrar_record_payment(
+  (select id from public.enrollments where user_id = 'd5555555-5555-5555-5555-555555555555'), 100, 'card', current_date) $$,
+  'a bank card payment is accepted');
+select lives_ok($$ select public.registrar_record_payment(
+  (select id from public.enrollments where user_id = 'd5555555-5555-5555-5555-555555555555'), 100, 'mobile', current_date) $$,
+  'a mobile payment is accepted');
+select throws_ok($$ select public.registrar_record_payment(
+  (select id from public.enrollments where user_id = 'd5555555-5555-5555-5555-555555555555'), 100, 'online', current_date) $$,
+  '22023', 'Invalid method', 'the officer cannot record an online payment by hand');
 
 select * from finish();
 rollback;

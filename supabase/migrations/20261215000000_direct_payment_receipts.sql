@@ -4,12 +4,13 @@
 --   * a partial payment opens the course at once (the owner's decision): any
 --     approved payment confirms a pending enrollment, not only the last one
 --   * registrar_direct_payment: enroll (when not yet enrolled) and record a full or
---     partial cash payment in one step
+--     partial payment received in person, in one step
+--   * payment methods: cash, bank transfer, bank cheque, bank card, mobile payment
 --   * every receipt gets an unguessable verification code, and verify_receipt()
 --     lets whoever holds the link read the receipt and whether it admits to the course
 --
--- Additive: one column on payment_receipts, two new functions, one replaced trigger
--- function. No existing data is changed.
+-- Additive: one column on payment_receipts, a wider payment method check, two new
+-- functions and three replaced ones. No existing data is changed.
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
@@ -41,6 +42,116 @@ begin
       new.review_note, new.review_note, '/learn/enrollments/' || v_enr.id);
   end if;
   return null;
+end;
+$$;
+
+-- -----------------------------------------------------------------------------
+-- Payment methods: also bank cheque, bank card (point of sale) and mobile payment.
+-- 'online' stays reserved for a future gateway. The two functions below are the
+-- earlier ones with only the list of accepted methods widened.
+-- -----------------------------------------------------------------------------
+alter table public.payments drop constraint payments_method_check;
+alter table public.payments add constraint payments_method_check
+  check (method in ('bank_transfer', 'cash', 'online', 'cheque', 'card', 'mobile'));
+
+create or replace function public.registrar_record_payment(
+  p_enrollment uuid, p_amount numeric, p_method text, p_paid_on date,
+  p_reference text default null, p_note text default null
+) returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_enr     public.enrollments%rowtype;
+  v_paid    numeric;
+  v_payment uuid;
+begin
+  if not private.has_permission('payments.record') then
+    raise exception 'Not allowed' using errcode = '42501';
+  end if;
+  select * into v_enr from public.enrollments where id = p_enrollment for update;
+  if not found or v_enr.status = 'cancelled' then
+    raise exception 'A payment needs an active enrollment' using errcode = 'P0001', hint = 'no_enrollment';
+  end if;
+  if v_enr.amount_due_lyd is null then
+    raise exception 'The fee for this enrollment is not set' using errcode = 'P0001', hint = 'fee_not_set';
+  end if;
+  if p_amount is null or p_amount <= 0 then
+    raise exception 'Invalid amount' using errcode = 'P0001', hint = 'invalid_amount';
+  end if;
+  if p_method not in ('cash', 'bank_transfer', 'cheque', 'card', 'mobile') then
+    raise exception 'Invalid method' using errcode = '22023';
+  end if;
+  if p_paid_on is null or p_paid_on > (now() at time zone 'Africa/Tripoli')::date then
+    raise exception 'Invalid payment date' using errcode = 'P0001', hint = 'invalid_date';
+  end if;
+  select coalesce(sum(amount_lyd), 0) into v_paid from public.payments
+   where enrollment_id = p_enrollment and status = 'approved';
+  if v_paid + p_amount > v_enr.amount_due_lyd then
+    raise exception 'The amount is more than the balance' using errcode = 'P0001', hint = 'over_balance';
+  end if;
+
+  insert into public.payments (enrollment_id, amount_lyd, method, provider, reference, paid_on, payer_note, status, recorded_by)
+  values (p_enrollment, p_amount, p_method, 'manual',
+          nullif(left(btrim(coalesce(p_reference, '')), 120), ''), p_paid_on,
+          nullif(left(btrim(coalesce(p_note, '')), 1000), ''), 'approved', (select auth.uid()))
+  returning id into v_payment;
+
+  return (select r.id from public.payment_receipts r where r.payment_id = v_payment);
+end;
+$$;
+
+create or replace function public.correct_payment(
+  p_receipt uuid, p_amount numeric, p_method text, p_paid_on date,
+  p_reference text default null, p_note text default null, p_reason text default null
+) returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_rec     public.payment_receipts%rowtype;
+  v_enr     public.enrollments%rowtype;
+  v_paid    numeric;
+  v_payment uuid;
+begin
+  if not private.has_permission('receipts.void') then
+    raise exception 'Not allowed' using errcode = '42501';
+  end if;
+  select * into v_rec from public.payment_receipts where id = p_receipt;
+  if not found or v_rec.status <> 'valid' then
+    raise exception 'Only a valid receipt can be corrected' using errcode = 'P0001', hint = 'not_valid';
+  end if;
+  if p_amount is null or p_amount <= 0 then
+    raise exception 'Invalid amount' using errcode = 'P0001', hint = 'invalid_amount';
+  end if;
+  if p_method not in ('cash', 'bank_transfer', 'cheque', 'card', 'mobile') then
+    raise exception 'Invalid method' using errcode = '22023';
+  end if;
+  if p_paid_on is null or p_paid_on > (now() at time zone 'Africa/Tripoli')::date then
+    raise exception 'Invalid payment date' using errcode = 'P0001', hint = 'invalid_date';
+  end if;
+
+  -- Raises reason_required when the reason is missing; the original stays, voided.
+  perform public.void_receipt(p_receipt, p_reason);
+
+  select * into v_enr from public.enrollments where id = v_rec.enrollment_id for update;
+  select coalesce(sum(amount_lyd), 0) into v_paid from public.payments
+   where enrollment_id = v_enr.id and status = 'approved';
+  if v_enr.amount_due_lyd is not null and v_paid + p_amount > v_enr.amount_due_lyd then
+    raise exception 'The amount is more than the balance' using errcode = 'P0001', hint = 'over_balance';
+  end if;
+
+  insert into public.payments (enrollment_id, amount_lyd, method, provider, reference, paid_on,
+                               payer_note, status, recorded_by, corrects_payment_id)
+  values (v_enr.id, p_amount, p_method, 'manual',
+          nullif(left(btrim(coalesce(p_reference, '')), 120), ''), p_paid_on,
+          nullif(left(btrim(coalesce(p_note, '')), 1000), ''), 'approved', (select auth.uid()),
+          v_rec.payment_id)
+  returning id into v_payment;
+
+  return (select r.id from public.payment_receipts r where r.payment_id = v_payment);
 end;
 $$;
 
@@ -79,14 +190,14 @@ as $$
 $$;
 
 -- -----------------------------------------------------------------------------
--- Direct / cash payment. p_amount is what the officer saw on screen and collected:
+-- Direct payment (cash unless another method is given). p_amount is what the officer saw on screen and collected:
 -- for 'full' it must equal the remaining balance, for 'partial' it must be less.
 -- Enrolling (when needed) and recording happen in one transaction, so a refused
 -- payment leaves no enrollment behind. Returns the receipt.
 -- -----------------------------------------------------------------------------
 create or replace function public.registrar_direct_payment(
   p_user uuid, p_group uuid, p_kind text, p_amount numeric, p_paid_on date,
-  p_reference text default null, p_note text default null
+  p_reference text default null, p_note text default null, p_method text default 'cash'
 ) returns uuid
 language plpgsql
 security definer
@@ -128,11 +239,11 @@ begin
   end if;
 
   -- Checks the amount and date again and issues the receipt.
-  return public.registrar_record_payment(v_id, p_amount, 'cash', p_paid_on, p_reference, p_note);
+  return public.registrar_record_payment(v_id, p_amount, p_method, p_paid_on, p_reference, p_note);
 end;
 $$;
 
 revoke all on function public.verify_receipt(text) from public;
-revoke all on function public.registrar_direct_payment(uuid, uuid, text, numeric, date, text, text) from public;
+revoke all on function public.registrar_direct_payment(uuid, uuid, text, numeric, date, text, text, text) from public;
 grant execute on function public.verify_receipt(text) to anon, authenticated;
-grant execute on function public.registrar_direct_payment(uuid, uuid, text, numeric, date, text, text) to authenticated;
+grant execute on function public.registrar_direct_payment(uuid, uuid, text, numeric, date, text, text, text) to authenticated;

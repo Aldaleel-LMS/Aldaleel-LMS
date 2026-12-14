@@ -40,6 +40,7 @@ describe("direct payment form", () => {
     group_id: "22222222-2222-4222-8222-222222222222",
     amount_lyd: "300",
     paid_on: "2026-12-15",
+    method: "cheque",
   };
 
   it("needs a payment type", () => {

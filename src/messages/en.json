@@ -662,7 +662,10 @@
     "methods": {
       "bank_transfer": "Bank transfer",
       "cash": "Cash",
-      "online": "Online"
+      "online": "Online",
+      "cheque": "Bank cheque",
+      "card": "Bank card",
+      "mobile": "Mobile payment"
     }
   },
   "Groups": {
@@ -2811,7 +2814,7 @@
     },
     "direct": {
       "title": "Direct / cash payment",
-      "intro": "For money received in cash: pick the trainee and the course, then the payment type. The trainee is registered in the group if not already, a receipt is issued and the course opens, whether the payment is full or partial. For a new trainee, create the account first from the Trainees tab.",
+      "intro": "For money received directly (cash, cheque, card or transfer): pick the trainee and the course, then the payment type and method. The trainee is registered in the group if not already, a receipt is issued and the course opens, whether the payment is full or partial. For a new trainee, create the account first from the Trainees tab.",
       "search": "Find the trainee (name, phone or email)",
       "trainee": "Trainee",
       "chooseTrainee": "Choose the trainee",
@@ -2826,7 +2829,8 @@
       "newDue": "New registration, fee",
       "registeredDue": "Already registered, remaining",
       "alreadyPaid": "This registration is paid in full.",
-      "confirmNote": "By submitting you confirm the cash was received. Only an administrator can undo it, by voiding the receipt."
+      "confirmNote": "By submitting you confirm the money was received. Only an administrator can undo it, by voiding the receipt.",
+      "referenceHint": "For a cheque, card or transfer: its number. Optional."
     },
     "share": {
       "title": "Send the receipt",

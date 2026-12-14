@@ -19,6 +19,7 @@ import {
   updateTrainee,
   voidReceipt,
 } from "@/lib/registrar/actions";
+import { PAY_METHODS } from "@/lib/validation/registrar";
 
 export type GroupOption = {
   value: string;
@@ -353,10 +354,7 @@ export function PaymentForm({
           id={`mth-${id}`}
           label={t("method")}
           defaultValue="cash"
-          options={[
-            { value: "cash", label: m("cash") },
-            { value: "bank_transfer", label: m("bank_transfer") },
-          ]}
+          options={PAY_METHODS.map((v) => ({ value: v, label: m(v) }))}
         />
         <TextInput
           name="paid_on"
@@ -495,6 +493,7 @@ export function DirectPaymentForm({ groups, today }: { groups: GroupOption[]; to
   const t = useTranslations("Registrar.fields");
   const d = useTranslations("Registrar.direct");
   const a = useTranslations("Registrar.payments");
+  const m = useTranslations("Payments.methods");
   const format = useFormatter();
   const [trainee, setTrainee] = useState("");
   const [group, setGroup] = useState<GroupOption>();
@@ -573,6 +572,13 @@ export function DirectPaymentForm({ groups, today }: { groups: GroupOption[]; to
           readOnly={kind !== "partial"}
           defaultValue={kind === "full" && payable ? due.balance! : ""}
         />
+        <SelectInput
+          name="method"
+          id="direct-method"
+          label={t("method")}
+          defaultValue="cash"
+          options={PAY_METHODS.map((v) => ({ value: v, label: m(v) }))}
+        />
         <TextInput
           name="paid_on"
           id="direct-date"
@@ -583,11 +589,16 @@ export function DirectPaymentForm({ groups, today }: { groups: GroupOption[]; to
           max={today}
           defaultValue={today}
         />
-        <TextInput name="reference" id="direct-ref" label={t("reference")} dir="ltr" maxLength={120} />
-        <div className="md:col-span-2">
-          <TextInput name="note" id="direct-note" label={t("paymentNote")} maxLength={1000} />
-        </div>
+        <TextInput
+          name="reference"
+          id="direct-ref"
+          label={t("reference")}
+          hint={d("referenceHint")}
+          dir="ltr"
+          maxLength={120}
+        />
       </div>
+      <TextInput name="note" id="direct-note" label={t("paymentNote")} maxLength={1000} />
       <p className="text-sm text-muted">{d("confirmNote")}</p>
       <div>
         <Button type="submit" disabled={!payable}>
@@ -671,11 +682,8 @@ export function CorrectPaymentForm({
           name="method"
           id={`cmth-${id}`}
           label={t("method")}
-          defaultValue={defaults.method === "bank_transfer" ? "bank_transfer" : "cash"}
-          options={[
-            { value: "cash", label: m("cash") },
-            { value: "bank_transfer", label: m("bank_transfer") },
-          ]}
+          defaultValue={PAY_METHODS.find((v) => v === defaults.method) ?? "cash"}
+          options={PAY_METHODS.map((v) => ({ value: v, label: m(v) }))}
         />
         <TextInput
           name="paid_on"
