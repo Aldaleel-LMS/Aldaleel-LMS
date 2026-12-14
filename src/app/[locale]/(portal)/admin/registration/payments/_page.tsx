@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { personName } from "@/lib/admin/ops-queries";
 import { pick } from "@/lib/i18n/pick";
-import { balancesFor } from "@/lib/registrar/queries";
+import { balancesFor, registrarGroups } from "@/lib/registrar/queries";
 import { requestTime } from "@/lib/trainer/stats";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { Card } from "@/components/ui/card";
@@ -13,7 +13,7 @@ import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 import { CourseName } from "@/components/content/course-logo";
-import { ConfirmPaymentForm, PaymentForm } from "@/components/registrar/forms";
+import { ConfirmPaymentForm, DirectPaymentForm, PaymentForm } from "@/components/registrar/forms";
 import { PayStatus } from "@/components/registrar/pay-status";
 
 const ENROLLMENT_SELECT =
@@ -88,12 +88,22 @@ export default async function Page({
   const list = enrollments ?? [];
   // Libya is UTC+2 all year.
   const today = new Date(requestTime() + 2 * 3600_000).toISOString().slice(0, 10);
-  const balances = await balancesFor(list.map((e) => e.id));
+  const [balances, groups] = await Promise.all([balancesFor(list.map((e) => e.id)), registrarGroups(l)]);
 
   return (
     <>
       <AdminHeader title={t("payments.title")} />
       <p className="max-w-3xl text-sm text-muted">{t("payments.intro")}</p>
+
+      <Card>
+        <details open={!one && !q}>
+          <summary className="cursor-pointer text-lg font-bold text-brand">{t("direct.title")}</summary>
+          <div className="mt-3 flex flex-col gap-3">
+            <p className="max-w-3xl text-sm text-muted">{t("direct.intro")}</p>
+            <DirectPaymentForm groups={groups} today={today} />
+          </div>
+        </details>
+      </Card>
 
       <form role="search" className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-medium">

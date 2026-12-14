@@ -2,10 +2,11 @@ import Image from "next/image";
 import type { Locale } from "@/i18n/routing";
 import { getFormatter, getTranslations } from "@/lib/runtime/intl-server";
 import { pick } from "@/lib/i18n/pick";
+import { receiptKind } from "@/lib/registrar/share";
 import type { Tables } from "@/lib/supabase/database.types";
 
 // Only the receipt itself is printed: the portal header, menus and buttons are hidden.
-const PRINT_CSS = `@media print {
+export const PRINT_CSS = `@media print {
   @page { size: A4; margin: 14mm; }
   body * { visibility: hidden !important; }
   #receipt, #receipt * { visibility: visible !important; }
@@ -24,6 +25,8 @@ export async function ReceiptDocument({
   locale: l,
   fallbackNote,
   replacesNo,
+  admits,
+  qr,
 }: {
   receipt: Tables<"payment_receipts">;
   settings: Map<string, Setting>;
@@ -32,6 +35,10 @@ export async function ReceiptDocument({
   fallbackNote?: string | null;
   /** Number of the voided receipt this one corrects. */
   replacesNo?: string | null;
+  /** The receipt is valid and the registration active: it admits to the course. */
+  admits: boolean;
+  /** QR code (SVG) of the public receipt link. */
+  qr: string;
 }) {
   const [t, meta, pm, format] = await Promise.all([
     getTranslations("Registrar"),
@@ -149,6 +156,7 @@ export async function ReceiptDocument({
           </div>
           <div className="flex flex-col items-end gap-1 text-sm">
             <span className="text-xl font-bold text-brand">{t("receipt.title")}</span>
+            <span className="font-semibold">{t(`receipt.kind_${receiptKind(r.balance_lyd)}`)}</span>
             <span>
               {t("receipt.number")}:{" "}
               <bdi dir="ltr" className="font-latin font-semibold">
@@ -169,6 +177,12 @@ export async function ReceiptDocument({
             </div>
           ))}
         </dl>
+
+        {admits ? (
+          <p className="rounded-lg border-2 border-teal p-3 text-center font-semibold">
+            {t("receipt.admits", { course: pick(r, "course_title", l) ?? "", group: r.group_code })}
+          </p>
+        ) : null}
 
         {notes ? (
           <div className="flex flex-col gap-1 text-sm">
@@ -192,7 +206,18 @@ export async function ReceiptDocument({
         ) : null}
 
         <footer className="flex flex-wrap items-end justify-between gap-6 pt-6 text-sm">
-          <p className="max-w-sm text-xs text-muted">{t("receipt.footer")}</p>
+          <div className="flex items-center gap-3">
+            <div
+              className="size-24 shrink-0"
+              role="img"
+              aria-label={t("receipt.scan")}
+              dangerouslySetInnerHTML={{ __html: qr }}
+            />
+            <div className="flex max-w-xs flex-col gap-1 text-xs text-muted">
+              <p>{t("receipt.scan")}</p>
+              <p>{t("receipt.footer")}</p>
+            </div>
+          </div>
           <div className="flex min-w-48 flex-col items-center gap-1">
             <span className="w-full border-b border-ink" />
             <span className="text-xs text-muted">{t("receipt.signature")}</span>

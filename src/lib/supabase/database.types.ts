@@ -510,6 +510,7 @@ export type Database = {
           void_reason: string | null;
           notes: string | null;
           replaces_receipt_id: string | null;
+          verification_code: string;
         };
         Insert: {
           id?: string;
@@ -541,6 +542,7 @@ export type Database = {
           void_reason?: string | null;
           notes?: string | null;
           replaces_receipt_id?: string | null;
+          verification_code?: string;
         };
         Update: {
           id?: string;
@@ -2334,6 +2336,39 @@ export type Database = {
       registrar_handle_request: {
         Args: { p_request: string; p_status: string; p_note?: string };
         Returns: undefined;
+      };
+      registrar_direct_payment: {
+        Args: {
+          p_user: string;
+          p_group: string;
+          p_kind: string;
+          p_amount: number;
+          p_paid_on: string;
+          p_reference?: string;
+          p_note?: string;
+          p_method?: string;
+        };
+        Returns: string;
+      };
+      verify_receipt: {
+        Args: { p_code: string };
+        Returns: {
+          receipt_no: string;
+          issued_at: string;
+          paid_on: string | null;
+          trainee_name_ar: string | null;
+          trainee_name_en: string | null;
+          course_title_ar: string;
+          course_title_en: string;
+          group_code: string;
+          amount_due_lyd: number | null;
+          amount_paid_lyd: number;
+          total_paid_lyd: number;
+          balance_lyd: number | null;
+          method: string;
+          status: string;
+          admits: boolean;
+        }[];
       };
       registrar_record_payment: {
         Args: {

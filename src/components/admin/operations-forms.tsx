@@ -19,6 +19,7 @@ import {
 import { ENROLLMENT_STATUSES, GROUP_STATUSES } from "@/lib/validation/enrollment";
 import { DELIVERY_MODES } from "@/lib/validation/catalog";
 import type { Tables } from "@/lib/supabase/database.types";
+import { PAY_METHODS } from "@/lib/validation/registrar";
 
 type Option = { value: string; label: string };
 
@@ -308,10 +309,7 @@ export function RecordPaymentForm({ enrollmentId, due }: { enrollmentId: string;
           id={`method-${id}`}
           label={t("fields.method")}
           defaultValue="cash"
-          options={[
-            { value: "cash", label: p("cash") },
-            { value: "bank_transfer", label: p("bank_transfer") },
-          ]}
+          options={PAY_METHODS.map((v) => ({ value: v, label: p(v) }))}
         />
         <TextInput
           name="reference"

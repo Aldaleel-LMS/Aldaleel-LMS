@@ -12,7 +12,7 @@ import {
 // Messages are translation keys under "Forms.errors".
 
 export const REQUEST_DECISIONS = ["contacted", "converted", "closed"] as const;
-export const PAY_METHODS = ["cash", "bank_transfer"] as const;
+export const PAY_METHODS = ["cash", "bank_transfer", "cheque", "card", "mobile"] as const;
 
 const password = z
   .string({ error: "required" })
@@ -64,6 +64,17 @@ export const registrarPaymentSchema = z.object({
   enrollment_id: uuid,
   amount_lyd: optionalNumber(0.01, 10_000_000).refine((v) => v !== null, "required"),
   method: z.enum(PAY_METHODS, { error: "invalid" }),
+  paid_on: optionalDate.refine((v) => v !== null, "required"),
+  reference: optionalText(120),
+  note: optionalText(1000),
+});
+
+export const directPaymentSchema = z.object({
+  user_id: uuid,
+  group_id: uuid,
+  kind: z.enum(["full", "partial"], { error: "paymentKindRequired" }),
+  method: z.enum(PAY_METHODS, { error: "invalid" }),
+  amount_lyd: optionalNumber(0.01, 10_000_000).refine((v) => v !== null, "required"),
   paid_on: optionalDate.refine((v) => v !== null, "required"),
   reference: optionalText(120),
   note: optionalText(1000),

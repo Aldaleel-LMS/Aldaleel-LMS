@@ -54,6 +54,9 @@ export function dbErrorKey(error: { code?: string; hint?: string | null; message
   if (error.hint === "rating_not_allowed") return "ratingNotAllowed";
   if (error.hint === "fee_not_set") return "feeNotSet";
   if (error.hint === "over_balance") return "overBalance";
+  if (error.hint === "already_paid") return "alreadyPaid";
+  if (error.hint === "amount_changed") return "amountChanged";
+  if (error.hint === "partial_not_less") return "partialNotLess";
   if (error.hint === "not_trainee") return "notTrainee";
   if (error.hint === "not_pending") return "notPending";
   if (error.hint === "reason_required") return "reasonRequired";

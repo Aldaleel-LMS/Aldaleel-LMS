@@ -9,6 +9,7 @@ import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/form
 import {
   correctPaymentSchema,
   decideEnrollmentSchema,
+  directPaymentSchema,
   enrollSchema,
   handleRequestSchema,
   registrarPaymentSchema,
@@ -240,6 +241,29 @@ export async function recordTraineePayment(_prev: FormState, formData: FormData)
     p_amount: v.amount_lyd as number,
     p_method: v.method,
     p_paid_on: v.paid_on as string,
+    p_reference: v.reference ?? undefined,
+    p_note: v.note ?? undefined,
+  });
+  if (error) return { error: dbErrorKey(error) };
+  refresh();
+  redirect(`/${localeOf(raw.locale)}/admin/registration/receipts/view/?id=${receiptId}&issued=1`);
+}
+
+/** Cash in hand: registers the trainee in the group when needed and issues the receipt. */
+export async function recordDirectPayment(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const parsed = directPaymentSchema.safeParse(raw);
+  if (!parsed.success) return zodToState(parsed.error);
+  const v = parsed.data;
+  const { data: receiptId, error } = await ctx.supabase.rpc("registrar_direct_payment", {
+    p_user: v.user_id,
+    p_group: v.group_id,
+    p_kind: v.kind,
+    p_amount: v.amount_lyd as number,
+    p_paid_on: v.paid_on as string,
+    p_method: v.method,
     p_reference: v.reference ?? undefined,
     p_note: v.note ?? undefined,
   });
