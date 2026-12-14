@@ -3,7 +3,8 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 
-const port = Number(process.argv[process.argv.indexOf("-p") + 1] || process.env.PORT || 3000);
+const flag = process.argv.indexOf("-p");
+const port = Number((flag >= 0 && process.argv[flag + 1]) || process.env.PORT || 3000);
 const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".txt": "text/plain", ".xml": "application/xml", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ico": "image/x-icon" };
 
