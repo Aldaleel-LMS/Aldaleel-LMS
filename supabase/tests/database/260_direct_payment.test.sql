@@ -1,4 +1,4 @@
--- Direct / cash payment and receipt verification (migration 20261215000000).
+-- Direct / cash payment and receipt verification (migration 20261214232216).
 begin;
 select plan(30);
 

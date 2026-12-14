@@ -25,7 +25,7 @@ Supabase project `dztwkupcvjkvaqauvrsx` (eu-west-1, Postgres 17). Every change g
 | 20261204123951_certificates | issued certificates, `issue_certificate`, `revoke_certificate`, `verify_certificate` |
 | 20261204130125_organizations | organizations, members, `my_organizations`, `org_employee_progress` |
 | 20261204145813_dashboard_ratings_tutor | course ratings, AI usage, `admin_dashboard`, AI tutor limits |
-| 20261215000000_direct_payment_receipts | `registrar_direct_payment` (full or partial), cheque / card / mobile payment methods, any approved payment confirms the enrollment, receipt verification code and `verify_receipt` |
+| 20261214232216_direct_payment_receipts | `registrar_direct_payment` (full or partial), cheque / card / mobile payment methods, any approved payment confirms the enrollment, receipt verification code and `verify_receipt` |
 
 ## Tables (41)
 Identity: `profiles`, `roles`, `permissions`, `role_permissions`, `user_roles`, `audit_logs`.
