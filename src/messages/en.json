@@ -246,7 +246,11 @@
       "passwordWeak": "The password needs at least one letter and one digit.",
       "network": "Could not connect. Check the internet connection.",
       "phoneStaff": "This phone belongs to a staff or trainer account and cannot be used here.",
-      "paymentFinal": "An approved payment cannot be edited or deleted; an admin corrects it with a documented step."
+      "paymentFinal": "An approved payment cannot be edited or deleted; an admin corrects it with a documented step.",
+      "alreadyPaid": "Nothing is left to pay on this registration.",
+      "amountChanged": "The remaining amount has changed; choose the trainee again and check the amount.",
+      "partialNotLess": "A partial payment must be less than the remaining amount.",
+      "paymentKindRequired": "Choose full or partial payment."
     },
     "remove": "Remove"
   },
@@ -1264,7 +1268,15 @@
     },
     "issued": "Issued on",
     "issuer": "Issued by Aldaleel Raqamee for Information Technology and GIS. This is not a PMI certification.",
-    "another": "Check another code"
+    "another": "Check another code",
+    "receipt": {
+      "title": "Receipt check",
+      "admitted": "Valid receipt — admits its holder to the course",
+      "notAdmitted": "Valid receipt, but the registration is not active",
+      "voided": "This receipt is voided and does not admit to the course",
+      "notFound": "Receipt not found",
+      "notFoundBody": "Make sure the whole link was copied."
+    }
   },
   "Dashboard": {
     "from": "From",
@@ -2759,7 +2771,11 @@
       "account": "Trainee account no.",
       "group": "Group",
       "notes": "Notes",
-      "replaces": "This receipt corrects voided receipt no."
+      "replaces": "This receipt corrects voided receipt no.",
+      "kind_full": "Paid in full",
+      "kind_partial": "Partial payment",
+      "admits": "This receipt admits its holder to “{course}” — group {group}.",
+      "scan": "Scan to verify this receipt"
     },
     "enrollments": {
       "title": "Enrollments",
@@ -2792,6 +2808,40 @@
       "payCounts": "Full {full} · Partial {partial} · Unpaid {unpaid}",
       "viewEnrollments": "View enrollments",
       "adminNote": "Creating groups, setting capacity and prices, and opening or closing a group are done by the administration."
+    },
+    "direct": {
+      "title": "Direct / cash payment",
+      "intro": "For money received in cash: pick the trainee and the course, then the payment type. The trainee is registered in the group if not already, a receipt is issued and the course opens, whether the payment is full or partial. For a new trainee, create the account first from the Trainees tab.",
+      "search": "Find the trainee (name, phone or email)",
+      "trainee": "Trainee",
+      "chooseTrainee": "Choose the trainee",
+      "traineeHint": "The newest accounts are listed; type to find others.",
+      "noTrainee": "No trainee matches this search.",
+      "kind": "Payment type",
+      "chooseKind": "Choose the payment type",
+      "full": "Full payment",
+      "partial": "Partial payment",
+      "fullHint": "A full payment is the whole remaining amount.",
+      "partialHint": "Less than the remaining amount.",
+      "newDue": "New registration, fee",
+      "registeredDue": "Already registered, remaining",
+      "alreadyPaid": "This registration is paid in full.",
+      "confirmNote": "By submitting you confirm the cash was received. Only an administrator can undo it, by voiding the receipt."
+    },
+    "share": {
+      "title": "Send the receipt",
+      "intro": "A ready message opens in your own app; check it and send it. Its link shows the receipt to whoever holds it.",
+      "whatsapp": "Send by WhatsApp",
+      "email": "Send by email",
+      "copy": "Copy the receipt link",
+      "copied": "Link copied.",
+      "open": "Open the receipt page",
+      "noPhone": "No usable phone number; WhatsApp will ask you to pick the recipient.",
+      "noEmail": "This trainee has no email.",
+      "subject": "Receipt {number} — {course}",
+      "message": "Hello {name},\nWe received {amount} ({kind}) for the course “{course}” — group {group}.\nReceipt no.: {number}\nRemaining balance: {balance}",
+      "admits": "This receipt admits you to the course.",
+      "link": "View and verify the receipt: {url}"
     }
   }
 }

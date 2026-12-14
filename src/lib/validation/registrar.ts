@@ -69,6 +69,16 @@ export const registrarPaymentSchema = z.object({
   note: optionalText(1000),
 });
 
+export const directPaymentSchema = z.object({
+  user_id: uuid,
+  group_id: uuid,
+  kind: z.enum(["full", "partial"], { error: "paymentKindRequired" }),
+  amount_lyd: optionalNumber(0.01, 10_000_000).refine((v) => v !== null, "required"),
+  paid_on: optionalDate.refine((v) => v !== null, "required"),
+  reference: optionalText(120),
+  note: optionalText(1000),
+});
+
 export const voidReceiptSchema = z.object({
   id: uuid,
   reason: z.string({ error: "required" }).trim().min(5, "tooShort").max(1000, "tooLong"),
