@@ -18,8 +18,10 @@ export default async function Page({ params }: PageProps<"/[locale]/about">) {
   const t = await getTranslations("Pages");
   return (
     <SettingsPage settingKey="page.about" title={t("aboutTitle")}>
-      <AboutPlatform />
-      <AtpSection certificate />
+      <>
+        <AboutPlatform />
+        <AtpSection certificate />
+      </>
     </SettingsPage>
   );
 }
