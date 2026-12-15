@@ -17,7 +17,7 @@ function contentSecurityPolicy() {
   const ws = api.replace(/^http/, "ws");
   return [
     "default-src 'self'",
-    // Dev only: React's dev build uses eval() to rebuild call stacks. Never in production.
+    // React's dev build needs eval() for debugging; production never does.
     `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
