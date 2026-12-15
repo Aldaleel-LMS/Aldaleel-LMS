@@ -1072,7 +1072,13 @@
     "yourAnswer": "Your answer",
     "correctAnswer": "Correct answer",
     "explanation": "Explanation",
-    "noReview": "This exam doesn't show answers after submitting."
+    "noReview": "This exam doesn't show answers after submitting.",
+    "nav": {
+      "label": "After the exam",
+      "finish": "Finish",
+      "previous": "Previous page",
+      "dashboard": "Back to my dashboard"
+    }
   },
   "Trainer": {
     "nav": {

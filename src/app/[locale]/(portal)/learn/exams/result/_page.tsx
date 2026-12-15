@@ -10,7 +10,7 @@ import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
 import { PlainText } from "@/components/content/plain-text";
 import { Card } from "@/components/ui/card";
-import { buttonStyles } from "@/components/ui/button";
+import { ResultNav } from "@/components/exams/result-nav";
 
 type Props = PageProps<"/[locale]/learn/exams/attempt/[attemptId]/result">;
 type Answer = { id: string; label_ar: string | null; label_en: string | null; is_correct: boolean };
@@ -55,6 +55,8 @@ export default async function ResultPage({ params }: Props) {
         <h1 className="text-2xl font-bold text-brand">{exam ? pick(exam, "title", l) : t("title")}</h1>
       </div>
 
+      <ResultNav />
+
       <Card className="flex flex-col items-start gap-3">
         <span className="text-sm text-muted">{t("attempt", { n: a.attempt_no })}</span>
         <span className="font-latin text-4xl font-bold text-brand">{format.number(a.score ?? 0)}%</span>
@@ -77,9 +79,6 @@ export default async function ResultPage({ params }: Props) {
             {format.dateTime(new Date(a.submitted_at), { dateStyle: "medium", timeStyle: "short" })}
           </span>
         ) : null}
-        <Link href="/learn/exams" className={buttonStyles.secondary}>
-          {t("back")}
-        </Link>
       </Card>
 
       {review ? (
@@ -140,6 +139,8 @@ export default async function ResultPage({ params }: Props) {
       ) : (
         <p className="text-sm text-muted">{t("noReview")}</p>
       )}
+
+      <ResultNav />
     </>
   );
 }
