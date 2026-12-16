@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Role } from "@/lib/auth/roles";
+import { sortableItemClass, useSortableOrder } from "@/components/ui/use-sortable-order";
 
 const ITEMS: {
   href: string;
@@ -21,9 +22,14 @@ export function PortalNav({ roles }: { roles: Role[] }) {
   const visible = ITEMS.filter(
     (i) => i.roles === "all" || roles.includes("admin") || i.roles.some((r) => roles.includes(r)),
   );
+  const { ordered, getItemProps } = useSortableOrder(
+    `portal-nav:${[...roles].sort().join(",")}`,
+    visible,
+    (item) => item.href,
+  );
   return (
     <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto md:flex-col">
-      {visible.map((item) => {
+      {ordered.map((item) => {
         const within = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
         // The deepest matching item wins (/admin/registration is inside /admin).
         const active =
@@ -33,11 +39,12 @@ export function PortalNav({ roles }: { roles: Role[] }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-lg px-3 py-2.5 no-underline ${
+            className={`whitespace-nowrap rounded-lg px-3 py-2.5 no-underline ${sortableItemClass} ${
               active
                 ? "bg-brand text-white hover:text-white"
                 : "text-[#DCDDF2] hover:bg-white/10 hover:text-white"
             }`}
+            {...getItemProps(item.href)}
           >
             {t(item.label)}
           </Link>
