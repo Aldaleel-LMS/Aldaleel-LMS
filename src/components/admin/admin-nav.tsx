@@ -84,6 +84,7 @@ export function AdminNav({ roles }: { roles: Role[] }) {
         ariaLabel={ta("nav")}
         menus={adminNavMenus(roles)}
         detailsHref="/admin/permissions"
+        orderKey={`admin-nav:${[...roles].sort().join(",")}`}
       />
       {/* The training section's own sub-tabs: sessions, groups, materials, reports. */}
       {inTraining ? <TrainingTabs /> : null}

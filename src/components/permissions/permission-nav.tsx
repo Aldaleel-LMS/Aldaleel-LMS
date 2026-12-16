@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
+import { resetOrderClass, sortableItemClass, useSortableOrder } from "@/components/ui/use-sortable-order";
 import type { NavMenuEntry } from "@/lib/permissions/sections";
 
 type Item = { href: string; label: string; active: boolean };
@@ -20,13 +21,17 @@ export function PermissionNav({
   ariaLabel,
   menus,
   detailsHref,
+  orderKey,
 }: {
   items: Item[];
   ariaLabel: string;
   menus: Record<string, NavMenuEntry[]>;
   detailsHref: string;
+  /** Where the user's tab arrangement is remembered (include the role when the tabs depend on it). */
+  orderKey: string;
 }) {
   const t = useTranslations("Permissions");
+  const ts = useTranslations("Sortable");
   const pathname = usePathname();
   // The menu belongs to the page it was opened on, so it closes by itself on navigation.
   const [open, setOpen] = useState<{ href: string; path: string } | null>(null);
@@ -41,24 +46,34 @@ export function PermissionNav({
     return () => window.removeEventListener("keydown", onKey);
   }, [openHref]);
 
+  const { ordered, getItemProps, customized, reset } = useSortableOrder(orderKey, items, (item) => item.href);
   const openItem = items.find((i) => i.href === openHref);
   const openSections = openHref ? (menus[openHref] ?? []) : [];
 
   return (
     <div className="flex flex-col gap-2">
-      <nav aria-label={ariaLabel} className="-mx-1 flex gap-1 overflow-x-auto border-b border-line pb-px">
-        {items.map((item) => {
+      <nav
+        aria-label={ariaLabel}
+        aria-describedby="sortable-hint"
+        className="-mx-1 flex gap-1 overflow-x-auto border-b border-line pb-px"
+      >
+        <span id="sortable-hint" className="sr-only">
+          {ts("hint")}
+        </span>
+        {ordered.map((item) => {
           const hasMenu = (menus[item.href] ?? []).length > 0;
           const expanded = openHref === item.href;
           return (
             <div
               key={item.href}
-              className={`flex shrink-0 items-center rounded-t-lg border-b-[3px] transition-colors ${
+              className={`flex shrink-0 items-center rounded-t-lg border-b-[3px] transition-colors ${sortableItemClass} ${
                 item.active ? "border-brand bg-brand-light" : "border-transparent hover:bg-brand-light/60"
               }`}
+              {...getItemProps(item.href)}
             >
               <Link
                 href={item.href}
+                draggable={false}
                 aria-current={item.active ? "page" : undefined}
                 className={`whitespace-nowrap py-2.5 ps-3 text-sm no-underline ${hasMenu ? "pe-1" : "pe-3"} ${
                   item.active ? "font-bold text-brand" : "text-muted hover:text-brand"
@@ -86,6 +101,11 @@ export function PermissionNav({
             </div>
           );
         })}
+        {customized ? (
+          <button type="button" onClick={reset} className={resetOrderClass}>
+            {ts("reset")}
+          </button>
+        ) : null}
       </nav>
 
       {openItem ? (
