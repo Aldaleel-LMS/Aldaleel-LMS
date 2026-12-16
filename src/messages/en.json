@@ -2853,5 +2853,9 @@
       "admits": "This receipt admits you to the course.",
       "link": "View and verify the receipt: {url}"
     }
+  },
+  "Sortable": {
+    "hint": "Drag tabs to rearrange them, or focus one and press Alt+Shift+Arrow.",
+    "reset": "Reset order"
   }
 }

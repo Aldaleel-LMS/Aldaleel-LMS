@@ -110,8 +110,17 @@ export function useSortableOrder<T>(storageKey: string, items: T[], getKey: (ite
     },
   });
 
-  return { ordered, getItemProps, reset: () => write(storageKey, null) };
+  return {
+    ordered,
+    getItemProps,
+    customized: parseOrder(raw).length > 0,
+    reset: () => write(storageKey, null),
+  };
 }
+
+/** Classes for the small "reset order" button that sits at the end of a tab row. */
+export const resetOrderClass =
+  "shrink-0 self-center whitespace-nowrap px-2 text-xs text-muted hover:text-brand";
 
 /** Classes for an item that can be dragged: grab cursor, dimmed while dragged, ring on the target. */
 export const sortableItemClass =

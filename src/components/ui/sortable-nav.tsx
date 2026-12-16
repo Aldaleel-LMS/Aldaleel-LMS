@@ -1,7 +1,9 @@
 "use client";
 
+import { useId } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { sortableItemClass, useSortableOrder } from "./use-sortable-order";
+import { resetOrderClass, sortableItemClass, useSortableOrder } from "./use-sortable-order";
 
 export type SortableNavItem = { key: string; href: string; label: string; active: boolean };
 
@@ -46,9 +48,14 @@ export function SortableNav({
   variant: keyof typeof NAV;
   className?: string;
 }) {
-  const { ordered, getItemProps } = useSortableOrder(orderKey, items, (item) => item.key);
+  const t = useTranslations("Sortable");
+  const hintId = useId();
+  const { ordered, getItemProps, customized, reset } = useSortableOrder(orderKey, items, (item) => item.key);
   return (
-    <nav aria-label={ariaLabel} className={`${NAV[variant]} ${className}`.trim()}>
+    <nav aria-label={ariaLabel} aria-describedby={hintId} className={`${NAV[variant]} ${className}`.trim()}>
+      <span id={hintId} className="sr-only">
+        {t("hint")}
+      </span>
       {ordered.map((item) => (
         <Link
           key={item.key}
@@ -60,6 +67,11 @@ export function SortableNav({
           {item.label}
         </Link>
       ))}
+      {customized ? (
+        <button type="button" onClick={reset} className={`${resetOrderClass} print:hidden`}>
+          {t("reset")}
+        </button>
+      ) : null}
     </nav>
   );
 }

@@ -18,17 +18,25 @@ const ITEMS: {
 
 export function PortalNav({ roles }: { roles: Role[] }) {
   const t = useTranslations("Portal");
+  const ts = useTranslations("Sortable");
   const pathname = usePathname().replace(/(.)\/$/, "$1");
   const visible = ITEMS.filter(
     (i) => i.roles === "all" || roles.includes("admin") || i.roles.some((r) => roles.includes(r)),
   );
-  const { ordered, getItemProps } = useSortableOrder(
+  const { ordered, getItemProps, customized, reset } = useSortableOrder(
     `portal-nav:${[...roles].sort().join(",")}`,
     visible,
     (item) => item.href,
   );
   return (
-    <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto md:flex-col">
+    <nav
+      aria-label={t("nav")}
+      aria-describedby="portal-sortable-hint"
+      className="flex gap-1 overflow-x-auto md:flex-col"
+    >
+      <span id="portal-sortable-hint" className="sr-only">
+        {ts("hint")}
+      </span>
       {ordered.map((item) => {
         const within = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
         // The deepest matching item wins (/admin/registration is inside /admin).
@@ -50,6 +58,15 @@ export function PortalNav({ roles }: { roles: Role[] }) {
           </Link>
         );
       })}
+      {customized ? (
+        <button
+          type="button"
+          onClick={reset}
+          className="whitespace-nowrap px-3 py-1 text-start text-xs text-[#DCDDF2] hover:text-white"
+        >
+          {ts("reset")}
+        </button>
+      ) : null}
     </nav>
   );
 }
