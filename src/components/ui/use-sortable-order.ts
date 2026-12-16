@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { DragEvent, KeyboardEvent } from "react";
+import type { DragEvent, KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { applyOrder, moveKey, parseOrder, shiftKey } from "@/lib/ui/tab-order";
 
 const PREFIX = "aldaleel:tab-order:";
@@ -59,6 +59,8 @@ export function useSortableOrder<T>(storageKey: string, items: T[], getKey: (ite
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);
   const refocus = useRef<string | null>(null);
+  // Set while the browser's own drag is running, so the touch path below never fights it.
+  const nativeDrag = useRef(false);
 
   // Moving a node in the DOM can drop its focus, so a keyboard move puts focus back afterwards.
   useEffect(() => {
@@ -73,6 +75,7 @@ export function useSortableOrder<T>(storageKey: string, items: T[], getKey: (ite
   }, [raw, storageKey]);
 
   const finish = () => {
+    nativeDrag.current = false;
     setDragKey(null);
     setOverKey(null);
   };
@@ -86,6 +89,7 @@ export function useSortableOrder<T>(storageKey: string, items: T[], getKey: (ite
     onDragStart: (e: DragEvent<HTMLElement>) => {
       e.dataTransfer.effectAllowed = "move";
       e.dataTransfer.setData("text/plain", key);
+      nativeDrag.current = true;
       setDragKey(key);
     },
     onDragOver: (e: DragEvent<HTMLElement>) => {
@@ -100,6 +104,71 @@ export function useSortableOrder<T>(storageKey: string, items: T[], getKey: (ite
       finish();
     },
     onDragEnd: finish,
+    /**
+     * Touch screens: press and hold a tab, then slide onto another one. Some mobile browsers start
+     * their own drag on a long press instead (the handlers above); this covers the ones that do not.
+     */
+    onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
+      if (e.pointerType !== "touch") return;
+      const x0 = e.clientX;
+      const y0 = e.clientY;
+      const prefix = `${storageKey}|`;
+      const order = keys;
+      let active = false;
+      let over: string | null = null;
+      let timer = 0;
+      const stop = () => {
+        window.clearTimeout(timer);
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", cancel);
+        window.removeEventListener("touchmove", block);
+        window.removeEventListener("contextmenu", block);
+      };
+      // Once the hold has been recognised the page must not scroll or show a link menu.
+      const block = (ev: Event) => {
+        if (active) ev.preventDefault();
+      };
+      const move = (ev: PointerEvent) => {
+        if (!active) {
+          // Moving before the hold is over means the person is scrolling, not dragging.
+          if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) stop();
+          return;
+        }
+        const id = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>("[data-sort-id]")
+          ?.dataset.sortId;
+        over = id?.startsWith(prefix) ? id.slice(prefix.length) : null;
+        setOverKey(over);
+      };
+      const up = () => {
+        const dragged = active;
+        stop();
+        if (!dragged) return;
+        if (over !== null && over !== key) write(storageKey, moveKey(order, key, over));
+        finish();
+        // The finger lifts on a link: swallow the click that would follow the drop.
+        const swallow = (ev: Event) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+        };
+        window.addEventListener("click", swallow, { capture: true, once: true });
+        window.setTimeout(() => window.removeEventListener("click", swallow, true), 400);
+      };
+      const cancel = () => {
+        stop();
+        if (!nativeDrag.current) finish();
+      };
+      timer = window.setTimeout(() => {
+        active = true;
+        setDragKey(key);
+        navigator.vibrate?.(10);
+      }, 350);
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", cancel);
+      window.addEventListener("touchmove", block, { passive: false });
+      window.addEventListener("contextmenu", block);
+    },
     onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
       if (!e.altKey || !e.shiftKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
       e.preventDefault();
@@ -124,4 +193,4 @@ export const resetOrderClass =
 
 /** Classes for an item that can be dragged: grab cursor, dimmed while dragged, ring on the target. */
 export const sortableItemClass =
-  "cursor-grab active:cursor-grabbing data-[dragging=true]:opacity-40 data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-brand";
+  "cursor-grab select-none [-webkit-touch-callout:none] active:cursor-grabbing data-[dragging=true]:opacity-40 data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-brand";
