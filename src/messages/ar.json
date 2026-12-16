@@ -1297,14 +1297,14 @@
     "error": "تعذّر تحميل الأرقام. حاول مرة أخرى.",
     "seeAudit": "فتح سجل التدقيق",
     "sections": {
-      "registrations": "التسجيلات",
+      "registrations": "المسجلين",
       "money": "المدفوعات",
       "learning": "التعلم والشهادات",
       "people": "المستخدمون والطلبات والمساعد"
     },
     "metrics": {
       "new_users": "حسابات جديدة",
-      "enrollments": "التسجيلات",
+      "enrollments": "المسجلين",
       "enrollments_pending": "بانتظار الدفع",
       "enrollments_confirmed": "نشطة",
       "enrollments_completed": "مكتملة",
