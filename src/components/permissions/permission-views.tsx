@@ -99,7 +99,7 @@ export async function SectionCards({ sections, scope }: { sections: PermissionSe
 }
 
 /**
- * Two tabs at the top of a portal overview: its usual content, or the permissions panel alone,
+ * A drop-down at the top of a portal overview: its usual content, or the permissions panel alone,
  * so the two never show stacked on one page.
  */
 export async function OverviewSwitch({
@@ -115,20 +115,31 @@ export async function OverviewSwitch({
     { href: base, label: t(mainLabel), on: !showPermissions },
     { href: `${base}?view=permissions`, label: t("viewPermissions"), on: showPermissions },
   ];
+  const current = tabs.find((tab) => tab.on) ?? tabs[0];
   return (
-    <nav aria-label={t("viewSwitch")} className="flex w-fit flex-col gap-1 rounded-xl border border-line bg-white p-1 text-center">
-      {tabs.map((tab) => (
-        <Link
-          key={tab.href}
-          href={tab.href}
-          aria-current={tab.on ? "page" : undefined}
-          className={`rounded-lg px-4 py-2 text-sm font-semibold no-underline ${
-            tab.on ? "bg-brand text-white hover:text-white" : "text-brand hover:bg-brand-light"
-          }`}
-        >
-          {tab.label}
-        </Link>
-      ))}
+    <nav aria-label={t("viewSwitch")} className="w-fit">
+      {/* Keyed by the current view so the menu closes after switching. */}
+      <details key={current.href} className="relative">
+        <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold text-brand">
+          {current.label}
+          <span aria-hidden="true">▾</span>
+        </summary>
+        <ul className="absolute start-0 top-full z-20 mt-1 flex min-w-full flex-col gap-1 rounded-xl border border-line bg-white p-1 shadow-lg">
+          {tabs.map((tab) => (
+            <li key={tab.href}>
+              <Link
+                href={tab.href}
+                aria-current={tab.on ? "page" : undefined}
+                className={`block whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold no-underline ${
+                  tab.on ? "bg-brand text-white hover:text-white" : "text-brand hover:bg-brand-light"
+                }`}
+              >
+                {tab.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </details>
     </nav>
   );
 }
