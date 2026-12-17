@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useId, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { TextArea, TextInput } from "./form-fields";
 import { Button } from "./button";
@@ -83,6 +83,8 @@ type FieldProps = {
   maxLength?: number;
   /** The language that must not be empty (the database requires it). */
   requiredLang?: TranslateLang;
+  /** Translate the starting text once, on first show (for text filled in by the form). */
+  autoTranslate?: boolean;
 };
 
 type Status = "idle" | "translating" | "done" | "failed";
@@ -96,6 +98,7 @@ export function BilingualField({
   rows = 3,
   maxLength,
   requiredLang,
+  autoTranslate = false,
 }: FieldProps) {
   const t = useTranslations("Bilingual");
   const scope = useContext(ScopeContext);
@@ -116,15 +119,17 @@ export function BilingualField({
 
   const limit = Math.min(maxLength ?? TRANSLATE_MAX_CHARS, TRANSLATE_MAX_CHARS);
 
-  async function translate(force: boolean) {
-    const text = values[source].trim();
+  // `from`/`to` default to the chosen language and the other one. A title typed straight into
+  // the translation box while the chosen-language box is empty is translated the other way.
+  async function translate(force: boolean, from: TranslateLang = source, to: TranslateLang = target) {
+    const text = values[from].trim();
     if (!text || text.length > limit || availability === "notEnabled") return;
-    const current = values[target];
-    const untouched = current.trim() === "" || current === autoText[target];
+    const current = values[to];
+    const untouched = current.trim() === "" || current === autoText[to];
     if (!force && (!untouched || text === lastSource.current)) return;
     const id = ++request.current;
     setStatus("translating");
-    const result = await translateText(text, source, target);
+    const result = await translateText(text, from, to);
     if (id !== request.current) return;
     if (!result.ok) {
       if (result.reason === "notEnabled") setAvailability("notEnabled");
@@ -133,10 +138,19 @@ export function BilingualField({
     }
     setAvailability("available");
     lastSource.current = text;
-    setAutoText((a) => ({ ...a, [target]: result.text }));
-    setValues((v) => ({ ...v, [target]: result.text }));
+    setAutoText((a) => ({ ...a, [to]: result.text }));
+    setValues((v) => ({ ...v, [to]: result.text }));
     setStatus("done");
   }
+
+  // A form that fills the text from elsewhere (e.g. a file name) asks for the first translation.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!autoTranslate || asked.current) return;
+    asked.current = true;
+    void translate(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const Control = multiline ? TextArea : TextInput;
   const extra = multiline ? { rows } : {};
@@ -147,7 +161,7 @@ export function BilingualField({
       ? t("translating")
       : status === "failed"
         ? t("failed")
-        : status === "done" && values[target] === autoText[target]
+        : status === "done" && (values[target] === autoText[target] || values[source] === autoText[source])
           ? t("review")
           : availability === "notEnabled"
             ? t("typeByHand")
@@ -184,6 +198,9 @@ export function BilingualField({
           onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) =>
             setValues((v) => ({ ...v, [target]: e.target.value }))
           }
+          onBlur={() => {
+            if (!values[source].trim() && values[target].trim()) void translate(false, target, source);
+          }}
           aria-busy={status === "translating" || undefined}
           {...extra}
         />

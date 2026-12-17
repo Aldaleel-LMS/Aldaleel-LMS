@@ -18,11 +18,11 @@ begin
       metadata jsonb, created_at timestamptz default now());
   end if;
 end $$;
-insert into storage.buckets (id, name) values ('course-files', 'course-files'), ('exam-assets', 'exam-assets');
+insert into storage.buckets (id, name) values ('test-files', 'test-files'), ('exam-assets', 'exam-assets');
 -- Buckets a migration created (course-logos) are listed too.
 select set_config('test.bucket_count', (select count(*)::text from storage.buckets), false);
 insert into storage.objects (bucket_id, name, metadata) values
-  ('course-files', 'a.pdf', '{"size": 1000}'), ('course-files', 'b.pdf', '{"size": 3000}'),
+  ('test-files', 'a.pdf', '{"size": 1000}'), ('test-files', 'b.pdf', '{"size": 3000}'),
   ('exam-assets', 'c.png', '{"size": 500}');
 
 insert into auth.users (id, email, last_sign_in_at) values

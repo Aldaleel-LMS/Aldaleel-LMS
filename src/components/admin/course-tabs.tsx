@@ -4,6 +4,7 @@ import { COURSE_TABS, type CourseTab } from "@/lib/admin/course-scope";
 
 export async function CourseTabs({ courseId, active }: { courseId: string; active: CourseTab }) {
   const t = await getTranslations("Admin");
+  const tf = await getTranslations("TrainingFiles");
   return (
     <SortableNav
       ariaLabel={t("course.tabsNav")}
@@ -15,7 +16,7 @@ export async function CourseTabs({ courseId, active }: { courseId: string; activ
           tab === "details"
             ? `/admin/courses/edit?id=${courseId}`
             : `/admin/courses/edit?id=${courseId}&tab=${tab}`,
-        label: tab === "details" ? t("course.details") : t(tab),
+        label: tab === "details" ? t("course.details") : tab === "files" ? tf("tab") : t(tab),
         active: tab === active,
       }))}
     />
