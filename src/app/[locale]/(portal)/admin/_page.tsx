@@ -75,10 +75,10 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
   if (!user?.roles.includes("admin")) return <TrainerOverview params={params} searchParams={searchParams} />;
   const sp = await searchParams;
   if (sp.view === "permissions") {
-    const t = await getTranslations("Portal");
+    const t = await getTranslations("Permissions");
     return (
       <>
-        <h1 className="text-2xl font-bold text-brand">{t("overviewTitle")}</h1>
+        <h1 className="text-2xl font-bold text-brand">{t("viewPermissions")}</h1>
         <QuickActions sections={ADMIN_SECTIONS} detailsHref="/admin/permissions" detailsLabel="seeAllAdmin" />
       </>
     );
