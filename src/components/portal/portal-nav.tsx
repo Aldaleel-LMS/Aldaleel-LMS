@@ -91,7 +91,7 @@ export function PortalNav({ roles }: { roles: Role[] }) {
                 onClick={() => setOpen(!open)}
                 className={`flex items-center justify-between gap-2 text-start ${look}`}
               >
-                {t(item.label)}
+                {t(roles.includes("admin") ? "systemAdmin" : item.label)}
                 <span aria-hidden="true">{open ? "▴" : "▾"}</span>
               </button>
               {open ? (

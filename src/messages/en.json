@@ -116,6 +116,7 @@
     "confirmingBody": "Confirming your link, one moment…"
   },
   "Portal": {
+    "systemAdmin": "System admin",
     "nav": "Portal menu",
     "student": "Student portal",
     "trainer": "Trainer portal",
