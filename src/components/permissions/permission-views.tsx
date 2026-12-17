@@ -11,10 +11,13 @@ export async function QuickActions({
   sections,
   detailsHref,
   detailsLabel,
+  titledByPage = false,
 }: {
   sections: PermissionSection[];
   detailsHref: string;
   detailsLabel: "seeAll" | "seeAllAdmin";
+  /** The page title already says it, so the box keeps its heading for screen readers only. */
+  titledByPage?: boolean;
 }) {
   const t = await getTranslations("Permissions");
   return (
@@ -23,7 +26,7 @@ export async function QuickActions({
       className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="quick-actions" className="text-lg font-bold text-brand">
+        <h2 id="quick-actions" className={titledByPage ? "sr-only" : "text-lg font-bold text-brand"}>
           {t("quickTitle")}
         </h2>
         <Link href={detailsHref} className="text-sm">

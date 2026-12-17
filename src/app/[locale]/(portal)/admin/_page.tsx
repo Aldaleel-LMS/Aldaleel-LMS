@@ -79,7 +79,12 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
     return (
       <>
         <h1 className="text-2xl font-bold text-brand">{t("viewPermissions")}</h1>
-        <QuickActions sections={ADMIN_SECTIONS} detailsHref="/admin/permissions" detailsLabel="seeAllAdmin" />
+        <QuickActions
+          sections={ADMIN_SECTIONS}
+          detailsHref="/admin/permissions"
+          detailsLabel="seeAllAdmin"
+          titledByPage
+        />
       </>
     );
   }
