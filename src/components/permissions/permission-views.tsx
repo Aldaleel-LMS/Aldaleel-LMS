@@ -29,11 +29,12 @@ export async function QuickActions({
         <h2 id="quick-actions" className={titledByPage ? "sr-only" : "text-lg font-bold text-brand"}>
           {t("quickTitle")}
         </h2>
+        {titledByPage ? <p className="text-sm text-muted">{t("quickIntro")}</p> : null}
         <Link href={detailsHref} className="ms-auto text-sm">
           {t(detailsLabel)}
         </Link>
       </div>
-      <p className="text-sm text-muted">{t("quickIntro")}</p>
+      {titledByPage ? null : <p className="text-sm text-muted">{t("quickIntro")}</p>}
       <ul className="flex flex-wrap gap-2">
         {quickActions(sections).map((a) => (
           <li key={a.href + a.key}>
