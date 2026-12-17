@@ -116,7 +116,7 @@ export async function OverviewSwitch({
     { href: `${base}?view=permissions`, label: t("viewPermissions"), on: showPermissions },
   ];
   return (
-    <nav aria-label={t("viewSwitch")} className="flex w-fit gap-1 rounded-xl border border-line bg-white p-1">
+    <nav aria-label={t("viewSwitch")} className="flex w-fit flex-col gap-1 rounded-xl border border-line bg-white p-1 text-center">
       {tabs.map((tab) => (
         <Link
           key={tab.href}
