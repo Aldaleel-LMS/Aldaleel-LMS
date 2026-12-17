@@ -78,7 +78,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
     const t = await getTranslations("Portal");
     return (
       <>
-        <h1 className="text-2xl font-bold text-brand">{t("admin")}</h1>
+        <h1 className="text-2xl font-bold text-brand">{t("overviewTitle")}</h1>
         <QuickActions sections={ADMIN_SECTIONS} detailsHref="/admin/permissions" detailsLabel="seeAllAdmin" />
       </>
     );
@@ -108,7 +108,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-brand">{t("admin")}</h1>
+      <h1 className="text-2xl font-bold text-brand">{t("overviewTitle")}</h1>
 
       <form
         method="get"
