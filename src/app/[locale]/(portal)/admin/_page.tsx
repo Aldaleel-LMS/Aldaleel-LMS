@@ -12,7 +12,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 
-import { OverviewSwitch, QuickActions } from "@/components/permissions/permission-views";
+import { QuickActions } from "@/components/permissions/permission-views";
 import { ADMIN_SECTIONS } from "@/lib/permissions/sections";
 import { getCurrentUser } from "@/lib/auth/dal";
 import TrainerOverview from "./_trainer-overview";
@@ -79,7 +79,6 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
     return (
       <>
         <h1 className="text-2xl font-bold text-brand">{t("admin")}</h1>
-        <OverviewSwitch showPermissions mainLabel="viewMainAdmin" />
         <QuickActions sections={ADMIN_SECTIONS} detailsHref="/admin/permissions" detailsLabel="seeAllAdmin" />
       </>
     );
@@ -110,8 +109,6 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{t("admin")}</h1>
-
-      <OverviewSwitch showPermissions={false} mainLabel="viewMainAdmin" />
 
       <form
         method="get"

@@ -11,7 +11,7 @@ import { StatRow } from "@/components/trainer/stat-row";
 import { StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
-import { OverviewSwitch, QuickActions } from "@/components/permissions/permission-views";
+import { QuickActions } from "@/components/permissions/permission-views";
 import { TRAINER_SECTIONS } from "@/lib/permissions/sections";
 
 /** The admin dashboard's overview for a trainer without the admin role (was the trainer portal's home). */
@@ -46,8 +46,6 @@ export default async function TrainerOverview({ params, searchParams }: PageProp
           {name ? p("welcome", { name }) : p("welcomeNoName")}
         </h1>
       </div>
-
-      <OverviewSwitch showPermissions={showPermissions} mainLabel="viewMainTrainer" />
 
       {showPermissions ? (
         <QuickActions sections={TRAINER_SECTIONS} detailsHref="/admin/permissions" detailsLabel="seeAll" />
