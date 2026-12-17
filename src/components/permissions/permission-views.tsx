@@ -29,7 +29,7 @@ export async function QuickActions({
         <h2 id="quick-actions" className={titledByPage ? "sr-only" : "text-lg font-bold text-brand"}>
           {t("quickTitle")}
         </h2>
-        <Link href={detailsHref} className="text-sm">
+        <Link href={detailsHref} className="ms-auto text-sm">
           {t(detailsLabel)}
         </Link>
       </div>
