@@ -14,6 +14,8 @@ import { buttonStyles } from "@/components/ui/button";
 import { CourseName } from "@/components/content/course-logo";
 import { EditTraineeForm, EnrollForm, NewTraineeForm } from "@/components/registrar/forms";
 import { PayStatus } from "@/components/registrar/pay-status";
+import { formatCode } from "@/lib/certificates/code";
+import { TRIPOLI } from "@/lib/trainer/stats";
 import { accountNo } from "@/components/registrar/receipt-document";
 
 export default async function Page({
@@ -27,8 +29,11 @@ export default async function Page({
   const id = typeof sp.id === "string" ? sp.id : null;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
   const supabase = await createClient();
-  const [t, format, groups] = await Promise.all([
+  const [t, tf, tp, tc, format, groups] = await Promise.all([
     getTranslations("Registrar"),
+    getTranslations("TrainingFiles.traineeFile"),
+    getTranslations("Payments.methods"),
+    getTranslations("Certificates.types"),
     getFormatter(),
     registrarGroups(l),
   ]);
@@ -62,12 +67,41 @@ export default async function Page({
         .order("created_at", { ascending: false }),
       supabase
         .from("payment_receipts")
-        .select("id, receipt_no, issued_at, amount_paid_lyd, status, course_title_ar, course_title_en")
+        .select("id, payment_id, receipt_no, issued_at, amount_paid_lyd, status, course_title_ar, course_title_en")
         .eq("trainee_id", id)
         .order("issued_at", { ascending: false }),
     ]);
     const enrollments = enr.data ?? [];
-    const balances = await balancesFor(enrollments.map((e) => e.id));
+    const enrollmentIds = enrollments.map((e) => e.id);
+    const balances = await balancesFor(enrollmentIds);
+    // The trainee file also gathers every payment and certificate of these enrollments (RLS decides what the reader sees).
+    const [payRows, certRows] =
+      enrollmentIds.length === 0
+        ? [{ data: [] }, { data: [] }]
+        : await Promise.all([
+            supabase
+              .from("payments")
+              .select("id, enrollment_id, amount_lyd, method, status, paid_on, created_at, reference")
+              .in("enrollment_id", enrollmentIds)
+              .order("created_at", { ascending: false }),
+            supabase
+              .from("issued_certificates")
+              .select("id, type, verification_code, issued_at, revoked_at, course_title_ar, course_title_en")
+              .in("enrollment_id", enrollmentIds)
+              .order("issued_at", { ascending: false }),
+          ]);
+    const payments = payRows.data ?? [];
+    const certificates = certRows.data ?? [];
+    const receiptByPayment = new Map(
+      (receipts.data ?? []).map((r) => [r.payment_id, r] as const),
+    );
+    const courseOf = (enrollmentId: string) => {
+      const c = enrollments.find((e) => e.id === enrollmentId)?.course_groups?.courses;
+      return c ? (pick(c, "title", l) ?? "—") : "—";
+    };
+    const paidTotal = payments
+      .filter((p) => p.status === "approved")
+      .reduce((sum, p) => sum + Number(p.amount_lyd), 0);
     return (
       <>
         <AdminHeader title={personName(trainee, l) ?? trainee.email} />
@@ -83,6 +117,18 @@ export default async function Page({
           · <bdi dir="ltr">{[trainee.email, trainee.phone].filter(Boolean).join(" · ")}</bdi> ·{" "}
           {t("trainees.joined")} {day(trainee.created_at)}
         </p>
+        <Card className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm" aria-label={tf("summary")}>
+          <span className="font-semibold text-brand">{tf("summary")}</span>
+          <span>
+            {tf("enrollmentsCount")}: <bdi dir="ltr">{enrollments.length}</bdi>
+          </span>
+          <span>
+            {tf("totalPaid")}: <bdi dir="ltr">{money(paidTotal)}</bdi>
+          </span>
+          <span>
+            {tf("certificatesCount")}: <bdi dir="ltr">{certificates.length}</bdi>
+          </span>
+        </Card>
         <Card className="flex flex-col gap-3">
           <h2 className="text-lg font-bold text-brand">{t("trainees.basicData")}</h2>
           <EditTraineeForm trainee={trainee} />
@@ -120,6 +166,9 @@ export default async function Page({
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={e.status} />
                     <PayStatus balance={b} />
+                    <span className="text-xs text-muted">
+                      {e.status === "confirmed" || e.status === "completed" ? tf("accessYes") : tf("accessNo")}
+                    </span>
                     {e.status !== "cancelled" && b?.payment_status !== "paid" && b?.amount_due_lyd != null ? (
                       <Link
                         href={`/admin/registration/payments?enrollment=${e.id}`}
@@ -137,6 +186,36 @@ export default async function Page({
             <h3 className="font-bold text-brand">{t("trainees.enrollIn")}</h3>
             <EnrollForm userId={trainee.id} groups={groups} />
           </Card>
+        </section>
+
+        <section className="flex flex-col gap-3" aria-labelledby="pay">
+          <h2 id="pay" className="text-lg font-bold text-brand">
+            {tf("payments")}
+          </h2>
+          {payments.length === 0 ? <p className="text-sm text-muted">{tf("noPayments")}</p> : null}
+          <ul className="flex flex-col gap-2">
+            {payments.map((p) => {
+              const receipt = receiptByPayment.get(p.id);
+              return (
+                <li
+                  key={p.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white p-3 text-sm"
+                >
+                  <span className="font-semibold">{courseOf(p.enrollment_id)}</span>
+                  <bdi dir="ltr">{money(Number(p.amount_lyd))}</bdi>
+                  <span className="text-muted">
+                    {tp(p.method as "cash")} · {day(p.paid_on ?? p.created_at)}
+                  </span>
+                  {receipt ? (
+                    <Link href={`/admin/registration/receipts/view?id=${receipt.id}`}>
+                      <bdi dir="ltr">{receipt.receipt_no}</bdi>
+                    </Link>
+                  ) : null}
+                  <StatusBadge status={p.status} />
+                </li>
+              );
+            })}
+          </ul>
         </section>
 
         <section className="flex flex-col gap-3" aria-labelledby="rc">
@@ -162,6 +241,31 @@ export default async function Page({
                   status={r.status === "valid" ? "valid" : "revoked"}
                   label={t(`receipts.status.${r.status as "valid"}`)}
                 />
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="flex flex-col gap-3" aria-labelledby="cert">
+          <h2 id="cert" className="text-lg font-bold text-brand">
+            {tf("certificates")}
+          </h2>
+          {certificates.length === 0 ? <p className="text-sm text-muted">{tf("noCertificates")}</p> : null}
+          <ul className="flex flex-col gap-2">
+            {certificates.map((c) => (
+              <li
+                key={c.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white p-3 text-sm"
+              >
+                <span className="font-semibold">{pick(c, "course_title", l)}</span>
+                <span className="text-muted">
+                  {tc(c.type === "attendance" ? "attendance" : "completion")} ·{" "}
+                  {format.dateTime(new Date(c.issued_at), { dateStyle: "medium", timeZone: TRIPOLI })}
+                </span>
+                <bdi dir="ltr" className="font-latin text-xs tracking-wider text-muted">
+                  {formatCode(c.verification_code)}
+                </bdi>
+                <StatusBadge status={c.revoked_at ? "revoked" : "valid"} />
               </li>
             ))}
           </ul>
@@ -200,7 +304,11 @@ export default async function Page({
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white p-4 text-sm"
             >
               <div className="flex flex-col">
-                <Link href={`/admin/registration/trainees?id=${u.id}`} className="font-semibold">
+                <Link
+                  href={`/admin/registration/trainees?id=${u.id}`}
+                  className="font-semibold"
+                  title={tf("open")}
+                >
                   {personName(u, l) ?? u.email}
                 </Link>
                 <span dir="ltr" className="text-muted">

@@ -27,6 +27,7 @@ import {
 } from "@/components/admin/forms";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
+import { CourseFilesAdmin } from "@/components/training-files/admin-files";
 import { CourseLogo } from "@/components/content/course-logo";
 
 export default async function EditCoursePage({
@@ -197,6 +198,15 @@ async function CourseSection({
     .eq("id", id)
     .maybeSingle();
   if (!c) notFound();
+  if (tab === "files") {
+    return (
+      <>
+        <AdminHeader title={pick(c, "title", l) ?? ""} logo={<CourseLogo id={c.id} size="md" />} />
+        <CourseTabs courseId={c.id} active={tab} />
+        <CourseFilesAdmin courseId={c.id} />
+      </>
+    );
+  }
   const List = SECTIONS[tab];
   return (
     <>

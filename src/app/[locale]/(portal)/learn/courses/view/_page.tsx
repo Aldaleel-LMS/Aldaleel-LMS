@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
-import { requireUser } from "@/lib/auth/dal";
+import { displayName, requireUser } from "@/lib/auth/dal";
 import { getCourseBySlug } from "@/lib/catalog/queries";
 import { pick } from "@/lib/i18n/pick";
 import {
@@ -25,6 +25,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { buttonStyles } from "@/components/ui/button";
 import { CourseHeader } from "@/components/content/course-card";
+import { CourseFilesLearn } from "@/components/training-files/learn-files";
 
 export async function generateMetadata({
   params,
@@ -142,6 +143,14 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
             </ul>
           )}
         </section>
+      ) : null}
+
+      {access ? (
+        <CourseFilesLearn
+          courseId={course.id}
+          courseTitle={pick(course, "title", l) ?? ""}
+          traineeName={displayName(user, l) ?? user.email ?? ""}
+        />
       ) : null}
 
       {access && marks.length > 0 ? (

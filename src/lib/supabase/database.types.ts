@@ -264,6 +264,59 @@ export type Database = {
           },
         ];
       };
+      course_files: {
+        Row: {
+          id: string;
+          course_id: string;
+          kind: string;
+          title_ar: string | null;
+          title_en: string | null;
+          storage_path: string;
+          file_name: string;
+          mime_type: string;
+          size_bytes: number;
+          sort_order: number;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          course_id: string;
+          kind: string;
+          title_ar?: string | null;
+          title_en?: string | null;
+          storage_path: string;
+          file_name: string;
+          mime_type: string;
+          size_bytes: number;
+          sort_order?: number;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          course_id?: string;
+          kind?: string;
+          title_ar?: string | null;
+          title_en?: string | null;
+          storage_path?: string;
+          file_name?: string;
+          mime_type?: string;
+          size_bytes?: number;
+          sort_order?: number;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "course_files_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       course_groups: {
         Row: {
           id: string;

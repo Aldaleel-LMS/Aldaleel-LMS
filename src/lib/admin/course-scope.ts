@@ -3,6 +3,7 @@ import { uuid } from "@/lib/validation/common";
 /** Tabs shown inside an admin course page. "details" is the course form itself. */
 export const COURSE_TABS = [
   "details",
+  "files",
   "groups",
   "payments",
   "questions",
