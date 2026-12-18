@@ -40,9 +40,9 @@ const SECTIONS: { key: string; tiles: Tile[] }[] = [
   {
     key: "money",
     tiles: [
-      { metric: "revenue_lyd", href: "/admin/payments", money: true },
-      { metric: "payments_approved", href: "/admin/payments" },
-      { metric: "payments_pending", href: "/admin/payments" },
+      { metric: "revenue_lyd", href: "/admin/registration/payments", money: true },
+      { metric: "payments_approved", href: "/admin/registration/payments" },
+      { metric: "payments_pending", href: "/admin/registration/payments" },
     ],
   },
   {

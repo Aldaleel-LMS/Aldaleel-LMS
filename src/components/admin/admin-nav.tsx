@@ -23,7 +23,6 @@ type NavItem = {
 /* These lists now live as tabs inside each course; their own pages stay reachable (all courses). */
 const UNDER_COURSES = [
   "/admin/groups",
-  "/admin/payments",
   "/admin/questions",
   "/admin/exams",
   "/admin/certificates",

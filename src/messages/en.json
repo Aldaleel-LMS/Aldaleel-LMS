@@ -2232,10 +2232,6 @@
         "title": "Add a new group",
         "keywords": "new group, open a group"
       },
-      "adminPayments": {
-        "title": "Manage payments",
-        "keywords": "payments, transfers, confirm payment, fees"
-      },
       "adminQuestions": {
         "title": "Question bank",
         "keywords": "questions, review questions, approve"

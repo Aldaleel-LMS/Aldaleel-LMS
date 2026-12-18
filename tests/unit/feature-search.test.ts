@@ -74,7 +74,7 @@ describe("visibility by role", () => {
     for (const h of ["/admin", "/admin/sessions", "/admin/my-groups", "/admin/questions/transfer"]) {
       expect(list).toContain(h);
     }
-    for (const h of ["/admin/payments", "/admin/users", "/admin/certificates", "/admin/audit"]) {
+    for (const h of ["/admin/registration/payments", "/admin/users", "/admin/certificates", "/admin/audit"]) {
       expect(list).not.toContain(h);
     }
     expect(list.some((h) => h.startsWith("/trainer"))).toBe(false);

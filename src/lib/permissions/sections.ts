@@ -26,8 +26,8 @@ export const ADMIN_SECTIONS: PermissionSection[] = [
   },
   {
     key: "payments",
-    href: "/admin/payments",
-    actions: [{ key: "reviewPayments", href: "/admin/payments", primary: true }],
+    href: "/admin/registration/payments",
+    actions: [{ key: "reviewPayments", href: "/admin/registration/payments", primary: true }],
   },
   {
     key: "receipts",
