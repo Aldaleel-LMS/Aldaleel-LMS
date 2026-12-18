@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
 import { RegisterForm } from "@/components/auth/auth-forms";
+import { GoogleButton } from "@/components/auth/google-button";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/auth/register">): Promise<Metadata> {
   const { locale } = await params;
@@ -19,6 +20,7 @@ export default async function RegisterPage({ params }: PageProps<"/[locale]/auth
   return (
     <AuthCard title={t("registerTitle")} subtitle={t("registerSubtitle")}>
       <RegisterForm />
+      <GoogleButton />
       <p className="text-sm text-muted">
         {t("haveAccount")} <Link href="/auth/login">{t("submitLogin")}</Link>
       </p>
