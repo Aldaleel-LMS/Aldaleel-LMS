@@ -10,6 +10,7 @@ import { requestTime } from "@/lib/trainer/stats";
 import { isAdmin } from "@/lib/auth/dal";
 import { listHref, scopedCourse } from "@/lib/admin/course-scope";
 import { ReviewPaymentForm } from "@/components/admin/operations-forms";
+import { StaffAlerts } from "@/components/portal/staff-alerts";
 import { PaymentProofLink } from "@/components/admin/payment-proof-link";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { Card } from "@/components/ui/card";
@@ -115,6 +116,7 @@ export default async function Page({
     <>
       <AdminHeader title={t("payments.title")} sub={Boolean(courseId)} />
       <p className="max-w-3xl text-sm text-muted">{t("payments.intro")}</p>
+      <StaffAlerts locale={l} />
 
       <Card>
         <details open={!one && !q}>

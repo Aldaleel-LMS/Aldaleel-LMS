@@ -711,6 +711,8 @@
     "note": "Note (optional)",
     "submitTransfer": "Send for review",
     "transferSent": "Sent. We'll check it and notify you.",
+    "staffAlerts": "New transfer reports",
+    "staffAlertsOpen": "Open the reported payments",
     "proof": "Photo of the transfer receipt (optional)",
     "proofHint": "A photo or PDF, up to 5 MB. It helps us check faster.",
     "proofView": "View transfer receipt",

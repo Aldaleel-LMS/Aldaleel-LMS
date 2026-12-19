@@ -73,3 +73,17 @@ export async function markNotificationsRead(): Promise<void> {
     .is("read_at", null);
   revalidatePath("/[locale]/learn", "page");
 }
+
+/** Staff clear their "new transfer reported" alerts. */
+export async function markStaffAlertsRead(): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) return;
+  const supabase = await createClient();
+  await supabase
+    .from("notifications")
+    .update({ read_at: new Date().toISOString() })
+    .eq("user_id", user.id)
+    .eq("kind", "payment_reported")
+    .is("read_at", null);
+  revalidatePath("/", "layout");
+}

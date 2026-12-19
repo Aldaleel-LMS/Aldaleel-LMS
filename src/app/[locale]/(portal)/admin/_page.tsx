@@ -16,6 +16,7 @@ import { QuickActions } from "@/components/permissions/permission-views";
 import { ADMIN_SECTIONS } from "@/lib/permissions/sections";
 import { getCurrentUser } from "@/lib/auth/dal";
 import TrainerOverview from "./_trainer-overview";
+import { StaffAlerts } from "@/components/portal/staff-alerts";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin">): Promise<Metadata> {
   const { locale } = await params;
@@ -114,6 +115,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{t("overviewTitle")}</h1>
+      <StaffAlerts locale={locale as Locale} />
 
       <form
         method="get"
