@@ -68,6 +68,7 @@ export const transferSchema = z.object({
   reference: requiredText(120),
   paid_on: optionalDate,
   payer_note: optionalText(1000),
+  proof_path: optionalText(200),
 });
 
 export const recordPaymentSchema = z.object({

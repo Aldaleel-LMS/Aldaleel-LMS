@@ -46,6 +46,9 @@ export async function reportTransfer(_prev: FormState, formData: FormData): Prom
   if (!user) return { error: "notAllowed" };
   const parsed = transferSchema.safeParse(formToObject(formData));
   if (!parsed.success) return zodToState(parsed.error);
+  if (parsed.data.proof_path && !parsed.data.proof_path.startsWith(`${parsed.data.enrollment_id}/`)) {
+    return { error: "invalid" };
+  }
   const supabase = await createClient();
   const { error } = await supabase.from("payments").insert({
     ...parsed.data,

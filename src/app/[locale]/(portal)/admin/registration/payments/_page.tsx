@@ -10,6 +10,7 @@ import { requestTime } from "@/lib/trainer/stats";
 import { isAdmin } from "@/lib/auth/dal";
 import { listHref, scopedCourse } from "@/lib/admin/course-scope";
 import { ReviewPaymentForm } from "@/components/admin/operations-forms";
+import { PaymentProofLink } from "@/components/admin/payment-proof-link";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
@@ -89,7 +90,7 @@ export default async function Page({
     supabase
       .from("payments")
       .select(
-        "id, amount_lyd, method, reference, paid_on, payer_note, created_at, enrollments!inner(id, user_id, group_id, profiles(full_name_ar, full_name_en), course_groups(code, courses(title_ar, title_en)))",
+        "id, amount_lyd, method, reference, paid_on, payer_note, proof_path, created_at, enrollments!inner(id, user_id, group_id, profiles(full_name_ar, full_name_en), course_groups(code, courses(title_ar, title_en)))",
       )
       .eq("status", "pending")
       .order("created_at"),
@@ -234,6 +235,7 @@ export default async function Page({
                   {p.paid_on ? ` · ${day(p.paid_on)}` : ""}
                 </span>
                 {p.payer_note ? <span className="text-muted">“{p.payer_note}”</span> : null}
+                {p.proof_path ? <PaymentProofLink path={p.proof_path} /> : null}
               </div>
               <span className="text-xs text-muted">{day(p.created_at)}</span>
             </div>

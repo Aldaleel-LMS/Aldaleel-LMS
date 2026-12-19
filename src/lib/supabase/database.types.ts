@@ -1591,6 +1591,7 @@ export type Database = {
           reviewed_by: string | null;
           reviewed_at: string | null;
           corrects_payment_id: string | null;
+          proof_path: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -1609,6 +1610,7 @@ export type Database = {
           reviewed_by?: string | null;
           reviewed_at?: string | null;
           corrects_payment_id?: string | null;
+          proof_path?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -1627,6 +1629,7 @@ export type Database = {
           reviewed_by?: string | null;
           reviewed_at?: string | null;
           corrects_payment_id?: string | null;
+          proof_path?: string | null;
           created_at?: string;
           updated_at?: string;
         };
