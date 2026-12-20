@@ -1,8 +1,10 @@
 // Admin → Users → "Add user": creates a confirmed account with a temporary password and an
 // optional staff role (trainer, registrar or admin). The signup trigger adds the profile and
 // the "student" role; this function adds the staff role on top.
-// The service key stays here (Supabase provides it to every function). Only active admins may
-// call it, and the password is neither stored nor logged by this function.
+// The service key stays here (Supabase provides it to every function) and is used only to create
+// the account. The staff role is granted with the caller's own session, so the database applies
+// the same rules as the Users page (the service role has no grant on user_roles).
+// Only active admins may call it, and the password is neither stored nor logged by this function.
 //
 // Secrets: ALLOWED_ORIGIN.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
@@ -77,7 +79,7 @@ Deno.serve(async (request) => {
   }
 
   if (parsed.role !== "student") {
-    const { error: roleError } = await admin
+    const { error: roleError } = await caller
       .from("user_roles")
       .insert({ user_id: created.user.id, role_code: parsed.role });
     if (roleError) {
