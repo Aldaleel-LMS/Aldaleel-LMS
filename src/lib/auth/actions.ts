@@ -53,6 +53,7 @@ export function authErrorKey(error: AuthErrorLike): string {
   if (error.code === "user_already_exists" || error.code === "email_exists") return "emailTaken";
   if (error.code === "email_address_invalid") return "emailRejected";
   if (error.code === "weak_password") return "passwordRejected";
+  if (error.code === "same_password") return "passwordSame";
   if (error.code === "signup_disabled") return "signupDisabled";
   // The Email provider is switched off in Supabase (Authentication → Sign In / Providers → Email).
   if (error.code === "email_provider_disabled") return "emailLoginDisabled";
@@ -67,6 +68,7 @@ const FIELD_OF: Record<string, string> = {
   emailTaken: "email",
   emailRejected: "email",
   passwordRejected: "password",
+  passwordSame: "password",
 };
 
 function confirmUrl(next: string) {
@@ -169,14 +171,21 @@ export async function updatePassword(_prev: AuthState, formData: FormData): Prom
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims?.sub) return { error: "linkExpired" };
 
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+    data: { must_change_password: false },
+  });
   if (error) {
     const key = authErrorKey(error);
-    return key === "passwordRejected" ? { fieldErrors: { password: key } } : { error: key };
+    return FIELD_OF[key] === "password" ? { fieldErrors: { password: key } } : { error: key };
   }
+  // The new access token no longer carries the "must change password" flag.
+  await supabase.auth.refreshSession();
   invalidateCurrentUser();
 
-  redirect(`/${locale}/learn/?password=updated`);
+  const user = await getCurrentUser();
+  const home = homePortal(user?.roles ?? []);
+  redirect(`/${locale}${home}/${home === "/learn" ? "?password=updated" : ""}`);
 }
 
 export async function signOut(formData: FormData): Promise<void> {

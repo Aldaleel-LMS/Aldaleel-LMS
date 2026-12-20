@@ -13,6 +13,8 @@ export type CurrentUser = {
   email: string | null;
   profile: Tables<"profiles"> | null;
   roles: Role[];
+  /** True for an account an admin created with a temporary password, until its owner picks their own. */
+  mustChangePassword?: boolean;
 };
 
 // Supabase's public signing keys. getClaims() checks the session's signature with them in
@@ -84,6 +86,7 @@ async function readProfileAndRoles(
   supabase: Awaited<ReturnType<typeof createClient>>,
   id: string,
   email: string | null,
+  mustChangePassword: boolean,
 ): Promise<CurrentUser> {
   const [{ data: profile }, { data: roleRows }] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
@@ -92,7 +95,7 @@ async function readProfileAndRoles(
   // A deactivated account keeps its session cookie but gets no roles.
   const active = profile?.is_active ?? false;
   const roles = active ? (roleRows ?? []).map((r) => r.role_code).filter(isRole) : [];
-  return { id, email, profile: profile ?? null, roles };
+  return { id, email, profile: profile ?? null, roles, mustChangePassword };
 }
 
 /**
@@ -115,8 +118,10 @@ async function loadCurrentUser(): Promise<CurrentUser | null> {
 
   const id = claims.sub;
   const email = typeof claims.email === "string" ? claims.email : null;
+  // Set by the create-user function; cleared when the owner saves a password of their own.
+  const mustChangePassword = claims.user_metadata?.must_change_password === true;
   const kept = typeof window !== "undefined" ? readJson<CurrentUser>(session, USER_KEY) : null;
-  const fresh = readProfileAndRoles(supabase, id, email).then((user) => {
+  const fresh = readProfileAndRoles(supabase, id, email, mustChangePassword).then((user) => {
     if (typeof window !== "undefined") writeJson(session, USER_KEY, user);
     return user;
   });

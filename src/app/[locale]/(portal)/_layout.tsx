@@ -14,6 +14,8 @@ export default async function PortalLayout({ children, params }: LayoutProps<"/[
   const user = await getCurrentUser();
   // The proxy already redirects signed-out visitors; this is the server-side guarantee.
   if (!user) redirect(`/${locale as Locale}/auth/login`);
+  // An account an admin created has a temporary password: its owner must choose their own first.
+  if (user.mustChangePassword) redirect(`/${locale as Locale}/auth/reset-password/?first=1`);
   const t = await getTranslations("Meta");
 
   return (

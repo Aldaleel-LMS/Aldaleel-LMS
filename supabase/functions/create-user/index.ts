@@ -71,6 +71,8 @@ Deno.serve(async (request) => {
     user_metadata: {
       [arabic ? "full_name_ar" : "full_name_en"]: parsed.name,
       locale: parsed.locale,
+      // The temporary password must be replaced at first sign-in (the portal checks this flag).
+      must_change_password: true,
     },
   });
   if (error || !created.user) {

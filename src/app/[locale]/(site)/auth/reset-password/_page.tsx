@@ -16,12 +16,13 @@ export async function generateMetadata({
   return { title: t("resetTitle"), robots: { index: false } };
 }
 
-export default async function ResetPasswordPage({ params }: PageProps<"/[locale]/auth/reset-password">) {
+export default async function ResetPasswordPage({ params, searchParams }: PageProps<"/[locale]/auth/reset-password">) {
   const { locale } = await params;
+  const first = (await searchParams).first === "1";
   setRequestLocale(locale as Locale);
   const [t, user] = await Promise.all([getTranslations("Auth"), getCurrentUser()]);
   return (
-    <AuthCard title={t("resetTitle")} subtitle={t("resetSubtitle")}>
+    <AuthCard title={first ? t("firstTitle") : t("resetTitle")} subtitle={first ? t("firstSubtitle") : t("resetSubtitle")}>
       {user ? (
         <ResetPasswordForm />
       ) : (
