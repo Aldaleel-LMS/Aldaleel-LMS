@@ -16,7 +16,9 @@
     "back": "Back",
     "home": "Home",
     "noContentYet": "No content yet",
-    "comingSoon": "This section arrives in a later phase."
+    "comingSoon": "This section arrives in a later phase.",
+    "showPassword": "Show",
+    "hidePassword": "Hide"
   },
   "Nav": {
     "main": "Main menu",

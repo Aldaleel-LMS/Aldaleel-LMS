@@ -3,6 +3,7 @@
 import { useId } from "react";
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { useFieldError } from "./action-form";
+import { PasswordInput } from "./password-input";
 
 const control =
   "min-h-11 w-full rounded-lg border border-line bg-white px-3 text-ink placeholder:text-muted focus:border-brand-2 aria-invalid:border-danger disabled:bg-canvas";
@@ -49,20 +50,32 @@ function describedBy(id: string, hint?: string, error?: string) {
 
 type Base = { name: string; label: string; hint?: string };
 
-export function TextInput({ name, label, hint, id, ...rest }: Base & InputHTMLAttributes<HTMLInputElement>) {
+export function TextInput({ name, label, hint, id, type, ...rest }: Base & InputHTMLAttributes<HTMLInputElement>) {
   const error = useFieldError(name);
   const auto = useId();
   const inputId = id ?? `in-${name}-${auto}`;
   return (
     <Wrap id={inputId} label={label} hint={hint} error={error}>
-      <input
-        id={inputId}
-        name={name}
-        className={control}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(inputId, hint, error)}
-        {...rest}
-      />
+      {type === "password" ? (
+        <PasswordInput
+          id={inputId}
+          name={name}
+          className={control}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(inputId, hint, error)}
+          {...rest}
+        />
+      ) : (
+        <input
+          id={inputId}
+          name={name}
+          type={type}
+          className={control}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(inputId, hint, error)}
+          {...rest}
+        />
+      )}
     </Wrap>
   );
 }

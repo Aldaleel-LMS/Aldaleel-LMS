@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes } from "react";
+import { PasswordInput } from "./password-input";
 
 type Props = InputHTMLAttributes<HTMLInputElement> & {
   name: string;
@@ -7,7 +8,7 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
   error?: string;
 };
 
-export function Field({ name, label, hint, error, id, className = "", ...rest }: Props) {
+export function Field({ name, label, hint, error, id, className = "", type, ...rest }: Props) {
   const inputId = id ?? `f-${name}`;
   const hintId = hint ? `${inputId}-hint` : undefined;
   const errorId = error ? `${inputId}-error` : undefined;
@@ -16,14 +17,18 @@ export function Field({ name, label, hint, error, id, className = "", ...rest }:
       <label htmlFor={inputId} className="text-sm font-medium">
         {label}
       </label>
-      <input
-        id={inputId}
-        name={name}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-        className="min-h-11 rounded-lg border border-line bg-white px-3 text-ink placeholder:text-muted focus:border-brand-2 aria-invalid:border-danger"
-        {...rest}
-      />
+      {(() => {
+        const shared = {
+          id: inputId,
+          name,
+          "aria-invalid": error ? (true as const) : undefined,
+          "aria-describedby": [hintId, errorId].filter(Boolean).join(" ") || undefined,
+          className:
+            "min-h-11 rounded-lg border border-line bg-white px-3 text-ink placeholder:text-muted focus:border-brand-2 aria-invalid:border-danger",
+          ...rest,
+        };
+        return type === "password" ? <PasswordInput {...shared} /> : <input {...shared} type={type} />;
+      })()}
       {hint && !error ? (
         <p id={hintId} className="text-xs text-muted">
           {hint}
