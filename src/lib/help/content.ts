@@ -12,8 +12,8 @@ const h = (ar: [string, string, string[]], en: [string, string, string[]]): Both
 
 const HELP: Record<string, Both> = {
   "/account": h(
-    ["حسابي", "بياناتك الشخصية وكلمة المرور.", ["عدّل الاسم ورقم الهاتف ثم اضغط حفظ.", "غيّر كلمة المرور في أي وقت: اكتب الحالية ثم الجديدة مرتين.", "اختر لغة الموقع التي تفضلها."]],
-    ["My account", "Your personal details and password.", ["Edit your name and phone, then press Save.", "Change your password any time: type the current one, then the new one twice.", "Pick the site language you prefer."]],
+    ["حسابي", "بياناتك الشخصية وكلمة المرور.", ["عدّل الاسم ورقم الهاتف ثم اضغط حفظ.", "غيّر كلمة المرور في أي وقت: اكتب الحالية ثم الجديدة مرتين.", "اختر لغة الموقع التي تفضلها.", "يستطيع المدير تفعيل تسجيل الدخول بخطوتين: امسح رمز QR بتطبيق مصادقة ثم اكتب أول رمز."]],
+    ["My account", "Your personal details and password.", ["Edit your name and phone, then press Save.", "Change your password any time: type the current one, then the new one twice.", "Pick the site language you prefer.", "Administrators can turn on two-step sign-in: scan the QR code with an authenticator app and type the first code."]],
   ),
 
   "/admin": h(

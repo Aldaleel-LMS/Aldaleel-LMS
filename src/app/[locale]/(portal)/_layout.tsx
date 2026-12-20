@@ -16,6 +16,8 @@ export default async function PortalLayout({ children, params }: LayoutProps<"/[
   if (!user) redirect(`/${locale as Locale}/auth/login`);
   // An account an admin created has a temporary password: its owner must choose their own first.
   if (user.mustChangePassword) redirect(`/${locale as Locale}/auth/reset-password/?first=1`);
+  // An administrator with two-step sign-in must enter the code before anything opens.
+  if (user.mfaRequired) redirect(`/${locale as Locale}/auth/mfa/`);
   const t = await getTranslations("Meta");
 
   return (

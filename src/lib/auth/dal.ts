@@ -15,6 +15,8 @@ export type CurrentUser = {
   roles: Role[];
   /** True for an account an admin created with a temporary password, until its owner picks their own. */
   mustChangePassword?: boolean;
+  /** An administrator with two-step sign-in on who has not yet entered the code in this session. */
+  mfaRequired?: boolean;
 };
 
 // Supabase's public signing keys. getClaims() checks the session's signature with them in
@@ -95,7 +97,13 @@ async function readProfileAndRoles(
   // A deactivated account keeps its session cookie but gets no roles.
   const active = profile?.is_active ?? false;
   const roles = active ? (roleRows ?? []).map((r) => r.role_code).filter(isRole) : [];
-  return { id, email, profile: profile ?? null, roles, mustChangePassword };
+  let mfaRequired = false;
+  if (roles.includes("admin")) {
+    // Read from the session in the browser: no extra request.
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    mfaRequired = aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2";
+  }
+  return { id, email, profile: profile ?? null, roles, mustChangePassword, mfaRequired };
 }
 
 /**

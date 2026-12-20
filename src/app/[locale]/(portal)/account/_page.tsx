@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth/dal";
 import { Card } from "@/components/ui/card";
 import { ProfileForm } from "@/components/portal/profile-form";
 import { PasswordForm } from "@/components/portal/password-form";
+import { MfaCard } from "@/components/portal/mfa-card";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/account">): Promise<Metadata> {
   const { locale } = await params;
@@ -45,6 +46,12 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/accou
         <h2 className="text-lg font-bold text-brand">{t("password.title")}</h2>
         <PasswordForm />
       </Card>
+      {user.roles.includes("admin") ? (
+        <Card className="flex flex-col gap-4">
+          <h2 className="text-lg font-bold text-brand">{t("mfa.title")}</h2>
+          <MfaCard />
+        </Card>
+      ) : null}
     </>
   );
 }

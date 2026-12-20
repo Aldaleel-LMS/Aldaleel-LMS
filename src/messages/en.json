@@ -116,12 +116,19 @@
       "network": "Couldn't reach the server. Check your internet connection and try again.",
       "server": "The server couldn't complete the request (for example, sending the confirmation email). Try again later or contact us.",
       "generic": "Something went wrong. Please try again.",
-      "passwordSame": "Choose a password different from the temporary one."
+      "passwordSame": "Choose a password different from the temporary one.",
+      "mfaWrong": "The code is not correct. Try the current one."
     },
     "confirmingTitle": "Confirming your link",
     "confirmingBody": "Confirming your link, one moment…",
     "firstTitle": "Welcome, choose your password",
-    "firstSubtitle": "Your account was created with a temporary password. Choose your own to continue."
+    "firstSubtitle": "Your account was created with a temporary password. Choose your own to continue.",
+    "mfaTitle": "Verification code",
+    "mfaSubtitle": "Open the authenticator app on your phone and enter the 6-digit code.",
+    "mfaCode": "Verification code",
+    "mfaHint": "The code changes every 30 seconds.",
+    "mfaSubmit": "Confirm",
+    "mfaCancel": "Sign out"
   },
   "Portal": {
     "overviewTitle": "Dashboard",
@@ -183,6 +190,27 @@
       "confirm": "Confirm new password",
       "submit": "Change password",
       "done": "Your password was changed."
+    },
+    "mfa": {
+      "title": "Two-step sign-in",
+      "intro": "Add a layer of protection to the admin account: after the password, a code from an authenticator app on your phone is asked for.",
+      "turnOn": "Turn on two-step sign-in",
+      "turnOff": "Turn off two-step sign-in",
+      "enabled": "Two-step sign-in is on for your account.",
+      "confirmOff": "Turning this off makes your account less safe. Are you sure?",
+      "step1": "Install an authenticator app (Google Authenticator, Microsoft Authenticator or Authy).",
+      "step2": "Scan the square code below with the app, or type the secret key by hand.",
+      "step3": "Type the 6-digit code the app shows, then press Confirm.",
+      "qrAlt": "QR code to set up the authenticator app",
+      "secretLabel": "Secret key:",
+      "codeLabel": "Verification code",
+      "confirm": "Confirm and turn on",
+      "cancel": "Cancel",
+      "errors": {
+        "mfaWrong": "The code is not correct. Try the current one.",
+        "mfaStartFailed": "Couldn't start the setup. Try again.",
+        "mfaDisableFailed": "Couldn't turn it off. Try again."
+      }
     }
   },
   "NotFound": {
