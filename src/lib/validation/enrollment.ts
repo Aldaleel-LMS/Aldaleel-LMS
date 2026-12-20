@@ -1,11 +1,22 @@
 import { z } from "zod";
-import { optionalDate, optionalNumber, optionalText, optionalUuid, requiredText, uuid } from "./common";
+import { email, optionalDate, optionalNumber, optionalText, optionalUuid, requiredText, uuid } from "./common";
 import { PAY_METHODS } from "./registrar";
 import { DELIVERY_MODES } from "./catalog";
 
 export const GROUP_STATUSES = ["draft", "open", "closed", "completed", "cancelled"] as const;
 export const ENROLLMENT_STATUSES = ["pending", "confirmed", "cancelled", "completed"] as const;
 export const ROLES = ["student", "trainer", "registrar", "admin"] as const;
+
+export const createUserSchema = z.object({
+  name: requiredText(120, 2),
+  email,
+  password: z
+    .string({ error: "required" })
+    .min(8, "passwordShort")
+    .max(72, "passwordLong")
+    .refine((v) => /\p{L}/u.test(v) && /\d/.test(v), "passwordWeak"),
+  role: z.enum(ROLES, { error: "invalid" }),
+});
 
 export const groupSchema = z
   .object({

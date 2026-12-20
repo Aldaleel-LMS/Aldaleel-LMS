@@ -6,6 +6,7 @@ import { SelectInput, TextArea, TextInput } from "@/components/ui/form-fields";
 import { Button } from "@/components/ui/button";
 import {
   addSession,
+  createUser,
   assignTrainer,
   enrollByEmail,
   recordPayment,
@@ -16,7 +17,7 @@ import {
   setUserRole,
   updateEnrollment,
 } from "@/lib/admin/operations";
-import { ENROLLMENT_STATUSES, GROUP_STATUSES } from "@/lib/validation/enrollment";
+import { ENROLLMENT_STATUSES, ROLES, GROUP_STATUSES } from "@/lib/validation/enrollment";
 import { DELIVERY_MODES } from "@/lib/validation/catalog";
 import type { Tables } from "@/lib/supabase/database.types";
 import { PAY_METHODS } from "@/lib/validation/registrar";
@@ -388,5 +389,46 @@ export function UserRoleToggle({ id, role, has }: { id: string; role: string; ha
         {r(role as "student")}
       </button>
     </ActionForm>
+  );
+}
+
+export function AddUserForm() {
+  const o = useTranslations("Ops");
+  const r = useTranslations("Portal.role");
+  const f = useTranslations("Forms");
+  return (
+    <details className="rounded-xl border border-line bg-white p-4">
+      <summary className="cursor-pointer font-semibold text-brand">{o("addUser")}</summary>
+      <div className="mt-4 flex flex-col gap-4">
+        <p className="text-sm text-muted">{o("addUserIntro")}</p>
+        <ActionForm action={createUser} successMessage={o("userCreated")} resetOnSuccess>
+          <input type="hidden" name="locale" value={useLocale()} />
+          <Pair>
+            <TextInput name="name" label={o("userName")} required dir="auto" autoComplete="off" />
+            <TextInput name="email" type="email" label={o("userEmail")} required dir="ltr" autoComplete="off" />
+          </Pair>
+          <Pair>
+            <TextInput
+              name="password"
+              type="text"
+              label={o("userPassword")}
+              hint={o("userPasswordHint")}
+              required
+              dir="ltr"
+              autoComplete="off"
+            />
+            <SelectInput
+              name="role"
+              label={o("userRole")}
+              defaultValue="student"
+              options={ROLES.map((x) => ({ value: x, label: r(x) }))}
+            />
+          </Pair>
+          <div>
+            <Button type="submit">{f("add")}</Button>
+          </div>
+        </ActionForm>
+      </div>
+    </details>
   );
 }

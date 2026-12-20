@@ -13,6 +13,7 @@ import {
   libyaLocalToIso,
   recordPaymentSchema,
   reviewPaymentSchema,
+  createUserSchema,
   ROLES,
   sessionSchema,
 } from "@/lib/validation/enrollment";
@@ -240,6 +241,27 @@ export async function setUserActive(_prev: FormState, formData: FormData): Promi
     .update({ is_active: raw.active === "1" })
     .eq("id", id.data);
   if (error) return { error: error.message.includes("last") ? "lastAdmin" : dbErrorKey(error) };
+  refresh();
+  return { ok: true };
+}
+
+export async function createUser(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const parsed = createUserSchema.safeParse(raw);
+  if (!parsed.success) return zodToState(parsed.error);
+  const { data, error } = await ctx.supabase.functions.invoke<{ id?: string; error?: string }>("create-user", {
+    body: { ...parsed.data, locale: localeOf(raw.locale) },
+  });
+  if (error) {
+    // A non-2xx answer carries the function's error code in its JSON body.
+    const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    const code = typeof body?.error === "string" ? body.error : "generic";
+    if (code === "emailTaken") return { fieldErrors: { email: "emailTaken" } };
+    return { error: code };
+  }
+  if (!data?.id) return { error: "generic" };
   refresh();
   return { ok: true };
 }

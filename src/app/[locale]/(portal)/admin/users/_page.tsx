@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth/dal";
 import { personName } from "@/lib/admin/ops-queries";
 import { ROLES } from "@/lib/validation/enrollment";
 import { AdminHeader } from "@/components/admin/ui";
-import { UserActiveToggle, UserRoleToggle } from "@/components/admin/operations-forms";
+import { AddUserForm, UserActiveToggle, UserRoleToggle } from "@/components/admin/operations-forms";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 
@@ -28,6 +28,7 @@ export default async function AdminUsersPage({ params, searchParams }: PageProps
     <>
       <AdminHeader title={o("usersTitle")} />
       <p className="text-sm text-muted">{o("usersIntro")}</p>
+      <AddUserForm />
       <form role="search" className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-medium">
           {o("search")}

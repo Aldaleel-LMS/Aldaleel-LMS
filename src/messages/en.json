@@ -250,7 +250,9 @@
       "alreadyPaid": "Nothing is left to pay on this registration.",
       "amountChanged": "The remaining amount has changed; choose the trainee again and check the amount.",
       "partialNotLess": "A partial payment must be less than the remaining amount.",
-      "paymentKindRequired": "Choose full or partial payment."
+      "paymentKindRequired": "Choose full or partial payment.",
+      "emailTaken": "This email is already registered.",
+      "passwordLong": "Password is too long."
     },
     "remove": "Remove"
   },
@@ -656,7 +658,16 @@
       "received": "Received",
       "sponsor": "Sponsoring organization"
     },
-    "noSponsor": "None (individual registration)"
+    "noSponsor": "None (individual registration)",
+    "addUser": "Add user",
+    "addUserTitle": "Add a user",
+    "addUserIntro": "Creates a confirmed account with a temporary password. Share the password with the person securely and ask them to change it after signing in.",
+    "userName": "Full name",
+    "userEmail": "Email",
+    "userPassword": "Temporary password",
+    "userPasswordHint": "At least 8 characters, with a letter and a number.",
+    "userRole": "Role",
+    "userCreated": "Account created. Give the person their email and temporary password."
   },
   "Payments": {
     "methods": {
@@ -2847,5 +2858,19 @@
       "admits": "This receipt admits you to the course.",
       "link": "View and verify the receipt: {url}"
     }
+  },
+  "Help": {
+    "label": "Help",
+    "title": "Help",
+    "close": "Close",
+    "thisPage": "How to use this page",
+    "faq": "Frequently asked questions",
+    "contact": "Contact us",
+    "tipPublic": "Browse programs from the Courses page. Create an account to register interest and follow your registration.",
+    "tipLearn": "Your courses, exams and certificates are here. Open a course to continue learning.",
+    "tipAdmin": "Use the side menu to manage users, groups, payments and site content. Changes apply right away.",
+    "tipRegistration": "Review registration requests, record payments and issue receipts from the tabs on this page.",
+    "tipTrainer": "Your groups, sessions and attendance are here. Open a group to take attendance.",
+    "tipAuth": "Use the email you registered with. If you forgot your password, use \"Forgot password\"."
   }
 }

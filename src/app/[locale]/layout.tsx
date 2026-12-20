@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
 import { hasLocale } from "next-intl";
+import { HelpMenu } from "@/components/layout/help-menu";
 import { IntlProvider } from "@/lib/runtime/intl-provider";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { localeDirection, routing } from "@/i18n/routing";
@@ -80,7 +81,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         >
           {t("skipToContent")}
         </a>
-        <IntlProvider locale={locale}>{children}</IntlProvider>
+        <IntlProvider locale={locale}>
+          {children}
+          <HelpMenu />
+        </IntlProvider>
       </body>
     </html>
   );
