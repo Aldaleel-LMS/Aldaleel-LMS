@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { requireUser } from "@/lib/auth/dal";
 import { Card } from "@/components/ui/card";
 import { ProfileForm } from "@/components/portal/profile-form";
+import { PasswordForm } from "@/components/portal/password-form";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/account">): Promise<Metadata> {
   const { locale } = await params;
@@ -39,6 +40,10 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/accou
       <Card className="flex flex-col gap-4">
         <h2 className="text-lg font-bold text-brand">{t("profile")}</h2>
         {user.profile ? <ProfileForm profile={user.profile} /> : null}
+      </Card>
+      <Card className="flex flex-col gap-4">
+        <h2 className="text-lg font-bold text-brand">{t("password.title")}</h2>
+        <PasswordForm />
       </Card>
     </>
   );

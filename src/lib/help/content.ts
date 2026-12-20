@@ -12,8 +12,8 @@ const h = (ar: [string, string, string[]], en: [string, string, string[]]): Both
 
 const HELP: Record<string, Both> = {
   "/account": h(
-    ["حسابي", "بياناتك الشخصية وكلمة المرور.", ["عدّل الاسم ورقم الهاتف ثم اضغط حفظ.", "غيّر كلمة المرور من قسم كلمة المرور.", "اختر لغة الموقع التي تفضلها."]],
-    ["My account", "Your personal details and password.", ["Edit your name and phone, then press Save.", "Change your password in the password section.", "Pick the site language you prefer."]],
+    ["حسابي", "بياناتك الشخصية وكلمة المرور.", ["عدّل الاسم ورقم الهاتف ثم اضغط حفظ.", "غيّر كلمة المرور في أي وقت: اكتب الحالية ثم الجديدة مرتين.", "اختر لغة الموقع التي تفضلها."]],
+    ["My account", "Your personal details and password.", ["Edit your name and phone, then press Save.", "Change your password any time: type the current one, then the new one twice.", "Pick the site language you prefer."]],
   ),
 
   "/admin": h(
@@ -25,8 +25,8 @@ const HELP: Record<string, Both> = {
     ["Permissions", "What each role can do and how many accounts hold it.", ["Read each role's description and how it is granted.", "Roles are granted from the Users page, not here."]],
   ),
   "/admin/users": h(
-    ["المستخدمون", "كل الحسابات: إضافة مستخدم، منح الأدوار، وتعطيل الحساب.", ["لإضافة مستخدم اضغط «إضافة مستخدم»، املأ الاسم والبريد وكلمة مرور مؤقتة واختر الدور ثم اضغط إنشاء الحساب.", "أبلغ صاحب الحساب بالبريد وكلمة المرور المؤقتة ليغيّرها بعد أول دخول.", "ابحث بالاسم أو البريد. اضغط على الدور لمنحه أو إزالته.", "«تعطيل» يمنع الحساب من العمل دون حذفه."]],
-    ["Users", "All accounts: add a user, grant roles and deactivate accounts.", ["To add a user, press “Add user”, fill in the name, email and a temporary password, choose the role and press Create account.", "Tell the person the email and temporary password so they can change it after first sign-in.", "Search by name or email. Press a role to grant or remove it.", "“Deactivate” stops an account from working without deleting it."]],
+    ["المستخدمون", "كل الحسابات: إضافة مستخدم، منح الأدوار، وتعطيل الحساب.", ["لإضافة مستخدم اضغط «إضافة مستخدم»، املأ الاسم والبريد وكلمة مرور مؤقتة واختر الدور ثم اضغط إنشاء الحساب.", "أبلغ صاحب الحساب بالبريد وكلمة المرور المؤقتة ليغيّرها بعد أول دخول.", "ابحث بالاسم أو البريد. اضغط على الدور لمنحه أو إزالته.", "«تعطيل» يمنع الحساب من العمل دون حذفه.", "«بيانات الدخول» تتيح لك تعيين كلمة مرور مؤقتة جديدة لأي مستخدم، أو تغيير بريده، أو إجباره على تغيير كلمة مروره. كل تغيير يُسجَّل في سجل التدقيق."]],
+    ["Users", "All accounts: add a user, grant roles and deactivate accounts.", ["To add a user, press “Add user”, fill in the name, email and a temporary password, choose the role and press Create account.", "Tell the person the email and temporary password so they can change it after first sign-in.", "Search by name or email. Press a role to grant or remove it.", "“Deactivate” stops an account from working without deleting it.", "“Login details” lets you set a new temporary password for any user, change their email, or force them to change their password. Every change is written to the audit log."]],
   ),
   "/admin/trainers": h(
     ["المدربون", "الملفات التعريفية للمدربين التي تظهر في الموقع العام.", ["أضف مدرباً أو عدّل ملفه (الاسم، النبذة، الصورة) بالعربية والإنجليزية.", "اربط المدرب بحساب مستخدم ليدخل بوابة المدرب.", "أسند المدرب إلى مجموعة من صفحة المجموعة."]],

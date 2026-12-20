@@ -10,6 +10,7 @@ import { UserActiveToggle, UserRoleToggle } from "@/components/admin/operations-
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 import { CreateUserForm } from "@/components/admin/create-user-form";
+import { UserCredentialsForm } from "@/components/admin/user-credentials-form";
 
 export default async function AdminUsersPage({ params, searchParams }: PageProps<"/[locale]/admin/users">) {
   const { locale } = await params;
@@ -76,6 +77,7 @@ export default async function AdminUsersPage({ params, searchParams }: PageProps
                 ))}
                 {u.id !== me?.id ? <UserActiveToggle id={u.id} active={u.is_active} /> : null}
               </div>
+              {u.id !== me?.id ? <UserCredentialsForm id={u.id} email={u.email} /> : null}
             </li>
           ))}
         </ul>

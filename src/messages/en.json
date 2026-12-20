@@ -172,6 +172,15 @@
       "phone": "Enter a valid phone number.",
       "nameLong": "Name is too long.",
       "generic": "Couldn't save. Please try again."
+    },
+    "password": {
+      "title": "Password",
+      "current": "Current password",
+      "new": "New password",
+      "hint": "At least 8 characters with a letter and a digit.",
+      "confirm": "Confirm new password",
+      "submit": "Change password",
+      "done": "Your password was changed."
     }
   },
   "NotFound": {
@@ -266,7 +275,11 @@
       "nameLong": "The name is too long.",
       "passwordLong": "The password is too long.",
       "emailTaken": "This email is already registered.",
-      "createUserNotEnabled": "Adding users is not enabled on the server yet."
+      "createUserNotEnabled": "Adding users is not enabled on the server yet.",
+      "currentWrong": "The current password is not correct.",
+      "passwordSame": "Choose a password different from the current one.",
+      "passwordMismatch": "The two passwords do not match.",
+      "passwordRejected": "That password is too weak or common. Choose a stronger one."
     },
     "remove": "Remove"
   },
@@ -684,6 +697,19 @@
       "language": "Account language",
       "submit": "Create account",
       "created": "Account created. Tell the person the email and temporary password."
+    },
+    "credentials": {
+      "open": "Login details",
+      "newPassword": "New temporary password",
+      "newPasswordHint": "At least 8 characters with a letter and a digit. The owner must change it at sign-in.",
+      "setPassword": "Set password",
+      "newEmail": "Email",
+      "setEmail": "Change email",
+      "forceHint": "The owner must choose a new password at their next sign-in, without changing their current one.",
+      "forceChange": "Force a password change",
+      "doneSetPassword": "Temporary password set. Tell the owner; they will be asked to change it at sign-in.",
+      "doneEmail": "The email was changed.",
+      "doneForce": "The owner will be asked to change their password at next sign-in."
     }
   },
   "Payments": {
