@@ -4,6 +4,7 @@ import { getTranslations } from "@/lib/runtime/intl-server";
 import type { Locale } from "@/i18n/routing";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PortalNav } from "@/components/portal/portal-nav";
+import { HelpButton } from "@/components/portal/help-button";
 import { getCurrentUser } from "@/lib/auth/dal";
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -26,6 +27,7 @@ export default async function PortalLayout({ children, params }: LayoutProps<"/[
         <main id="main" className="min-w-0 flex-1 p-4 sm:p-8">
           <div className="mx-auto flex max-w-5xl flex-col gap-6">{children}</div>
         </main>
+        <HelpButton />
       </div>
     </div>
   );

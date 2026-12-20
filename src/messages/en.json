@@ -258,7 +258,12 @@
       "alreadyPaid": "Nothing is left to pay on this registration.",
       "amountChanged": "The remaining amount has changed; choose the trainee again and check the amount.",
       "partialNotLess": "A partial payment must be less than the remaining amount.",
-      "paymentKindRequired": "Choose full or partial payment."
+      "paymentKindRequired": "Choose full or partial payment.",
+      "nameShort": "Enter the full name.",
+      "nameLong": "The name is too long.",
+      "passwordLong": "The password is too long.",
+      "emailTaken": "This email is already registered.",
+      "createUserNotEnabled": "Adding users is not enabled on the server yet."
     },
     "remove": "Remove"
   },
@@ -664,7 +669,20 @@
       "received": "Received",
       "sponsor": "Sponsoring organization"
     },
-    "noSponsor": "None (individual registration)"
+    "noSponsor": "None (individual registration)",
+    "addUser": {
+      "open": "Add user",
+      "intro": "Create a new account. The person can sign in right away with the email and temporary password, and should change it after first sign-in.",
+      "fullName": "Full name",
+      "email": "Email",
+      "password": "Temporary password",
+      "passwordHint": "At least 8 characters with a letter and a digit. Tell the person.",
+      "role": "Role",
+      "language": "Account language",
+      "submit": "Create account",
+      "created": "Account created. Tell the person the email and temporary password.",
+      "roleFailed": "The account was created but the role could not be granted. Grant it from the list below."
+    }
   },
   "Payments": {
     "methods": {
@@ -2926,5 +2944,11 @@
   "Sortable": {
     "hint": "Drag tabs to rearrange them, or focus one and press Alt+Shift+Arrow.",
     "reset": "Reset order"
+  },
+  "Help": {
+    "button": "Help",
+    "close": "Close help",
+    "steps": "Steps",
+    "heading": "Help: {title}"
   }
 }

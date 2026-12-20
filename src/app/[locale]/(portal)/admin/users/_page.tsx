@@ -9,6 +9,7 @@ import { AdminHeader } from "@/components/admin/ui";
 import { UserActiveToggle, UserRoleToggle } from "@/components/admin/operations-forms";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
+import { CreateUserForm } from "@/components/admin/create-user-form";
 
 export default async function AdminUsersPage({ params, searchParams }: PageProps<"/[locale]/admin/users">) {
   const { locale } = await params;
@@ -28,6 +29,7 @@ export default async function AdminUsersPage({ params, searchParams }: PageProps
     <>
       <AdminHeader title={o("usersTitle")} />
       <p className="text-sm text-muted">{o("usersIntro")}</p>
+      <CreateUserForm />
       <form role="search" className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-medium">
           {o("search")}
