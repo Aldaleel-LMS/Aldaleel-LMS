@@ -16,11 +16,7 @@ export function CreateUserForm() {
       <summary className="cursor-pointer text-sm font-semibold text-brand">{t("open")}</summary>
       <div className="mt-4 flex flex-col gap-4">
         <p className="text-sm text-muted">{t("intro")}</p>
-        <ActionForm
-          action={createUserAccount}
-          resetOnSuccess
-          successMessage={(state) => (state.counts?.roleFailed ? t("roleFailed") : t("created"))}
-        >
+        <ActionForm action={createUserAccount} resetOnSuccess successMessage={t("created")}>
           <div className="grid gap-4 md:grid-cols-2">
             <TextInput name="fullName" label={t("fullName")} dir="auto" required autoComplete="off" />
             <TextInput name="email" type="email" label={t("email")} dir="ltr" required autoComplete="off" />

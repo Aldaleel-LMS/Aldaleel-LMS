@@ -28,7 +28,7 @@ const str = (fd: FormData, key: string) => {
 };
 
 /**
- * Creates an account through the admin-only `admin-create-user` Edge Function (the service-role
+ * Creates an account through the admin-only `create-user` Edge Function (the service-role
  * key lives there, never in the browser). The password goes straight from this form to Supabase Auth.
  */
 export async function createUserAccount(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -53,19 +53,25 @@ export async function createUserAccount(_prev: FormState, formData: FormData): P
     const { data } = await ctx.supabase.auth.getSession();
     const token = data.session?.access_token;
     if (!token) return { error: "notAllowed" };
-    const res = await fetch(`${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/admin-create-user`, {
+    const res = await fetch(`${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/create-user`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
         apikey: publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
       },
-      body: JSON.stringify({ ...parsed.data, locale }),
+      body: JSON.stringify({
+        name: parsed.data.fullName,
+        email: parsed.data.email,
+        password: parsed.data.password,
+        role: parsed.data.role,
+        locale,
+      }),
     });
-    const body = (await res.json().catch(() => ({}))) as { id?: unknown; error?: unknown; roleFailed?: unknown };
+    const body = (await res.json().catch(() => ({}))) as { id?: unknown; error?: unknown };
     if (res.ok && typeof body.id === "string") {
       revalidatePath("/", "layout");
-      return body.roleFailed ? { ok: true, counts: { roleFailed: 1 } } : { ok: true };
+      return { ok: true };
     }
     if (body.error === "emailTaken") return { fieldErrors: { email: "emailTaken" } };
     if (body.error === "passwordWeak" || body.error === "passwordShort") {

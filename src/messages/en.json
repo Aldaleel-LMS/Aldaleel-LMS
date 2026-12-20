@@ -680,8 +680,7 @@
       "role": "Role",
       "language": "Account language",
       "submit": "Create account",
-      "created": "Account created. Tell the person the email and temporary password.",
-      "roleFailed": "The account was created but the role could not be granted. Grant it from the list below."
+      "created": "Account created. Tell the person the email and temporary password."
     }
   },
   "Payments": {
