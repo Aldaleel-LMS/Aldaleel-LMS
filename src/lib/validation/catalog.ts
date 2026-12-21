@@ -59,11 +59,20 @@ export const priceSchema = z
     path: ["valid_to"],
   });
 
-export const moduleSchema = z.object({
-  title_ar: requiredText(200),
-  title_en: requiredText(200),
-  sort_order: optionalInt(0, 1000).transform((v) => v ?? 0),
-});
+/** One title is enough: the other language takes the same text until someone translates it. */
+export const moduleSchema = z.preprocess(
+  (input) => {
+    const raw = { ...(input as Record<string, unknown>) };
+    const ar = typeof raw.title_ar === "string" ? raw.title_ar.trim() : "";
+    const en = typeof raw.title_en === "string" ? raw.title_en.trim() : "";
+    return { ...raw, title_ar: ar || en, title_en: en || ar };
+  },
+  z.object({
+    title_ar: requiredText(200),
+    title_en: requiredText(200),
+    sort_order: optionalInt(0, 1000).transform((v) => v ?? 0),
+  }),
+);
 
 export const lessonSchema = z.object({
   module_id: uuid,

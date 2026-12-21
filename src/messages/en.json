@@ -535,7 +535,8 @@
       "addResource": "Add link",
       "backToCourse": "Back to the course",
       "videoAsLink": "This video link isn't from YouTube, Vimeo or Bunny Stream, so trainees will see it as a link instead of a player.",
-      "tabsNav": "Course sections"
+      "tabsNav": "Course sections",
+      "moduleTitleHint": "Type the module title in Arabic or English. One is enough; it is copied to the other."
     },
     "requestKinds": {
       "contact": "Contact messages",

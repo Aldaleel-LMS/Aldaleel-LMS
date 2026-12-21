@@ -371,10 +371,11 @@ export function ModuleForm({ courseId, nextOrder }: { courseId: string; nextOrde
     <ActionForm action={addModule} resetOnSuccess>
       <input type="hidden" name="course_id" value={courseId} />
       <div className="grid gap-4 md:grid-cols-[1fr_1fr_8rem]">
-        <TextInput name="title_ar" label={t("titleAr")} dir="rtl" required maxLength={200} />
-        <TextInput name="title_en" label={t("titleEn")} dir="ltr" required maxLength={200} />
+        <TextInput name="title_ar" label={t("titleAr")} dir="rtl" maxLength={200} />
+        <TextInput name="title_en" label={t("titleEn")} dir="ltr" maxLength={200} />
         <TextInput name="sort_order" type="number" min={0} label={t("sortOrder")} defaultValue={nextOrder} />
       </div>
+      <p className="text-sm text-muted">{c("moduleTitleHint")}</p>
       <Button type="submit" variant="secondary" className="self-start">
         {c("addModule")}
       </Button>
