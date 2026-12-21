@@ -35,7 +35,7 @@ jobs:
       - run: pnpm e2e
 
   security:
-    name: Dependency audit (critical vulnerabilities fail the build)
+    name: Dependency audit (high and critical vulnerabilities fail the build)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: pnpm audit --audit-level=critical
+      - run: pnpm audit --audit-level=high
 
   database:
     name: Migrations and RLS tests (pgTAP)
