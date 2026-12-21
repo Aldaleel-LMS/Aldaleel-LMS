@@ -117,8 +117,8 @@ const HELP: Record<string, Both> = {
     ["Exams", "Course exams and their results.", ["Create an exam and pick its questions from the bank.", "Set the pass mark, attempts and duration.", "Review trainees' results."]],
   ),
   "/admin/certificates": h(
-    ["الشهادات", "إصدار الشهادات للمتدربين الذين أكملوا الدورة.", ["اختر المتدرب أو المجموعة.", "أصدر الشهادة؛ يتحقق النظام من الحضور والنجاح.", "يمكن لأي شخص التحقق منها برمزها من صفحة التحقق العامة."]],
-    ["Certificates", "Issue certificates to trainees who completed the course.", ["Choose the trainee or group.", "Issue the certificate; the system checks attendance and pass.", "Anyone can verify it by its code on the public verification page."]],
+    ["الشهادات", "إصدار الشهادات للمتدربين الذين أكملوا الدورة.", ["اختر المجموعة من «الإصدار من مجموعة».", "راجع حضور المتدرب وتقدمه واختباره النهائي قبل الإصدار؛ النظام يعرضها ولا يمنع الإصدار بسببها.", "يُشترط أن يكون التسجيل مؤكداً أو منتهياً.", "يمكن لأي شخص التحقق منها برمزها من صفحة التحقق العامة."]],
+    ["Certificates", "Issue certificates to trainees who completed the course.", ["Choose a group under issuing from a group.", "Review the trainee's attendance, progress and final exam before issuing; the system shows them but does not block on them.", "The registration must be confirmed or completed.", "Anyone can verify it by its code on the public verification page."]],
   ),
   "/admin/ratings": h(
     ["التقييمات", "تقييمات المتدربين للدورات وآراؤهم.", ["اقرأ التقييم والرأي.", "وافق على الرأي ليظهر في الموقع العام أو أخفِه."]],
