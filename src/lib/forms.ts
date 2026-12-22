@@ -46,6 +46,7 @@ export function dbErrorKey(error: { code?: string; hint?: string | null; message
   if (error.hint === "attendance_invalid") return "attendanceInvalid";
   if (error.hint === "session_not_started") return "sessionNotStarted";
   if (error.hint === "certificate_not_eligible") return "certificateNotEligible";
+  if (error.hint === "certificate_requirements_unmet") return "certificateRequirementsUnmet";
   if (error.hint === "holder_name_missing") return "holderNameMissing";
   if (error.hint === "certificate_exists") return "certificateExists";
   if (error.hint === "revoke_reason_required") return "required";
