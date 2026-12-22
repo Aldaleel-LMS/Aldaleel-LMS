@@ -37,7 +37,7 @@ export default async function EnrollmentPage({ params }: PageProps<"/[locale]/le
   ]);
   if (!e || e.user_id !== user.id) notFound();
   const g = e.course_groups;
-  const [{ data: sessions }, { data: links }, { data: bank }] = await Promise.all([
+  const [{ data: sessions }, { data: links }, { data: bank }, { data: receiptRows }] = await Promise.all([
     supabase
       .from("group_sessions")
       .select("id, starts_at, ends_at, title_ar, title_en, location_ar, location_en")
@@ -51,7 +51,10 @@ export default async function EnrollmentPage({ params }: PageProps<"/[locale]/le
       .select("value_ar, value_en")
       .eq("key", "payment.bank_details")
       .maybeSingle(),
+    // RLS returns only the trainee's own receipts.
+    supabase.from("payment_receipts").select("id, payment_id, receipt_no, status").eq("enrollment_id", e.id),
   ]);
+  const receiptOf = new Map((receiptRows ?? []).map((r) => [r.payment_id, r]));
   const linkOf = new Map((links ?? []).map((x) => [x.session_id, x.meeting_url]));
   const money = (n: number) => format.number(n, { style: "currency", currency: "LYD" });
   const when = (iso: string) =>
@@ -166,6 +169,14 @@ export default async function EnrollmentPage({ params }: PageProps<"/[locale]/le
                   {money(paid)}
                 </dd>
               </div>
+              {due !== null ? (
+                <div>
+                  <dt className="text-muted">{lt("remaining")}</dt>
+                  <dd className="font-semibold" dir="ltr">
+                    {money(Math.max(due - paid, 0))}
+                  </dd>
+                </div>
+              ) : null}
               {g && pick(g, "location", l) ? (
                 <div>
                   <dt className="text-muted">{lt("location")}</dt>
@@ -195,6 +206,11 @@ export default async function EnrollmentPage({ params }: PageProps<"/[locale]/le
                     ) : null}
                     {p.review_note ? (
                       <span className="text-muted">{lt("reviewNote", { note: p.review_note })}</span>
+                    ) : null}
+                    {receiptOf.get(p.id) ? (
+                      <Link href={`/learn/receipts/view?id=${receiptOf.get(p.id)!.id}`}>
+                        {lt("viewReceipt")} <bdi dir="ltr">{receiptOf.get(p.id)!.receipt_no}</bdi>
+                      </Link>
                     ) : null}
                   </li>
                 ))}
