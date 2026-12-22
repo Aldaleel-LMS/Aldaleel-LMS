@@ -270,6 +270,7 @@
       "sessionNotStarted": "Attendance opens 15 minutes before the session starts.",
       "attendanceEmpty": "Choose a status for at least one trainee.",
       "certificateNotEligible": "Only a confirmed or completed registration can receive a certificate.",
+      "certificateRequirementsUnmet": "A completion certificate needs every lesson completed and the final exam passed with at least 70%.",
       "holderNameMissing": "Type the trainee's name in at least one language.",
       "certificateExists": "This trainee already holds a valid certificate of this type.",
       "certificateRevoked": "This certificate was already revoked.",

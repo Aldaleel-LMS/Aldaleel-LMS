@@ -1,6 +1,6 @@
 -- Certificates and public verification (migration 0011).
 begin;
-select plan(26);
+select plan(30);
 
 insert into auth.users (id, email) values
   ('c1000000-0000-0000-0000-000000000001', 'c-admin@test.local'),
@@ -8,7 +8,8 @@ insert into auth.users (id, email) values
   ('c1000000-0000-0000-0000-000000000003', 'c-pending@test.local'),
   ('c1000000-0000-0000-0000-000000000004', 'c-noname@test.local'),
   ('c1000000-0000-0000-0000-000000000005', 'c-trainer@test.local'),
-  ('c1000000-0000-0000-0000-000000000006', 'c-other@test.local');
+  ('c1000000-0000-0000-0000-000000000006', 'c-other@test.local'),
+  ('c1000000-0000-0000-0000-000000000007', 'c-rules@test.local');
 insert into public.user_roles (user_id, role_code) values
   ('c1000000-0000-0000-0000-000000000001', 'admin'),
   ('c1000000-0000-0000-0000-000000000005', 'trainer');
@@ -41,6 +42,26 @@ insert into public.enrollments (id, user_id, group_id, status) values
   ('c5000000-0000-0000-0000-000000000003', 'c1000000-0000-0000-0000-000000000004', 'c4000000-0000-0000-0000-0000000000c1', 'completed');
 insert into public.group_trainers (group_id, trainer_id) values
   ('c4000000-0000-0000-0000-0000000000c1', 'c1000000-0000-0000-0000-000000000005');
+update public.profiles set full_name_en = 'Rules Trainee' where id = 'c1000000-0000-0000-0000-000000000007';
+insert into public.enrollments (id, user_id, group_id, status) values
+  ('c5000000-0000-0000-0000-000000000007', 'c1000000-0000-0000-0000-000000000007', 'c4000000-0000-0000-0000-0000000000c1', 'confirmed');
+
+-- Completion rules fixture: one lesson, one published final exam. Trainees 2 and 4 finished both.
+select set_config('role', 'postgres', true);
+select set_config('request.jwt.claims', '', true);
+insert into public.course_modules (id, course_id, title_ar, title_en, sort_order) values
+  ('c6000000-0000-0000-0000-0000000000c1', 'c3000000-0000-0000-0000-0000000000c1', 'وحدة', 'Module', 1);
+insert into public.lessons (id, module_id, title_ar, title_en, type, sort_order) values
+  ('c7000000-0000-0000-0000-0000000000c1', 'c6000000-0000-0000-0000-0000000000c1', 'درس', 'Lesson', 'text', 1);
+insert into public.exams (id, course_id, title_ar, title_en, type, status, question_count, duration_min, pass_score) values
+  ('c8000000-0000-0000-0000-0000000000c1', 'c3000000-0000-0000-0000-0000000000c1', 'نهائي', 'Final', 'final', 'published', 1, 30, 70);
+insert into public.lesson_progress (user_id, lesson_id, completed_at) values
+  ('c1000000-0000-0000-0000-000000000002', 'c7000000-0000-0000-0000-0000000000c1', now()),
+  ('c1000000-0000-0000-0000-000000000004', 'c7000000-0000-0000-0000-0000000000c1', now());
+insert into public.exam_attempts (exam_id, user_id, attempt_no, submitted_at, score, passed, status) values
+  ('c8000000-0000-0000-0000-0000000000c1', 'c1000000-0000-0000-0000-000000000002', 1, now(), 85, true, 'submitted'),
+  ('c8000000-0000-0000-0000-0000000000c1', 'c1000000-0000-0000-0000-000000000004', 1, now(), 70, true, 'submitted');
+select pg_temp.as_user('c1000000-0000-0000-0000-000000000001');
 
 -- ---------------------------------------------------------------- issuing
 select throws_ok($$ insert into public.issued_certificates (enrollment_id, type, verification_code, holder_name_en, course_title_ar, course_title_en)
@@ -69,6 +90,28 @@ select throws_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000
 select lives_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000000000003', 'completion', null, 'Typed By Staff') $$,
   'staff can type the name when the profile has none');
 select isnt((select count(distinct verification_code)::int from public.issued_certificates), 1, 'codes differ');
+
+-- completion rules: lessons completed and the final exam passed with at least 70%
+select throws_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000000000007', 'completion') $$,
+  'P0001', 'The trainee has not completed all lessons of the course', 'no certificate before the lessons are completed');
+select lives_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000000000007', 'attendance') $$,
+  'the completion rules do not apply to an attendance certificate');
+select set_config('role', 'postgres', true);
+select set_config('request.jwt.claims', '', true);
+insert into public.lesson_progress (user_id, lesson_id, completed_at)
+  values ('c1000000-0000-0000-0000-000000000007', 'c7000000-0000-0000-0000-0000000000c1', now());
+insert into public.exam_attempts (exam_id, user_id, attempt_no, submitted_at, score, passed, status)
+  values ('c8000000-0000-0000-0000-0000000000c1', 'c1000000-0000-0000-0000-000000000007', 1, now(), 60, false, 'submitted');
+select pg_temp.as_user('c1000000-0000-0000-0000-000000000001');
+select throws_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000000000007', 'completion') $$,
+  'P0001', 'The trainee has not passed the final exam with at least 70 percent', 'no certificate with a failing final exam score');
+select set_config('role', 'postgres', true);
+select set_config('request.jwt.claims', '', true);
+insert into public.exam_attempts (exam_id, user_id, attempt_no, submitted_at, score, passed, status)
+  values ('c8000000-0000-0000-0000-0000000000c1', 'c1000000-0000-0000-0000-000000000007', 2, now(), 75, true, 'submitted');
+select pg_temp.as_user('c1000000-0000-0000-0000-000000000001');
+select lives_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000000000007', 'completion') $$,
+  'a completion certificate is issued once lessons are done and the final exam is passed');
 
 -- ---------------------------------------------------------------- others cannot issue
 select pg_temp.as_user('c1000000-0000-0000-0000-000000000005');
