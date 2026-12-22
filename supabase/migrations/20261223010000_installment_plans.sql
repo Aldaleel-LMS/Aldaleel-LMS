@@ -120,4 +120,6 @@ create or replace view public.overdue_installments with (security_invoker = true
 select * from public.installment_status
 where status = 'overdue' and enrollment_status <> 'cancelled';
 
+-- New views inherit broad default grants: keep only what is needed (signed-in read; RLS still applies).
+revoke all on public.installment_status, public.overdue_installments from anon, authenticated;
 grant select on public.installment_status, public.overdue_installments to authenticated;
