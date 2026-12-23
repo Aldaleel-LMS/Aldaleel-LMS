@@ -30,12 +30,8 @@ const HELP: Record<string, Both> = {
   ),
 
   "/admin/courses": h(
-    ["الدورات", "قائمة الدورات المنشورة والمسودات.", ["اضغط «دورة جديدة» لإضافة دورة.", "اضغط على دورة لتعديلها أو لإضافة دروس ومواد.", "الدورة لا تظهر في الموقع العام حتى تُنشر."]],
-    ["Courses", "Published and draft courses.", ["Press “New course” to add one.", "Open a course to edit it or add lessons and materials.", "A course is hidden from the public site until it is published."]],
-  ),
-  "/admin/courses/new": h(
-    ["دورة جديدة", "إنشاء دورة بالعربية والإنجليزية.", ["اكتب العنوان والوصف بالعربية والإنجليزية (يمكنك الاستعانة بالترجمة).", "حدد السعر والمدة.", "احفظ كمسودة، ثم راجع وانشر."]],
-    ["New course", "Create a course in Arabic and English.", ["Write the title and description in both languages (translation can help).", "Set the price and duration.", "Save as a draft, then review and publish."]],
+    ["الدورات", "قائمة الدورات المنشورة والمسودات.", ["اضغط على دورة لتعديلها أو لإضافة دروس ومواد.", "الدورة لا تظهر في الموقع العام حتى تُنشر."]],
+    ["Courses", "Published and draft courses.", ["Open a course to edit it or add lessons and materials.", "A course is hidden from the public site until it is published."]],
   ),
   "/admin/courses/edit": h(
     ["تعديل الدورة", "بيانات الدورة وتبويباتها: المحتوى، الدروس، المواد، المجموعات، المدفوعات.", ["غيّر البيانات ثم احفظ.", "من التبويبات أضف دروساً أو مواد تدريبية أو فيديو.", "غيّر الحالة إلى «منشورة» لتظهر في الموقع."]],

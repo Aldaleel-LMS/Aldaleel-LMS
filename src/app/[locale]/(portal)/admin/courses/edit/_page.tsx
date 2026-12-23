@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
-import { courseFormOptions } from "@/lib/admin/queries";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
@@ -25,7 +24,6 @@ import {
   PriceForm,
   PricePublishToggle,
 } from "@/components/admin/forms";
-import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { CourseFilesAdmin } from "@/components/training-files/admin-files";
 import { CourseLogo } from "@/components/content/course-logo";
@@ -42,12 +40,10 @@ export default async function EditCoursePage({
   const tab: CourseTab = COURSE_TABS.find((x) => x === sp.tab) ?? "details";
   if (tab !== "details") return <CourseSection id={id} locale={locale} tab={tab} sp={sp} />;
   const supabase = await createClient();
-  const [t, f, m, format, options, course, modes, prices, modules] = await Promise.all([
+  const [t, m, format, course, modes, prices, modules] = await Promise.all([
     getTranslations("Admin"),
-    getTranslations("Forms"),
     getTranslations("Catalog.modes"),
     getFormatter(),
-    courseFormOptions(),
     supabase.from("courses").select("*").eq("id", id).maybeSingle(),
     supabase.from("course_delivery_options").select("id, mode").eq("course_id", id),
     supabase.from("course_pricing").select("*").eq("course_id", id).order("created_at", { ascending: false }),
@@ -81,7 +77,6 @@ export default async function EditCoursePage({
         logo={<CourseLogo id={c.id} slug={c.slug} size="md" />}
       />
       <CourseTabs courseId={c.id} active="details" />
-      {sp.created ? <Alert tone="success">{f("saved")}</Alert> : null}
       {c.status === "published" ? (
         <Link href={`/courses/view?slug=${c.slug}`} className="text-sm">
           {t("course.viewPublic")}
@@ -90,7 +85,7 @@ export default async function EditCoursePage({
 
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-brand">{t("course.details")}</h2>
-        <CourseForm course={c} usedSlugs={options.usedSlugs} />
+        <CourseForm course={c} />
       </Card>
 
       <Card className="flex flex-col gap-3">

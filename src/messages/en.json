@@ -309,7 +309,6 @@
       "importEmpty": "No valid rows were found. Each line needs a name and an email.",
       "ratingNotAllowed": "Only an active or completed registration can be rated.",
       "contactsNotReady": "The trainer was saved, but the phone and email were not, because the database update has not been applied yet.",
-      "pickCourse": "Pick the course from the list.",
       "planInvalid": "The installments are not valid: each needs a positive amount and a date, and dates must not go backwards.",
       "planSumMismatch": "The installments must add up to the enrollment fee.",
       "planLocked": "The plan cannot be changed after a payment was approved.",
@@ -453,7 +452,6 @@
     "requests": "Requests",
     "settings": "Site content",
     "new": "New",
-    "newCourse": "New course",
     "newArticle": "New article",
     "edit": "Edit",
     "view": "View",
@@ -530,10 +528,6 @@
       "module": "Module",
       "resourceUrl": "Link (https)",
       "videoHint": "A YouTube, Vimeo or Bunny Stream link plays inside the lesson.",
-      "courseTitle": "Title (Arabic and English)",
-      "courseTitleHint": "Pick the course from the course definitions; both titles and the slug fill together.",
-      "pickCourse": "Pick a course",
-      "definitionTaken": "(already added)",
       "fromDefinition": "Objectives and requirements fill automatically from the course definitions and are not typed here.",
       "noDefinition": "This course is not in the course definitions, so its objectives and requirements stay as they are.",
       "definitionEmpty": "No text for this course in the definitions yet.",
@@ -2396,10 +2390,6 @@
       "adminCourses": {
         "title": "Manage courses",
         "keywords": "courses, lessons, content"
-      },
-      "adminCourseNew": {
-        "title": "Add a new course",
-        "keywords": "new course, create course"
       },
       "adminGroups": {
         "title": "Manage groups",

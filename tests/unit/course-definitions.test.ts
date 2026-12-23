@@ -30,22 +30,8 @@ describe("course definitions", () => {
     expect(COURSE_DEFINITIONS.map((d) => d.sort_order)).toEqual([1, 2, 3, 4, 5]);
   });
 
-  it("refuses a new course that names no definition", () => {
-    expect(applyCourseDefinition({ ...base, slug: "made-up" }, true)).toBeNull();
-  });
-
-  it("fills a new course from its definition, ignoring posted texts", () => {
-    const out = applyCourseDefinition(base, true)!;
-    const def = COURSE_DEFINITIONS[0]!;
-    expect(out.title_ar).toBe(def.title_ar);
-    expect(out.title_en).toBe(def.title_en);
-    expect(out.sort_order).toBe(def.sort_order);
-    expect(out.objectives_ar).toBe(def.objectives_ar || null);
-    expect(out.prerequisites_en).toBe(def.prerequisites_en || null);
-  });
-
   it("keeps an existing course's objectives and requirements", () => {
-    const out = applyCourseDefinition(base, false)!;
+    const out = applyCourseDefinition(base);
     expect(out.objectives_ar).toBe("posted");
     expect(out.prerequisites_en).toBe("kept");
     expect(out.title_en).toBe(COURSE_DEFINITIONS[0]!.title_en);
@@ -53,7 +39,7 @@ describe("course definitions", () => {
 
   it("leaves an existing course without a definition as posted", () => {
     const legacy = { ...base, slug: "old-course" };
-    expect(applyCourseDefinition(legacy, false)).toEqual(legacy);
+    expect(applyCourseDefinition(legacy)).toEqual(legacy);
   });
 });
 

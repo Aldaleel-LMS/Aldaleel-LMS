@@ -1,9 +1,8 @@
 /**
  * Course definitions ("التعريف بالدورات").
  *
- * The admin course form no longer takes a free-typed title or slug: the admin
- * picks one of these definitions, and its titles, slug, display order,
- * objectives and requirements fill the course. Audience and description stay
+ * The company offers exactly these courses: the admin edits them and cannot add
+ * one. A course's titles, slug and display order come from its definition. Audience and description stay
  * free text on the course itself.
  *
  * The list is seeded from the five courses that exist in the database
@@ -89,31 +88,18 @@ export const DEFINED_TEXT_FIELDS = [
   "prerequisites_en",
 ] as const;
 
-type DefinedText = Record<(typeof DEFINED_TEXT_FIELDS)[number], string | null>;
 type CourseIdentity = { slug: string; title_ar: string; title_en: string; sort_order: number };
 
 /**
- * Applies a definition to a parsed course before it is saved.
- * - New course: the slug must name a definition; titles, objectives and
- *   requirements come from it, whatever the form posted.
- * - Existing course: titles, slug and display order follow the definition when one is picked;
- *   a course whose slug has no definition keeps its own title and slug.
- *   Objectives and requirements are whatever the form carried (the current
- *   values, unless the admin chose to take the definition's), so an edit never
- *   overwrites them silently.
- * Returns null when a new course names no definition.
+ * Applies a course's definition before it is saved: titles and display order
+ * follow it; a course whose slug has no definition keeps its own. Objectives and
+ * requirements are whatever the form carried, so an edit never overwrites them
+ * silently.
  */
-export function applyCourseDefinition<T extends CourseIdentity & DefinedText>(
-  data: T,
-  isNew: boolean,
-): T | null {
+export function applyCourseDefinition<T extends CourseIdentity>(data: T): T {
   const def = findCourseDefinition(data.slug);
-  if (!def) return isNew ? null : data;
-  const out: T = { ...data, title_ar: def.title_ar, title_en: def.title_en, sort_order: def.sort_order };
-  if (isNew) {
-    for (const k of DEFINED_TEXT_FIELDS) out[k] = def[k] || null;
-  }
-  return out;
+  if (!def) return data;
+  return { ...data, title_ar: def.title_ar, title_en: def.title_en, sort_order: def.sort_order };
 }
 
 /**

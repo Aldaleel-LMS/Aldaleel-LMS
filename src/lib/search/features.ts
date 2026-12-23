@@ -115,7 +115,6 @@ export const FEATURES: readonly Feature[] = [
   { id: "adminHome", href: "/admin", group: "admin", audience: STAFF_AND_TRAINERS },
   { id: "adminTrainers", href: "/admin/trainers", group: "admin", audience: STAFF },
   { id: "adminCourses", href: "/admin/courses", group: "admin", audience: STAFF },
-  { id: "adminCourseNew", href: "/admin/courses/new", group: "admin", audience: STAFF },
   { id: "adminGroups", href: "/admin/groups", group: "admin", audience: STAFF },
   { id: "adminGroupNew", href: "/admin/groups/new", group: "admin", audience: STAFF },
   { id: "adminQuestions", href: "/admin/questions", group: "admin", audience: STAFF_AND_TRAINERS },

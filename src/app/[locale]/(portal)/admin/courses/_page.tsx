@@ -21,7 +21,7 @@ export default async function AdminCoursesPage({ params }: PageProps<"/[locale]/
   const rows = data ?? [];
   return (
     <>
-      <AdminHeader title={t("courses")} action={{ href: "/admin/courses/new", label: t("newCourse") }} />
+      <AdminHeader title={t("courses")} />
       {rows.length === 0 ? (
         <EmptyState>{t("list.empty")}</EmptyState>
       ) : (

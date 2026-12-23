@@ -80,33 +80,12 @@ export async function saveCourse(_prev: FormState, formData: FormData): Promise<
   const parsed = courseSchema.safeParse(raw);
   if (!parsed.success) return zodToState(parsed.error);
   const id = typeof raw.id === "string" && raw.id ? raw.id : null;
-  // Title, slug, objectives and requirements come from the course definitions.
-  const course = applyCourseDefinition(parsed.data, !id);
-  if (!course) return { fieldErrors: { slug: "pickCourse" } };
-  if (id) {
-    const { error } = await ctx.supabase.from("courses").update(course).eq("id", id);
-    if (error) return { error: dbErrorKey(error) };
-    refreshPublic();
-    return { ok: true };
-  }
-  // Programs are no longer managed; every new course joins the first program
-  // (courses.program_id is still required until the database cleanup).
-  const { data: program } = await ctx.supabase
-    .from("programs")
-    .select("id")
-    .order("sort_order")
-    .order("created_at")
-    .limit(1)
-    .maybeSingle();
-  if (!program) return { error: "invalid" };
-  const { data, error } = await ctx.supabase
-    .from("courses")
-    .insert({ ...course, program_id: program.id })
-    .select("id")
-    .single();
+  if (!id) return { error: "invalid" };
+  // Titles and display order come from the course definitions.
+  const { error } = await ctx.supabase.from("courses").update(applyCourseDefinition(parsed.data)).eq("id", id);
   if (error) return { error: dbErrorKey(error) };
   refreshPublic();
-  redirect(`/${localeFrom(raw)}/admin/courses/edit/?id=${data.id}&created=1`);
+  return { ok: true };
 }
 
 export async function saveDeliveryModes(_prev: FormState, formData: FormData): Promise<FormState> {

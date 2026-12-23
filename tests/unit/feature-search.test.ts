@@ -125,8 +125,8 @@ describe("searchFeatures", () => {
   });
 
   it("requires every word to match", () => {
-    expect(searchFeatures(admin, "دورة جديدة", textIn("ar")).map((f) => f.href)).toEqual([
-      "/admin/courses/new",
+    expect(searchFeatures(admin, "مقال جديد", textIn("ar")).map((f) => f.href)).toEqual([
+      "/admin/articles/new",
     ]);
     expect(searchFeatures(admin, "zzzz", textIn("en"))).toEqual([]);
   });
