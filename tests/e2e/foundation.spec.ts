@@ -22,7 +22,7 @@ test("language switch keeps the current page", async ({ page }) => {
   await expect(page).toHaveURL(/\/ar\/auth\/login\/$/);
 });
 
-for (const portal of ["learn", "admin", "account"]) {
+for (const portal of ["admin", "account"]) {
   test(`signed-out visitor is sent to sign in from /${portal}`, async ({ page }) => {
     await page.goto(`/en/${portal}`);
     await expect(page).toHaveURL(new RegExp(`/en/auth/login/\\?next=%2Fen%2F${portal}$`));
@@ -50,11 +50,11 @@ test("register form validates on the server", async ({ page }) => {
 
 test("login rejects an off-site next parameter", async ({ page }) => {
   await page.goto("/en/auth/login?next=//evil.com");
-  await expect(page.locator('input[name="next"]')).toHaveValue("/en/learn");
+  await expect(page.locator('input[name="next"]')).toHaveValue("/en/account");
 });
 
 test("confirm link without a token goes back to sign in with an error", async ({ page }) => {
-  await page.goto("/en/auth/confirm/?next=/en/learn");
+  await page.goto("/en/auth/confirm/?next=/en/account");
   await expect(page).toHaveURL(/\/en\/auth\/login\/\?error=link$/);
   await expect(page.getByText("This link is invalid or has expired.")).toBeVisible();
 });
@@ -68,7 +68,7 @@ test("unknown pages return 404 in the right language", async ({ page }) => {
 test("portals are excluded from robots", async ({ request }) => {
   const body = await (await request.get("/robots.txt")).text();
   expect(body).toContain("Disallow: /ar/admin");
-  expect(body).toContain("Disallow: /en/learn");
+  expect(body).toContain("Disallow: /en/account");
 });
 
 test("no horizontal scroll", async ({ page }) => {

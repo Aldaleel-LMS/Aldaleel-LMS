@@ -120,7 +120,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
       options: {
         // The database trigger validates and stores these; role is always "student".
         data: { ...splitName(parsed.data.fullName), locale },
-        emailRedirectTo: confirmUrl(`/${locale}/learn`),
+        emailRedirectTo: confirmUrl(`/${locale}/account`),
       },
     }));
   } catch {
@@ -185,7 +185,7 @@ export async function updatePassword(_prev: AuthState, formData: FormData): Prom
 
   const user = await getCurrentUser();
   const home = homePortal(user?.roles ?? []);
-  redirect(`/${locale}${home}/${home === "/learn" ? "?password=updated" : ""}`);
+  redirect(`/${locale}${home}/${home === "/account" ? "?password=updated" : ""}`);
 }
 
 export async function signOut(formData: FormData): Promise<void> {

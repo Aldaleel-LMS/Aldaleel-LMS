@@ -9,7 +9,7 @@ import type { Role } from "@/lib/auth/roles";
  */
 export type Audience = "everyone" | "guest" | "signedIn" | readonly Role[];
 
-export type FeatureGroup = "site" | "student" | "admin" | "account";
+export type FeatureGroup = "site" | "admin" | "account";
 
 export type Feature = {
   /** Key under Search.items in the message files. */
@@ -20,8 +20,6 @@ export type Feature = {
 };
 
 const STAFF = ["admin"] as const;
-/** Admin pages a trainer opens too (they show the trainer's own questions). */
-const STAFF_AND_TRAINERS = ["trainer"] as const;
 
 /**
  * Every page and action that search can open. Only real routes of the app belong here
@@ -51,38 +49,8 @@ export const FEATURES: readonly Feature[] = [
   // Account
   { id: "account", href: "/account", group: "account", audience: "signedIn" },
 
-  // Student portal
-  { id: "learnHome", href: "/learn", group: "student", audience: ["student"] },
-  { id: "learnExams", href: "/learn/exams", group: "student", audience: ["student"] },
-  { id: "learnCertificates", href: "/learn/certificates", group: "student", audience: ["student"] },
-  { id: "learnTutor", href: "/learn/tutor", group: "student", audience: ["student"] },
-
   // Administration
   { id: "adminHome", href: "/admin", group: "admin", audience: STAFF },
-  { id: "adminTrainers", href: "/admin/trainers", group: "admin", audience: STAFF },
-  { id: "adminCourses", href: "/admin/courses", group: "admin", audience: STAFF },
-  { id: "adminGroups", href: "/admin/groups", group: "admin", audience: STAFF },
-  { id: "adminGroupNew", href: "/admin/groups/new", group: "admin", audience: STAFF },
-  { id: "adminQuestions", href: "/admin/questions", group: "admin", audience: STAFF_AND_TRAINERS },
-  { id: "adminQuestionNew", href: "/admin/questions/new", group: "admin", audience: STAFF_AND_TRAINERS },
-  {
-    id: "adminQuestionTransfer",
-    href: "/admin/questions/transfer",
-    group: "admin",
-    audience: STAFF_AND_TRAINERS,
-  },
-  { id: "adminExams", href: "/admin/exams", group: "admin", audience: STAFF },
-  { id: "adminExamNew", href: "/admin/exams/new", group: "admin", audience: STAFF },
-  { id: "adminCertificates", href: "/admin/certificates", group: "admin", audience: STAFF },
-  { id: "adminRatings", href: "/admin/ratings", group: "admin", audience: STAFF },
-  { id: "adminUsers", href: "/admin/users", group: "admin", audience: STAFF },
-  { id: "adminArticles", href: "/admin/articles", group: "admin", audience: STAFF },
-  { id: "adminArticleNew", href: "/admin/articles/new", group: "admin", audience: STAFF },
-  { id: "adminRequests", href: "/admin/requests", group: "admin", audience: STAFF },
-  { id: "adminAiTutor", href: "/admin/ai-tutor", group: "admin", audience: STAFF },
-  { id: "adminSettings", href: "/admin/settings", group: "admin", audience: STAFF },
-  { id: "adminSupabase", href: "/admin/settings/supabase", group: "admin", audience: STAFF },
-  { id: "adminAudit", href: "/admin/audit", group: "admin", audience: STAFF },
 ];
 
 /** Same rule as the portal guards: admins pass every role check. `roles` is null when signed out. */

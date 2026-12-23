@@ -1,24 +1,17 @@
 import { getFormatter, getLocale, getTranslations } from "@/lib/runtime/intl-server";
 import type { Locale } from "@/i18n/routing";
-import { Link } from "@/i18n/navigation";
 import { pick } from "@/lib/i18n/pick";
 import type { getOpenGroups } from "@/lib/catalog/queries";
-import { buttonStyles } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { EnrollButton } from "./enroll-button";
 
 type Groups = Awaited<ReturnType<typeof getOpenGroups>>;
 
 export async function CourseGroups({
   groups,
   modeById,
-  signedIn,
-  back,
 }: {
   groups: Groups;
   modeById: Map<string, string>;
-  signedIn: boolean;
-  back: string;
 }) {
   const [t, c, l, format] = await Promise.all([
     getTranslations("Groups"),
@@ -61,20 +54,6 @@ export async function CourseGroups({
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
-                {g.myEnrollmentId ? (
-                  <Link href={`/learn/enrollments/view?id=${g.myEnrollmentId}`} className={buttonStyles.secondary}>
-                    {c("viewRegistration")}
-                  </Link>
-                ) : g.seatsLeft === 0 ? null : signedIn ? (
-                  <EnrollButton groupId={g.id} back={back} />
-                ) : (
-                  <Link
-                    href={`/auth/login?next=${encodeURIComponent(back)}`}
-                    className={buttonStyles.primary}
-                  >
-                    {t("signInToEnroll")}
-                  </Link>
-                )}
               </li>
             );
           })}

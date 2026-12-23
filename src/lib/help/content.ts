@@ -1,4 +1,4 @@
-// Help text for the portal screens (management, trainee and account).
+// Help text for the portal screens (dashboard and account).
 // Each entry says what the screen is for and the steps to use it, in both languages.
 // A screen without its own entry shows the closest parent's help (see `helpFor`).
 
@@ -17,101 +17,8 @@ const HELP: Record<string, Both> = {
   ),
 
   "/admin": h(
-    ["لوحة المعلومات", "نظرة عامة على المسجلين والاختبارات والشهادات والتقييمات.", ["اختر الفترة والدورة ثم اضغط عرض.", "اضغط على أي رقم لفتح السجلات التي يعدّها.", "من قائمة الأقسام في الأعلى انتقل إلى أي قسم: المستخدمون، المدربون، الدورات."]],
-    ["Dashboard", "An overview of trainees, payments, exams, certificates and ratings.", ["Pick the period and course, then press Show.", "Press any number to open the records it counts.", "Use the section tabs at the top to move to Users, Training, Registration & Payments, Trainers or Courses."]],
-  ),
-  "/admin/users": h(
-    ["المستخدمون", "كل الحسابات: إضافة مستخدم، منح الأدوار، وتعطيل الحساب.", ["لإضافة مستخدم اضغط «إضافة مستخدم»، املأ الاسم والبريد وكلمة مرور مؤقتة واختر الدور ثم اضغط إنشاء الحساب.", "أبلغ صاحب الحساب بالبريد وكلمة المرور المؤقتة ليغيّرها بعد أول دخول.", "ابحث بالاسم أو البريد. اضغط على الدور لمنحه أو إزالته.", "«تعطيل» يمنع الحساب من العمل دون حذفه.", "«بيانات الدخول» تتيح لك تعيين كلمة مرور مؤقتة جديدة لأي مستخدم، أو تغيير بريده، أو إجباره على تغيير كلمة مروره. كل تغيير يُسجَّل في سجل التدقيق."]],
-    ["Users", "All accounts: add a user, grant roles and deactivate accounts.", ["To add a user, press “Add user”, fill in the name, email and a temporary password, choose the role and press Create account.", "Tell the person the email and temporary password so they can change it after first sign-in.", "Search by name or email. Press a role to grant or remove it.", "“Deactivate” stops an account from working without deleting it.", "“Login details” lets you set a new temporary password for any user, change their email, or force them to change their password. Every change is written to the audit log."]],
-  ),
-  "/admin/trainers": h(
-    ["المدربون", "الملفات التعريفية للمدربين التي تظهر في الموقع العام.", ["أضف مدرباً أو عدّل ملفه (الاسم، النبذة، الصورة) بالعربية والإنجليزية.", "اربط المدرب بحساب مستخدم ليدخل بوابة المدرب.", "أسند المدرب إلى مجموعة من صفحة المجموعة."]],
-    ["Trainers", "Trainer profiles shown on the public site.", ["Add a trainer or edit a profile (name, bio, photo) in Arabic and English.", "Link the trainer to a user account so they can open the trainer portal.", "Assign the trainer to a group from the group page."]],
-  ),
-
-  "/admin/courses": h(
-    ["الدورات", "قائمة الدورات المنشورة والمسودات.", ["اضغط على دورة لتعديلها أو لإضافة دروس ومواد.", "الدورة لا تظهر في الموقع العام حتى تُنشر."]],
-    ["Courses", "Published and draft courses.", ["Open a course to edit it or add lessons and materials.", "A course is hidden from the public site until it is published."]],
-  ),
-  "/admin/courses/edit": h(
-    ["تعديل الدورة", "بيانات الدورة وتبويباتها: المحتوى، الدروس، المواد، المجموعات.", ["غيّر البيانات ثم احفظ.", "من التبويبات أضف دروساً أو مواد تدريبية أو فيديو.", "غيّر الحالة إلى «منشورة» لتظهر في الموقع."]],
-    ["Edit course", "Course details and its tabs: content, lessons, materials, groups.", ["Change the details and save.", "Use the tabs to add lessons, training materials or video.", "Set the status to Published to show it on the site."]],
-  ),
-  "/admin/courses/lesson": h(
-    ["الدرس", "محتوى درس واحد داخل الدورة.", ["اكتب عنوان الدرس ومحتواه.", "أضف رابط الفيديو أو الملف إن وجد.", "احفظ ثم ارجع إلى الدورة."]],
-    ["Lesson", "The content of one lesson in a course.", ["Write the lesson title and content.", "Add the video link or file if there is one.", "Save and go back to the course."]],
-  ),
-  "/admin/articles": h(
-    ["المقالات والأخبار", "المقالات التي تظهر في صفحة المعرفة والأخبار.", ["اضغط «جديد» لكتابة مقال.", "اكتب بالعربية والإنجليزية ثم انشر.", "عدّل أو أخفِ المقال في أي وقت."]],
-    ["Articles and news", "Articles shown on the knowledge and news pages.", ["Press “New” to write an article.", "Write it in Arabic and English, then publish.", "Edit or hide an article at any time."]],
-  ),
-
-  "/admin/groups": h(
-    ["المجموعات", "دفعات التدريب لكل دورة، بمواعيدها وعدد مقاعدها.", ["اضغط «مجموعة جديدة».", "اختر الدورة والرمز والتواريخ وعدد المقاعد.", "عيّن المدرب وسجّل المتدربين من صفحة المجموعة."]],
-    ["Groups", "Training cohorts for each course, with dates and seats.", ["Press “New group”.", "Choose the course, code, dates and capacity.", "Assign the trainer and enrol trainees from the group page."]],
-  ),
-
-  "/admin/requests": h(
-    ["الطلبات", "رسائل التواصل وطلبات الخدمات من الموقع.", ["افتح الرسالة واقرأها.", "غيّر الحالة بعد الرد."]],
-    ["Requests", "Contact messages and service requests from the site.", ["Open a message and read it.", "Update its status after replying."]],
-  ),
-
-  "/admin/questions": h(
-    ["بنك الأسئلة", "الأسئلة المستخدمة في الاختبارات.", ["أضف سؤالاً بالعربية والإنجليزية مع الإجابات والشرح.", "اعتمد السؤال ليصبح متاحاً للاختبارات.", "استورد أو صدّر الأسئلة من «نقل الأسئلة»."]],
-    ["Question bank", "The questions used in exams.", ["Add a question in Arabic and English with answers and explanation.", "Approve a question so exams can use it.", "Import or export questions from “Transfer questions”."]],
-  ),
-  "/admin/exams": h(
-    ["الاختبارات", "اختبارات الدورات ونتائجها.", ["أنشئ اختبار مجال أو اختباراً شاملاً واختر أسئلته من البنك.", "حدد الدرجة الناجحة وعدد المحاولات والمدة.", "راجع نتائج المتدربين."]],
-    ["Exams", "Course exams and their results.", ["Create a domain or comprehensive exam and pick its questions from the bank.", "Set the pass mark, attempts and duration.", "Review trainees' results."]],
-  ),
-  "/admin/certificates": h(
-    ["الشهادات", "إصدار الشهادات للمتدربين الذين أكملوا الدورة.", ["اختر المجموعة من «الإصدار من مجموعة».", "لا تصدر شهادة الإتمام إلا بعد إكمال المتدرب كل دروس الدورة واجتيازه الاختبار الشامل بنسبة 70% على الأقل؛ يتحقق الخادم من ذلك.", "يُشترط أن يكون التسجيل مؤكداً أو منتهياً.", "يمكن لأي شخص التحقق منها برمزها من صفحة التحقق العامة."]],
-    ["Certificates", "Issue certificates to trainees who completed the course.", ["Choose a group under issuing from a group.", "A completion certificate needs every lesson completed and the comprehensive exam passed with at least 70%; the server checks this.", "The registration must be confirmed or completed.", "Anyone can verify it by its code on the public verification page."]],
-  ),
-  "/admin/ratings": h(
-    ["التقييمات", "تقييمات المتدربين للدورات وآراؤهم.", ["اقرأ التقييم والرأي.", "وافق على الرأي ليظهر في الموقع العام أو أخفِه."]],
-    ["Ratings", "Trainee ratings and opinions about courses.", ["Read the rating and opinion.", "Approve an opinion to show it on the public site, or hide it."]],
-  ),
-  "/admin/audit": h(
-    ["سجل التدقيق", "سجل بكل ما غُيّر في النظام: من فعله ومتى.", ["ابحث أو رشّح حسب النوع أو المستخدم.", "لا يمكن تعديل السجل أو حذفه."]],
-    ["Audit log", "A record of every change: who did it and when.", ["Search or filter by type or user.", "The log cannot be edited or deleted."]],
-  ),
-  "/admin/settings": h(
-    ["الإعدادات", "نصوص وبيانات الموقع العام (بيانات التواصل وغيرها).", ["عدّل القيمة بالعربية والإنجليزية.", "احفظ؛ يظهر التغيير في الموقع العام.", "التبويب الثاني لمراقبة استخدام الخادم."]],
-    ["Settings", "Texts and details of the public site (contact details and more).", ["Edit each value in Arabic and English.", "Save; the change shows on the public site.", "The second tab monitors server usage."]],
-  ),
-  "/admin/settings/supabase": h(
-    ["استخدام الخادم", "مراقبة استهلاك قاعدة البيانات والتخزين.", ["راجع نسب الاستخدام.", "تنبّه عند الاقتراب من الحد."]],
-    ["Server usage", "Monitor database and storage usage.", ["Review the usage levels.", "Watch for anything near its limit."]],
-  ),
-  "/admin/ai-tutor": h(
-    ["المساعد الذكي", "مساعد يجيب عن أسئلة المتدربين، وإعداداته.", ["اضبط ما يجيب عنه المساعد.", "راجع الأسئلة المطروحة عليه."]],
-    ["AI tutor", "The assistant that answers trainees' questions, and its settings.", ["Set what the assistant answers.", "Review the questions asked."]],
-  ),
-
-  "/learn": h(
-    ["بوابة المتدرب", "دوراتك وتسجيلاتك واختباراتك وشهاداتك.", ["افتح دورتك لمتابعة الدروس.", "تابع حالة تسجيلك ورسومه من صفحة تسجيلك.", "أدِّ الاختبار عندما يُفتح."]],
-    ["Trainee portal", "Your courses, enrollments, exams and certificates.", ["Open your course to follow the lessons.", "Follow your registration and fees on your enrollment page.", "Take the exam when it opens."]],
-  ),
-  "/learn/courses": h(
-    ["دورتي", "دروس الدورة ومواد التدريب.", ["افتح الدرس وشاهد الفيديو.", "حمّل المواد المرفقة.", "ارجع إلى الدورة لمتابعة تقدمك."]],
-    ["My course", "The course lessons and training materials.", ["Open a lesson and watch the video.", "Download the attached materials.", "Return to the course to follow your progress."]],
-  ),
-  "/learn/enrollments/view": h(
-    ["تسجيلي", "حالة تسجيلك ورسومه.", ["اقرأ المبلغ المطلوب والمدفوع والمتبقي.", "بعد تأكيد التسجيل اضغط «فتح الدورة»."]],
-    ["My enrollment", "Your enrollment status and fees.", ["Read the amount due, paid and remaining.", "Once the registration is confirmed, open the course."]],
-  ),
-  "/learn/exams": h(
-    ["الاختبارات", "اختباراتك ونتائجك.", ["افتح الاختبار واقرأ التعليمات.", "أجب عن الأسئلة ثم سلّم قبل انتهاء الوقت.", "تظهر النتيجة بعد التسليم."]],
-    ["Exams", "Your exams and results.", ["Open the exam and read the instructions.", "Answer the questions and submit before time runs out.", "The result shows after submitting."]],
-  ),
-  "/learn/certificates": h(
-    ["شهاداتي", "شهاداتك الصادرة.", ["افتح الشهادة للطباعة أو الحفظ.", "شارك رمز التحقق مع من يريد التأكد منها."]],
-    ["My certificates", "Your issued certificates.", ["Open a certificate to print or save it.", "Share the verification code with anyone who wants to check it."]],
-  ),
-  "/learn/tutor": h(
-    ["المساعد الذكي", "اطرح أسئلتك عن محتوى الدورة.", ["اكتب سؤالك واضغط إرسال.", "راجع الإجابة مع مادة الدورة."]],
-    ["AI tutor", "Ask questions about the course content.", ["Type your question and press send.", "Check the answer against the course material."]],
+    ["لوحة الإدارة", "اللوحة فارغة حالياً ريثما يُعاد بناء النظام.", ["من «حسابي» تعدّل بياناتك وكلمة المرور."]],
+    ["Dashboard", "The dashboard is empty while the system is being rebuilt.", ["Use My account to edit your details and password."]],
   ),
 };
 
@@ -132,5 +39,3 @@ export function helpFor(path: string, locale: string): HelpEntry | null {
   }
   return null;
 }
-
-export const HELP_PATHS = Object.keys(HELP);

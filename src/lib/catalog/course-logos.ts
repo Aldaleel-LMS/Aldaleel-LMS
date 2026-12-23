@@ -12,9 +12,6 @@ import { publicEnv } from "@/lib/env";
  * with the company's own mark.
  */
 export const COURSE_LOGO_BUCKET = "course-logos";
-/** Upload limits; the bucket enforces the same ones. */
-export const COURSE_LOGO_MAX_BYTES = 512 * 1024;
-export const COURSE_LOGO_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } as const;
 
 /**
  * Official logos the owner supplied (2026-12-11), served from
@@ -47,12 +44,4 @@ export function courseLogoUrl(path: string | null | undefined): string | null {
   if (!isCourseLogoPath(path)) return null;
   const base = publicEnv.NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, "");
   return `${base}/storage/v1/object/public/${COURSE_LOGO_BUCKET}/${path}`;
-}
-
-/** Storage path for a new upload of a course's logo (a fresh name, so caches never show the old one). */
-export function newCourseLogoPath(courseId: string, mime: string, now = Date.now()): string | null {
-  const ext = COURSE_LOGO_TYPES[mime as keyof typeof COURSE_LOGO_TYPES];
-  if (!ext) return null;
-  const path = `${courseId}/${now}.${ext}`;
-  return isCourseLogoPath(path) ? path : null;
 }

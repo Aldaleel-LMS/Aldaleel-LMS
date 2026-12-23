@@ -1,9 +1,4 @@
-/** The four training pathways shown on the public site. */
-export const PATHWAYS = ["PMP", "CAPM", "PMI-RMP", "PMI-ACP"] as const;
-export type PathwayCode = (typeof PATHWAYS)[number];
 
-export const isPathway = (code: string): code is PathwayCode =>
-  (PATHWAYS as readonly string[]).includes(code);
 
 /** Interest sent from a pathway is stored in contact_requests with this subject prefix. */
 export const INTEREST_PREFIX = "interest:";

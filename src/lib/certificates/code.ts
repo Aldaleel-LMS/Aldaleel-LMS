@@ -14,8 +14,3 @@ export function isCodeShape(input: string): boolean {
 export function formatCode(code: string): string {
   return normalizeCode(code).replace(/(.{4})(?=.)/g, "$1-");
 }
-
-/** Absolute verification link for the QR code and the printed sheet. */
-export function verifyUrl(siteUrl: string, locale: string, code: string): string {
-  return `${siteUrl.replace(/\/+$/, "")}/${locale}/verify/result/?code=${normalizeCode(code)}`;
-}

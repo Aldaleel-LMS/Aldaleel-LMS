@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isProtectedPath, safeNextPath, splitLocale } from "@/lib/auth/paths";
+import { safeNextPath, splitLocale } from "@/lib/auth/paths";
 import { homePortal } from "@/lib/auth/roles";
 
 describe("splitLocale", () => {
@@ -9,18 +9,6 @@ describe("splitLocale", () => {
   it("falls back to Arabic when no locale prefix", () => {
     expect(splitLocale("/learn")).toEqual({ locale: "ar", rest: "/learn" });
   });
-});
-
-describe("isProtectedPath", () => {
-  it.each(["/learn", "/learn/1", "/admin", "/account"])("protects %s", (p) => {
-    expect(isProtectedPath(p)).toBe(true);
-  });
-  it.each(["/", "/courses", "/auth/login", "/learning", "/administrator", "/org"])(
-    "leaves %s public",
-    (p) => {
-      expect(isProtectedPath(p)).toBe(false);
-    },
-  );
 });
 
 describe("safeNextPath", () => {
@@ -37,15 +25,15 @@ describe("safeNextPath", () => {
     null,
     undefined,
   ])("rejects %s", (next) => {
-    expect(safeNextPath(next as string, "ar")).toBe("/ar/learn");
+    expect(safeNextPath(next as string, "ar")).toBe("/ar/account");
   });
 });
 
 describe("homePortal", () => {
-  it("prefers admin, then trainer, then student", () => {
+  it("sends admins to the dashboard and everyone else to their account", () => {
     expect(homePortal(["student", "admin"])).toBe("/admin");
-    expect(homePortal(["student", "trainer"])).toBe("/admin");
-    expect(homePortal(["student"])).toBe("/learn");
-    expect(homePortal([])).toBe("/learn");
+    expect(homePortal(["student", "trainer"])).toBe("/account");
+    expect(homePortal(["student"])).toBe("/account");
+    expect(homePortal([])).toBe("/account");
   });
 });

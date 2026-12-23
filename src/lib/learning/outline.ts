@@ -35,13 +35,3 @@ export function groupOutline(rows: OutlineRow[], l: Locale): OutlineModule[] {
   }
   return modules;
 }
-
-export function neighbours(modules: OutlineModule[], lessonId: string) {
-  const ids = modules.flatMap((m) => m.lessons.map((x) => x.id));
-  const i = ids.indexOf(lessonId);
-  return { prev: i > 0 ? ids[i - 1] : null, next: i >= 0 && i < ids.length - 1 ? ids[i + 1] : null };
-}
-
-export function progressPercent(done: number, total: number) {
-  return total > 0 ? Math.floor((done / total) * 100) : 0;
-}

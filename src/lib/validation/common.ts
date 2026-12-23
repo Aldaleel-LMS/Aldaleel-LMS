@@ -39,12 +39,6 @@ export const optionalPhone = z
   .refine((v) => v === "" || /^\+?[0-9 ]{7,20}$/.test(v), "phone")
   .transform((v) => (v === "" ? null : v));
 
-export const optionalUuid = z
-  .string()
-  .optional()
-  .transform((v) => (v ? v : null))
-  .refine((v) => v === null || z.uuid().safeParse(v).success, "invalid");
-
 export const uuid = z.uuid("invalid");
 
 export const status = z.enum(["draft", "published", "archived"], { error: "invalid" });
@@ -66,9 +60,3 @@ export const optionalNumber = (min: number, max: number) =>
 
 export const optionalInt = (min: number, max: number) =>
   optionalNumber(min, max).refine((v) => v === null || Number.isInteger(v), "number");
-
-export const optionalDate = z
-  .string()
-  .optional()
-  .transform((v) => (v ? v : null))
-  .refine((v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v), "invalid");

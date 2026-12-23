@@ -5,12 +5,9 @@ import type { Locale } from "@/i18n/routing";
 import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { getCourseBySlug, getCourseDetails, getOpenGroups } from "@/lib/catalog/queries";
-import { getCurrentUser } from "@/lib/auth/dal";
 import { CourseGroups } from "@/components/content/course-groups";
 import { pick } from "@/lib/i18n/pick";
 import { groupOutline } from "@/lib/learning/outline";
-import { hasCourseAccess } from "@/lib/learning/queries";
-import { buttonStyles } from "@/components/ui/button";
 import { PageContainer } from "@/components/content/page-header";
 import { PlainText } from "@/components/content/plain-text";
 import { InterestForm } from "@/components/content/request-forms";
@@ -33,17 +30,14 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
   const { locale, slug } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
-  // Both reads start together: each is a round trip to the server.
-  const [course, user] = await Promise.all([getCourseBySlug(slug), getCurrentUser()]);
+  const course = await getCourseBySlug(slug);
   if (!course) notFound();
-  const [t, g, lt, format, details, groups, access] = await Promise.all([
+  const [t, g, format, details, groups] = await Promise.all([
     getTranslations("Catalog"),
     getTranslations("Groups"),
-    getTranslations("Learning"),
     getFormatter(),
     getCourseDetails(course.id),
-    getOpenGroups(course.id, user?.id ?? null),
-    hasCourseAccess(user, course.id),
+    getOpenGroups(course.id),
   ]);
   const nextStart = groups.find((x) => x.starts_on)?.starts_on;
   const modeById = new Map(details.modes.map((m) => [m.id, m.mode]));
@@ -111,11 +105,6 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
         </div>
 
         <aside className="flex flex-col gap-6">
-          {access ? (
-            <Link href={`/learn/courses/view?slug=${slug}`} className={buttonStyles.primary}>
-              {lt("openCourse")}
-            </Link>
-          ) : null}
           <Card className="flex flex-col gap-3">
             <dl className="flex flex-col gap-3 text-sm">
               {course.level ? (
@@ -180,12 +169,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
               </div>
             </dl>
           </Card>
-          <CourseGroups
-            groups={groups}
-            modeById={modeById}
-            signedIn={Boolean(user)}
-            back={`/${locale}/courses/view?slug=${slug}`}
-          />
+          <CourseGroups groups={groups} modeById={modeById} />
           <Card className="flex flex-col gap-3" id="interest">
             <h2 className="text-lg font-bold text-brand">{t("interestTitle")}</h2>
             <p className="text-sm text-muted">{t("interestBody")}</p>

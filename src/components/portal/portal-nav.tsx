@@ -7,11 +7,10 @@ import { sortableItemClass, useSortableOrder } from "@/components/ui/use-sortabl
 
 const ITEMS: {
   href: string;
-  label: "student" | "admin" | "account";
+  label: "admin" | "account";
   roles: Role[] | "all";
 }[] = [
-  { href: "/learn", label: "student", roles: ["student"] },
-  { href: "/admin", label: "admin", roles: ["admin", "trainer"] },
+  { href: "/admin", label: "admin", roles: ["admin"] },
   { href: "/account", label: "account", roles: "all" },
 ];
 

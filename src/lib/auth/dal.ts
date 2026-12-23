@@ -199,14 +199,3 @@ export async function requireUser(locale: Locale, nextPath: string): Promise<Cur
 export function hasAnyRole(user: CurrentUser, allowed: readonly Role[]): boolean {
   return user.roles.includes("admin") || user.roles.some((r) => allowed.includes(r));
 }
-
-/** True when the signed-in user holds the admin role itself (trainers share the admin dashboard). */
-export async function isAdmin(): Promise<boolean> {
-  return (await getCurrentUser())?.roles.includes("admin") ?? false;
-}
-
-export function displayName(user: CurrentUser, locale: Locale): string | null {
-  const p = user.profile;
-  if (!p) return null;
-  return (locale === "ar" ? p.full_name_ar || p.full_name_en : p.full_name_en || p.full_name_ar) ?? null;
-}

@@ -1,16 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { courseLogoUrl, isCourseLogoPath, newCourseLogoPath } from "@/lib/catalog/course-logos";
+import { courseLogoUrl, isCourseLogoPath } from "@/lib/catalog/course-logos";
 import { buildCourseLogoLookup } from "@/lib/catalog/course-logo-lookup";
 
 const ID = "3f1c2b9e-1111-4a2b-9c3d-123456789abc";
 
 describe("course logo paths", () => {
-  it("names a new upload inside the course's folder, by type", () => {
-    expect(newCourseLogoPath(ID, "image/png", 1765458000000)).toBe(`${ID}/1765458000000.png`);
-    expect(newCourseLogoPath(ID, "image/jpeg", 1)).toBe(`${ID}/1.jpg`);
-    expect(newCourseLogoPath(ID, "image/svg+xml")).toBeNull();
-    expect(newCourseLogoPath("not-a-uuid", "image/png")).toBeNull();
-  });
 
   it("builds a public URL only for a valid path", () => {
     expect(courseLogoUrl(`${ID}/1.png`)).toMatch(

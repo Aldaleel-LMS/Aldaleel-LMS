@@ -5,7 +5,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/i
 import { createClient } from "@/lib/supabase/server";
 import { formatCode, isCodeShape } from "@/lib/certificates/code";
 import { pick } from "@/lib/i18n/pick";
-import { TRIPOLI } from "@/lib/trainer/stats";
+import { TRIPOLI } from "@/lib/time";
 import { PageContainer, PageHeader } from "@/components/content/page-header";
 import { VerifyForm } from "@/components/certificates/verify-form";
 import { Card } from "@/components/ui/card";

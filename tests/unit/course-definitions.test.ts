@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyCourseDefinition, COURSE_DEFINITIONS } from "@/lib/admin/course-definitions";
-
-const base = {
-  slug: "pmp-preparation",
-  title_ar: "typed",
-  title_en: "typed",
-  sort_order: 0,
-  objectives_ar: "posted",
-};
+import { COURSE_DEFINITIONS } from "@/lib/admin/course-definitions";
 
 describe("course definitions", () => {
   it("has unique slugs in the slug format", () => {
@@ -25,18 +17,6 @@ describe("course definitions", () => {
       "microsoft-project",
     ]);
     expect(COURSE_DEFINITIONS.map((d) => d.sort_order)).toEqual([1, 2, 3, 4, 5]);
-  });
-
-  it("takes titles and order from the definition and keeps the typed texts", () => {
-    const out = applyCourseDefinition(base);
-    expect(out.title_en).toBe(COURSE_DEFINITIONS[0]!.title_en);
-    expect(out.sort_order).toBe(COURSE_DEFINITIONS[0]!.sort_order);
-    expect(out.objectives_ar).toBe("posted");
-  });
-
-  it("leaves an existing course without a definition as posted", () => {
-    const legacy = { ...base, slug: "old-course" };
-    expect(applyCourseDefinition(legacy)).toEqual(legacy);
   });
 });
 

@@ -54,22 +54,3 @@ export const quotationSchema = z.object({
   locale,
   website: honeypot,
 });
-
-export const REQUEST_STATUSES = {
-  contact: ["new", "in_progress", "closed"],
-  interest: ["new", "in_progress", "closed"],
-  registration: ["new", "contacted", "converted", "closed"],
-  quotation: ["new", "quoted", "won", "lost", "closed"],
-} as const;
-
-export const handleRequestSchema = z.object({
-  kind: z.enum(["contact", "interest", "registration", "quotation"]),
-  id: uuid,
-  status: z.string(),
-  staff_note: optionalText(2000),
-  quoted_amount_lyd: z
-    .string()
-    .optional()
-    .transform((v) => (v && v.trim() ? Number(v) : null))
-    .refine((v) => v === null || (Number.isFinite(v) && v >= 0), "number"),
-});

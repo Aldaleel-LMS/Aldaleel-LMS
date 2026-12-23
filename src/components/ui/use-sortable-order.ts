@@ -187,10 +187,6 @@ export function useSortableOrder<T>(storageKey: string, items: T[], getKey: (ite
   };
 }
 
-/** Classes for the small "reset order" button that sits at the end of a tab row. */
-export const resetOrderClass =
-  "shrink-0 self-center whitespace-nowrap px-2 text-xs text-muted hover:text-brand";
-
 /** Classes for an item that can be dragged: grab cursor, dimmed while dragged, ring on the target. */
 export const sortableItemClass =
   "cursor-grab select-none [-webkit-touch-callout:none] active:cursor-grabbing data-[dragging=true]:opacity-40 data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-brand";

@@ -15,13 +15,3 @@ export function pick<T extends Record<string, unknown>>(
     (typeof own === "string" && own.trim() ? own : typeof other === "string" ? other : null) ?? null;
   return value && value.trim() ? value : null;
 }
-
-/** True when the shown text comes from the other language (so the UI can mark it). */
-export function isFallback<T extends Record<string, unknown>>(
-  row: T,
-  field: string,
-  locale: Locale,
-): boolean {
-  const own = row[`${field}_${locale}`];
-  return !(typeof own === "string" && own.trim());
-}

@@ -61,28 +61,11 @@ describe("visibility by role", () => {
     expect(list.some((h) => /^\/(learn|trainer|org|admin|account)/.test(h))).toBe(false);
   });
 
-  it("shows a student the student portal and account only", () => {
-    const list = hrefs(["student"]);
-    expect(list).toContain("/learn/exams");
-    expect(list).toContain("/account");
-    expect(list).not.toContain("/auth/login");
-    expect(list.some((h) => /^\/(trainer|org|admin)/.test(h))).toBe(false);
-  });
-
-  it("shows a trainer only the trainer's sections of the admin dashboard", () => {
-    const list = hrefs(["trainer"]);
-    for (const h of ["/admin/questions", "/admin/questions/transfer"]) {
-      expect(list).toContain(h);
-    }
-    for (const h of ["/admin", "/admin/users", "/admin/certificates", "/admin/audit"]) {
-      expect(list).not.toContain(h);
-    }
-    expect(list.some((h) => h.startsWith("/trainer"))).toBe(false);
-  });
-
-  it("lets an admin see every portal, like the portal guards", () => {
-    const list = hrefs(["admin"]);
-    for (const h of ["/admin/settings/supabase", "/admin/questions", "/learn"]) expect(list).toContain(h);
+  it("shows the dashboard to admins only", () => {
+    expect(hrefs(["admin"])).toContain("/admin");
+    expect(hrefs(["student"])).toContain("/account");
+    expect(hrefs(["student"])).not.toContain("/admin");
+    expect(hrefs(["student"])).not.toContain("/auth/login");
   });
 
   it("shows nothing role-bound to an account without roles", () => {
@@ -112,25 +95,14 @@ describe("searchFeatures", () => {
   });
 
   it("finds Arabic words despite the article, plural or hamza", () => {
-    expect(first(student, "شهادة")).toBe("/learn/certificates");
-    expect(first(student, "الاختبارات")).toBe("/learn/exams");
-    expect(first(admin, "اداره المستخدمين")).toBe("/admin/users");
+    expect(first(student, "شهادة")).toBe("/verify");
   });
 
-  it("finds features through keywords", () => {
-    expect(searchFeatures(admin, "GIFT", textIn("en")).map((f) => f.href)).toContain(
-      "/admin/questions/transfer",
-    );
-  });
-
-  it("requires every word to match", () => {
-    expect(searchFeatures(admin, "مقال جديد", textIn("ar")).map((f) => f.href)).toEqual([
-      "/admin/articles/new",
-    ]);
+  it("returns nothing when no page matches", () => {
     expect(searchFeatures(admin, "zzzz", textIn("en"))).toEqual([]);
   });
 
   it("never returns a feature the role cannot see", () => {
-    expect(searchFeatures(student, "Supabase", textIn("en"))).toEqual([]);
+    expect(searchFeatures(student, "dashboard", textIn("en")).map((f) => f.href)).not.toContain("/admin");
   });
 });

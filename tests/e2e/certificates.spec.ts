@@ -21,10 +21,3 @@ test("verification results are kept out of search engines", async ({ page }) => 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.getByTestId("verify-result")).toBeVisible();
 });
-
-for (const path of ["/ar/learn/certificates", "/en/admin/certificates"]) {
-  test(`a signed-out visitor is sent to sign in from ${path}`, async ({ page }) => {
-    await page.goto(path);
-    await expect(page).toHaveURL(/\/auth\/login\/\?next=/);
-  });
-}

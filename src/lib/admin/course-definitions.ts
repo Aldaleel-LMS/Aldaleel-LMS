@@ -53,18 +53,6 @@ export function findCourseDefinition(slug: string | null | undefined): CourseDef
   return COURSE_DEFINITIONS.find((d) => d.slug === slug);
 }
 
-type CourseIdentity = { slug: string; title_ar: string; title_en: string; sort_order: number };
-
-/**
- * Applies a course's definition before it is saved: titles and display order
- * follow it; a course whose slug has no definition keeps its own.
- */
-export function applyCourseDefinition<T extends CourseIdentity>(data: T): T {
-  const def = findCourseDefinition(data.slug);
-  if (!def) return data;
-  return { ...data, title_ar: def.title_ar, title_en: def.title_en, sort_order: def.sort_order };
-}
-
 /**
  * Puts courses in the owner's order (their definition's position), whatever
  * sort_order the database row still carries; courses with no definition follow,
