@@ -1,8 +1,8 @@
 type Tone = "error" | "success" | "info";
 
 const tones: Record<Tone, string> = {
-  error: "border-danger bg-danger-light text-[#8F1D14]",
-  success: "border-teal bg-teal-light text-[#0B6466]",
+  error: "border-danger bg-danger-light text-[#7F1717]",
+  success: "border-teal bg-teal-light text-[#0E5C32]",
   info: "border-brand-2 bg-brand-light text-brand-deep",
 };
 

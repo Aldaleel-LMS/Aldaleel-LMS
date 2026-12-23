@@ -38,7 +38,7 @@ function OverviewChoices({ mainLabel, onPick }: { mainLabel: string; onPick: () 
             className={`block whitespace-nowrap rounded-lg px-3 py-2 no-underline ${
               choice.on
                 ? "bg-white/15 text-white hover:text-white"
-                : "text-[#DCDDF2] hover:bg-white/10 hover:text-white"
+                : "text-[#D5DFE1] hover:bg-white/10 hover:text-white"
             }`}
           >
             {choice.label}
@@ -80,7 +80,7 @@ export function PortalNav({ roles }: { roles: Role[] }) {
         const look = `whitespace-nowrap rounded-lg px-3 py-2.5 ${sortableItemClass} ${
           active
             ? "bg-brand text-white hover:text-white"
-            : "text-[#DCDDF2] hover:bg-white/10 hover:text-white"
+            : "text-[#D5DFE1] hover:bg-white/10 hover:text-white"
         }`;
         if (item.href === "/admin") {
           return (
@@ -121,7 +121,7 @@ export function PortalNav({ roles }: { roles: Role[] }) {
         <button
           type="button"
           onClick={reset}
-          className="whitespace-nowrap px-3 py-1 text-start text-xs text-[#DCDDF2] hover:text-white"
+          className="whitespace-nowrap px-3 py-1 text-start text-xs text-[#D5DFE1] hover:text-white"
         >
           {ts("reset")}
         </button>

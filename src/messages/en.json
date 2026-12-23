@@ -910,6 +910,23 @@
     "myAttendance": "My attendance",
     "attendanceRate": "Attendance rate: {rate}",
     "myCertificates": "My certificates",
+    "myReceipts": "My receipts",
+    "remainingInstallments": "My remaining installments",
+    "installmentNo": "Installment",
+    "dueOn": "Due",
+    "amountLeft": "Remaining",
+    "state": "Status",
+    "stateOverdue": "Overdue",
+    "stateUpcoming": "Upcoming",
+    "totalLeft": "Total remaining",
+    "receiptsError": "Receipts could not be loaded right now.",
+    "noReceipts": "No receipts yet.",
+    "receiptNo": "Receipt no.",
+    "course": "Course",
+    "paidAmount": "Amount paid",
+    "balanceAfter": "Balance after",
+    "date": "Date",
+    "viewReceipt": "View and print",
     "tutor": "AI tutor"
   },
   "Exams": {
@@ -2272,6 +2289,10 @@
       "learnExams": {
         "title": "My exams",
         "keywords": "exams, tests, results, attempt"
+      },
+      "learnReceipts": {
+        "title": "My receipts",
+        "keywords": "receipt, installment, payment, remaining"
       },
       "learnCertificates": {
         "title": "My certificates",

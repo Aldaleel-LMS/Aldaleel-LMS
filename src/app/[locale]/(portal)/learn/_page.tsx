@@ -118,6 +118,9 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
         <Link href="/learn/exams" className={buttonStyles.secondary}>
           {lg("myExams")}
         </Link>
+        <Link href="/learn/receipts" className={buttonStyles.secondary}>
+          {lg("myReceipts")}
+        </Link>
         <Link href="/learn/certificates" className={buttonStyles.secondary}>
           {lg("myCertificates")}
         </Link>

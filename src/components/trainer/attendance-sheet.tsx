@@ -15,7 +15,7 @@ export type SheetRow = {
 };
 
 const TONE: Record<AttendanceStatus, string> = {
-  present: "peer-checked:border-teal peer-checked:bg-teal-light peer-checked:text-[#0B6466]",
+  present: "peer-checked:border-teal peer-checked:bg-teal-light peer-checked:text-[#0E5C32]",
   late: "peer-checked:border-gold peer-checked:bg-gold-light peer-checked:text-gold-text",
   absent: "peer-checked:border-danger peer-checked:bg-danger-light peer-checked:text-danger",
   excused: "peer-checked:border-brand-2 peer-checked:bg-brand-light peer-checked:text-brand",
