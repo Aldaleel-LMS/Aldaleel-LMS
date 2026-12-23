@@ -528,10 +528,6 @@
       "module": "Module",
       "resourceUrl": "Link (https)",
       "videoHint": "A YouTube, Vimeo or Bunny Stream link plays inside the lesson.",
-      "fromDefinition": "Objectives and requirements fill automatically from the course definitions and are not typed here.",
-      "noDefinition": "This course is not in the course definitions, so its objectives and requirements stay as they are.",
-      "definitionEmpty": "No text for this course in the definitions yet.",
-      "useDefinition": "Replace with the definition's text",
       "richHint": "Use the toolbar for headings, lists and bold text. Leave a blank line to start a new paragraph, and press Preview to see the text as learners will."
     },
     "articleTypes": {

@@ -7,9 +7,6 @@ const base = {
   title_en: "typed",
   sort_order: 0,
   objectives_ar: "posted",
-  objectives_en: null,
-  prerequisites_ar: null,
-  prerequisites_en: "kept",
 };
 
 describe("course definitions", () => {
@@ -30,11 +27,11 @@ describe("course definitions", () => {
     expect(COURSE_DEFINITIONS.map((d) => d.sort_order)).toEqual([1, 2, 3, 4, 5]);
   });
 
-  it("keeps an existing course's objectives and requirements", () => {
+  it("takes titles and order from the definition and keeps the typed texts", () => {
     const out = applyCourseDefinition(base);
-    expect(out.objectives_ar).toBe("posted");
-    expect(out.prerequisites_en).toBe("kept");
     expect(out.title_en).toBe(COURSE_DEFINITIONS[0]!.title_en);
+    expect(out.sort_order).toBe(COURSE_DEFINITIONS[0]!.sort_order);
+    expect(out.objectives_ar).toBe("posted");
   });
 
   it("leaves an existing course without a definition as posted", () => {

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Checkbox, SelectInput, TextArea, TextInput } from "@/components/ui/form-fields";
@@ -23,9 +22,7 @@ import { REQUEST_STATUSES } from "@/lib/validation/requests";
 import { LONG_SETTING_KEYS, SETTING_KEYS } from "@/lib/admin/setting-keys";
 import type { Tables } from "@/lib/supabase/database.types";
 import {
-  DEFINED_TEXT_FIELDS,
   findCourseDefinition,
-  type CourseDefinition,
 } from "@/lib/admin/course-definitions";
 import { RichTextArea } from "@/components/admin/rich-text-editor";
 
@@ -111,71 +108,50 @@ export function CourseForm({ course }: { course: Tables<"courses"> }) {
           defaultValue={course?.description_en ?? ""}
         />
       </Pair>
-      <DefinedTexts course={course} def={def} />
+      <Pair>
+        <TextArea
+          name="objectives_ar"
+          label={t("objectivesAr")}
+          hint={t("bodyHint")}
+          dir="rtl"
+          rows={5}
+          defaultValue={course.objectives_ar ?? ""}
+          maxLength={8000}
+        />
+        <TextArea
+          name="objectives_en"
+          label={t("objectivesEn")}
+          hint={t("bodyHint")}
+          dir="ltr"
+          rows={5}
+          defaultValue={course.objectives_en ?? ""}
+          maxLength={8000}
+        />
+      </Pair>
+      <Pair>
+        <TextArea
+          name="prerequisites_ar"
+          label={t("prerequisitesAr")}
+          hint={t("bodyHint")}
+          dir="rtl"
+          rows={5}
+          defaultValue={course.prerequisites_ar ?? ""}
+          maxLength={4000}
+        />
+        <TextArea
+          name="prerequisites_en"
+          label={t("prerequisitesEn")}
+          hint={t("bodyHint")}
+          dir="ltr"
+          rows={5}
+          defaultValue={course.prerequisites_en ?? ""}
+          maxLength={4000}
+        />
+      </Pair>
       <Button type="submit" className="self-start">
         {f("save")}
       </Button>
     </ActionForm>
-  );
-}
-
-/**
- * Objectives and requirements are filled from the course definition and are
- * not typed here. A course keeps what it has; when the definition's text
- * differs, the admin can choose to take it, so nothing is overwritten silently.
- */
-function DefinedTexts({ course, def }: { course: Tables<"courses">; def?: CourseDefinition }) {
-  const t = useTranslations("Admin.fields");
-  const [values, setValues] = useState(
-    () =>
-      Object.fromEntries(DEFINED_TEXT_FIELDS.map((k) => [k, course[k] ?? ""])) as Record<
-        (typeof DEFINED_TEXT_FIELDS)[number],
-        string
-      >,
-  );
-  const differs = def !== undefined && DEFINED_TEXT_FIELDS.some((k) => (def[k] || "") !== (values[k] || ""));
-  const labels = {
-    objectives_ar: t("objectivesAr"),
-    objectives_en: t("objectivesEn"),
-    prerequisites_ar: t("prerequisitesAr"),
-    prerequisites_en: t("prerequisitesEn"),
-  };
-  return (
-    <section className="flex flex-col gap-3 rounded-lg border border-line bg-canvas p-4">
-      <p className="text-sm text-muted">{def ? t("fromDefinition") : t("noDefinition")}</p>
-      <div className="grid gap-4 md:grid-cols-2">
-        {DEFINED_TEXT_FIELDS.map((k) => (
-          <div key={k} className="flex min-w-0 flex-col gap-1.5">
-            <input type="hidden" name={k} value={values[k]} />
-            <span className="text-sm font-medium">{labels[k]}</span>
-            <div
-              dir={k.endsWith("_ar") ? "rtl" : "ltr"}
-              className="min-h-20 whitespace-pre-line rounded-lg border border-line bg-white px-3 py-2 leading-7"
-            >
-              {values[k] ? (
-                values[k]
-              ) : (
-                <span dir="auto" className="block text-sm text-muted">
-                  {t("definitionEmpty")}
-                </span>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-      {def && differs ? (
-        <Button
-          type="button"
-          variant="secondary"
-          className="self-start"
-          onClick={() =>
-            setValues(Object.fromEntries(DEFINED_TEXT_FIELDS.map((k) => [k, def[k]])) as typeof values)
-          }
-        >
-          {t("useDefinition")}
-        </Button>
-      ) : null}
-    </section>
   );
 }
 
