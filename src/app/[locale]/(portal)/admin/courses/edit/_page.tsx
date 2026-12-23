@@ -10,7 +10,6 @@ import { AdminHeader } from "@/components/admin/ui";
 import { CourseTabs } from "@/components/admin/course-tabs";
 import { COURSE_TABS, type CourseTab } from "@/lib/admin/course-scope";
 import GroupsList from "../../groups/_page";
-import PaymentsList from "../../registration/payments/_page";
 import QuestionsList from "../../questions/_page";
 import ExamsList from "../../exams/_page";
 import CertificatesList from "../../certificates/_page";
@@ -164,7 +163,6 @@ export default async function EditCoursePage({
 
 const SECTIONS = {
   groups: GroupsList,
-  payments: PaymentsList,
   questions: QuestionsList,
   exams: ExamsList,
   certificates: CertificatesList,

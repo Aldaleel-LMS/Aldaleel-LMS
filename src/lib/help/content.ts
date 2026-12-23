@@ -34,8 +34,8 @@ const HELP: Record<string, Both> = {
     ["Courses", "Published and draft courses.", ["Open a course to edit it or add lessons and materials.", "A course is hidden from the public site until it is published."]],
   ),
   "/admin/courses/edit": h(
-    ["تعديل الدورة", "بيانات الدورة وتبويباتها: المحتوى، الدروس، المواد، المجموعات، المدفوعات.", ["غيّر البيانات ثم احفظ.", "من التبويبات أضف دروساً أو مواد تدريبية أو فيديو.", "غيّر الحالة إلى «منشورة» لتظهر في الموقع."]],
-    ["Edit course", "Course details and its tabs: content, lessons, materials, groups, payments.", ["Change the details and save.", "Use the tabs to add lessons, training materials or video.", "Set the status to Published to show it on the site."]],
+    ["تعديل الدورة", "بيانات الدورة وتبويباتها: المحتوى، الدروس، المواد، المجموعات.", ["غيّر البيانات ثم احفظ.", "من التبويبات أضف دروساً أو مواد تدريبية أو فيديو.", "غيّر الحالة إلى «منشورة» لتظهر في الموقع."]],
+    ["Edit course", "Course details and its tabs: content, lessons, materials, groups.", ["Change the details and save.", "Use the tabs to add lessons, training materials or video.", "Set the status to Published to show it on the site."]],
   ),
   "/admin/courses/lesson": h(
     ["الدرس", "محتوى درس واحد داخل الدورة.", ["اكتب عنوان الدرس ومحتواه.", "أضف رابط الفيديو أو الملف إن وجد.", "احفظ ثم ارجع إلى الدورة."]],

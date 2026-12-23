@@ -8,7 +8,6 @@ import { pick } from "@/lib/i18n/pick";
 import { balancesFor, registrarGroups } from "@/lib/registrar/queries";
 import { requestTime } from "@/lib/trainer/stats";
 import { isAdmin } from "@/lib/auth/dal";
-import { listHref, scopedCourse } from "@/lib/admin/course-scope";
 import { ReviewPaymentForm } from "@/components/admin/operations-forms";
 import { StaffAlerts } from "@/components/portal/staff-alerts";
 import { PaymentProofLink } from "@/components/admin/payment-proof-link";
@@ -32,18 +31,10 @@ export default async function Page({
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const sp = await searchParams;
-  // A course page shows this same screen as its Payments tab (`?course=`), limited to that course.
-  const courseId = scopedCourse(sp);
-  const embedded = Boolean(courseId) && sp.embed === "1";
   const one = typeof sp.enrollment === "string" ? sp.enrollment : null;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
   const supabase = await createClient();
   const admin = await isAdmin();
-  const courseGroups = courseId
-    ? ((await supabase.from("course_groups").select("id, code").eq("course_id", courseId)).data ?? [])
-    : null;
-  const groupIds = new Set((courseGroups ?? []).map((g) => g.id));
-  const groupCodes = new Set((courseGroups ?? []).map((g) => g.code));
   const [t, pm, format] = await Promise.all([
     getTranslations("Registrar"),
     getTranslations("Payments.methods"),
@@ -62,9 +53,6 @@ export default async function Page({
 
   // Which enrollments to show: the one asked for, the search matches, or those still owing.
   let query = supabase.from("enrollments").select(ENROLLMENT_SELECT).neq("status", "cancelled");
-  if (courseGroups) {
-    query = query.in("group_id", [...groupIds].concat("00000000-0000-0000-0000-000000000000"));
-  }
   if (one) {
     query = query.eq("id", one);
   } else if (q) {
@@ -91,7 +79,7 @@ export default async function Page({
     supabase
       .from("payments")
       .select(
-        "id, amount_lyd, method, reference, paid_on, payer_note, proof_path, created_at, enrollments!inner(id, user_id, group_id, profiles(full_name_ar, full_name_en), course_groups(code, courses(title_ar, title_en)))",
+        "id, amount_lyd, method, reference, paid_on, payer_note, proof_path, created_at, enrollments!inner(id, user_id, profiles(full_name_ar, full_name_en), course_groups(code, courses(title_ar, title_en)))",
       )
       .eq("status", "pending")
       .order("created_at"),
@@ -101,12 +89,8 @@ export default async function Page({
       p_limit: 50,
     }),
   ]);
-  const history = (historyRes.data ?? []).filter(
-    (p) => p.status !== "pending" && (!courseGroups || groupCodes.has(p.group_code)),
-  );
-  const reported = (pendingRes.data ?? []).filter(
-    (p) => !courseGroups || groupIds.has(p.enrollments?.group_id ?? ""),
-  );
+  const history = (historyRes.data ?? []).filter((p) => p.status !== "pending");
+  const reported = pendingRes.data ?? [];
   const list = enrollments ?? [];
   // Libya is UTC+2 all year.
   const today = new Date(requestTime() + 2 * 3600_000).toISOString().slice(0, 10);
@@ -114,7 +98,7 @@ export default async function Page({
 
   return (
     <>
-      <AdminHeader title={t("payments.title")} sub={Boolean(courseId)} />
+      <AdminHeader title={t("payments.title")} />
       <p className="max-w-3xl text-sm text-muted">{t("payments.intro")}</p>
       <StaffAlerts locale={l} />
 
@@ -129,14 +113,6 @@ export default async function Page({
       </Card>
 
       <form role="search" className="flex flex-wrap items-end gap-3">
-        {embedded ? (
-          <>
-            <input type="hidden" name="id" value={courseId} />
-            <input type="hidden" name="tab" value="payments" />
-          </>
-        ) : courseId ? (
-          <input type="hidden" name="course" value={courseId} />
-        ) : null}
         <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-medium">
           {t("payments.search")}
           <input
@@ -150,7 +126,7 @@ export default async function Page({
           {t("trainees.searchButton")}
         </button>
         {one || q ? (
-          <Link href={listHref("/admin/registration/payments", "payments", embedded ? courseId : undefined, courseId && !embedded ? new URLSearchParams({ course: courseId }) : undefined)} className="text-sm">
+          <Link href="/admin/registration/payments" className="text-sm">
             {t("payments.showOwing")}
           </Link>
         ) : null}

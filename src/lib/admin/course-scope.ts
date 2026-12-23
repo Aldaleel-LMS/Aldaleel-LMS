@@ -5,7 +5,6 @@ export const COURSE_TABS = [
   "details",
   "files",
   "groups",
-  "payments",
   "questions",
   "exams",
   "certificates",
