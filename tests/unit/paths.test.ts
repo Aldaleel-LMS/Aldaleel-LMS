@@ -12,7 +12,7 @@ describe("splitLocale", () => {
 });
 
 describe("isProtectedPath", () => {
-  it.each(["/learn", "/learn/1", "/admin", "/trainer/g", "/account"])("protects %s", (p) => {
+  it.each(["/learn", "/learn/1", "/admin", "/account"])("protects %s", (p) => {
     expect(isProtectedPath(p)).toBe(true);
   });
   it.each(["/", "/courses", "/auth/login", "/learning", "/administrator", "/org"])(

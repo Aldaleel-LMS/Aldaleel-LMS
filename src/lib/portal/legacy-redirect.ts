@@ -2,11 +2,11 @@ import { redirect } from "next/navigation";
 import type { PageProps } from "@/lib/runtime/types";
 
 /**
- * The trainer portal (/trainer) was folded into the admin dashboard. Its old addresses stay as
- * redirects, query string kept, so bookmarks and links in old emails still land on the right page.
+ * An old address of a page that moved stays as a redirect, query string kept, so bookmarks and
+ * links in old emails still land on the right page.
  */
-export function legacyTrainerRedirect(target: string) {
-  return async function LegacyTrainerPage({ params, searchParams }: PageProps) {
+export function legacyRedirect(target: string) {
+  return async function LegacyPage({ params, searchParams }: PageProps) {
     const { locale } = await params;
     const sp = await searchParams;
     const q = new URLSearchParams();

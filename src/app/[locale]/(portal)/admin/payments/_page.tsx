@@ -1,4 +1,4 @@
-import { legacyTrainerRedirect } from "@/lib/portal/legacy-trainer";
+import { legacyRedirect } from "@/lib/portal/legacy-redirect";
 
 /** Payments are reviewed and recorded on one screen: Registration & Collection. Old links land there. */
-export default legacyTrainerRedirect("/admin/registration/payments");
+export default legacyRedirect("/admin/registration/payments");

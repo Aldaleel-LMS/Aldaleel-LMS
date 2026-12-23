@@ -145,11 +145,6 @@ const HELP: Record<string, Both> = {
     ["AI tutor", "The assistant that answers trainees' questions, and its settings.", ["Set what the assistant answers.", "Review the questions asked."]],
   ),
 
-  "/trainer": h(
-    ["بوابة المدرب", "مجموعاتك وجلساتك وموادك.", ["افتح «مجموعاتي» لمتابعة المتدربين.", "سجّل الحضور بعد كل جلسة.", "ارفع المواد وأضف الأسئلة."]],
-    ["Trainer portal", "Your groups, sessions and materials.", ["Open “My groups” to follow trainees.", "Record attendance after each session.", "Upload materials and add questions."]],
-  ),
-
   "/learn": h(
     ["بوابة المتدرب", "دوراتك وتسجيلاتك واختباراتك وشهاداتك.", ["افتح دورتك لمتابعة الدروس.", "ادفع أو أبلغ عن الحوالة من صفحة تسجيلك.", "أدِّ الاختبار عندما يُفتح."]],
     ["Trainee portal", "Your courses, enrollments, exams and certificates.", ["Open your course to follow the lessons.", "Pay or report a transfer from your enrollment page.", "Take the exam when it opens."]],
@@ -177,18 +172,8 @@ const HELP: Record<string, Both> = {
 };
 
 // Pages that share the help of their parent screen are matched by the longest path prefix.
-// Trainer screens reuse the matching management screen; trainer groups are "my groups".
-const TRAINER_ALIAS: Record<string, string> = {
-  "/trainer/groups": "/admin/my-groups",
-};
-
 function normalize(path: string): string {
-  let p = path.replace(/\/+$/, "") || "/";
-  for (const [from, to] of Object.entries(TRAINER_ALIAS)) {
-    if (p === from || p.startsWith(`${from}/`)) return to + p.slice(from.length);
-  }
-  if (p.startsWith("/trainer/") && p !== "/trainer/permissions") p = `/admin/${p.slice("/trainer/".length)}`;
-  return p;
+  return path.replace(/\/+$/, "") || "/";
 }
 
 /** The help for a portal path (without the locale), or the closest parent screen's. */

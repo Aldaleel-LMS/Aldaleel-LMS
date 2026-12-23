@@ -37,9 +37,4 @@ describe("screen help", () => {
     expect(helpFor("/admin/users", "en")?.title).toBe("Users");
     expect(helpFor("/admin/courses/edit", "en")?.title).toBe("Edit course");
   });
-
-  it("maps trainer screens to their management equivalents", () => {
-    expect(helpFor("/trainer/groups", "ar")?.title).toBe("مجموعاتي");
-    expect(helpFor("/trainer/questions/new", "en")?.title).toBe("Question bank");
-  });
 });

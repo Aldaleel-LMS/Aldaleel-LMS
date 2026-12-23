@@ -16,11 +16,3 @@ for (const path of [
     await expect(page).toHaveURL(/\/auth\/login\/\?next=/);
   });
 }
-
-// The old trainer portal addresses still lead somewhere (they redirect into the admin dashboard).
-for (const path of ["/ar/trainer", `/en/trainer/groups/view/?id=${ID}`, "/ar/trainer/questions"]) {
-  test(`the old trainer address ${path} still asks a signed-out visitor to sign in`, async ({ page }) => {
-    await page.goto(path);
-    await expect(page).toHaveURL(/\/auth\/login\/\?next=/);
-  });
-}
