@@ -1,6 +1,6 @@
 -- Bloom level, answer feedback, learning path and diagnostic exam (migration 20261223020000).
 begin;
-select plan(11);
+select plan(10);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('fb000000-0000-0000-0000-000000000001', 'l-trainee@test.local', '{"full_name_ar":"متدرب"}'),
