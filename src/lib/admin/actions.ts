@@ -45,7 +45,6 @@ export async function deleteRow(_prev: FormState, formData: FormData): Promise<F
   if (!ctx) return { error: "notAllowed" };
   const raw = formToObject(formData);
   const tables = [
-    "courses",
     "course_pricing",
     "course_modules",
     "lessons",

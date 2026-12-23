@@ -158,8 +158,6 @@ export default async function EditCoursePage({
         ))}
         <ModuleForm courseId={c.id} nextOrder={(mods.at(-1)?.sort_order ?? 0) + 1} />
       </Card>
-
-      <DeleteButton table="courses" id={c.id} redirectTo={`/${locale}/admin/courses`} />
     </>
   );
 }
