@@ -26,8 +26,6 @@ import { Card } from "@/components/ui/card";
 import { buttonStyles } from "@/components/ui/button";
 import { CourseHeader } from "@/components/content/course-card";
 import { CourseFilesLearn } from "@/components/training-files/learn-files";
-import { LearningPathCard } from "@/components/learning/learning-path-card";
-import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({
   params,
@@ -68,19 +66,6 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
     access ? myAttendance(user.id, course.id) : Promise.resolve([]),
     myRatableEnrollment(user.id, course.id),
   ]);
-  const supabase = await createClient();
-  const [{ data: pathRows }] = access
-    ? await Promise.all([
-        supabase
-          .from("enrollments")
-          .select("id, learning_path, start_unit, course_groups!inner(course_id)")
-          .eq("user_id", user.id)
-          .eq("course_groups.course_id", course.id)
-          .in("status", ["confirmed", "completed"])
-          .limit(1),
-      ])
-    : [{ data: null }];
-  const pathEnrollment = pathRows?.[0] ?? null;
   const count = (s: string) => marks.filter((m) => m.status === s).length;
   const rate = attendanceRate({ present: count("present"), late: count("late"), absent: count("absent") });
 
@@ -120,16 +105,6 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
               {t("myExams")}
             </Link>
           </div>
-        </Card>
-      ) : null}
-
-      {pathEnrollment ? (
-        <Card>
-          <LearningPathCard
-            enrollmentId={pathEnrollment.id}
-            path={pathEnrollment.learning_path}
-            startUnit={pathEnrollment.start_unit}
-          />
         </Card>
       ) : null}
 

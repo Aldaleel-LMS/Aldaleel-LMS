@@ -154,20 +154,6 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
           { key: "certificates", value: certCount },
         ]}
       />
-      <div className="flex flex-wrap gap-2">
-        <Link href="/learn/exams" className={buttonStyles.secondary}>
-          {lg("myExams")}
-        </Link>
-        <Link href="/learn/receipts" className={buttonStyles.secondary}>
-          {lg("myReceipts")}
-        </Link>
-        <Link href="/learn/certificates" className={buttonStyles.secondary}>
-          {lg("myCertificates")}
-        </Link>
-        <Link href="/learn/tutor" className={buttonStyles.secondary}>
-          {lg("tutor")}
-        </Link>
-      </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2" />
         <Card className="flex flex-col gap-3 self-start">

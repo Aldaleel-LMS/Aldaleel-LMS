@@ -923,16 +923,6 @@
     "back": "لوحتي",
     "upcoming": "الجلسات القادمة",
     "noUpcoming": "لا توجد جلسات قادمة.",
-    "path": {
-      "title": "مسار التعلّم",
-      "beginner": "مسار المبتدئ",
-      "beginnerHelp": "تمر بالوحدات بالترتيب من الأولى.",
-      "advanced": "مسار المتقدم",
-      "advancedHelp": "تؤدي اختباراً تشخيصياً؛ ومن حقق 80% فأكثر يبدأ من الوحدة الرابعة.",
-      "save": "حفظ المسار",
-      "saved": "تم حفظ المسار.",
-      "startFrom": "تبدأ من الوحدة {unit}."
-    },
     "followUp": "متابعة",
     "paidOnly": "تظهر هنا الدورات المدفوعة برسومها فقط.",
     "myExams": "اختباراتي",
@@ -940,7 +930,6 @@
     "noMaterials": "لم يشارك المدرب أي مواد بعد.",
     "myAttendance": "حضوري",
     "attendanceRate": "نسبة الحضور: {rate}",
-    "myCertificates": "شهاداتي",
     "myReceipts": "إيصالاتي",
     "remainingInstallments": "أقساطي المتبقية",
     "installmentNo": "القسط",
@@ -957,8 +946,7 @@
     "paidAmount": "المبلغ المدفوع",
     "balanceAfter": "المتبقي بعده",
     "date": "التاريخ",
-    "viewReceipt": "عرض وطباعة",
-    "tutor": "المساعد الذكي"
+    "viewReceipt": "عرض وطباعة"
   },
   "Exams": {
     "editCol": "تعديل",

@@ -923,16 +923,6 @@
     "back": "My dashboard",
     "upcoming": "Upcoming sessions",
     "noUpcoming": "No upcoming sessions.",
-    "path": {
-      "title": "Learning path",
-      "beginner": "Beginner path",
-      "beginnerHelp": "You go through the units in order from the first.",
-      "advanced": "Advanced path",
-      "advancedHelp": "You take a diagnostic exam; with 80% or more you start from unit 4.",
-      "save": "Save path",
-      "saved": "The path was saved.",
-      "startFrom": "You start from unit {unit}."
-    },
     "followUp": "Continue",
     "paidOnly": "Only courses with paid fees appear here.",
     "myExams": "My exams",
@@ -940,7 +930,6 @@
     "noMaterials": "Your trainer has not shared materials yet.",
     "myAttendance": "My attendance",
     "attendanceRate": "Attendance rate: {rate}",
-    "myCertificates": "My certificates",
     "myReceipts": "My receipts",
     "remainingInstallments": "My remaining installments",
     "installmentNo": "Installment",
@@ -957,8 +946,7 @@
     "paidAmount": "Amount paid",
     "balanceAfter": "Balance after",
     "date": "Date",
-    "viewReceipt": "View and print",
-    "tutor": "AI tutor"
+    "viewReceipt": "View and print"
   },
   "Exams": {
     "editCol": "Edit",
