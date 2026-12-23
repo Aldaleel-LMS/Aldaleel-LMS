@@ -2524,12 +2524,7 @@
       "note": "Every figure comes from recorded rows of enrollments that are not cancelled. Due = the full fee of trainees who have not paid plus the balance of those who paid in part; trainees paid in full add nothing. Collected means approved payments only.",
       "people": "Trainees and enrollments",
       "money": "Collections",
-      "byCourse": "Enrollments by course",
-      "byGroup": "Enrollments by group",
-      "enrollments": "Enrollments",
-      "noEnrollments": "No enrollments yet.",
-      "feeNotSet": "{count, plural, one {# enrollment has} other {# enrollments have}} no fee set, so {count, plural, one {it is} other {they are}} not counted in the amounts due until the administration sets a price.",
-      "due": "Due"
+      "feeNotSet": "{count, plural, one {# enrollment has} other {# enrollments have}} no fee set, so {count, plural, one {it is} other {they are}} not counted in the amounts due until the administration sets a price."
     },
     "stat": {
       "newRequests": "New requests (form)",
@@ -2824,13 +2819,6 @@
       "message": "Hello {name},\nWe received {amount} ({kind}) for the course “{course}” — group {group}.\nReceipt no.: {number}\nRemaining balance: {balance}",
       "admits": "This receipt admits you to the course.",
       "link": "View and verify the receipt: {url}"
-    },
-    "quick": {
-      "title": "Quick actions",
-      "intro": "Pick the action you want to carry out.",
-      "reviewRequests": "Review registration requests",
-      "newTrainee": "Create a trainee account",
-      "recordPayment": "Record a payment and issue a receipt"
     }
   },
   "Sortable": {

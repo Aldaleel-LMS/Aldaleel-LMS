@@ -6,14 +6,8 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { displayName, requireUser } from "@/lib/auth/dal";
 import { StatRow } from "@/components/trainer/stat-row";
-import { QuickActions } from "@/components/registrar/quick-actions";
 import { Alert } from "@/components/ui/alert";
 import { buttonStyles } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Table } from "@/components/admin/ui";
-import { CourseName } from "@/components/content/course-logo";
-import { GroupState } from "@/components/registrar/pay-status";
-import { pick } from "@/lib/i18n/pick";
 
 export async function generateMetadata({
   params,
@@ -23,16 +17,6 @@ export async function generateMetadata({
   return { title: t("registrar") };
 }
 
-type Row = {
-  title_ar: string;
-  title_en: string;
-  code?: string;
-  capacity?: number;
-  state?: "open" | "full" | "closed";
-  enrollments: number;
-  collected: number;
-  remaining: number;
-};
 type Dash = Record<
   | "new_requests"
   | "pending_enrollments"
@@ -56,7 +40,7 @@ type Dash = Record<
   | "payments_unpaid"
   | "fee_not_set",
   number
-> & { by_course: Row[]; by_group: Row[] };
+>;
 
 export default async function Page({ params }: PageProps<"/[locale]/admin/registration">) {
   const { locale } = await params;
@@ -72,11 +56,9 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/regist
   ]);
   const c = (dash.data ?? null) as Dash | null;
   const name = displayName(user, l);
-  const n = (k: keyof Omit<Dash, "by_course" | "by_group">) => (c ? Number(c[k]) : null);
-  const money = (k: keyof Omit<Dash, "by_course" | "by_group">) =>
+  const n = (k: keyof Dash) => (c ? Number(c[k]) : null);
+  const money = (k: keyof Dash) =>
     c ? format.number(Number(c[k]), { style: "currency", currency: "LYD", maximumFractionDigits: 0 }) : null;
-  const lyd = (v: number) =>
-    format.number(Number(v), { style: "currency", currency: "LYD", maximumFractionDigits: 0 });
 
   return (
     <>
@@ -86,8 +68,6 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/regist
           {name ? p("welcome", { name }) : p("welcomeNoName")}
         </h1>
       </div>
-
-      <QuickActions />
 
       {dash.error ? <Alert tone="error">{t("loadError")}</Alert> : null}
 
@@ -162,75 +142,6 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/regist
         />
       </section>
 
-      <section aria-labelledby="by-course" className="flex flex-col gap-3">
-        <h2 id="by-course" className="text-lg font-bold text-brand">
-          {t("dash.byCourse")}
-        </h2>
-        {c && c.by_course.length > 0 ? (
-          <Table head={[t("receipt.course"), t("dash.enrollments"), t("stat.totalCollected"), t("dash.due")]}>
-            {c.by_course.map((r) => (
-              <tr key={r.title_ar}>
-                <td className="px-4 py-3">
-                  <CourseName title={pick(r, "title", l)} />
-                </td>
-                <td className="px-4 py-3 font-latin">{r.enrollments}</td>
-                <td className="px-4 py-3">
-                  <bdi dir="ltr">{lyd(r.collected)}</bdi>
-                </td>
-                <td className="px-4 py-3">
-                  <bdi dir="ltr">{lyd(r.remaining)}</bdi>
-                </td>
-              </tr>
-            ))}
-          </Table>
-        ) : (
-          <EmptyState>{t("dash.noEnrollments")}</EmptyState>
-        )}
-      </section>
-
-      <section aria-labelledby="by-group" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="by-group" className="text-lg font-bold text-brand">
-            {t("dash.byGroup")}
-          </h2>
-          <Link href="/admin/registration/groups" className="text-sm">
-            {t("groups.title")}
-          </Link>
-        </div>
-        {c && c.by_group.length > 0 ? (
-          <Table
-            head={[
-              t("fields.groupCode"),
-              t("receipt.course"),
-              t("dash.enrollments"),
-              t("groups.state"),
-              t("stat.totalCollected"),
-              t("dash.due"),
-            ]}
-          >
-            {c.by_group.map((r) => (
-              <tr key={r.code}>
-                <td className="px-4 py-3 whitespace-nowrap">
-                  <bdi dir="ltr">{r.code}</bdi>
-                </td>
-                <td className="px-4 py-3">{pick(r, "title", l)}</td>
-                <td className="px-4 py-3 font-latin">
-                  {r.enrollments} / {r.capacity}
-                </td>
-                <td className="px-4 py-3">{r.state ? <GroupState state={r.state} /> : null}</td>
-                <td className="px-4 py-3">
-                  <bdi dir="ltr">{lyd(r.collected)}</bdi>
-                </td>
-                <td className="px-4 py-3">
-                  <bdi dir="ltr">{lyd(r.remaining)}</bdi>
-                </td>
-              </tr>
-            ))}
-          </Table>
-        ) : (
-          <EmptyState>{t("dash.noEnrollments")}</EmptyState>
-        )}
-      </section>
       <p className="text-sm text-muted">{t("dash.note")}</p>
     </>
   );

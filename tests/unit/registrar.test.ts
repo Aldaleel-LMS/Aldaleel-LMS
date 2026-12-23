@@ -1,14 +1,9 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
-import { REGISTRAR_QUICK_ACTIONS } from "@/lib/registrar/quick-actions";
 import { homePortal, ROLES } from "@/lib/auth/roles";
 import { ROLES as GRANTABLE } from "@/lib/validation/enrollment";
 import { registrarPaymentSchema, voidReceiptSchema } from "@/lib/validation/registrar";
-
-const PORTAL = path.join(process.cwd(), "src/app/[locale]/(portal)");
 
 describe("Registration & Payment Officer", () => {
   it("is a role the admin can grant and lands in its own portal", () => {
@@ -18,13 +13,7 @@ describe("Registration & Payment Officer", () => {
     expect(homePortal(["admin", "registrar"])).toBe("/admin");
   });
 
-  it("offers its daily tasks as real pages, named in both languages", () => {
-    for (const a of REGISTRAR_QUICK_ACTIONS) {
-      expect(existsSync(path.join(PORTAL, a.href.split("#")[0], "page.tsx")), a.href).toBe(true);
-      for (const m of [ar, en]) {
-        expect((m.Registrar.quick as Record<string, string>)[a.key], a.key).toBeTruthy();
-      }
-    }
+  it("is named in both languages", () => {
     for (const m of [ar, en]) expect((m.Portal.role as Record<string, string>).registrar).toBeTruthy();
   });
 
