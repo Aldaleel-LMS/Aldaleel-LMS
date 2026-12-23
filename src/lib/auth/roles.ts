@@ -5,7 +5,6 @@ export type Role = (typeof ROLES)[number];
 const PORTAL_BY_ROLE: [Role, string][] = [
   ["admin", "/admin"],
   ["trainer", "/admin"],
-  ["registrar", "/admin/registration"],
   ["student", "/learn"],
 ];
 

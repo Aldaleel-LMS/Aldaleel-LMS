@@ -7,7 +7,6 @@ import { displayName, hasAnyRole, requireUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { markNotificationsRead } from "@/lib/enrollment/actions";
 import { pick } from "@/lib/i18n/pick";
-import { countUpcoming, nextSessions } from "@/lib/enrollment/sessions";
 import { progressPercent } from "@/lib/learning/outline";
 import { ProgressBar } from "@/components/learning/progress-bar";
 import { NoAccess } from "@/components/portal/no-access";
@@ -42,7 +41,7 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
     supabase
       .from("enrollments")
       .select(
-        "id, status, created_at, course_groups(id, code, starts_on, courses(id, slug, title_ar, title_en, description_ar, description_en), group_sessions(id, starts_at, ends_at, title_ar, title_en))",
+        "id, status, created_at, course_groups(id, code, starts_on, courses(id, slug, title_ar, title_en, description_ar, description_en))",
       )
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }),
@@ -68,7 +67,6 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
             )
         ).count ?? 0);
   const active = rows.filter((e) => e.status === "confirmed");
-  const upcoming = countUpcoming(active.flatMap((e) => e.course_groups?.group_sessions ?? []));
   // Courses the trainee can open: confirmed or completed registrations, one entry per course.
   const courses = new Map<string, { id: string; slug: string; title: string; brief: string | null }>();
   for (const e of rows) {
@@ -86,16 +84,6 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
     ? await supabase.rpc("my_course_progress", { p_course_ids: [...courses.keys()] })
     : { data: [] };
   const progressBy = new Map((progress ?? []).map((p) => [p.course_id, p]));
-  const sessions = nextSessions(
-    active.flatMap((e) =>
-      (e.course_groups?.group_sessions ?? []).map((s) => ({
-        ...s,
-        course: e.course_groups?.courses ? pick(e.course_groups.courses, "title", l) : null,
-        enrollmentId: e.id,
-      })),
-    ),
-    5,
-  );
   const unread = (notifications ?? []).some((n) => !n.read_at);
 
   return (
@@ -150,37 +138,9 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
         items={[
           { key: "activeCourses", value: active.length },
           { key: "completedCourses", value: rows.filter((e) => e.status === "completed").length },
-          { key: "upcomingSessions", value: upcoming },
           { key: "certificates", value: certCount },
         ]}
       />
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2" />
-        <Card className="flex flex-col gap-3 self-start">
-          <h2 className="text-lg font-bold text-brand">{lg("upcoming")}</h2>
-          {sessions.length === 0 ? (
-            <p className="text-sm text-muted">{lg("noUpcoming")}</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-line text-sm">
-              {sessions.map((s) => (
-                <li key={s.id} className="py-2">
-                  <Link
-                    href={`/learn/enrollments/view?id=${s.enrollmentId}`}
-                    className="flex flex-col gap-0.5 text-ink no-underline"
-                  >
-                    <span className="font-semibold">{pick(s, "title", l) ?? s.course}</span>
-                    {pick(s, "title", l) && s.course ? <span className="text-muted">{s.course}</span> : null}
-                    <time dateTime={s.starts_at} className="text-xs text-muted">
-                      {format.dateTime(new Date(s.starts_at), { dateStyle: "medium", timeStyle: "short" })}
-                    </time>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="flex flex-col gap-3 lg:col-span-2">
           <h2 className="text-lg font-bold text-brand">{lt("myEnrollments")}</h2>

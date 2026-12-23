@@ -9,7 +9,7 @@ import type { Role } from "@/lib/auth/roles";
  */
 export type Audience = "everyone" | "guest" | "signedIn" | readonly Role[];
 
-export type FeatureGroup = "site" | "student" | "trainer" | "registrar" | "admin" | "account";
+export type FeatureGroup = "site" | "student" | "admin" | "account";
 
 export type Feature = {
   /** Key under Search.items in the message files. */
@@ -20,7 +20,7 @@ export type Feature = {
 };
 
 const STAFF = ["admin"] as const;
-/** Admin pages a trainer opens too (they show the trainer's own questions or permissions). */
+/** Admin pages a trainer opens too (they show the trainer's own questions). */
 const STAFF_AND_TRAINERS = ["trainer"] as const;
 
 /**
@@ -55,61 +55,10 @@ export const FEATURES: readonly Feature[] = [
   { id: "learnHome", href: "/learn", group: "student", audience: ["student"] },
   { id: "learnExams", href: "/learn/exams", group: "student", audience: ["student"] },
   { id: "learnCertificates", href: "/learn/certificates", group: "student", audience: ["student"] },
-  { id: "learnReceipts", href: "/learn/receipts", group: "student", audience: ["student"] },
   { id: "learnTutor", href: "/learn/tutor", group: "student", audience: ["student"] },
 
-  // Training (the trainer's sections of the admin dashboard; admins pass every role check)
-  { id: "trainerSessions", href: "/admin/sessions", group: "trainer", audience: ["trainer"] },
-  { id: "trainerGroups", href: "/admin/my-groups", group: "trainer", audience: ["trainer"] },
-  { id: "trainerReports", href: "/admin/reports", group: "trainer", audience: ["trainer"] },
-
-  // Registration & Payment Officer
-  { id: "registrarHome", href: "/admin/registration", group: "registrar", audience: ["registrar"] },
-  {
-    id: "registrarRequests",
-    href: "/admin/registration/requests",
-    group: "registrar",
-    audience: ["registrar"],
-  },
-  {
-    id: "registrarTrainees",
-    href: "/admin/registration/trainees",
-    group: "registrar",
-    audience: ["registrar"],
-  },
-  {
-    id: "registrarEnrollments",
-    href: "/admin/registration/enrollments",
-    group: "registrar",
-    audience: ["registrar"],
-  },
-  {
-    id: "registrarInstallments",
-    href: "/admin/registration/installments",
-    group: "registrar",
-    audience: ["registrar"],
-  },
-  {
-    id: "registrarGroups",
-    href: "/admin/registration/groups",
-    group: "registrar",
-    audience: ["registrar"],
-  },
-  {
-    id: "registrarPayments",
-    href: "/admin/registration/payments",
-    group: "registrar",
-    audience: ["registrar"],
-  },
-  {
-    id: "registrarReceipts",
-    href: "/admin/registration/receipts",
-    group: "registrar",
-    audience: ["registrar"],
-  },
-
   // Administration
-  { id: "adminHome", href: "/admin", group: "admin", audience: STAFF_AND_TRAINERS },
+  { id: "adminHome", href: "/admin", group: "admin", audience: STAFF },
   { id: "adminTrainers", href: "/admin/trainers", group: "admin", audience: STAFF },
   { id: "adminCourses", href: "/admin/courses", group: "admin", audience: STAFF },
   { id: "adminGroups", href: "/admin/groups", group: "admin", audience: STAFF },

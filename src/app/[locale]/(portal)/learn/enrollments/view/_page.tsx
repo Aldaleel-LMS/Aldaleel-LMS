@@ -8,8 +8,6 @@ import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
 import { StatusBadge } from "@/components/admin/ui";
-import { PlainText } from "@/components/content/plain-text";
-import { TransferForm } from "@/components/portal/transfer-form";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
 import { buttonStyles } from "@/components/ui/button";
@@ -37,33 +35,11 @@ export default async function EnrollmentPage({ params }: PageProps<"/[locale]/le
   ]);
   if (!e || e.user_id !== user.id) notFound();
   const g = e.course_groups;
-  const [{ data: sessions }, { data: links }, { data: bank }, { data: receiptRows }] = await Promise.all([
-    supabase
-      .from("group_sessions")
-      .select("id, starts_at, ends_at, title_ar, title_en, location_ar, location_en")
-      .eq("group_id", e.group_id)
-      .order("starts_at"),
-    e.status === "confirmed" || e.status === "completed"
-      ? supabase.rpc("group_session_links", { p_group_id: e.group_id })
-      : Promise.resolve({ data: [] as { session_id: string; meeting_url: string }[] }),
-    supabase
-      .from("site_settings")
-      .select("value_ar, value_en")
-      .eq("key", "payment.bank_details")
-      .maybeSingle(),
-    // RLS returns only the trainee's own receipts.
-    supabase.from("payment_receipts").select("id, payment_id, receipt_no, status").eq("enrollment_id", e.id),
-  ]);
-  const receiptOf = new Map((receiptRows ?? []).map((r) => [r.payment_id, r]));
-  const linkOf = new Map((links ?? []).map((x) => [x.session_id, x.meeting_url]));
   const money = (n: number) => format.number(n, { style: "currency", currency: "LYD" });
-  const when = (iso: string) =>
-    format.dateTime(new Date(iso), { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Tripoli" });
   const paid = e.payments
     .filter((p) => p.status === "approved")
     .reduce((s, p) => s + Number(p.amount_lyd), 0);
   const due = e.amount_due_lyd !== null ? Number(e.amount_due_lyd) : null;
-  const bankText = bank ? pick(bank, "value", l) : null;
   const payments = [...e.payments].sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   return (
@@ -100,54 +76,11 @@ export default async function EnrollmentPage({ params }: PageProps<"/[locale]/le
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
           {e.status === "pending" ? (
-            <Card className="flex flex-col gap-4">
+            <Card className="flex flex-col gap-2">
               <h2 className="text-lg font-bold text-brand">{lt("pendingTitle")}</h2>
               <p className="text-sm">{lt("pendingBody")}</p>
-              <div className="flex flex-col gap-1 rounded-lg bg-canvas p-4 text-sm">
-                <span className="font-semibold">{lt("bankDetails")}</span>
-                {bankText ? (
-                  <PlainText text={bankText} />
-                ) : (
-                  <span className="text-muted">{lt("bankPending")}</span>
-                )}
-              </div>
-              <h3 className="font-semibold text-brand">{lt("reportTransfer")}</h3>
-              <TransferForm
-                enrollmentId={e.id}
-                suggested={due !== null ? Math.max(due - paid, 0) || null : null}
-              />
             </Card>
           ) : null}
-
-          <Card className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold text-brand">{lt("sessions")}</h2>
-            {(sessions ?? []).length === 0 ? (
-              <p className="text-sm text-muted">{lt("noSessions")}</p>
-            ) : (
-              <ul className="flex flex-col divide-y divide-line text-sm">
-                {(sessions ?? []).map((s) => (
-                  <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                    <span className="flex flex-col">
-                      <span className="font-semibold">{when(s.starts_at)}</span>
-                      <span className="text-muted">
-                        {[pick(s, "title", l), pick(s, "location", l)].filter(Boolean).join(" · ")}
-                      </span>
-                    </span>
-                    {linkOf.get(s.id) ? (
-                      <a
-                        href={linkOf.get(s.id)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={buttonStyles.secondary}
-                      >
-                        {lt("join")}
-                      </a>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
         </div>
 
         <aside className="flex flex-col gap-6">
@@ -206,11 +139,6 @@ export default async function EnrollmentPage({ params }: PageProps<"/[locale]/le
                     ) : null}
                     {p.review_note ? (
                       <span className="text-muted">{lt("reviewNote", { note: p.review_note })}</span>
-                    ) : null}
-                    {receiptOf.get(p.id) ? (
-                      <Link href={`/learn/receipts/view?id=${receiptOf.get(p.id)!.id}`}>
-                        {lt("viewReceipt")} <bdi dir="ltr">{receiptOf.get(p.id)!.receipt_no}</bdi>
-                      </Link>
                     ) : null}
                   </li>
                 ))}

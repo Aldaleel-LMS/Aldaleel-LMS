@@ -2,7 +2,7 @@ import type { PageProps } from "@/lib/runtime/types";
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { courseOptions } from "@/lib/admin/ops-queries";
 import { dashboardRange, toMetrics, type Metric } from "@/lib/admin/dashboard";
@@ -13,8 +13,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 
 import { getCurrentUser } from "@/lib/auth/dal";
-import TrainerOverview from "./_trainer-overview";
-import { StaffAlerts } from "@/components/portal/staff-alerts";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin">): Promise<Metadata> {
   const { locale } = await params;
@@ -22,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/admin">)
   return { title: t("admin") };
 }
 
-type Tile = { metric: Metric; href: string; money?: boolean };
+type Tile = { metric: Metric; href: string };
 
 const SECTIONS: { key: string; tiles: Tile[] }[] = [
   {
@@ -34,14 +32,6 @@ const SECTIONS: { key: string; tiles: Tile[] }[] = [
       { metric: "enrollments_completed", href: "/admin/groups" },
       { metric: "enrollments_cancelled", href: "/admin/groups" },
       { metric: "open_groups", href: "/admin/groups" },
-    ],
-  },
-  {
-    key: "money",
-    tiles: [
-      { metric: "revenue_lyd", href: "/admin/registration/payments", money: true },
-      { metric: "payments_approved", href: "/admin/registration/payments" },
-      { metric: "payments_pending", href: "/admin/registration/payments" },
     ],
   },
   {
@@ -69,9 +59,9 @@ const ALL_COURSES_ONLY: Metric[] = ["new_users", "ai_messages"];
 export default async function AdminPage({ params, searchParams }: PageProps<"/[locale]/admin">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
-  // A trainer without the admin role gets the trainer overview: their groups and today's sessions.
+  // A trainer only has the question bank; the overview is the administrator's.
   const user = await getCurrentUser();
-  if (!user?.roles.includes("admin")) return <TrainerOverview params={params} searchParams={searchParams} />;
+  if (!user?.roles.includes("admin")) redirect({ href: "/admin/questions", locale });
   const sp = await searchParams;
   const range = dashboardRange(sp.from, sp.to, tripoliDay(requestTime()));
   const course = typeof sp.course === "string" && uuid.safeParse(sp.course).success ? sp.course : null;
@@ -93,13 +83,12 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
   const show = (tile: Tile) => {
     const v = m[tile.metric];
     if (v === null || (course && ALL_COURSES_ONLY.includes(tile.metric))) return "—";
-    return tile.money ? format.number(v, { style: "currency", currency: "LYD" }) : format.number(v);
+    return format.number(v);
   };
 
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{t("overviewTitle")}</h1>
-      <StaffAlerts locale={locale as Locale} />
 
       <form
         method="get"

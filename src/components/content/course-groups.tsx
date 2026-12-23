@@ -57,7 +57,6 @@ export async function CourseGroups({
                   {[
                     mode ? c(`modes.${mode}` as "modes.in_person") : null,
                     pick(g, "location", l as Locale),
-                    g.sessionCount ? t("sessions", { count: g.sessionCount }) : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")}

@@ -5,11 +5,9 @@ import { ActionForm } from "@/components/ui/action-form";
 import { SelectInput, TextArea, TextInput } from "@/components/ui/form-fields";
 import { Button } from "@/components/ui/button";
 import {
-  addSession,
   assignTrainer,
   enrollByEmail,
   removeTrainer,
-  reviewPayment,
   saveGroup,
   setUserActive,
   setUserRole,
@@ -144,39 +142,6 @@ export function GroupForm({
   );
 }
 
-export function SessionForm({ groupId }: { groupId: string }) {
-  const t = useTranslations("Ops.fields");
-  const o = useTranslations("Ops");
-  return (
-    <ActionForm action={addSession} resetOnSuccess>
-      <input type="hidden" name="group_id" value={groupId} />
-      <div className="grid gap-4 md:grid-cols-2">
-        <TextInput
-          name="starts_at"
-          type="datetime-local"
-          label={t("startsAt")}
-          hint={t("libyaTime")}
-          dir="ltr"
-          required
-        />
-        <TextInput name="ends_at" type="datetime-local" label={t("endsAt")} dir="ltr" required />
-      </div>
-      <Pair>
-        <TextInput name="title_ar" label={t("titleAr")} dir="rtl" maxLength={200} />
-        <TextInput name="title_en" label={t("titleEn")} dir="ltr" maxLength={200} />
-      </Pair>
-      <Pair>
-        <TextInput name="location_ar" label={t("locationAr")} dir="rtl" />
-        <TextInput name="location_en" label={t("locationEn")} dir="ltr" />
-      </Pair>
-      <TextInput name="meeting_url" type="url" label={t("meetingUrl")} hint={t("meetingHint")} dir="ltr" />
-      <Button type="submit" variant="secondary" className="self-start">
-        {o("addSession")}
-      </Button>
-    </ActionForm>
-  );
-}
-
 export function TrainerAssignForm({ groupId, trainers }: { groupId: string; trainers: Option[] }) {
   const t = useTranslations("Ops");
   if (trainers.length === 0) return <p className="text-sm text-muted">{t("noTrainersToAssign")}</p>;
@@ -283,36 +248,6 @@ export function EnrollByEmailForm({ groupId }: { groupId: string }) {
   );
 }
 
-export function ReviewPaymentForm({ paymentId }: { paymentId: string }) {
-  const t = useTranslations("Ops");
-  return (
-    <ActionForm action={reviewPayment}>
-      <input type="hidden" name="id" value={paymentId} />
-      <div className="flex flex-wrap items-end gap-3">
-        <TextInput
-          name="review_note"
-          id={`review-${paymentId}`}
-          label={t("fields.reviewNote")}
-          hint={t("reviewHint")}
-          maxLength={1000}
-          className="min-w-64"
-        />
-        <Button type="submit" name="decision" value="approved">
-          {t("approve")}
-        </Button>
-        <Button
-          type="submit"
-          name="decision"
-          value="rejected"
-          variant="ghost"
-          className="text-danger hover:bg-danger-light"
-        >
-          {t("reject")}
-        </Button>
-      </div>
-    </ActionForm>
-  );
-}
 
 export function UserActiveToggle({ id, active }: { id: string; active: boolean }) {
   const t = useTranslations("Ops");

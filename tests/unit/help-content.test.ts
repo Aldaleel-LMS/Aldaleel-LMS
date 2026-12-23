@@ -20,7 +20,7 @@ describe("screen help", () => {
   const all = routes(ROOT);
 
   it("finds the portal routes", () => {
-    expect(all.length).toBeGreaterThan(40);
+    expect(all.length).toBeGreaterThan(30);
   });
 
   it.each(all)("%s has help in Arabic and English", (route) => {

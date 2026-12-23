@@ -171,23 +171,8 @@ describe("enrollment schemas", () => {
       status: "invalid",
     });
   });
-  it("requires secure meeting links and ordered session times", async () => {
-    const { sessionSchema } = await import("@/lib/validation/enrollment");
-    const r = sessionSchema.safeParse({
-      group_id: id,
-      starts_at: "2027-01-10T10:00",
-      ends_at: "2027-01-10T09:00",
-      meeting_url: "http://x.y",
-    });
-    expect(issues(r)).toMatchObject({ meeting_url: "https", ends_at: "dateOrder" });
-  });
   it("reads datetime-local values as Libya time", async () => {
     const { libyaLocalToIso } = await import("@/lib/validation/enrollment");
     expect(libyaLocalToIso("2027-01-10T09:00")).toBe("2027-01-10T07:00:00.000Z");
-  });
-  it("requires a reference and positive amount for a reported transfer", async () => {
-    const { transferSchema } = await import("@/lib/validation/enrollment");
-    const r = transferSchema.safeParse({ enrollment_id: id, amount_lyd: "0", reference: " " });
-    expect(issues(r)).toMatchObject({ amount_lyd: "number", reference: "required" });
   });
 });

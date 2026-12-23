@@ -7,12 +7,11 @@ import { sortableItemClass, useSortableOrder } from "@/components/ui/use-sortabl
 
 const ITEMS: {
   href: string;
-  label: "student" | "admin" | "registrar" | "account";
+  label: "student" | "admin" | "account";
   roles: Role[] | "all";
 }[] = [
   { href: "/learn", label: "student", roles: ["student"] },
   { href: "/admin", label: "admin", roles: ["admin", "trainer"] },
-  { href: "/admin/registration", label: "registrar", roles: ["registrar"] },
   { href: "/account", label: "account", roles: "all" },
 ];
 
@@ -39,9 +38,7 @@ export function PortalNav({ roles }: { roles: Role[] }) {
       </span>
       {ordered.map((item) => {
         const within = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-        // The deepest matching item wins (/admin/registration is inside /admin).
-        const active =
-          within(item.href) && !visible.some((o) => o.href.length > item.href.length && within(o.href));
+        const active = within(item.href);
         const look = `whitespace-nowrap rounded-lg px-3 py-2.5 ${sortableItemClass} ${
           active
             ? "bg-brand text-white hover:text-white"

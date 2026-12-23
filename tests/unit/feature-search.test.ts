@@ -71,10 +71,10 @@ describe("visibility by role", () => {
 
   it("shows a trainer only the trainer's sections of the admin dashboard", () => {
     const list = hrefs(["trainer"]);
-    for (const h of ["/admin", "/admin/sessions", "/admin/my-groups", "/admin/questions/transfer"]) {
+    for (const h of ["/admin/questions", "/admin/questions/transfer"]) {
       expect(list).toContain(h);
     }
-    for (const h of ["/admin/registration/payments", "/admin/users", "/admin/certificates", "/admin/audit"]) {
+    for (const h of ["/admin", "/admin/users", "/admin/certificates", "/admin/audit"]) {
       expect(list).not.toContain(h);
     }
     expect(list.some((h) => h.startsWith("/trainer"))).toBe(false);
@@ -82,7 +82,7 @@ describe("visibility by role", () => {
 
   it("lets an admin see every portal, like the portal guards", () => {
     const list = hrefs(["admin"]);
-    for (const h of ["/admin/settings/supabase", "/admin/sessions", "/learn"]) expect(list).toContain(h);
+    for (const h of ["/admin/settings/supabase", "/admin/questions", "/learn"]) expect(list).toContain(h);
   });
 
   it("shows nothing role-bound to an account without roles", () => {
@@ -118,7 +118,6 @@ describe("searchFeatures", () => {
   });
 
   it("finds features through keywords", () => {
-    expect(first(admin, "attendance", "en")).toMatch(/^\/admin\/(sessions|reports)$/);
     expect(searchFeatures(admin, "GIFT", textIn("en")).map((f) => f.href)).toContain(
       "/admin/questions/transfer",
     );

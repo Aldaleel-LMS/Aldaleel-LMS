@@ -9,7 +9,7 @@ import { publicEnv } from "@/lib/env";
 import type { FormState } from "@/lib/forms";
 
 /** Roles an admin can give when creating an account. The admin role is granted from the list instead. */
-export const CREATE_USER_ROLES = ["student", "trainer", "registrar"] as const;
+export const CREATE_USER_ROLES = ["student", "trainer"] as const;
 
 const createUserSchema = z.object({
   fullName: z.string().trim().min(2, "nameShort").max(120, "nameLong"),

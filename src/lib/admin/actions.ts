@@ -50,7 +50,6 @@ export async function deleteRow(_prev: FormState, formData: FormData): Promise<F
     "lessons",
     "lesson_resources",
     "course_groups",
-    "group_sessions",
     "articles",
     "question_bank",
     "question_answers",

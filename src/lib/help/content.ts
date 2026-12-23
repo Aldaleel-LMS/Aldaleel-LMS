@@ -1,4 +1,4 @@
-// Help text for the portal screens (management, trainer, trainee and account).
+// Help text for the portal screens (management, trainee and account).
 // Each entry says what the screen is for and the steps to use it, in both languages.
 // A screen without its own entry shows the closest parent's help (see `helpFor`).
 
@@ -17,7 +17,7 @@ const HELP: Record<string, Both> = {
   ),
 
   "/admin": h(
-    ["لوحة المعلومات", "نظرة عامة على المسجلين والمدفوعات والاختبارات والشهادات والتقييمات.", ["اختر الفترة والدورة ثم اضغط عرض.", "اضغط على أي رقم لفتح السجلات التي يعدّها.", "من قائمة الأقسام في الأعلى انتقل إلى أي قسم: المستخدمون، التدريب، التسجيل والتحصيل، المدربون، الدورات."]],
+    ["لوحة المعلومات", "نظرة عامة على المسجلين والاختبارات والشهادات والتقييمات.", ["اختر الفترة والدورة ثم اضغط عرض.", "اضغط على أي رقم لفتح السجلات التي يعدّها.", "من قائمة الأقسام في الأعلى انتقل إلى أي قسم: المستخدمون، المدربون، الدورات."]],
     ["Dashboard", "An overview of trainees, payments, exams, certificates and ratings.", ["Pick the period and course, then press Show.", "Press any number to open the records it counts.", "Use the section tabs at the top to move to Users, Training, Registration & Payments, Trainers or Courses."]],
   ),
   "/admin/users": h(
@@ -47,50 +47,10 @@ const HELP: Record<string, Both> = {
   ),
 
   "/admin/groups": h(
-    ["المجموعات", "دفعات التدريب لكل دورة، بمواعيدها وعدد مقاعدها.", ["اضغط «مجموعة جديدة».", "اختر الدورة والرمز والتواريخ وعدد المقاعد.", "عيّن المدرب وأضف الجلسات من صفحة المجموعة."]],
-    ["Groups", "Training cohorts for each course, with dates and seats.", ["Press “New group”.", "Choose the course, code, dates and capacity.", "Assign the trainer and add sessions from the group page."]],
-  ),
-  "/admin/sessions": h(
-    ["الجلسات والحضور", "مواعيد المحاضرات وتسجيل حضور المتدربين.", ["اختر الجلسة.", "علّم كل متدرب: حاضر أو متأخر أو غائب أو معذور.", "احفظ؛ يُستخدم الحضور لاحقاً عند إصدار الشهادة."]],
-    ["Sessions and attendance", "Lecture times and trainee attendance.", ["Open a session.", "Mark each trainee present, late, absent or excused.", "Save; attendance is used later when issuing the certificate."]],
-  ),
-  "/admin/my-groups": h(
-    ["مجموعاتي", "المجموعات المسندة إليك.", ["اضغط على مجموعة لرؤية متدربيها وجلساتها.", "سجّل الحضور وارفع المواد لمجموعتك."]],
-    ["My groups", "The groups assigned to you.", ["Open a group to see its trainees and sessions.", "Record attendance and upload materials for your group."]],
+    ["المجموعات", "دفعات التدريب لكل دورة، بمواعيدها وعدد مقاعدها.", ["اضغط «مجموعة جديدة».", "اختر الدورة والرمز والتواريخ وعدد المقاعد.", "عيّن المدرب وسجّل المتدربين من صفحة المجموعة."]],
+    ["Groups", "Training cohorts for each course, with dates and seats.", ["Press “New group”.", "Choose the course, code, dates and capacity.", "Assign the trainer and enrol trainees from the group page."]],
   ),
 
-  "/admin/registration": h(
-    ["التسجيل والتحصيل", "كل ما يخص طلبات التسجيل والمدفوعات والإيصالات.", ["ابدأ من الطلبات الجديدة.", "حوّل الطلب إلى تسجيل في مجموعة.", "سجّل المدفوعات وأصدر الإيصالات."]],
-    ["Registration & payments", "Everything about registration requests, payments and receipts.", ["Start from new requests.", "Turn a request into an enrollment in a group.", "Record payments and issue receipts."]],
-  ),
-  "/admin/registration/requests": h(
-    ["طلبات التسجيل", "استفسارات وطلبات من يرغب بالتسجيل.", ["افتح الطلب واقرأ بياناته.", "تواصل مع صاحبه، ثم سجّله في مجموعة.", "غيّر حالة الطلب بعد المعالجة."]],
-    ["Registration requests", "Enquiries and requests from people who want to enrol.", ["Open a request and read the details.", "Contact the person, then enrol them in a group.", "Update the request status once handled."]],
-  ),
-  "/admin/registration/trainees": h(
-    ["المتدربون", "المتدربون المسجلون وبياناتهم.", ["ابحث عن متدرب بالاسم أو البريد.", "افتح بياناته لرؤية تسجيلاته ومدفوعاته."]],
-    ["Trainees", "Registered trainees and their details.", ["Search a trainee by name or email.", "Open their record to see enrollments and payments."]],
-  ),
-  "/admin/registration/enrollments": h(
-    ["التسجيلات", "تسجيل كل متدرب في مجموعة وحالته.", ["سجّل متدرباً بالبريد في مجموعة.", "غيّر الحالة: بانتظار الدفع، نشط، مكتمل، ملغى.", "التسجيل يتأكد بعد اعتماد الدفع."]],
-    ["Enrollments", "Each trainee's enrollment in a group and its status.", ["Enrol a trainee by email into a group.", "Change status: pending payment, active, completed, cancelled.", "An enrollment is confirmed once payment is approved."]],
-  ),
-  "/admin/registration/groups": h(
-    ["مجموعات التسجيل", "المجموعات المفتوحة والمقاعد المتبقية.", ["راجع المقاعد المتبقية لكل مجموعة.", "افتح مجموعة لرؤية المسجلين فيها."]],
-    ["Groups for registration", "Open groups and the seats left.", ["Check the seats left in each group.", "Open a group to see who is enrolled."]],
-  ),
-  "/admin/registration/payments": h(
-    ["المدفوعات", "تسجيل الدفع النقدي ومراجعة إبلاغات الحوالات المصرفية.", ["الدفع النقدي: اختر التسجيل وأدخل المبلغ ثم سجّل.", "الحوالة: افتح الإبلاغ، شاهد صورة الإيصال، ثم اعتمد أو ارفض مع ذكر السبب.", "عند الاعتماد يُصدر النظام إيصالاً تلقائياً."]],
-    ["Payments", "Record cash payments and review bank-transfer reports.", ["Cash: choose the enrollment, enter the amount and record.", "Transfer: open the report, view the receipt photo, then approve or reject with a reason.", "Approving issues a receipt automatically."]],
-  ),
-  "/admin/registration/receipts": h(
-    ["الإيصالات", "إيصالات الدفع الصادرة.", ["ابحث عن إيصال.", "افتحه للطباعة أو إرسال رابط التحقق.", "الإيصال لا يُعدَّل؛ يُلغى فقط عند الخطأ."]],
-    ["Receipts", "Issued payment receipts.", ["Search for a receipt.", "Open it to print or share its verification link.", "A receipt is never edited; it can only be voided."]],
-  ),
-  "/admin/payments": h(
-    ["المدفوعات", "انتقلت المدفوعات إلى «التسجيل والتحصيل».", ["افتح التسجيل والتحصيل ثم المدفوعات."]],
-    ["Payments", "Payments moved to Registration & payments.", ["Open Registration & payments, then Payments."]],
-  ),
   "/admin/requests": h(
     ["الطلبات", "رسائل التواصل وطلبات الخدمات من الموقع.", ["افتح الرسالة واقرأها.", "غيّر الحالة بعد الرد."]],
     ["Requests", "Contact messages and service requests from the site.", ["Open a message and read it.", "Update its status after replying."]],
@@ -112,10 +72,6 @@ const HELP: Record<string, Both> = {
     ["التقييمات", "تقييمات المتدربين للدورات وآراؤهم.", ["اقرأ التقييم والرأي.", "وافق على الرأي ليظهر في الموقع العام أو أخفِه."]],
     ["Ratings", "Trainee ratings and opinions about courses.", ["Read the rating and opinion.", "Approve an opinion to show it on the public site, or hide it."]],
   ),
-  "/admin/reports": h(
-    ["التقارير", "تقارير المسجلين والدخل والحضور.", ["اختر الفترة والدورة.", "راجع الأرقام والجداول."]],
-    ["Reports", "Reports on trainees, income and attendance.", ["Choose the period and course.", "Review the figures and tables."]],
-  ),
   "/admin/audit": h(
     ["سجل التدقيق", "سجل بكل ما غُيّر في النظام: من فعله ومتى.", ["ابحث أو رشّح حسب النوع أو المستخدم.", "لا يمكن تعديل السجل أو حذفه."]],
     ["Audit log", "A record of every change: who did it and when.", ["Search or filter by type or user.", "The log cannot be edited or deleted."]],
@@ -134,16 +90,16 @@ const HELP: Record<string, Both> = {
   ),
 
   "/learn": h(
-    ["بوابة المتدرب", "دوراتك وتسجيلاتك واختباراتك وشهاداتك.", ["افتح دورتك لمتابعة الدروس.", "ادفع أو أبلغ عن الحوالة من صفحة تسجيلك.", "أدِّ الاختبار عندما يُفتح."]],
-    ["Trainee portal", "Your courses, enrollments, exams and certificates.", ["Open your course to follow the lessons.", "Pay or report a transfer from your enrollment page.", "Take the exam when it opens."]],
+    ["بوابة المتدرب", "دوراتك وتسجيلاتك واختباراتك وشهاداتك.", ["افتح دورتك لمتابعة الدروس.", "تابع حالة تسجيلك ورسومه من صفحة تسجيلك.", "أدِّ الاختبار عندما يُفتح."]],
+    ["Trainee portal", "Your courses, enrollments, exams and certificates.", ["Open your course to follow the lessons.", "Follow your registration and fees on your enrollment page.", "Take the exam when it opens."]],
   ),
   "/learn/courses": h(
     ["دورتي", "دروس الدورة ومواد التدريب.", ["افتح الدرس وشاهد الفيديو.", "حمّل المواد المرفقة.", "ارجع إلى الدورة لمتابعة تقدمك."]],
     ["My course", "The course lessons and training materials.", ["Open a lesson and watch the video.", "Download the attached materials.", "Return to the course to follow your progress."]],
   ),
   "/learn/enrollments/view": h(
-    ["تسجيلي", "حالة تسجيلك ومدفوعاتك.", ["اقرأ المبلغ المطلوب والمتبقي.", "للدفع بالحوالة: حوّل المبلغ ثم اضغط «أبلغ عن حوالة» وارفع صورة الإيصال.", "ننتظر اعتماد الموظف، ثم يصلك إيصال."]],
-    ["My enrollment", "Your enrollment status and payments.", ["Read the amount due and the balance.", "To pay by transfer: send the money, press “Report a transfer” and upload the receipt photo.", "Wait for staff approval, then you get a receipt."]],
+    ["تسجيلي", "حالة تسجيلك ورسومه.", ["اقرأ المبلغ المطلوب والمدفوع والمتبقي.", "بعد تأكيد التسجيل اضغط «فتح الدورة»."]],
+    ["My enrollment", "Your enrollment status and fees.", ["Read the amount due, paid and remaining.", "Once the registration is confirmed, open the course."]],
   ),
   "/learn/exams": h(
     ["الاختبارات", "اختباراتك ونتائجك.", ["افتح الاختبار واقرأ التعليمات.", "أجب عن الأسئلة ثم سلّم قبل انتهاء الوقت.", "تظهر النتيجة بعد التسليم."]],

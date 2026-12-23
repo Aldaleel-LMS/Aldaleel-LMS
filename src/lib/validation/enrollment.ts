@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { optionalDate, optionalNumber, optionalText, optionalUuid, requiredText, uuid } from "./common";
+import { optionalDate, optionalNumber, optionalText, optionalUuid, uuid } from "./common";
 import { DELIVERY_MODES } from "./catalog";
 
 export const GROUP_STATUSES = ["draft", "open", "closed", "completed", "cancelled"] as const;
 export const ENROLLMENT_STATUSES = ["pending", "confirmed", "cancelled", "completed"] as const;
-export const ROLES = ["student", "trainer", "registrar", "admin"] as const;
+export const ROLES = ["student", "trainer", "admin"] as const;
 
 export const groupSchema = z
   .object({
@@ -31,49 +31,12 @@ export const groupSchema = z
     path: ["ends_on"],
   });
 
-const dateTime = z
-  .string({ error: "required" })
-  .min(1, "required")
-  .refine((v) => !Number.isNaN(Date.parse(v)), "invalid");
-
-export const sessionSchema = z
-  .object({
-    group_id: uuid,
-    // datetime-local values are interpreted in Libya time (UTC+2, no DST).
-    starts_at: dateTime,
-    ends_at: dateTime,
-    title_ar: optionalText(200),
-    title_en: optionalText(200),
-    location_ar: optionalText(300),
-    location_en: optionalText(300),
-    meeting_url: optionalText(1000).refine((v) => v === null || /^https:\/\//.test(v), "https"),
-  })
-  .refine((v) => Date.parse(v.ends_at) > Date.parse(v.starts_at), {
-    message: "dateOrder",
-    path: ["ends_at"],
-  });
-
 export const enrollmentUpdateSchema = z.object({
   id: uuid,
   status: z.enum(ENROLLMENT_STATUSES, { error: "invalid" }),
   amount_due_lyd: optionalNumber(0, 10_000_000),
   staff_note: optionalText(2000),
   organization_id: optionalUuid,
-});
-
-export const transferSchema = z.object({
-  enrollment_id: uuid,
-  amount_lyd: optionalNumber(0.01, 10_000_000).refine((v) => v !== null, "required"),
-  reference: requiredText(120),
-  paid_on: optionalDate,
-  payer_note: optionalText(1000),
-  proof_path: optionalText(200),
-});
-
-export const reviewPaymentSchema = z.object({
-  id: uuid,
-  decision: z.enum(["approved", "rejected"], { error: "invalid" }),
-  review_note: optionalText(1000),
 });
 
 /** "2027-01-10T09:00" from a datetime-local input, read as Libya time (UTC+2). */

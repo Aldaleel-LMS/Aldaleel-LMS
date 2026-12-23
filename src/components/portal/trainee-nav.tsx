@@ -3,12 +3,11 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
-// The trainee's side menu from the design board: my courses, my results, my receipts, my profile,
+// The trainee's side menu from the design board: my courses, my results, my profile,
 // then the pages that were already there (certificates and the AI tutor).
 const ITEMS = [
   { href: "/learn", label: "courses", exact: true },
   { href: "/learn/exams", label: "results" },
-  { href: "/learn/receipts", label: "receipts" },
   { href: "/account", label: "profile" },
   { href: "/learn/certificates", label: "certificates" },
   { href: "/learn/tutor", label: "tutor" },

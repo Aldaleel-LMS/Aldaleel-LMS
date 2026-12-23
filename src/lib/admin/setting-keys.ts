@@ -20,7 +20,6 @@ export const SETTING_KEYS = [
   "page.free_video",
   "page.free_quiz",
   "page.free_samples",
-  "payment.bank_details",
 ] as const;
 
 /** Keys whose values are long texts (the rest are single lines). */
@@ -37,5 +36,4 @@ export const LONG_SETTING_KEYS = new Set<string>([
   "page.free_quiz",
   "page.free_samples",
   "contact.address",
-  "payment.bank_details",
 ]);

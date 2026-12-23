@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
-import { attendanceRate, lessonPercent } from "@/lib/trainer/stats";
+import { lessonPercent } from "@/lib/trainer/stats";
 import { CERTIFICATE_TYPES } from "@/lib/validation/certificates";
 import { AdminHeader, StatusBadge } from "@/components/admin/ui";
 import { IssueForm } from "@/components/certificates/forms";
@@ -84,11 +84,7 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/certif
                       ))}
                     </div>
                   </div>
-                  <dl className="grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
-                    <div>
-                      <dt className="text-muted">{t("attendance")}</dt>
-                      <dd className="font-latin font-semibold">{pct(attendanceRate(r))}</dd>
-                    </div>
+                  <dl className="grid grid-cols-2 gap-2 text-sm md:grid-cols-3">
                     <div>
                       <dt className="text-muted">{t("progress")}</dt>
                       <dd className="font-latin font-semibold">{pct(lessonPercent(r))}</dd>

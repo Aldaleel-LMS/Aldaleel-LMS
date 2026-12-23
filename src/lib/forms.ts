@@ -67,9 +67,6 @@ export function dbErrorKey(error: { code?: string; hint?: string | null; message
   if (error.hint === "invalid_date") return "invalidDate";
   if (error.hint === "invalid_amount") return "number";
   if (error.hint === "no_enrollment") return "noEnrollment";
-  if (error.hint === "receipt_immutable") return "receiptImmutable";
-  if (error.hint === "payment_has_receipt") return "paymentHasReceipt";
-  if (error.hint === "not_valid") return "receiptAlreadyVoided";
   if (error.hint === "payment_final") return "paymentFinal";
   if (error.code === "23505") return "duplicate";
   if (error.code === "23503") return "inUse";

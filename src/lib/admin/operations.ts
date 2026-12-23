@@ -3,17 +3,13 @@ import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
 import { NotAllowedError, requireRoleForAction } from "@/lib/auth/guard";
-import { sendEmail } from "@/lib/email/send";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
 import { email as emailSchema, uuid } from "@/lib/validation/common";
 import type { DeliveryMode } from "@/lib/validation/catalog";
 import {
   enrollmentUpdateSchema,
   groupSchema,
-  libyaLocalToIso,
-  reviewPaymentSchema,
   ROLES,
-  sessionSchema,
 } from "@/lib/validation/enrollment";
 
 // Staff actions for groups, enrollments, payments and users. Every action checks
@@ -82,21 +78,6 @@ export async function saveGroup(_prev: FormState, formData: FormData): Promise<F
   if (error) return { error: dbErrorKey(error) };
   refresh();
   redirect(`/${localeOf(raw.locale)}/admin/groups/edit/?id=${data.id}&created=1`);
-}
-
-export async function addSession(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
-  if (!ctx) return { error: "notAllowed" };
-  const parsed = sessionSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return zodToState(parsed.error);
-  const { error } = await ctx.supabase.from("group_sessions").insert({
-    ...parsed.data,
-    starts_at: libyaLocalToIso(parsed.data.starts_at),
-    ends_at: libyaLocalToIso(parsed.data.ends_at),
-  });
-  if (error) return { error: dbErrorKey(error) };
-  refresh();
-  return { ok: true };
 }
 
 export async function assignTrainer(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -170,44 +151,6 @@ export async function enrollByEmail(_prev: FormState, formData: FormData): Promi
   return { ok: true };
 }
 
-// ------------------------------------------------------------------ payments
-export async function reviewPayment(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
-  if (!ctx) return { error: "notAllowed" };
-  const parsed = reviewPaymentSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return zodToState(parsed.error);
-  if (parsed.data.decision === "rejected" && !parsed.data.review_note) {
-    return { fieldErrors: { review_note: "reasonRequired" } };
-  }
-  const { data, error } = await ctx.supabase
-    .from("payments")
-    .update({ status: parsed.data.decision, review_note: parsed.data.review_note })
-    .eq("id", parsed.data.id)
-    .eq("status", "pending")
-    .select("enrollment_id, enrollments(user_id)")
-    .maybeSingle();
-  if (error) return { error: dbErrorKey(error) };
-  if (!data) return { error: "alreadyReviewed" };
-
-  const userId = data.enrollments?.user_id;
-  if (userId) {
-    const { data: to } = await ctx.supabase.rpc("admin_user_email", { p_user: userId });
-    if (to) {
-      const approved = parsed.data.decision === "approved";
-      await sendEmail({
-        to,
-        subject: approved
-          ? "تم تأكيد دفعتك · Payment confirmed"
-          : "لم يتم قبول الدفعة · Payment not confirmed",
-        text: approved
-          ? "تم تأكيد دفعتك. Your payment was confirmed."
-          : `لم نتمكن من تأكيد دفعتك. We could not confirm your payment.\n\n${parsed.data.review_note ?? ""}`,
-      });
-    }
-  }
-  refresh();
-  return { ok: true };
-}
 
 // ------------------------------------------------------------------ users
 export async function setUserActive(_prev: FormState, formData: FormData): Promise<FormState> {

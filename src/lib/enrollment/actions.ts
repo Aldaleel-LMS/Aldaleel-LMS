@@ -5,9 +5,8 @@ import { routing, type Locale } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/email/send";
-import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
+import { dbErrorKey, formToObject, type FormState } from "@/lib/forms";
 import { uuid } from "@/lib/validation/common";
-import { transferSchema } from "@/lib/validation/enrollment";
 
 function localeOf(v: unknown): Locale {
   return typeof v === "string" && hasLocale(routing.locales, v) ? v : routing.defaultLocale;
@@ -40,28 +39,6 @@ export async function enrollInGroup(_prev: FormState, formData: FormData): Promi
   redirect(`/${locale}/learn/enrollments/view/?id=${enrollmentId}`);
 }
 
-/** The trainee reports a bank transfer; staff confirm it later. */
-export async function reportTransfer(_prev: FormState, formData: FormData): Promise<FormState> {
-  const user = await getCurrentUser();
-  if (!user) return { error: "notAllowed" };
-  const parsed = transferSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return zodToState(parsed.error);
-  if (parsed.data.proof_path && !parsed.data.proof_path.startsWith(`${parsed.data.enrollment_id}/`)) {
-    return { error: "invalid" };
-  }
-  const supabase = await createClient();
-  const { error } = await supabase.from("payments").insert({
-    ...parsed.data,
-    amount_lyd: parsed.data.amount_lyd as number,
-    method: "bank_transfer",
-    provider: "manual",
-    recorded_by: user.id,
-  });
-  if (error) return { error: dbErrorKey(error) };
-  revalidatePath(`/[locale]/learn/enrollments/view?id=${parsed.data.enrollment_id}`, "page");
-  return { ok: true };
-}
-
 export async function markNotificationsRead(): Promise<void> {
   const user = await getCurrentUser();
   if (!user) return;
@@ -72,18 +49,4 @@ export async function markNotificationsRead(): Promise<void> {
     .eq("user_id", user.id)
     .is("read_at", null);
   revalidatePath("/[locale]/learn", "page");
-}
-
-/** Staff clear their "new transfer reported" alerts. */
-export async function markStaffAlertsRead(): Promise<void> {
-  const user = await getCurrentUser();
-  if (!user) return;
-  const supabase = await createClient();
-  await supabase
-    .from("notifications")
-    .update({ read_at: new Date().toISOString() })
-    .eq("user_id", user.id)
-    .eq("kind", "payment_reported")
-    .is("read_at", null);
-  revalidatePath("/", "layout");
 }

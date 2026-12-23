@@ -138,7 +138,6 @@
       "role": "Trainee",
       "courses": "My courses",
       "results": "My results",
-      "receipts": "My receipts",
       "profile": "My profile",
       "certificates": "My certificates",
       "tutor": "AI tutor",
@@ -148,28 +147,22 @@
       "nav": "Management menu",
       "role": {
         "admin": "Trainer (system administrator)",
-        "trainer": "Trainer",
-        "registrar": "Registration & collection officer"
+        "trainer": "Trainer"
       },
       "overview": "Dashboard",
       "users": "Users",
       "courses": "Courses",
       "progress": "Progress & results",
-      "trainees": "Trainees",
       "collection": "Collection summary",
       "payments": "Payments",
-      "training": "Training",
       "questions": "Questions",
       "recordPayment": "Record a payment",
       "paymentsLog": "Payments log",
-      "installments": "Installments & arrears",
       "account": "My account",
-      "enrollments": "Enrollments",
-      "registration": "Registration & payments"
+      "enrollments": "Enrollments"
     },
     "account": "My account",
     "welcome": "Welcome, {name}",
-    "welcomeNoName": "Welcome",
     "noAccessTitle": "You don't have access to this page",
     "noAccessBody": "This portal belongs to another role. If you think this is a mistake, contact the platform administrators.",
     "goToMyPortal": "Go to my portal",
@@ -194,8 +187,7 @@
       "org_admin": "Organization manager",
       "admin": "System administrator",
       "registrar": "Registration & Payment Officer"
-    },
-    "registrar": "Registration & payments"
+    }
   },
   "Account": {
     "title": "My account",
@@ -254,7 +246,6 @@
     "optional": "optional",
     "send": "Send",
     "save": "Save",
-    "add": "Add",
     "delete": "Delete",
     "cancel": "Cancel",
     "edit": "Edit",
@@ -275,7 +266,6 @@
       "checkFields": "Check the highlighted fields.",
       "proofTooBig": "The file is larger than 5 MB.",
       "proofType": "Choose a picture (JPG, PNG or WebP) or a PDF.",
-      "proofFailed": "Could not upload the receipt photo. Try again.",
       "spam": "The form couldn't be sent.",
       "generic": "Something went wrong. Please try again.",
       "groupFull": "This group is full.",
@@ -317,9 +307,6 @@
       "notPending": "This request was already handled.",
       "invalidDate": "Invalid payment date (it cannot be in the future).",
       "noEnrollment": "A payment needs a trainee enrolled in a course.",
-      "receiptImmutable": "An issued receipt cannot be changed or deleted.",
-      "paymentHasReceipt": "This payment has an issued receipt; void the receipt first.",
-      "receiptAlreadyVoided": "This receipt is already voided.",
       "signupFailed": "The account could not be created. Try again.",
       "signupRateLimited": "The email service limit was reached for now. Try again shortly.",
       "signupEmailFailed": "The account could not be created because the mail server refused to send the confirmation email (Supabase SMTP settings). The platform owner must fix the email settings, then try again.",
@@ -444,7 +431,6 @@
   "Admin": {
     "nav": "Admin menu",
     "overview": "Overview",
-    "training": "Training",
     "programs": "Programs",
     "courses": "Courses",
     "articles": "Articles",
@@ -599,7 +585,6 @@
       "contact_email": "Contact email",
       "contact_phone": "Contact phone",
       "contact_address": "Address",
-      "payment_bank_details": "Bank details for transfers",
       "contact_whatsapp": "WhatsApp number",
       "social_linkedin": "LinkedIn link",
       "social_facebook": "Facebook link",
@@ -669,9 +654,6 @@
     "newGroup": "New group",
     "noCourses": "Add and save a course first.",
     "group": "Group",
-    "sessions": "Sessions",
-    "noSessions": "No sessions scheduled.",
-    "addSession": "Add session",
     "trainers": "Trainers",
     "noTrainers": "No trainer assigned.",
     "noTrainersToAssign": "No accounts have the trainer role yet. Give someone the role from Users.",
@@ -689,9 +671,6 @@
     "noPending": "No payments are waiting for review.",
     "noRecent": "No reviewed payments yet.",
     "approve": "Confirm payment",
-    "reject": "Reject",
-    "reviewHint": "Required when rejecting.",
-    "onlineLink": "Online link",
     "usersTitle": "Users",
     "usersIntro": "Click a role to give or remove it. Deactivated accounts can sign in but have no access.",
     "search": "Search by name, email or phone",
@@ -716,21 +695,14 @@
       "locationEn": "Location in English",
       "notesAr": "Notes in Arabic",
       "notesEn": "Notes in English",
-      "startsAt": "Starts",
-      "endsAt": "Ends",
       "libyaTime": "Libya time",
       "titleAr": "Title in Arabic",
       "titleEn": "Title in English",
-      "meetingUrl": "Online meeting link",
-      "meetingHint": "Shown only to confirmed trainees and the group's trainers.",
       "trainer": "Trainer",
       "amountDue": "Amount due (LYD)",
       "staffNote": "Internal note",
       "userEmail": "Trainee's account email",
       "amount": "Amount (LYD)",
-      "method": "Method",
-      "reference": "Reference",
-      "paidOn": "Paid on",
       "reviewNote": "Note to the trainee",
       "trainee": "Trainee",
       "received": "Received",
@@ -767,10 +739,7 @@
     "methods": {
       "bank_transfer": "Bank transfer",
       "cash": "Cash",
-      "online": "Online",
-      "cheque": "Bank cheque",
-      "card": "Bank card",
-      "mobile": "Mobile payment"
+      "online": "Online"
     }
   },
   "Groups": {
@@ -781,9 +750,7 @@
     "datesTbd": "Dates to be announced",
     "seatsLeft": "{count, plural, =0 {Full} one {# seat left} other {# seats left}}",
     "enroll": "Register in this group",
-    "signInToEnroll": "Sign in to register",
-    "full": "Full",
-    "sessions": "{count, plural, one {# session} other {# sessions}}"
+    "signInToEnroll": "Sign in to register"
   },
   "Learn": {
     "myEnrollments": "My registrations",
@@ -798,32 +765,12 @@
     "amountTbd": "The fee will be confirmed by our team.",
     "paid": "Confirmed payments",
     "remaining": "Remaining to pay",
-    "receiptValid": "Valid",
-    "receiptVoid": "Voided",
-    "viewReceipt": "View receipt",
-    "backToEnrollment": "Back to the registration",
     "pendingTitle": "How to complete your registration",
-    "pendingBody": "Your seat is reserved. Pay by bank transfer and report it below, or pay in cash at our office. We confirm your registration once the payment is checked.",
-    "bankDetails": "Bank details",
-    "bankPending": "The bank details will be added soon. Contact us to pay in the meantime.",
-    "reportTransfer": "Report a bank transfer",
+    "pendingBody": "Your seat is reserved. The administration will contact you to complete and confirm your registration.",
     "amount": "Amount transferred (LYD)",
-    "reference": "Transfer reference or receipt number",
-    "paidOn": "Transfer date",
     "note": "Note (optional)",
-    "submitTransfer": "Send for review",
-    "transferSent": "Sent. We'll check it and notify you.",
-    "staffAlerts": "New transfer reports",
-    "staffAlertsOpen": "Open the reported payments",
-    "proof": "Photo of the transfer receipt (optional)",
-    "proofHint": "A photo or PDF, up to 5 MB. It helps us check faster.",
-    "proofView": "View transfer receipt",
-    "proofOpenFailed": "Could not open the receipt.",
     "payments": "Payments",
     "noPayments": "No payments yet.",
-    "sessions": "Sessions",
-    "noSessions": "No sessions scheduled yet.",
-    "join": "Join online",
     "confirmedBody": "Your registration is confirmed. See you in class.",
     "cancelledBody": "This registration was cancelled. Contact us if you think this is a mistake.",
     "group": "Group {code}",
@@ -881,15 +828,9 @@
     "traineeFile": {
       "open": "Open the trainee file",
       "summary": "Trainee file",
-      "enrollmentsCount": "Enrollments",
-      "totalPaid": "Total paid",
-      "certificatesCount": "Certificates",
-      "accessYes": "Course open",
-      "accessNo": "Course not open yet",
       "payments": "Payments",
       "noPayments": "No payments recorded.",
-      "certificates": "Certificates",
-      "noCertificates": "No certificates issued."
+      "certificates": "Certificates"
     }
   },
   "Learning": {
@@ -921,31 +862,11 @@
     "noAccessBody": "You can open every lesson once your registration in one of the course's groups is confirmed.",
     "back": "My dashboard",
     "upcoming": "Upcoming sessions",
-    "noUpcoming": "No upcoming sessions.",
     "followUp": "Continue",
     "paidOnly": "Only courses with paid fees appear here.",
     "myExams": "My exams",
-    "materials": "Group materials",
-    "noMaterials": "Your trainer has not shared materials yet.",
-    "myAttendance": "My attendance",
-    "attendanceRate": "Attendance rate: {rate}",
-    "myReceipts": "My receipts",
-    "remainingInstallments": "My remaining installments",
-    "installmentNo": "Installment",
-    "dueOn": "Due",
-    "amountLeft": "Remaining",
-    "state": "Status",
-    "stateOverdue": "Overdue",
-    "stateUpcoming": "Upcoming",
-    "totalLeft": "Total remaining",
-    "receiptsError": "Receipts could not be loaded right now.",
-    "noReceipts": "No receipts yet.",
-    "receiptNo": "Receipt no.",
     "course": "Course",
-    "paidAmount": "Amount paid",
-    "balanceAfter": "Balance after",
-    "date": "Date",
-    "viewReceipt": "View and print"
+    "date": "Date"
   },
   "Exams": {
     "editCol": "Edit",
@@ -1283,11 +1204,7 @@
       "permissions": "My permissions"
     },
     "noGroups": "No groups are assigned to you yet. The training team assigns trainers to groups.",
-    "noUpcoming": "No sessions today or coming up.",
     "schedule": "Today and coming up",
-    "myGroups": "Active groups",
-    "traineesCount": "{count, plural, =0 {no trainees} one {# trainee} other {# trainees}}",
-    "sessionsDone": "{done} of {total} sessions held",
     "unnamed": "Name not added yet",
     "stat": {
       "activeGroups": "Active groups",
@@ -1299,18 +1216,12 @@
       "group": "Group",
       "course": "Course",
       "dates": "Dates",
-      "trainees": "Trainees",
-      "sessions": "Sessions",
       "next": "Next session",
       "status": "Status",
       "name": "Trainee",
       "progress": "Lesson progress",
       "attendance": "Attendance",
       "exams": "Exams passed",
-      "best": "Best score",
-      "attempts": "Attempts",
-      "result": "Result",
-      "lastSubmitted": "Last submitted",
       "updated": "Updated"
     },
     "group": {
@@ -1324,16 +1235,9 @@
       "gradesNote": "Scores are graded by the system. Trainers can view them but not change them."
     },
     "sessions": {
-      "today": "Today",
       "upcoming": "Coming up",
-      "past": "Earlier",
       "none": "No sessions are scheduled for your groups yet.",
-      "noneHere": "Nothing here.",
-      "recorded": "{done}/{total} recorded",
-      "takeAttendance": "Take attendance",
-      "editAttendance": "Edit attendance",
-      "details": "Details",
-      "untitled": "Session"
+      "details": "Details"
     },
     "attendance": {
       "hint": "Choose a status for each trainee. Rows you leave empty are not recorded.",
@@ -1351,23 +1255,17 @@
     },
     "materials": {
       "none": "No materials added yet.",
-      "add": "Add a material",
       "group": "Group",
       "titleAr": "Title (Arabic)",
       "titleEn": "Title (English)",
       "url": "Link",
-      "urlHint": "A secure link starting with https://, for example a shared drive file.",
       "descriptionAr": "Description (Arabic)",
       "descriptionEn": "Description (English)",
       "visible": "Visible to trainees",
       "hidden": "Hidden from trainees"
     },
     "report": {
-      "intro": "Figures for each of your groups, calculated from recorded attendance, lesson progress and graded exams.",
-      "avgProgress": "Average lesson progress",
-      "attendanceRate": "Attendance rate",
-      "passRate": "Exam pass rate",
-      "definitions": "Attendance rate counts present and late out of all marks except excused. Pass rate counts exams passed out of exams taken. A dash means there is nothing recorded yet."
+      "intro": "Figures for each of your groups, calculated from recorded attendance, lesson progress and graded exams."
     },
     "questions": {
       "intro": "Draft questions and send them for review. The training team checks and approves them before they can be used in an exam.",
@@ -1466,15 +1364,7 @@
     },
     "issued": "Issued on",
     "issuer": "Issued by Aldaleel Raqamee for Information Technology and GIS. This is not a PMI certification.",
-    "another": "Check another code",
-    "receipt": {
-      "title": "Receipt check",
-      "admitted": "Valid receipt — admits its holder to the course",
-      "notAdmitted": "Valid receipt, but the registration is not active",
-      "voided": "This receipt is voided and does not admit to the course",
-      "notFound": "Receipt not found",
-      "notFoundBody": "Make sure the whole link was copied."
-    }
+    "another": "Check another code"
   },
   "Dashboard": {
     "from": "From",
@@ -2216,9 +2106,7 @@
       "site": "Website",
       "account": "Account",
       "student": "Student portal",
-      "trainer": "Training",
-      "admin": "Administration",
-      "registrar": "Registration & payments"
+      "admin": "Administration"
     },
     "items": {
       "home": {
@@ -2299,15 +2187,11 @@
       },
       "learnHome": {
         "title": "Student portal",
-        "keywords": "my registrations, my courses, notifications, sessions, payments, bank transfer"
+        "keywords": "my registrations, my courses, notifications"
       },
       "learnExams": {
         "title": "My exams",
         "keywords": "exams, tests, results, attempt"
-      },
-      "learnReceipts": {
-        "title": "My receipts",
-        "keywords": "receipt, installment, payment, remaining"
       },
       "learnCertificates": {
         "title": "My certificates",
@@ -2316,18 +2200,6 @@
       "learnTutor": {
         "title": "Student AI tutor",
         "keywords": "artificial intelligence, ask, chat, assistant"
-      },
-      "trainerGroups": {
-        "title": "My groups (trainer)",
-        "keywords": "groups, trainees, roster"
-      },
-      "trainerSessions": {
-        "title": "Trainer sessions",
-        "keywords": "sessions, attendance, take attendance"
-      },
-      "trainerReports": {
-        "title": "Trainer reports",
-        "keywords": "reports, progress, attendance"
       },
       "adminHome": {
         "title": "Administration",
@@ -2408,38 +2280,6 @@
       "adminAudit": {
         "title": "Audit log",
         "keywords": "logs, activity, who changed what"
-      },
-      "registrarHome": {
-        "title": "Registration & payments portal",
-        "keywords": "dashboard, registration officer"
-      },
-      "registrarRequests": {
-        "title": "Registration requests",
-        "keywords": "accept, reject, new request, new accounts"
-      },
-      "registrarTrainees": {
-        "title": "Trainees",
-        "keywords": "create trainee account, enroll, edit details"
-      },
-      "registrarPayments": {
-        "title": "Record payments",
-        "keywords": "payment, fee, balance, transfer, cash"
-      },
-      "registrarReceipts": {
-        "title": "Receipts",
-        "keywords": "receipt, print, PDF, receipt number"
-      },
-      "registrarEnrollments": {
-        "title": "Enrollments",
-        "keywords": "enrollment, group, course, registered"
-      },
-      "registrarInstallments": {
-        "title": "Installments & arrears",
-        "keywords": "installment, arrears, overdue, payment plan"
-      },
-      "registrarGroups": {
-        "title": "Courses & groups",
-        "keywords": "group, seats, full, closed, open"
       }
     }
   },
@@ -2457,326 +2297,6 @@
     "typeByHand": "Type the translation yourself.",
     "translateNow": "Translate now",
     "notEnabled": "Automatic translation is not enabled yet. Type the second language yourself."
-  },
-  "Registrar": {
-    "nav": {
-      "label": "Registration sections",
-      "overview": "Dashboard",
-      "requests": "Registration requests",
-      "trainees": "Trainees",
-      "installments": "Installments & arrears",
-      "payments": "Record payments",
-      "receipts": "Receipts",
-      "section": "Registration & payments",
-      "enrollments": "Enrollments",
-      "groups": "Courses & groups",
-      "enrollmentsGroup": "Enrollments & groups",
-      "paymentsGroup": "Payments & receipts"
-    },
-    "loadError": "The figures could not be loaded right now.",
-    "dash": {
-      "requests": "Registration requests",
-      "openRequests": "Open requests",
-      "trainees": "Trainees and payments",
-      "note": "Every figure comes from recorded rows of enrollments that are not cancelled. Due = the full fee of trainees who have not paid plus the balance of those who paid in part; trainees paid in full add nothing. Collected means approved payments only.",
-      "people": "Trainees and enrollments",
-      "money": "Collections",
-      "feeNotSet": "{count, plural, one {# enrollment has} other {# enrollments have}} no fee set, so {count, plural, one {it is} other {they are}} not counted in the amounts due until the administration sets a price."
-    },
-    "stat": {
-      "newRequests": "New requests (form)",
-      "pendingEnrollments": "Requests from trainee accounts",
-      "newAccounts": "New accounts not enrolled",
-      "accepted": "Accepted requests",
-      "rejected": "Rejected requests",
-      "traineesEnrolled": "Trainees enrolled in courses",
-      "paymentsRecorded": "Recorded payments",
-      "paymentsPending": "Transfers awaiting confirmation",
-      "receiptsIssued": "Issued receipts",
-      "totalTrainees": "Total trainees",
-      "totalEnrollments": "Total enrollments",
-      "newTrainees": "New trainees (last 30 days)",
-      "totalDue": "Fees due (not yet paid)",
-      "totalCollected": "Total collected",
-      "totalRemaining": "Total remaining",
-      "paymentsFull": "Paid in full",
-      "paymentsPartial": "Partly paid",
-      "paymentsUnpaid": "Unpaid",
-      "totalFees": "Total fees of enrollments"
-    },
-    "fields": {
-      "group": "Group",
-      "groupHint": "Full and closed groups are shown but cannot be picked.",
-      "noOpenGroups": "No group of this course is open now; the administration opens groups.",
-      "groupOptional": "Enroll in a group (optional)",
-      "noGroup": "No enrollment now",
-      "fullNameAr": "Name in Arabic",
-      "fullNameEn": "Name in English",
-      "email": "Email",
-      "phone": "Phone",
-      "password": "Initial password",
-      "passwordHint": "At least 8 characters with a letter and a digit. Give it to the trainee to change from My account.",
-      "note": "Note",
-      "adminNote": "Administrative note",
-      "reasonHint": "Required when rejecting.",
-      "fee": "Fee due",
-      "paid": "Paid",
-      "balance": "Balance",
-      "amount": "Amount received (LYD)",
-      "method": "Payment method",
-      "paidOn": "Payment date",
-      "reference": "Transaction reference",
-      "paymentNote": "Payment note",
-      "course": "Course",
-      "courseOptional": "Course (optional)",
-      "groupCode": "Group",
-      "state": {
-        "open": "Open ({seats, plural, one {# seat} other {# seats}} left)",
-        "full": "Full",
-        "closed": "Closed",
-        "openShort": "Open",
-        "fullShort": "Full",
-        "closedShort": "Closed"
-      }
-    },
-    "requests": {
-      "title": "Registration requests",
-      "intro": "Requests from the website registration form, enrollment requests trainees sent from their accounts, and new accounts not enrolled in a course yet.",
-      "tab": {
-        "open": "New requests",
-        "done": "Accepted and rejected"
-      },
-      "formRequests": "Registration form requests",
-      "pendingEnrollments": "Requests from trainee accounts",
-      "pendingIntro": "Trainees who enrolled in a group from their accounts and await acceptance.",
-      "newAccounts": "New accounts not enrolled in a course",
-      "newAccountsIntro": "People who created an account on the platform. Enroll them in the available course they want.",
-      "none": "Nothing here.",
-      "status": {
-        "new": "New",
-        "contacted": "Under review",
-        "converted": "Accepted",
-        "closed": "Rejected"
-      },
-      "acceptNew": "Accept: create the applicant's account and enroll it",
-      "acceptExisting": "Accept: the applicant has an account, enroll it in a group",
-      "markReview": "Under review",
-      "reject": "Reject",
-      "accept": "Accept",
-      "acceptAndEnroll": "Accept and enroll",
-      "enroll": "Enroll",
-      "enrolled": "Enrolled."
-    },
-    "trainees": {
-      "title": "Trainees",
-      "intro": "Trainee accounts only; staff and trainer accounts never appear here.",
-      "search": "Search by name, email or phone",
-      "searchButton": "Search",
-      "none": "No matching trainees.",
-      "notFound": "This trainee was not found.",
-      "joined": "Joined",
-      "inactive": "Deactivated",
-      "enrollmentCount": "{count, plural, =0 {Not enrolled} one {# enrollment} other {# enrollments}}",
-      "newTitle": "Create a trainee account",
-      "newIntro": "The account is created with the Student role only.",
-      "createNote": "Before creating, we look up the email and the phone number; if an account exists we open it instead of creating a duplicate. If the platform asks for email confirmation, the trainee gets a confirmation link and then signs in with the initial password.",
-      "create": "Create the account",
-      "acceptAndCreate": "Accept, create the account and enroll",
-      "created": "The account was created.",
-      "basicData": "Basic details",
-      "save": "Save",
-      "noDelete": "Trainee accounts cannot be deleted.",
-      "enrollments": "Enrollments and fees",
-      "noEnrollments": "Not enrolled in any course yet.",
-      "enrollIn": "Enroll in another course",
-      "existing": {
-        "email": "An account with this email already exists, so no new account was created. This is that account; enroll the trainee from here.",
-        "phone": "An account with the same phone number already exists, so no new account was created. Make sure it is the same person, then enroll them from here."
-      }
-    },
-    "payments": {
-      "title": "Record payments",
-      "intro": "Record a payment only once the money is actually received. A receipt with a unique serial number is issued automatically, and the payment cannot be edited afterwards.",
-      "search": "Search by name, phone, email, course or receipt number",
-      "showOwing": "Show who still owes",
-      "owing": "Enrollments with a balance",
-      "results": "Results",
-      "none": "No enrollments here.",
-      "record": "Record a payment",
-      "recordAndIssue": "Record the payment and issue the receipt",
-      "maxHint": "Up to the remaining balance.",
-      "confirmNote": "By submitting you confirm the money was received. Only an administrator can undo it, by voiding the receipt.",
-      "feeNotSet": "Not set",
-      "feeNotSetHelp": "The fee for this enrollment is not set; the administration sets it before any payment.",
-      "reported": "Transfers reported by trainees",
-      "reportedIntro": "Confirm a transfer only once you see it in the company account; the receipt is issued on confirmation.",
-      "noReported": "No transfers awaiting confirmation.",
-      "confirmReceived": "Confirm receipt and issue receipt",
-      "history": "Payment history",
-      "historyIntro": "Every approved payment with its receipt, who approved it and when. Corrected payments stay listed with a voided receipt.",
-      "noHistory": "No payments recorded.",
-      "approvedBy": "Approved by",
-      "correction": "Correction of an earlier payment"
-    },
-    "payStatus": {
-      "unpaid": "Unpaid",
-      "partial": "Partly paid",
-      "paid": "Paid in full",
-      "noFee": "Fee not set"
-    },
-    "receipts": {
-      "title": "Receipts",
-      "intro": "Every receipt is linked to the trainee, the course and the payment, and is never edited or deleted once issued.",
-      "search": "Search by receipt number, name, phone, email or course",
-      "none": "No receipts.",
-      "notFound": "This receipt was not found.",
-      "status": {
-        "valid": "Valid",
-        "voided": "Voided"
-      },
-      "back": "All receipts",
-      "issued": "The payment was recorded and the receipt issued.",
-      "print": "Print",
-      "downloadPdf": "Download PDF",
-      "pdfHint": "To download a PDF choose “Save as PDF” in the print dialog.",
-      "voidTitle": "Void the receipt (administrators)",
-      "voidIntro": "Voiding is a documented correction: the receipt stays on file marked voided with the reason, its payment no longer counts toward the balance, and the correct payment is then recorded with a new receipt.",
-      "voidReason": "Reason for voiding",
-      "voidHint": "At least 5 characters; kept on the receipt and in the audit log.",
-      "voidButton": "Void the receipt",
-      "voided": "The receipt was voided.",
-      "voidedOn": "Voided on {date}:",
-      "replacedBy": "This receipt was corrected by receipt",
-      "correctTitle": "Correct the payment (admin)",
-      "correctIntro": "This receipt stays on file, marked voided with the reason, and the correct payment gets a new receipt that points to it. No record is deleted.",
-      "correctReason": "Reason for the correction",
-      "correctButton": "Void this receipt and record the correct payment"
-    },
-    "receipt": {
-      "title": "Payment receipt",
-      "number": "Receipt no.",
-      "date": "Issued on",
-      "trainee": "Trainee",
-      "course": "Course",
-      "totalDue": "Total fee due",
-      "paid": "Amount paid",
-      "totalPaid": "Total paid so far",
-      "balance": "Remaining balance",
-      "method": "Payment method",
-      "reference": "Payment reference",
-      "paidOn": "Payment date",
-      "issuedBy": "Payment approved by",
-      "status": "Status",
-      "signature": "Signature and stamp",
-      "footer": "This receipt was issued electronically by the Aldaleel Raqamee platform and cannot be changed once issued.",
-      "account": "Trainee account no.",
-      "group": "Group",
-      "notes": "Notes",
-      "replaces": "This receipt corrects voided receipt no.",
-      "kind_full": "Paid in full",
-      "kind_partial": "Partial payment",
-      "admits": "This receipt admits its holder to “{course}” — group {group}.",
-      "scan": "Scan to verify this receipt"
-    },
-    "installments": {
-      "title": "Installments & arrears",
-      "intro": "Overdue installments are listed here for follow-up only; they never stop a course automatically. Pick an enrollment from the Enrollments page to set its installment plan.",
-      "plan": "Installment plan",
-      "arrears": "Overdue installments",
-      "noArrears": "No overdue installments right now.",
-      "trainee": "Trainee",
-      "course": "Course",
-      "installment": "Installment",
-      "amount": "Amount",
-      "remaining": "Remaining",
-      "due": "Due",
-      "daysLate": "Days late",
-      "n": "{seq} of {total}",
-      "record": "Record a payment",
-      "planFor": "Installment plan of {name}",
-      "current": "Current plan",
-      "noPlan": "This enrollment has no installment plan. Part payments work as before.",
-      "status": "Status",
-      "paid": "Paid",
-      "overdue": "Overdue",
-      "upcoming": "Upcoming",
-      "count": "Number of installments",
-      "firstDue": "First installment due",
-      "interval": "Days between installments",
-      "planNote": "The fee is split equally; the last installment takes the rounding difference. The plan cannot change after the first payment is approved.",
-      "save": "Save plan",
-      "back": "Back to the list",
-      "pickHint": "No enrollment with this id, or you cannot view it.",
-      "fee": "Fee",
-      "feeNotSet": "The fee of this enrollment is not set yet, so no plan."
-    },
-    "enrollments": {
-      "title": "Enrollments",
-      "intro": "Every enrollment in a course and group, with its date, who registered it, and the fee, amount paid and balance.",
-      "search": "Search by name, phone, email, course or group",
-      "allCourses": "All courses",
-      "allGroups": "All groups",
-      "allPayments": "Any payment status",
-      "status": "Status",
-      "payment": "Payment status",
-      "active": "Active (not cancelled)",
-      "registered": "Registered",
-      "self": "Self-registered from their account",
-      "by": "By {name}",
-      "count": "{count, plural, =0 {No results} one {# enrollment} other {# enrollments}}",
-      "none": "No matching enrollments.",
-      "pages": "Pages",
-      "prev": "Previous",
-      "next": "Next"
-    },
-    "groups": {
-      "title": "Courses & groups",
-      "intro": "Each course's groups with dates, seats, state (open, full, closed) and approved fee.",
-      "search": "Search by course name or group code",
-      "none": "No published groups.",
-      "dates": "Dates",
-      "seats": "Seats taken",
-      "state": "State",
-      "payments": "Payments",
-      "payCounts": "Full {full} · Partial {partial} · Unpaid {unpaid}",
-      "viewEnrollments": "View enrollments",
-      "adminNote": "Creating groups, setting capacity and prices, and opening or closing a group are done by the administration."
-    },
-    "direct": {
-      "title": "Direct / cash payment",
-      "intro": "For money received directly (cash, cheque, card or transfer): pick the trainee and the course, then the payment type and method. The trainee is registered in the group if not already, a receipt is issued and the course opens, whether the payment is full or partial. For a new trainee, create the account first from the Trainees tab.",
-      "search": "Find the trainee (name, phone or email)",
-      "trainee": "Trainee",
-      "chooseTrainee": "Choose the trainee",
-      "traineeHint": "The newest accounts are listed; type to find others.",
-      "noTrainee": "No trainee matches this search.",
-      "kind": "Payment type",
-      "chooseKind": "Choose the payment type",
-      "full": "Full payment",
-      "partial": "Partial payment",
-      "fullHint": "A full payment is the whole remaining amount.",
-      "partialHint": "Less than the remaining amount.",
-      "newDue": "New registration, fee",
-      "registeredDue": "Already registered, remaining",
-      "alreadyPaid": "This registration is paid in full.",
-      "confirmNote": "By submitting you confirm the money was received. Only an administrator can undo it, by voiding the receipt.",
-      "referenceHint": "For a cheque, card or transfer: its number. Optional."
-    },
-    "share": {
-      "title": "Send the receipt",
-      "intro": "A ready message opens in your own app; check it and send it. Its link shows the receipt to whoever holds it.",
-      "whatsapp": "Send by WhatsApp",
-      "email": "Send by email",
-      "copy": "Copy the receipt link",
-      "copied": "Link copied.",
-      "open": "Open the receipt page",
-      "noPhone": "No usable phone number; WhatsApp will ask you to pick the recipient.",
-      "noEmail": "This trainee has no email.",
-      "subject": "Receipt {number} — {course}",
-      "message": "Hello {name},\nWe received {amount} ({kind}) for the course “{course}” — group {group}.\nReceipt no.: {number}\nRemaining balance: {balance}",
-      "admits": "This receipt admits you to the course.",
-      "link": "View and verify the receipt: {url}"
-    }
   },
   "Sortable": {
     "hint": "Drag tabs to rearrange them, or focus one and press Alt+Shift+Arrow.",

@@ -26,7 +26,7 @@ export default async function PortalLayout({ children, params }: LayoutProps<"/[
     getTranslations("Portal.trainee"),
     getTranslations("Portal.staff"),
   ]);
-  const staff = user.roles.some((r) => r === "admin" || r === "trainer" || r === "registrar");
+  const staff = user.roles.some((r) => r === "admin" || r === "trainer");
   const traineeOnly = user.roles.length > 0 && user.roles.every((r) => r === "student");
 
   return (

@@ -104,7 +104,7 @@ export async function getOpenGroups(courseId: string, userId: string | null) {
   const { data: groups } = await supabase
     .from("course_groups")
     .select(
-      "id, code, starts_on, ends_on, capacity, delivery_option_id, location_ar, location_en, group_sessions(id)",
+      "id, code, starts_on, ends_on, capacity, delivery_option_id, location_ar, location_en",
     )
     .eq("course_id", courseId)
     .eq("status", "open")
@@ -127,7 +127,6 @@ export async function getOpenGroups(courseId: string, userId: string | null) {
   const mineOf = new Map((mine.data ?? []).map((e) => [e.group_id, e.id]));
   return list.map((g) => ({
     ...g,
-    sessionCount: g.group_sessions.length,
     seatsLeft: seatsOf.get(g.id) ?? 0,
     myEnrollmentId: mineOf.get(g.id) ?? null,
   }));
