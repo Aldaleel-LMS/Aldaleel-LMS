@@ -148,6 +148,30 @@
       "tutor": "AI tutor",
       "logout": "Sign out"
     },
+    "staff": {
+      "nav": "Management menu",
+      "role": {
+        "admin": "Trainer (system administrator)",
+        "trainer": "Trainer",
+        "registrar": "Registration & collection officer"
+      },
+      "overview": "Dashboard",
+      "users": "Users",
+      "courses": "Courses",
+      "progress": "Progress & results",
+      "trainees": "Trainees",
+      "collection": "Collection summary",
+      "payments": "Payments",
+      "training": "Training",
+      "permissions": "Permissions",
+      "questions": "Questions",
+      "tutor": "AI tutor",
+      "recordPayment": "Record a payment",
+      "paymentsLog": "Payments log",
+      "installments": "Installments & arrears",
+      "account": "My account",
+      "enrollments": "Enrollments"
+    },
     "account": "My account",
     "welcome": "Welcome, {name}",
     "welcomeNoName": "Welcome",

@@ -78,13 +78,15 @@ export function AdminNav({ roles }: { roles: Role[] }) {
   const inRegistration = within(pathname, REGISTRATION_PATH);
   return (
     <>
-      <PermissionNav
-        items={items}
-        ariaLabel={ta("nav")}
-        menus={adminNavMenus(roles)}
-        detailsHref="/admin/permissions"
-        orderKey={`admin-nav:${[...roles].sort().join(",")}`}
-      />
+      <div className="md:hidden">
+        <PermissionNav
+          items={items}
+          ariaLabel={ta("nav")}
+          menus={adminNavMenus(roles)}
+          detailsHref="/admin/permissions"
+          orderKey={`admin-nav:${[...roles].sort().join(",")}`}
+        />
+      </div>
       {/* The training section's own sub-tabs: sessions, groups, materials, reports. */}
       {inTraining ? <TrainingTabs /> : null}
       {/* The registration section's five pages: dashboard, requests, trainees, payments, receipts. */}
