@@ -2,6 +2,9 @@
 
 Supabase project `dztwkupcvjkvaqauvrsx` (eu-west-1, Postgres 17). Every change goes through a numbered file in `supabase/migrations/`. Never edit an applied migration; add a new one. Every migration has pgTAP tests in `supabase/tests/database/` (run `pnpm test:db`, or `supabase test db` in CI).
 
+> The management and trainee screens were removed before a rebuild. The tables,
+> functions and policies described here are unchanged.
+
 ## Rules that hold everywhere
 - Row Level Security is on for every table in `public`. Visitors (`anon`) read only published catalog content and call `verify_certificate`.
 - Permissions are checked in the database, not only in the UI: `private.has_role`, `private.has_permission` (admins hold every permission), `private.owns_enrollment`. These helpers live in the `private` schema, which the Data API does not expose.

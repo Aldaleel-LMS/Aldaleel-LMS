@@ -41,7 +41,6 @@ Dashboard settings are in `docs/SUPABASE_AUTH_SETUP.md`. The first administrator
 | Tutor says not enabled | `AI_PROVIDER_API_KEY` missing in Supabase secrets or `NEXT_PUBLIC_TUTOR_ENABLED` not `true` |
 | Tutor limit reached | by design: 30 messages per user per Tripoli day |
 | Certificate QR points to the wrong host | `NEXT_PUBLIC_SITE_URL`; already issued certificates keep their stored verification code, only the QR host changes after reissue |
-| Wrongly issued certificate | Admin, Certificates, revoke. Verification then shows it as revoked |
 
 ## Backup and restore plan
 **What is backed up**
@@ -58,7 +57,7 @@ Dashboard settings are in `docs/SUPABASE_AUTH_SETUP.md`. The first administrator
 2. `pg_restore --no-owner --clean --if-exists -d "$SCRATCH_DB_URL" aldaleel-<date>.dump`
 3. Run `pnpm test:db` equivalents against it or check row counts: `select count(*) from public.profiles, public.enrollments;`
 4. Point a preview deployment at the scratch project and sign in.
-5. Record date, duration and result in `docs/EXECUTION_LOG.md`.
+5. Record date, duration and result in this file.
 
 **Real restore**: pause writes (maintenance notice), restore from the latest good backup or PITR timestamp in the Supabase dashboard, re-run the smoke test, tell users what data window was lost.
 

@@ -1,10 +1,13 @@
 # Aldaleel LMS
 
-Bilingual (Arabic/English) PMI exam-prep training platform and LMS for
+Bilingual (Arabic/English) website for PMI exam-prep training, for
 **شركة الدليل الرقمي لتقنية المعلومات والنظم الجغرافية – Aldaleel Raqamee**.
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · next-intl ·
 Supabase (Postgres, Auth, RLS).
+
+**Current state:** the public site, sign-in, the account page and an empty admin
+dashboard. The management and trainee screens are being rebuilt.
 
 ## Getting started
 
@@ -34,8 +37,6 @@ each with permission tests in `supabase/tests/database/`. Every table has RLS.
 - First administrator: [docs/FIRST_ADMIN.md](docs/FIRST_ADMIN.md)
 - Auth dashboard settings: [docs/SUPABASE_AUTH_SETUP.md](docs/SUPABASE_AUTH_SETUP.md)
 - Regenerate `src/lib/supabase/database.types.ts`: `python3 scripts/db/gen-types.py` (or the Supabase CLI)
-- Email: set `RESEND_API_KEY` and `EMAIL_FROM` (server-only) to send transactional email; without them only in-app notifications are sent
-- Progress by phase: [docs/EXECUTION_LOG.md](docs/EXECUTION_LOG.md)
 
 ## Rules this codebase follows
 

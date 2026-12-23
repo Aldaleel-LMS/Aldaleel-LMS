@@ -58,7 +58,7 @@ export default async function PreviewPage({ params }: Props) {
           </Card>
           <Card className="flex flex-col gap-3 bg-brand-light">
             <p>{t("previewNote")}</p>
-            <Link href={`/courses/view?slug=${slug}#groups`} className={`${buttonStyles.primary} self-start`}>
+            <Link href={`/courses/view?slug=${slug}`} className={`${buttonStyles.primary} self-start`}>
               {t("registerCta")}
             </Link>
           </Card>
