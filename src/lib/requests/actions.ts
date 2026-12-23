@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { INTEREST_PREFIX } from "@/lib/site/content";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
@@ -11,62 +12,47 @@ import {
 // Visitors' requests. Inserts are column-limited and rate-limited in the database;
 // the hidden "website" field catches simple bots. Nothing is read back.
 
-function spam(fields: Record<string, unknown>) {
-  return typeof fields.website === "string" && fields.website.length > 0;
+type Client = Awaited<ReturnType<typeof createClient>>;
+
+/** One public form: drop bots, validate, insert. */
+function publicForm<S extends z.ZodType>(
+  schema: S,
+  insert: (supabase: Client, data: z.output<S>) => PromiseLike<{ error: Parameters<typeof dbErrorKey>[0] | null }>,
+) {
+  return async (_prev: FormState, formData: FormData): Promise<FormState> => {
+    const raw = formToObject(formData);
+    if (typeof raw.website === "string" && raw.website) return { ok: true }; // pretend success to bots
+    const parsed = schema.safeParse(raw);
+    if (!parsed.success) return zodToState(parsed.error);
+    const { error } = await insert(await createClient(), parsed.data);
+    return error ? { error: dbErrorKey(error) } : { ok: true };
+  };
 }
 
-export async function submitContact(_prev: FormState, formData: FormData): Promise<FormState> {
-  const raw = formToObject(formData);
-  if (spam(raw)) return { ok: true }; // pretend success to bots
-  const parsed = contactSchema.safeParse(raw);
-  if (!parsed.success) return zodToState(parsed.error);
-  const { website: _w, ...row } = parsed.data;
-  const supabase = await createClient();
-  const { error } = await supabase.from("contact_requests").insert(row);
-  return error ? { error: dbErrorKey(error) } : { ok: true };
-}
+export const submitContact = publicForm(contactSchema, (supabase, { website: _w, ...row }) =>
+  supabase.from("contact_requests").insert(row),
+);
 
-export async function submitInterest(_prev: FormState, formData: FormData): Promise<FormState> {
-  const raw = formToObject(formData);
-  if (spam(raw)) return { ok: true };
-  const parsed = interestSchema.safeParse(raw);
-  if (!parsed.success) return zodToState(parsed.error);
-  const { website: _w, ...row } = parsed.data;
-  const supabase = await createClient();
-  const { error } = await supabase.from("registration_requests").insert(row);
-  return error ? { error: dbErrorKey(error) } : { ok: true };
-}
+export const submitInterest = publicForm(interestSchema, (supabase, { website: _w, ...row }) =>
+  supabase.from("registration_requests").insert(row),
+);
 
-/** Interest in one of the five courses before it opens; staff see it under Admin → Requests. */
-export async function submitCourseInterest(_prev: FormState, formData: FormData): Promise<FormState> {
-  const raw = formToObject(formData);
-  if (spam(raw)) return { ok: true };
-  const parsed = courseInterestSchema.safeParse(raw);
-  if (!parsed.success) return zodToState(parsed.error);
-  const { name, email, phone, course, preferred_mode, locale } = parsed.data;
-  const supabase = await createClient();
-  const { error } = await supabase.from("contact_requests").insert({
-    name,
-    email,
-    phone,
-    locale,
-    subject: `${INTEREST_PREFIX} ${course}`,
-    message: [`Course: ${course}`, `Format: ${preferred_mode || "-"}`, "Consent to be contacted: yes"].join(
-      "\n",
-    ),
-  });
-  return error ? { error: dbErrorKey(error) } : { ok: true };
-}
+/** Interest in one of the five courses before it opens; kept with the contact requests. */
+export const submitCourseInterest = publicForm(
+  courseInterestSchema,
+  (supabase, { name, email, phone, course, preferred_mode, locale }) =>
+    supabase.from("contact_requests").insert({
+      name,
+      email,
+      phone,
+      locale,
+      subject: `${INTEREST_PREFIX} ${course}`,
+      message: [`Course: ${course}`, `Format: ${preferred_mode || "-"}`, "Consent to be contacted: yes"].join(
+        "\n",
+      ),
+    }),
+);
 
-export async function submitQuotation(_prev: FormState, formData: FormData): Promise<FormState> {
-  const raw = formToObject(formData);
-  if (spam(raw)) return { ok: true };
-  const courseIds =
-    raw.course_ids === undefined ? [] : Array.isArray(raw.course_ids) ? raw.course_ids : [raw.course_ids];
-  const parsed = quotationSchema.safeParse({ ...raw, course_ids: courseIds });
-  if (!parsed.success) return zodToState(parsed.error);
-  const { website: _w, ...row } = parsed.data;
-  const supabase = await createClient();
-  const { error } = await supabase.from("quotation_requests").insert(row);
-  return error ? { error: dbErrorKey(error) } : { ok: true };
-}
+export const submitQuotation = publicForm(quotationSchema, (supabase, { website: _w, ...row }) =>
+  supabase.from("quotation_requests").insert(row),
+);

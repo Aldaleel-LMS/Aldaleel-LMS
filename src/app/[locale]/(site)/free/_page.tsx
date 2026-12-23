@@ -31,7 +31,7 @@ export default async function FreeLearningPage({ params }: PageProps<"/[locale]"
     return (row ? pick(row, "value", locale as Locale) : null)?.trim() || null;
   };
 
-  // What staff wrote in Admin → Site content replaces the built-in introduction and questions.
+  // The company's text in site_settings replaces the built-in introduction and questions.
   const lesson = value("page.free_lesson");
   const video = safeHttpsUrl(value("page.free_video"));
   const extra = value("page.free_content");

@@ -7,7 +7,7 @@ export const INTEREST_PREFIX = "interest:";
 export const ATP_VALID_UNTIL = "2027-05-04";
 export const atpIsActive = (now: Date = new Date()) => now.toISOString().slice(0, 10) <= ATP_VALID_UNTIL;
 
-/** "Question\nAnswer" blocks separated by blank lines, as written in Admin → Site content. */
+/** "Question\nAnswer" blocks separated by blank lines, as stored in site_settings. */
 export function parseFaq(text: string): { q: string; a: string }[] {
   return text
     .replace(/\r\n/g, "\n")
@@ -26,7 +26,7 @@ export const safeHttpsUrl = (value: string | null | undefined) =>
 export type QuizQuestion = { q: string; options: string[]; answer: number; why: string };
 
 /**
- * Questions as written in Admin → Site content, separated by blank lines:
+ * Questions as stored in site_settings, separated by blank lines:
  * the question, then one option per line starting with "-" ("*" marks the correct one),
  * then an optional explanation starting with "=". Incomplete blocks are skipped.
  */
@@ -51,7 +51,7 @@ export function parseQuiz(text: string): QuizQuestion[] {
     });
 }
 
-/** Company accounts staff can link in Admin → Site content. */
+/** Company accounts that can be linked from site_settings. */
 export const SOCIAL_ACCOUNTS = [
   ["social.linkedin", "LinkedIn"],
   ["social.facebook", "Facebook"],

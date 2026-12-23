@@ -194,8 +194,3 @@ export async function requireUser(locale: Locale, nextPath: string): Promise<Cur
   }
   return user;
 }
-
-/** True when the user holds at least one of the given roles. Admins pass every check. */
-export function hasAnyRole(user: CurrentUser, allowed: readonly Role[]): boolean {
-  return user.roles.includes("admin") || user.roles.some((r) => allowed.includes(r));
-}

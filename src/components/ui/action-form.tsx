@@ -19,7 +19,7 @@ export function useFieldError(name: string): string | undefined {
 type Props = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   children: React.ReactNode;
-  successMessage?: string | ((state: FormState) => string);
+  successMessage?: string;
   /** Clear the inputs after a successful submit (public forms). */
   resetOnSuccess?: boolean;
   className?: string;
@@ -54,7 +54,7 @@ export function ActionForm({ action, children, successMessage, resetOnSuccess, c
     >
       {state.ok ? (
         <Alert tone="success">
-          {typeof successMessage === "function" ? successMessage(state) : (successMessage ?? t("saved"))}
+          {successMessage ?? t("saved")}
         </Alert>
       ) : null}
       {state.error ? (

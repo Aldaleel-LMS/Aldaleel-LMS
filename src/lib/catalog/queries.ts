@@ -2,7 +2,7 @@ import { browserCache as cache } from "@/lib/runtime/browser-cache";
 import { createClient } from "@/lib/supabase/server";
 
 // Public reads. RLS already limits visitors to published rows; the explicit
-// status filters keep staff previews out of public pages too.
+// status filters keep a signed-in admin's drafts out of public pages too.
 
 export const searchCourses = cache(async (filters: { q?: string }) => {
   const supabase = await createClient();
@@ -98,7 +98,7 @@ export const getPublicSettings = cache(async () => {
   return new Map((data ?? []).map((row) => [row.key, row]));
 });
 
-/** Open groups of a public course, with seats left and (when signed in) the visitor's own registration. */
+/** Open groups of a public course, with seats left. */
 export async function getOpenGroups(courseId: string) {
   const supabase = await createClient();
   const { data: groups } = await supabase

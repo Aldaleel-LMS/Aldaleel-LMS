@@ -16,14 +16,6 @@ export const requiredText = (max: number, min = 1) =>
     .min(min, min > 1 ? "tooShort" : "required")
     .max(max, "tooLong");
 
-export const slug = z
-  .string({ error: "required" })
-  .trim()
-  .toLowerCase()
-  .min(1, "required")
-  .max(80, "tooLong")
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "slug");
-
 export const email = z
   .string({ error: "required" })
   .trim()
@@ -41,17 +33,9 @@ export const optionalPhone = z
 
 export const uuid = z.uuid("invalid");
 
-export const status = z.enum(["draft", "published", "archived"], { error: "invalid" });
-
 export const locale = z.enum(["ar", "en"]).catch("ar");
 
-// An unchecked box is simply absent from the form data, so the key is optional.
-export const checkbox = z
-  .string()
-  .optional()
-  .transform((v) => v === "on" || v === "true");
-
-export const optionalNumber = (min: number, max: number) =>
+const optionalNumber = (min: number, max: number) =>
   z
     .string()
     .optional()

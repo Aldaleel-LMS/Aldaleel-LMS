@@ -1,7 +1,7 @@
 /**
  * Course definitions ("التعريف بالدورات").
  *
- * The company offers exactly these courses: the admin edits them and cannot add
+ * The company offers exactly these courses: none can be added
  * one. A course's titles, slug and display order come from its definition; its
  * audience, description, objectives and requirements are free text on the course
  * itself. The list is seeded from the five courses in the database (2026-12-09).
@@ -10,7 +10,7 @@ export type CourseDefinition = {
   slug: string;
   title_ar: string;
   title_en: string;
-  /** Position in every course list (admin, catalog, home). */
+  /** Position in every course list (catalog, home). */
   sort_order: number;
 };
 

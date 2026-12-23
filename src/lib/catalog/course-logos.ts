@@ -3,9 +3,8 @@ import { publicEnv } from "@/lib/env";
 /**
  * Course logos.
  *
- * The admin uploads each course's logo in the course form (Admin > Courses >
- * the course). It is stored in the public "course-logos" bucket and its path
- * in courses.logo_path. The owner wants the official mark for each course
+ * An uploaded logo is stored in the public "course-logos" bucket, its path in
+ * courses.logo_path. The owner wants the official mark for each course
  * (e.g. the PMI certification logo from the ATP brand kit) and official
  * representation wherever it exists, so nothing is drawn in its place. Order:
  * uploaded logo, then the official file bundled below, then a neutral tile

@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { PlainText } from "./plain-text";
 import { PageContainer, PageHeader } from "./page-header";
 
-/** A public page whose text the company writes in Admin → Site content. */
+/** A public page whose text the company stores in the site_settings table. */
 export async function SettingsPage({
   settingKey,
   title,

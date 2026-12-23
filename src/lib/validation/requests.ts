@@ -49,7 +49,8 @@ export const quotationSchema = z.object({
   email,
   phone: optionalPhone,
   participants_count: optionalInt(1, 10000),
-  course_ids: z.array(uuid).max(20).default([]),
+  // Checkboxes: absent when none is ticked, a single string when one is.
+  course_ids: z.preprocess((v) => (v === undefined ? [] : [v].flat()), z.array(uuid).max(20)),
   message: optionalText(5000),
   locale,
   website: honeypot,
