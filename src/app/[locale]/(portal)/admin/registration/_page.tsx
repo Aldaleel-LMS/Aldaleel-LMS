@@ -6,8 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { displayName, requireUser } from "@/lib/auth/dal";
 import { StatRow } from "@/components/trainer/stat-row";
-import { QuickActions } from "@/components/permissions/permission-views";
-import { REGISTRAR_SECTIONS } from "@/lib/permissions/sections";
+import { QuickActions } from "@/components/registrar/quick-actions";
 import { Alert } from "@/components/ui/alert";
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -88,7 +87,7 @@ export default async function Page({ params }: PageProps<"/[locale]/admin/regist
         </h1>
       </div>
 
-      <QuickActions sections={REGISTRAR_SECTIONS} detailsHref="/admin/permissions" detailsLabel="seeAll" />
+      <QuickActions />
 
       {dash.error ? <Alert tone="error">{t("loadError")}</Alert> : null}
 

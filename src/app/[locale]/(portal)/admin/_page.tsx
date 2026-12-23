@@ -12,8 +12,6 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 
-import { QuickActions } from "@/components/permissions/permission-views";
-import { ADMIN_SECTIONS } from "@/lib/permissions/sections";
 import { getCurrentUser } from "@/lib/auth/dal";
 import TrainerOverview from "./_trainer-overview";
 import { StaffAlerts } from "@/components/portal/staff-alerts";
@@ -75,20 +73,6 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
   const user = await getCurrentUser();
   if (!user?.roles.includes("admin")) return <TrainerOverview params={params} searchParams={searchParams} />;
   const sp = await searchParams;
-  if (sp.view === "permissions") {
-    const t = await getTranslations("Permissions");
-    return (
-      <>
-        <h1 className="text-2xl font-bold text-brand">{t("viewPermissions")}</h1>
-        <QuickActions
-          sections={ADMIN_SECTIONS}
-          detailsHref="/admin/permissions"
-          detailsLabel="seeAllAdmin"
-          titledByPage
-        />
-      </>
-    );
-  }
   const range = dashboardRange(sp.from, sp.to, tripoliDay(requestTime()));
   const course = typeof sp.course === "string" && uuid.safeParse(sp.course).success ? sp.course : null;
   const supabase = await createClient();

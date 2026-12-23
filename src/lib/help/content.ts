@@ -20,10 +20,6 @@ const HELP: Record<string, Both> = {
     ["لوحة المعلومات", "نظرة عامة على المسجلين والمدفوعات والاختبارات والشهادات والتقييمات.", ["اختر الفترة والدورة ثم اضغط عرض.", "اضغط على أي رقم لفتح السجلات التي يعدّها.", "من قائمة الأقسام في الأعلى انتقل إلى أي قسم: المستخدمون، التدريب، التسجيل والتحصيل، المدربون، الدورات."]],
     ["Dashboard", "An overview of trainees, payments, exams, certificates and ratings.", ["Pick the period and course, then press Show.", "Press any number to open the records it counts.", "Use the section tabs at the top to move to Users, Training, Registration & Payments, Trainers or Courses."]],
   ),
-  "/admin/permissions": h(
-    ["الصلاحيات", "ما يستطيع كل دور فعله، وعدد الحسابات في كل دور.", ["اقرأ وصف كل دور وكيف يُمنح.", "لا تغيّر الصلاحيات هنا؛ امنح الدور من صفحة المستخدمين."]],
-    ["Permissions", "What each role can do and how many accounts hold it.", ["Read each role's description and how it is granted.", "Roles are granted from the Users page, not here."]],
-  ),
   "/admin/users": h(
     ["المستخدمون", "كل الحسابات: إضافة مستخدم، منح الأدوار، وتعطيل الحساب.", ["لإضافة مستخدم اضغط «إضافة مستخدم»، املأ الاسم والبريد وكلمة مرور مؤقتة واختر الدور ثم اضغط إنشاء الحساب.", "أبلغ صاحب الحساب بالبريد وكلمة المرور المؤقتة ليغيّرها بعد أول دخول.", "ابحث بالاسم أو البريد. اضغط على الدور لمنحه أو إزالته.", "«تعطيل» يمنع الحساب من العمل دون حذفه.", "«بيانات الدخول» تتيح لك تعيين كلمة مرور مؤقتة جديدة لأي مستخدم، أو تغيير بريده، أو إجباره على تغيير كلمة مروره. كل تغيير يُسجَّل في سجل التدقيق."]],
     ["Users", "All accounts: add a user, grant roles and deactivate accounts.", ["To add a user, press “Add user”, fill in the name, email and a temporary password, choose the role and press Create account.", "Tell the person the email and temporary password so they can change it after first sign-in.", "Search by name or email. Press a role to grant or remove it.", "“Deactivate” stops an account from working without deleting it.", "“Login details” lets you set a new temporary password for any user, change their email, or force them to change their password. Every change is written to the audit log."]],
@@ -152,10 +148,6 @@ const HELP: Record<string, Both> = {
   "/trainer": h(
     ["بوابة المدرب", "مجموعاتك وجلساتك وموادك.", ["افتح «مجموعاتي» لمتابعة المتدربين.", "سجّل الحضور بعد كل جلسة.", "ارفع المواد وأضف الأسئلة."]],
     ["Trainer portal", "Your groups, sessions and materials.", ["Open “My groups” to follow trainees.", "Record attendance after each session.", "Upload materials and add questions."]],
-  ),
-  "/trainer/permissions": h(
-    ["صلاحياتي", "ما يمكنك فعله كمدرب.", ["اقرأ الصلاحيات الخمس.", "لطلب صلاحية إضافية تواصل مع مدير النظام."]],
-    ["My permissions", "What you can do as a trainer.", ["Read the five permissions.", "Ask the system administrator for more."]],
   ),
 
   "/learn": h(

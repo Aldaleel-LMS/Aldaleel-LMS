@@ -16,7 +16,6 @@ const ADMIN_ITEMS: Item[] = [
   { href: "/admin/courses", label: "courses", also: UNDER_COURSES },
   { href: "/admin/sessions", label: "training", also: TRAINING_PATHS },
   { href: REGISTRATION_PATH, label: "registration" },
-  { href: "/admin/permissions", label: "permissions" },
   { href: "/account", label: "account" },
 ];
 const TRAINER_ITEMS: Item[] = [
@@ -24,7 +23,6 @@ const TRAINER_ITEMS: Item[] = [
   { href: "/admin/sessions", label: "training", also: TRAINING_PATHS },
   { href: "/admin/questions", label: "questions" },
   { href: "/admin/tutor", label: "tutor" },
-  { href: "/admin/permissions", label: "permissions" },
   { href: "/account", label: "account" },
 ];
 const REGISTRAR_ITEMS: Item[] = [

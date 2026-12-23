@@ -138,7 +138,6 @@ export const FEATURES: readonly Feature[] = [
   { id: "adminSettings", href: "/admin/settings", group: "admin", audience: STAFF },
   { id: "adminSupabase", href: "/admin/settings/supabase", group: "admin", audience: STAFF },
   { id: "adminAudit", href: "/admin/audit", group: "admin", audience: STAFF },
-  { id: "adminPermissions", href: "/admin/permissions", group: "admin", audience: STAFF_AND_TRAINERS },
 ];
 
 /** Same rule as the portal guards: admins pass every role check. `roles` is null when signed out. */

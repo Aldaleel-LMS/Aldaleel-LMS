@@ -11,13 +11,10 @@ import { StatRow } from "@/components/trainer/stat-row";
 import { StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
-import { QuickActions } from "@/components/permissions/permission-views";
-import { TRAINER_SECTIONS } from "@/lib/permissions/sections";
 
 /** The admin dashboard's overview for a trainer without the admin role (was the trainer portal's home). */
-export default async function TrainerOverview({ params, searchParams }: PageProps<"/[locale]/admin">) {
+export default async function TrainerOverview({ params }: PageProps<"/[locale]/admin">) {
   const { locale } = await params;
-  const showPermissions = (await searchParams).view === "permissions";
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const user = await requireUser(l, `/${locale}/admin`);
@@ -47,9 +44,7 @@ export default async function TrainerOverview({ params, searchParams }: PageProp
         </h1>
       </div>
 
-      {showPermissions ? (
-        <QuickActions sections={TRAINER_SECTIONS} detailsHref="/admin/permissions" detailsLabel="seeAll" />
-      ) : groups.length === 0 ? (
+      {groups.length === 0 ? (
         <EmptyState>{t("noGroups")}</EmptyState>
       ) : (
         <>

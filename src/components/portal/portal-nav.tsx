@@ -1,7 +1,5 @@
 "use client";
 
-import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Role } from "@/lib/auth/roles";
@@ -18,42 +16,9 @@ const ITEMS: {
   { href: "/account", label: "account", roles: "all" },
 ];
 
-/** The two views of the management overview, listed under its side-menu item. */
-function OverviewChoices({ mainLabel, onPick }: { mainLabel: string; onPick: () => void }) {
-  const t = useTranslations("Permissions");
-  const onOverview = usePathname().replace(/(.)\/$/, "$1") === "/admin";
-  const permissions = useSearchParams().get("view") === "permissions";
-  const choices = [
-    { href: "/admin", label: mainLabel, on: onOverview && !permissions },
-    { href: "/admin?view=permissions", label: t("viewPermissions"), on: onOverview && permissions },
-  ];
-  return (
-    <ul className="flex gap-1 md:flex-col md:ps-3">
-      {choices.map((choice) => (
-        <li key={choice.href}>
-          <Link
-            href={choice.href}
-            onClick={onPick}
-            aria-current={choice.on ? "page" : undefined}
-            className={`block whitespace-nowrap rounded-lg px-3 py-2 no-underline ${
-              choice.on
-                ? "bg-white/15 text-white hover:text-white"
-                : "text-[#D5DFE1] hover:bg-white/10 hover:text-white"
-            }`}
-          >
-            {choice.label}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function PortalNav({ roles }: { roles: Role[] }) {
   const t = useTranslations("Portal");
   const ts = useTranslations("Sortable");
-  const tp = useTranslations("Permissions");
-  const [open, setOpen] = useState(false);
   const pathname = usePathname().replace(/(.)\/$/, "$1");
   const visible = ITEMS.filter(
     (i) => i.roles === "all" || roles.includes("admin") || i.roles.some((r) => roles.includes(r)),
@@ -82,29 +47,6 @@ export function PortalNav({ roles }: { roles: Role[] }) {
             ? "bg-brand text-white hover:text-white"
             : "text-[#D5DFE1] hover:bg-white/10 hover:text-white"
         }`;
-        if (item.href === "/admin") {
-          return (
-            <div key={item.href} className="flex gap-1 md:flex-col" {...getItemProps(item.href)}>
-              <button
-                type="button"
-                aria-expanded={open}
-                onClick={() => setOpen(!open)}
-                className={`flex items-center justify-between gap-2 text-start ${look}`}
-              >
-                {t(roles.includes("admin") ? "systemAdmin" : item.label)}
-                <span aria-hidden="true">{open ? "▴" : "▾"}</span>
-              </button>
-              {open ? (
-                <Suspense fallback={null}>
-                  <OverviewChoices
-                    mainLabel={tp(roles.includes("admin") ? "viewMainAdmin" : "viewMainTrainer")}
-                    onPick={() => setOpen(false)}
-                  />
-                </Suspense>
-              ) : null}
-            </div>
-          );
-        }
         return (
           <Link
             key={item.href}

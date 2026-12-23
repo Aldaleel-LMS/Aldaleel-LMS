@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
-import { REGISTRAR_NAV_MENUS, REGISTRAR_SECTIONS, ROLE_ORDER } from "@/lib/permissions/sections";
+import { REGISTRAR_QUICK_ACTIONS } from "@/lib/registrar/quick-actions";
 import { homePortal, ROLES } from "@/lib/auth/roles";
 import { ROLES as GRANTABLE } from "@/lib/validation/enrollment";
 import { registrarPaymentSchema, voidReceiptSchema } from "@/lib/validation/registrar";
@@ -14,44 +14,18 @@ describe("Registration & Payment Officer", () => {
   it("is a role the admin can grant and lands in its own portal", () => {
     expect(ROLES).toContain("registrar");
     expect(GRANTABLE).toContain("registrar");
-    expect(ROLE_ORDER).toContain("registrar");
     expect(homePortal(["student", "registrar"])).toBe("/admin/registration");
     expect(homePortal(["admin", "registrar"])).toBe("/admin");
   });
 
-  it("has the sections of the brief, each a real page", () => {
-    expect(REGISTRAR_SECTIONS.map((s) => s.key)).toEqual([
-      "overview",
-      "requests",
-      "trainees",
-      "enrollments",
-      "groups",
-      "payments",
-      "receipts",
-    ]);
-    for (const s of REGISTRAR_SECTIONS) {
-      expect(existsSync(path.join(PORTAL, s.href, "page.tsx")), s.href).toBe(true);
-    }
-    for (const keys of Object.values(REGISTRAR_NAV_MENUS)) {
-      for (const k of keys) expect(REGISTRAR_SECTIONS.some((s) => s.key === k)).toBe(true);
-    }
-  });
-
-  it("describes every section and action in both languages", () => {
-    for (const m of [ar, en]) {
-      const p = m.Permissions as unknown as {
-        registrar: Record<string, { name: string; can: string; cannot: string }>;
-        actions: Record<string, string>;
-        roles: Record<string, { grant: string; portal: string }>;
-      };
-      expect(p.roles.registrar.grant).toBeTruthy();
-      for (const s of REGISTRAR_SECTIONS) {
-        expect(p.registrar[s.key]?.name, s.key).toBeTruthy();
-        expect(p.registrar[s.key]?.can, s.key).toBeTruthy();
-        for (const a of s.actions) expect(p.actions[a.key], a.key).toBeTruthy();
+  it("offers its daily tasks as real pages, named in both languages", () => {
+    for (const a of REGISTRAR_QUICK_ACTIONS) {
+      expect(existsSync(path.join(PORTAL, a.href.split("#")[0], "page.tsx")), a.href).toBe(true);
+      for (const m of [ar, en]) {
+        expect((m.Registrar.quick as Record<string, string>)[a.key], a.key).toBeTruthy();
       }
-      expect((m.Portal.role as Record<string, string>).registrar).toBeTruthy();
     }
+    for (const m of [ar, en]) expect((m.Portal.role as Record<string, string>).registrar).toBeTruthy();
   });
 
   it("validates a payment before it reaches the database", () => {
