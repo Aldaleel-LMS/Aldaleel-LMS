@@ -12,6 +12,7 @@ import {
   directPaymentSchema,
   enrollSchema,
   handleRequestSchema,
+  installmentPlanSchema,
   registrarPaymentSchema,
   traineeAccountSchema,
   traineeUpdateSchema,
@@ -327,6 +328,43 @@ export async function voidReceipt(_prev: FormState, formData: FormData): Promise
   const { error } = await ctx.supabase.rpc("void_receipt", {
     p_receipt: parsed.data.id,
     p_reason: parsed.data.reason,
+  });
+  if (error) return { error: dbErrorKey(error) };
+  refresh();
+  return { ok: true };
+}
+
+// ------------------------------------------------------------------ installment plans
+const addDays = (iso: string, days: number) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+
+/** Sets an equal-installment plan; the last installment takes the rounding remainder so the sum equals the fee. */
+export async function setInstallmentPlan(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const parsed = installmentPlanSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return zodToState(parsed.error);
+  const v = parsed.data;
+  const { data: enrollment, error: readError } = await ctx.supabase
+    .from("enrollments")
+    .select("amount_due_lyd")
+    .eq("id", v.enrollment_id)
+    .maybeSingle();
+  if (readError) return { error: dbErrorKey(readError) };
+  if (!enrollment) return { error: "noEnrollment" };
+  if (enrollment.amount_due_lyd == null) return { error: "feeNotSet" };
+  const n = v.count as number;
+  const cents = Math.round(Number(enrollment.amount_due_lyd) * 100);
+  const base = Math.floor(cents / n);
+  const amounts = Array.from({ length: n }, (_, i) => (i === n - 1 ? cents - base * (n - 1) : base) / 100);
+  const dates = Array.from({ length: n }, (_, i) => addDays(v.first_due as string, i * (v.interval_days as number)));
+  const { error } = await ctx.supabase.rpc("registrar_set_installment_plan", {
+    p_enrollment: v.enrollment_id,
+    p_amounts: amounts,
+    p_due_dates: dates,
   });
   if (error) return { error: dbErrorKey(error) };
   refresh();

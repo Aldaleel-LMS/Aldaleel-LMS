@@ -13,6 +13,7 @@ const TABS = [
   { href: "/admin/registration/enrollments", label: "enrollments" },
   { href: "/admin/registration/groups", label: "groups" },
   { href: "/admin/registration/payments", label: "payments" },
+  { href: "/admin/registration/installments", label: "installments" },
   { href: "/admin/registration/receipts", label: "receipts" },
 ] as const;
 

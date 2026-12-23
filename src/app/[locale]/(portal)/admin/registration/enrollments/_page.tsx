@@ -206,6 +206,14 @@ export default async function Page({
                     {t("payments.record")}
                   </Link>
                 ) : null}
+                {e.status !== "cancelled" && e.amount_due_lyd != null ? (
+                  <Link
+                    href={`/admin/registration/installments?enrollment=${e.id}`}
+                    className={`${buttonStyles.secondary} mt-2 min-h-9 px-3 text-sm whitespace-nowrap no-underline`}
+                  >
+                    {t("installments.plan")}
+                  </Link>
+                ) : null}
               </td>
             </tr>
           ))}
