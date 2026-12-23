@@ -12,9 +12,8 @@ import { libyaLocalToIso } from "./enrollment";
 
 export const QUESTION_STATUSES = ["draft", "review", "approved", "archived"] as const;
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
-/** Bloom's taxonomy levels a question can be tagged with (reference document, phase 3). */
-export const BLOOM_LEVELS = ["remember", "understand", "apply", "analyze", "evaluate"] as const;
-export const EXAM_TYPES = ["practice", "quiz", "final", "mock"] as const;
+/** A domain exam ("practice") or a comprehensive exam ("final": passing it is required for a completion certificate). */
+export const EXAM_TYPES = ["practice", "final"] as const;
 export const EXAM_STATUSES = ["draft", "published", "archived"] as const;
 
 const optionalEnum = <T extends readonly [string, ...string[]]>(values: T) =>
@@ -37,7 +36,6 @@ export const questionSchema = z
     domain: optionalText(120),
     topic: optionalText(200),
     difficulty: optionalEnum(DIFFICULTIES),
-    bloom_level: optionalEnum(BLOOM_LEVELS),
     stem_ar: optionalText(5000),
     stem_en: optionalText(5000),
     explanation_ar: optionalText(5000),

@@ -105,12 +105,12 @@ const HELP: Record<string, Both> = {
     ["Question bank", "The questions used in exams.", ["Add a question in Arabic and English with answers and explanation.", "Approve a question so exams can use it.", "Import or export questions from “Transfer questions”."]],
   ),
   "/admin/exams": h(
-    ["الاختبارات", "اختبارات الدورات ونتائجها.", ["أنشئ اختباراً واختر أسئلته من البنك.", "حدد الدرجة الناجحة وعدد المحاولات والمدة.", "راجع نتائج المتدربين."]],
-    ["Exams", "Course exams and their results.", ["Create an exam and pick its questions from the bank.", "Set the pass mark, attempts and duration.", "Review trainees' results."]],
+    ["الاختبارات", "اختبارات الدورات ونتائجها.", ["أنشئ اختبار مجال أو اختباراً شاملاً واختر أسئلته من البنك.", "حدد الدرجة الناجحة وعدد المحاولات والمدة.", "راجع نتائج المتدربين."]],
+    ["Exams", "Course exams and their results.", ["Create a domain or comprehensive exam and pick its questions from the bank.", "Set the pass mark, attempts and duration.", "Review trainees' results."]],
   ),
   "/admin/certificates": h(
-    ["الشهادات", "إصدار الشهادات للمتدربين الذين أكملوا الدورة.", ["اختر المجموعة من «الإصدار من مجموعة».", "لا تصدر شهادة الإتمام إلا بعد إكمال المتدرب كل دروس الدورة واجتيازه الاختبار النهائي بنسبة 70% على الأقل؛ يتحقق الخادم من ذلك.", "يُشترط أن يكون التسجيل مؤكداً أو منتهياً.", "يمكن لأي شخص التحقق منها برمزها من صفحة التحقق العامة."]],
-    ["Certificates", "Issue certificates to trainees who completed the course.", ["Choose a group under issuing from a group.", "A completion certificate needs every lesson completed and the final exam passed with at least 70%; the server checks this.", "The registration must be confirmed or completed.", "Anyone can verify it by its code on the public verification page."]],
+    ["الشهادات", "إصدار الشهادات للمتدربين الذين أكملوا الدورة.", ["اختر المجموعة من «الإصدار من مجموعة».", "لا تصدر شهادة الإتمام إلا بعد إكمال المتدرب كل دروس الدورة واجتيازه الاختبار الشامل بنسبة 70% على الأقل؛ يتحقق الخادم من ذلك.", "يُشترط أن يكون التسجيل مؤكداً أو منتهياً.", "يمكن لأي شخص التحقق منها برمزها من صفحة التحقق العامة."]],
+    ["Certificates", "Issue certificates to trainees who completed the course.", ["Choose a group under issuing from a group.", "A completion certificate needs every lesson completed and the comprehensive exam passed with at least 70%; the server checks this.", "The registration must be confirmed or completed.", "Anyone can verify it by its code on the public verification page."]],
   ),
   "/admin/ratings": h(
     ["التقييمات", "تقييمات المتدربين للدورات وآراؤهم.", ["اقرأ التقييم والرأي.", "وافق على الرأي ليظهر في الموقع العام أو أخفِه."]],

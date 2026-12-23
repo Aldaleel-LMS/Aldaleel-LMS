@@ -301,7 +301,7 @@
       "sessionNotStarted": "Attendance opens 15 minutes before the session starts.",
       "attendanceEmpty": "Choose a status for at least one trainee.",
       "certificateNotEligible": "Only a confirmed or completed registration can receive a certificate.",
-      "certificateRequirementsUnmet": "A completion certificate needs every lesson completed and the final exam passed with at least 70%.",
+      "certificateRequirementsUnmet": "A completion certificate needs every lesson completed and the comprehensive exam passed with at least 70%.",
       "holderNameMissing": "Type the trainee's name in at least one language.",
       "certificateExists": "This trainee already holds a valid certificate of this type.",
       "certificateRevoked": "This certificate was already revoked.",
@@ -931,8 +931,7 @@
       "advancedHelp": "You take a diagnostic exam; with 80% or more you start from unit 4.",
       "save": "Save path",
       "saved": "The path was saved.",
-      "startFrom": "You start from unit {unit}.",
-      "bloomTitle": "My performance by Bloom level"
+      "startFrom": "You start from unit {unit}."
     },
     "followUp": "Continue",
     "paidOnly": "Only courses with paid fees appear here.",
@@ -1016,7 +1015,6 @@
       "none": "—",
       "domain": "Domain",
       "topic": "Topic",
-      "bloomLevel": "Bloom level",
       "difficulty": "Difficulty",
       "stemAr": "Question (Arabic)",
       "stemEn": "Question (English)",
@@ -1074,23 +1072,14 @@
       "explanation": "Explanation",
       "answer": "Answer"
     },
-    "bloom": {
-      "remember": "Remember",
-      "understand": "Understand",
-      "apply": "Apply",
-      "analyze": "Analyze",
-      "evaluate": "Evaluate"
-    },
     "difficulty": {
       "easy": "Easy",
       "medium": "Medium",
       "hard": "Hard"
     },
     "types": {
-      "practice": "Practice",
-      "quiz": "Quiz",
-      "final": "Final exam",
-      "mock": "Mock exam"
+      "practice": "Domain exam",
+      "final": "Comprehensive exam"
     },
     "actions": {
       "sendToReview": "Send for review",
@@ -1439,7 +1428,7 @@
     "printHint": "Use \"Print or save as PDF\" and choose \"Save as PDF\" to download it. The page is set to A4 landscape.",
     "revokedNote": "This certificate has been revoked and is no longer valid.",
     "adminTitle": "Certificates",
-    "adminIntro": "Certificates are issued by Aldaleel, not PMI. Pick a group to see each trainee's attendance, lesson progress and final exam result, then issue by hand.",
+    "adminIntro": "Certificates are issued by Aldaleel, not PMI. Pick a group to see each trainee's attendance, lesson progress and comprehensive exam result, then issue by hand.",
     "issueFromGroup": "Issue from a group",
     "noGroups": "No group has confirmed trainees yet.",
     "issuedList": "Issued certificates",
@@ -1458,7 +1447,7 @@
     "unnamed": "Name not added yet",
     "attendance": "Attendance",
     "progress": "Lesson progress",
-    "finalExam": "Final exam",
+    "finalExam": "Comprehensive exam",
     "registration": "Registration",
     "issue": "Issue a certificate",
     "issued": "Certificate issued. The trainee has been notified.",

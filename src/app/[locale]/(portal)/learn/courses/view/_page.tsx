@@ -44,9 +44,8 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
   const user = await requireUser(l, `/${locale}/learn/courses/view?slug=${slug}`);
   const course = await getCourseBySlug(slug);
   if (!course) notFound();
-  const [t, tb, tr, access, outline] = await Promise.all([
+  const [t, tr, access, outline] = await Promise.all([
     getTranslations("Learning"),
-    getTranslations("Exams.bloom"),
     getTranslations("Ratings"),
     hasCourseAccess(user, course.id),
     getOutline(course.id),
@@ -70,7 +69,7 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
     myRatableEnrollment(user.id, course.id),
   ]);
   const supabase = await createClient();
-  const [{ data: pathRows }, { data: bloomRows }] = access
+  const [{ data: pathRows }] = access
     ? await Promise.all([
         supabase
           .from("enrollments")
@@ -79,11 +78,9 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
           .eq("course_groups.course_id", course.id)
           .in("status", ["confirmed", "completed"])
           .limit(1),
-        supabase.rpc("my_bloom_performance", { p_course: course.id }),
       ])
-    : [{ data: null }, { data: null }];
+    : [{ data: null }];
   const pathEnrollment = pathRows?.[0] ?? null;
-  const bloom = bloomRows ?? [];
   const count = (s: string) => marks.filter((m) => m.status === s).length;
   const rate = attendanceRate({ present: count("present"), late: count("late"), absent: count("absent") });
 
@@ -133,22 +130,6 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
             path={pathEnrollment.learning_path}
             startUnit={pathEnrollment.start_unit}
           />
-        </Card>
-      ) : null}
-
-      {bloom.length > 0 ? (
-        <Card className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold text-brand">{t("path.bloomTitle")}</h2>
-          <ul className="flex flex-col gap-2 text-sm">
-            {bloom.map((b) => (
-              <li key={b.bloom_level} className="flex items-center justify-between gap-3">
-                <span className="font-semibold">{tb(b.bloom_level as "remember")}</span>
-                <span className="font-latin">
-                  {b.correct}/{b.answered} ({Math.round((b.correct / b.answered) * 100)}%)
-                </span>
-              </li>
-            ))}
-          </ul>
         </Card>
       ) : null}
 
