@@ -660,10 +660,6 @@
       }
     }
   },
-  "Sortable": {
-    "hint": "Drag tabs to rearrange them, or focus one and press Alt+Shift+Arrow.",
-    "reset": "Reset order"
-  },
   "Help": {
     "button": "Help",
     "close": "Close help",
