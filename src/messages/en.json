@@ -1372,12 +1372,11 @@
     "course": "Course",
     "allCourses": "All courses",
     "apply": "Show",
-    "note": "Every figure counts real records in the chosen dates (Tripoli time). Pending payments and open groups show the current state. Click a figure to open the records.",
+    "note": "Every figure counts real records in the chosen dates (Tripoli time). Open groups show the current state. Click a figure to open the records.",
     "error": "The figures could not be loaded. Try again.",
     "seeAudit": "Open the audit log",
     "sections": {
       "registrations": "Registrations",
-      "money": "Payments",
       "learning": "Learning and certificates",
       "people": "Users, requests and tutor"
     },
