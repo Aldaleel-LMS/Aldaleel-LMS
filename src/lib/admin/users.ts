@@ -1,0 +1,180 @@
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { requireRoleForAction, NotAllowedError } from "@/lib/auth/guard";
+import { publicEnv } from "@/lib/env";
+import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
+import { revalidatePath } from "@/lib/runtime/cache";
+import { email, optionalPhone, optionalText, uuid } from "@/lib/validation/common";
+import { ENROLLMENT_STATUSES, USER_TYPES } from "./user-types";
+
+// Admin → Users. Profile, type and enrolments are written with the admin's own session, so the
+// database applies its rules. Creating, deleting and login details need the service key and
+// go through the admin-only Edge Functions.
+
+type Context = Awaited<ReturnType<typeof requireRoleForAction>>;
+
+/** Runs one form of the users screens: admin only, validated, then reload what is shown. */
+function adminAction<S extends z.ZodType>(
+  schema: S,
+  run: (ctx: Context, data: z.output<S>) => Promise<FormState | void>,
+) {
+  return async (_prev: FormState, formData: FormData): Promise<FormState> => {
+    let ctx: Context;
+    try {
+      ctx = await requireRoleForAction(["admin"]);
+    } catch (e) {
+      if (e instanceof NotAllowedError) return { error: "notAllowed" };
+      throw e;
+    }
+    const parsed = schema.safeParse(formToObject(formData));
+    if (!parsed.success) return zodToState(parsed.error);
+    const failed = await run(ctx, parsed.data);
+    if (failed) return failed;
+    revalidatePath("/", "layout");
+    return { ok: true };
+  };
+}
+
+type DbError = Parameters<typeof dbErrorKey>[0];
+
+function failure(error: DbError): FormState {
+  if (error.hint === "last_admin") return { error: "lastAdmin" };
+  if (error.hint === "group_full") return { error: "groupFull" };
+  return { error: dbErrorKey(error) };
+}
+
+/** Calls an Edge Function with the admin's session; nothing returned means it worked. */
+async function callFunction(ctx: Context, name: "create-user" | "manage-user", body: object): Promise<FormState | void> {
+  const { data } = await ctx.supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return { error: "notAllowed" };
+  try {
+    const res = await fetch(`${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/${name}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        apikey: publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) return;
+    const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+    if (error === "emailTaken") return { fieldErrors: { email: error } };
+    if (error === "passwordWeak" || error === "passwordShort") return { fieldErrors: { password: error } };
+    if (error === "notSelf" || error === "userHasRecords") return { error };
+    return { error: "generic" };
+  } catch {
+    return { error: "generic" };
+  }
+}
+
+const password = z
+  .string()
+  .min(8, "passwordShort")
+  .max(72, "passwordLong")
+  .refine((v) => /\p{L}/u.test(v) && /\d/.test(v), "passwordWeak");
+
+const userType = z.enum(USER_TYPES, { error: "invalid" });
+const fullName = z.string().trim().min(2, "nameShort").max(120, "nameLong");
+
+export const createUser = adminAction(
+  z.object({ fullName, email, password, role: userType, locale: z.enum(["ar", "en"]).catch("ar") }),
+  (ctx, { fullName: name, ...rest }) => callFunction(ctx, "create-user", { name, ...rest }),
+);
+
+export const updateUser = adminAction(
+  z.object({
+    id: uuid,
+    full_name_ar: optionalText(120),
+    full_name_en: optionalText(120),
+    phone: optionalPhone,
+    role: userType.optional(),
+  }),
+  async (ctx, { id, role, ...profile }) => {
+    const saved = await ctx.supabase.from("profiles").update(profile).eq("id", id);
+    if (saved.error) return failure(saved.error);
+    // An admin cannot change their own type, so the field is not sent for their own account.
+    if (!role || id === ctx.user.id) return;
+    // The new role first, then the others: the account is never left without one.
+    const granted = await ctx.supabase.from("user_roles").insert({ user_id: id, role_code: role });
+    if (granted.error && granted.error.code !== "23505") return failure(granted.error);
+    const removed = await ctx.supabase.from("user_roles").delete().eq("user_id", id).neq("role_code", role);
+    if (removed.error) return failure(removed.error);
+  },
+);
+
+export const setUserActive = adminAction(
+  z.object({ id: uuid, active: z.enum(["0", "1"]) }),
+  async (ctx, { id, active }) => {
+    const { error } = await ctx.supabase.rpc("admin_set_user_active", { p_user: id, p_active: active === "1" });
+    if (error) return failure(error);
+  },
+);
+
+export const setPassword = adminAction(z.object({ id: uuid, password }), (ctx, d) =>
+  callFunction(ctx, "manage-user", { action: "set_password", userId: d.id, password: d.password }),
+);
+
+export const setEmail = adminAction(z.object({ id: uuid, email }), (ctx, d) =>
+  callFunction(ctx, "manage-user", { action: "set_email", userId: d.id, email: d.email }),
+);
+
+export const deleteUser = adminAction(
+  z.object({ id: uuid, confirm: z.literal("on", { error: "required" }), locale: z.enum(["ar", "en"]).catch("ar") }),
+  async (ctx, { id, locale }) => {
+    const failed = await callFunction(ctx, "manage-user", { action: "delete", userId: id });
+    if (failed) return failed;
+    revalidatePath("/", "layout");
+    redirect(`/${locale}/admin/`);
+  },
+);
+
+/**
+ * Registrations in the database belong to a course group. The admin only picks the course:
+ * the trainee joins its open group, or a general (unlisted) group made on first use.
+ */
+export const enrollUser = adminAction(z.object({ id: uuid, course_id: uuid }), async (ctx, { id, course_id }) => {
+  const groups = await ctx.supabase
+    .from("course_groups")
+    .select("id, code, status, courses!inner(slug)")
+    .eq("course_id", course_id)
+    .order("created_at", { ascending: false });
+  if (groups.error) return failure(groups.error);
+  const course = await ctx.supabase.from("courses").select("slug").eq("id", course_id).single();
+  if (course.error) return failure(course.error);
+  const generalCode = `GEN-${course.data.slug}`.slice(0, 40);
+
+  const mine = await ctx.supabase
+    .from("enrollments")
+    .select("id, status, group_id")
+    .eq("user_id", id)
+    .in("group_id", groups.data.map((g) => g.id));
+  if (mine.error) return failure(mine.error);
+  if (mine.data.some((e) => e.status !== "cancelled")) return { error: "alreadyEnrolled" };
+
+  let groupId = (groups.data.find((g) => g.status === "open") ?? groups.data.find((g) => g.code === generalCode))?.id;
+  if (!groupId) {
+    const made = await ctx.supabase
+      .from("course_groups")
+      .insert({ course_id, code: generalCode, capacity: 1000, status: "draft" })
+      .select("id")
+      .single();
+    if (made.error) return failure(made.error);
+    groupId = made.data.id;
+  }
+
+  const earlier = mine.data.find((e) => e.group_id === groupId);
+  const { error } = earlier
+    ? await ctx.supabase.from("enrollments").update({ status: "confirmed" }).eq("id", earlier.id)
+    : await ctx.supabase.from("enrollments").insert({ user_id: id, group_id: groupId, status: "confirmed" });
+  if (error) return failure(error);
+});
+
+export const setEnrollmentStatus = adminAction(
+  z.object({ enrollment_id: uuid, status: z.enum(ENROLLMENT_STATUSES, { error: "invalid" }) }),
+  async (ctx, { enrollment_id, status }) => {
+    const { error } = await ctx.supabase.from("enrollments").update({ status }).eq("id", enrollment_id);
+    if (error) return failure(error);
+  },
+);

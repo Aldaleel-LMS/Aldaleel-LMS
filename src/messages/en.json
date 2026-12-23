@@ -233,7 +233,12 @@
       "currentWrong": "The current password is not correct.",
       "passwordSame": "Choose a password different from the current one.",
       "passwordMismatch": "The two passwords do not match.",
-      "passwordRejected": "That password is too weak or common. Choose a stronger one."
+      "passwordRejected": "That password is too weak or common. Choose a stronger one.",
+      "lastAdmin": "The last active administrator cannot be removed.",
+      "notSelf": "You cannot do this to your own account.",
+      "userHasRecords": "This user has registrations or payments on record and cannot be deleted. Disable the account instead.",
+      "alreadyEnrolled": "The user is already registered in this course.",
+      "groupFull": "The group is full."
     }
   },
   "Catalog": {
@@ -656,7 +661,7 @@
       },
       "adminHome": {
         "title": "Administration",
-        "keywords": "overview, statistics, dashboard"
+        "keywords": "overview, control panel, users, add user, accounts, course registration"
       }
     }
   },
@@ -665,5 +670,56 @@
     "close": "Close help",
     "steps": "Steps",
     "heading": "Help: {title}"
+  },
+  "Users": {
+    "title": "Users",
+    "add": "Add a new user",
+    "fullName": "Full name",
+    "email": "Email",
+    "tempPassword": "Temporary password",
+    "passwordHint": "At least 8 characters with a letter and a number. The owner replaces it at first sign-in.",
+    "userType": "User type",
+    "type": {
+      "student": "Student",
+      "trainer": "Trainer",
+      "admin": "Admin"
+    },
+    "create": "Create account",
+    "created": "Account created.",
+    "search": "Search by name, email or phone",
+    "searchButton": "Search",
+    "count": "Results: {count}",
+    "none": "No matching users.",
+    "inactive": "Disabled",
+    "edit": "Edit",
+    "back": "Back to users",
+    "details": "User details",
+    "nameAr": "Name in Arabic",
+    "nameEn": "Name in English",
+    "phone": "Phone",
+    "save": "Save",
+    "account": "Account",
+    "changeEmail": "Change email",
+    "setPassword": "Set password",
+    "passwordSet": "Temporary password set.",
+    "activate": "Enable account",
+    "deactivate": "Disable account",
+    "confirmDelete": "I confirm deleting this user permanently",
+    "delete": "Delete user",
+    "selfNote": "This is your own account: you cannot change its type, disable or delete it. Change your password in My account.",
+    "courses": "Courses",
+    "noCourses": "Not registered in any course.",
+    "course": "Course",
+    "enroll": "Register in course",
+    "enrolled": "Registered in the course.",
+    "unenroll": "Cancel registration",
+    "enrollmentStatus": "Registration status",
+    "saveStatus": "Save status",
+    "status": {
+      "confirmed": "Active",
+      "completed": "Ended",
+      "cancelled": "Cancelled",
+      "pending": "Awaiting confirmation"
+    }
   }
 }

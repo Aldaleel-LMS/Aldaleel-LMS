@@ -2426,6 +2426,7 @@ export type Database = {
           certificates: number | null;
         }[];
       };
+      admin_set_user_active: { Args: { p_user: string; p_active: boolean }; Returns: undefined };
       admin_user_email: { Args: { p_user: string }; Returns: string };
       registrar_dashboard: {
         Args: Record<PropertyKey, never>;
