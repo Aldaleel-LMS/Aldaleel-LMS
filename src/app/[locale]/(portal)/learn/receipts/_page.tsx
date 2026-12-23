@@ -10,6 +10,7 @@ import { NoAccess } from "@/components/portal/no-access";
 import { Table } from "@/components/admin/ui";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { buttonStyles } from "@/components/ui/button";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/receipts">): Promise<Metadata> {
   const { locale } = await params;
@@ -24,11 +25,17 @@ export default async function Page({ params }: PageProps<"/[locale]/learn/receip
   const l = locale as Locale;
   const user = await requireUser(l, `/${locale}/learn/receipts`);
   if (!hasAnyRole(user, ["student"])) return <NoAccess roles={user.roles} />;
-  const [t, format, supabase] = await Promise.all([getTranslations("Learning"), getFormatter(), createClient()]);
+  const [t, format, supabase] = await Promise.all([
+    getTranslations("Learning"),
+    getFormatter(),
+    createClient(),
+  ]);
   const [receipts, plan] = await Promise.all([
     supabase
       .from("payment_receipts")
-      .select("id, receipt_no, course_title_ar, course_title_en, amount_paid_lyd, balance_lyd, paid_on, status, issued_at")
+      .select(
+        "id, receipt_no, course_title_ar, course_title_en, amount_paid_lyd, balance_lyd, paid_on, status, issued_at",
+      )
       .eq("trainee_id", user.id)
       .order("issued_at", { ascending: false }),
     supabase
@@ -39,7 +46,9 @@ export default async function Page({ params }: PageProps<"/[locale]/learn/receip
       .order("due_on"),
   ]);
   const money = (n: number | null) =>
-    n == null ? "—" : format.number(Number(n), { style: "currency", currency: "LYD", maximumFractionDigits: 2 });
+    n == null
+      ? "—"
+      : format.number(Number(n), { style: "currency", currency: "LYD", maximumFractionDigits: 2 });
   const day = (d: string) => format.dateTime(new Date(d), { dateStyle: "medium" });
   const rows = receipts.data ?? [];
   const left = plan.data ?? [];
@@ -76,24 +85,50 @@ export default async function Page({ params }: PageProps<"/[locale]/learn/receip
       {rows.length === 0 && !receipts.error ? (
         <EmptyState>{t("noReceipts")}</EmptyState>
       ) : (
-        <Table head={[t("receiptNo"), t("course"), t("paidAmount"), t("balanceAfter"), t("date"), ""]}>
-          {rows.map((r) => (
-            <tr key={r.id} className={r.status === "valid" ? "" : "text-muted line-through"}>
-              <td className="px-4 py-3 font-latin">{r.receipt_no}</td>
-              <td className="px-4 py-3">{pick(r, "course_title", l)}</td>
-              <td className="px-4 py-3">
-                <bdi dir="ltr">{money(r.amount_paid_lyd)}</bdi>
-              </td>
-              <td className="px-4 py-3">
-                <bdi dir="ltr">{money(r.balance_lyd)}</bdi>
-              </td>
-              <td className="px-4 py-3">{day(r.paid_on ?? r.issued_at)}</td>
-              <td className="px-4 py-3">
-                <Link href={`/learn/receipts/view?id=${r.id}`}>{t("viewReceipt")}</Link>
-              </td>
-            </tr>
-          ))}
-        </Table>
+        <Card className="p-0">
+          <Table
+            head={[
+              t("receiptNo"),
+              t("course"),
+              t("paidAmount"),
+              t("balanceAfter"),
+              t("date"),
+              t("state"),
+              "",
+            ]}
+          >
+            {rows.map((r) => (
+              <tr key={r.id} className={r.status === "valid" ? "" : "text-muted"}>
+                <td className="px-4 py-3 font-latin">{r.receipt_no}</td>
+                <td className="px-4 py-3">{pick(r, "course_title", l)}</td>
+                <td className="px-4 py-3">
+                  <bdi dir="ltr">{money(r.amount_paid_lyd)}</bdi>
+                </td>
+                <td className="px-4 py-3">
+                  <bdi dir="ltr">{money(r.balance_lyd)}</bdi>
+                </td>
+                <td className="px-4 py-3">{day(r.paid_on ?? r.issued_at)}</td>
+                <td className="px-4 py-3">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      r.status === "valid" ? "bg-teal-light text-[#0E5C32]" : "bg-danger-light text-danger"
+                    }`}
+                  >
+                    {t(r.status === "valid" ? "receiptValid" : "receiptVoid")}
+                  </span>
+                </td>
+                <td className="px-4 py-3">
+                  <Link
+                    href={`/learn/receipts/view?id=${r.id}`}
+                    className={`${buttonStyles.secondary} min-h-9 px-3 text-sm whitespace-nowrap no-underline`}
+                  >
+                    {t("viewReceipt")}
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </Table>
+        </Card>
       )}
     </>
   );

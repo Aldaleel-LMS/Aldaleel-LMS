@@ -101,11 +101,51 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
   return (
     <>
       <div>
-        <span className="text-sm text-muted">{t("student")}</span>
-        <h1 className="text-2xl font-bold text-brand">
-          {name ? t("welcome", { name }) : t("welcomeNoName")}
-        </h1>
+        <h1 className="text-2xl font-bold text-brand">{lg("myCourses")}</h1>
+        <p className="text-sm text-muted">
+          {name ? `${t("welcome", { name })} · ` : ""}
+          {lg("paidOnly")}
+        </p>
       </div>
+      <section className="flex flex-col gap-3">
+        {courses.size === 0 ? (
+          <EmptyState>{lg("noCourses")}</EmptyState>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {[...courses.values()].map((c) => {
+              const p = progressBy.get(c.id);
+              const percent = progressPercent(p?.completed ?? 0, p?.total ?? 0);
+              return (
+                <li key={c.id}>
+                  <Link
+                    href={`/learn/courses/view?slug=${c.slug}`}
+                    className="flex h-full flex-col gap-3 rounded-xl border border-line bg-white p-4 no-underline hover:border-brand-2"
+                  >
+                    <span className="flex items-center gap-3 font-semibold text-brand">
+                      <CourseLogo id={c.id} slug={c.slug} size="sm" />
+                      {c.title}
+                    </span>
+                    {c.brief ? <span className="line-clamp-2 text-sm text-muted">{c.brief}</span> : null}
+                    {p && p.total > 0 ? (
+                      <>
+                        <ProgressBar percent={percent} label={lg("progress", { percent })} />
+                        <span className="text-xs text-muted">
+                          {lg("lessonsDone", { done: p.completed, total: p.total })}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-xs text-muted">{lg("noLessons")}</span>
+                    )}
+                    <span className="mt-auto rounded-lg bg-brand px-4 py-3 text-center font-semibold text-white">
+                      {lg("followUp")}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
       <StatTiles
         items={[
           { key: "activeCourses", value: active.length },
@@ -129,43 +169,7 @@ export default async function Page({ params }: PageProps<"/[locale]/learn">) {
         </Link>
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="flex flex-col gap-3 lg:col-span-2">
-          <h2 className="text-lg font-bold text-brand">{lg("myCourses")}</h2>
-          {courses.size === 0 ? (
-            <EmptyState>{lg("noCourses")}</EmptyState>
-          ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {[...courses.values()].map((c) => {
-                const p = progressBy.get(c.id);
-                const percent = progressPercent(p?.completed ?? 0, p?.total ?? 0);
-                return (
-                  <li key={c.id}>
-                    <Link
-                      href={`/learn/courses/view?slug=${c.slug}`}
-                      className="flex h-full flex-col gap-3 rounded-xl border border-line bg-white p-4 no-underline hover:border-brand-2"
-                    >
-                      <span className="flex items-center gap-3 font-semibold text-brand">
-                        <CourseLogo id={c.id} slug={c.slug} size="sm" />
-                        {c.title}
-                      </span>
-                      {c.brief ? <span className="line-clamp-2 text-sm text-muted">{c.brief}</span> : null}
-                      {p && p.total > 0 ? (
-                        <>
-                          <ProgressBar percent={percent} label={lg("progress", { percent })} />
-                          <span className="text-xs text-muted">
-                            {lg("lessonsDone", { done: p.completed, total: p.total })}
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-xs text-muted">{lg("noLessons")}</span>
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
+        <div className="lg:col-span-2" />
         <Card className="flex flex-col gap-3 self-start">
           <h2 className="text-lg font-bold text-brand">{lg("upcoming")}</h2>
           {sessions.length === 0 ? (
