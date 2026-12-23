@@ -7,7 +7,6 @@ for (const path of [
   `/ar/admin/my-groups/view/?id=${ID}`,
   "/en/admin/sessions",
   `/ar/admin/sessions/view/?id=${ID}`,
-  "/en/admin/materials",
   "/ar/admin/reports",
   "/en/admin/questions/new",
 ]) {

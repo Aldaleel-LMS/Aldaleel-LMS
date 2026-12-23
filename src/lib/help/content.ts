@@ -41,10 +41,6 @@ const HELP: Record<string, Both> = {
     ["الدرس", "محتوى درس واحد داخل الدورة.", ["اكتب عنوان الدرس ومحتواه.", "أضف رابط الفيديو أو الملف إن وجد.", "احفظ ثم ارجع إلى الدورة."]],
     ["Lesson", "The content of one lesson in a course.", ["Write the lesson title and content.", "Add the video link or file if there is one.", "Save and go back to the course."]],
   ),
-  "/admin/materials": h(
-    ["المواد التدريبية", "الملفات والفيديوهات المرفوعة للدورات.", ["اختر الدورة وارفع الملف أو الفيديو.", "حدد من يراه: كل المتدربين أو مجموعة معينة.", "المتدرب يحمّل المادة من صفحة دورته."]],
-    ["Training materials", "Files and videos uploaded to courses.", ["Choose the course and upload the file or video.", "Choose who sees it: all trainees or one group.", "Trainees download it from their course page."]],
-  ),
   "/admin/articles": h(
     ["المقالات والأخبار", "المقالات التي تظهر في صفحة المعرفة والأخبار.", ["اضغط «جديد» لكتابة مقال.", "اكتب بالعربية والإنجليزية ثم انشر.", "عدّل أو أخفِ المقال في أي وقت."]],
     ["Articles and news", "Articles shown on the knowledge and news pages.", ["Press “New” to write an article.", "Write it in Arabic and English, then publish.", "Edit or hide an article at any time."]],
@@ -131,10 +127,6 @@ const HELP: Record<string, Both> = {
   "/admin/settings/supabase": h(
     ["استخدام الخادم", "مراقبة استهلاك قاعدة البيانات والتخزين.", ["راجع نسب الاستخدام.", "تنبّه عند الاقتراب من الحد."]],
     ["Server usage", "Monitor database and storage usage.", ["Review the usage levels.", "Watch for anything near its limit."]],
-  ),
-  "/admin/tutor": h(
-    ["المساعد الذكي", "مساعد يجيب عن أسئلة المتدربين، وإعداداته.", ["اضبط ما يجيب عنه المساعد.", "راجع الأسئلة المطروحة عليه."]],
-    ["AI tutor", "The assistant that answers trainees' questions, and its settings.", ["Set what the assistant answers.", "Review the questions asked."]],
   ),
   "/admin/ai-tutor": h(
     ["المساعد الذكي", "مساعد يجيب عن أسئلة المتدربين، وإعداداته.", ["اضبط ما يجيب عنه المساعد.", "راجع الأسئلة المطروحة عليه."]],

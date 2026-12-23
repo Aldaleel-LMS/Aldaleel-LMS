@@ -22,7 +22,6 @@ const TRAINER_ITEMS: Item[] = [
   { href: "/admin", label: "overview", exact: true },
   { href: "/admin/sessions", label: "training", also: TRAINING_PATHS },
   { href: "/admin/questions", label: "questions" },
-  { href: "/admin/tutor", label: "tutor" },
   { href: "/account", label: "account" },
 ];
 const REGISTRAR_ITEMS: Item[] = [

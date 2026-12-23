@@ -61,10 +61,7 @@ export const FEATURES: readonly Feature[] = [
   // Training (the trainer's sections of the admin dashboard; admins pass every role check)
   { id: "trainerSessions", href: "/admin/sessions", group: "trainer", audience: ["trainer"] },
   { id: "trainerGroups", href: "/admin/my-groups", group: "trainer", audience: ["trainer"] },
-  { id: "trainerMaterials", href: "/admin/materials", group: "trainer", audience: ["trainer"] },
-  { id: "trainerProgress", href: "/admin/progress", group: "trainer", audience: ["trainer"] },
   { id: "trainerReports", href: "/admin/reports", group: "trainer", audience: ["trainer"] },
-  { id: "trainerTutor", href: "/admin/tutor", group: "trainer", audience: ["trainer"] },
 
   // Registration & Payment Officer
   { id: "registrarHome", href: "/admin/registration", group: "registrar", audience: ["registrar"] },

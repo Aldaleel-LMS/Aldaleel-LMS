@@ -6,7 +6,6 @@ for (const path of [
   "/ar/admin/ratings",
   "/en/admin/ai-tutor",
   "/ar/learn/tutor",
-  "/en/admin/tutor",
 ]) {
   test(`a signed-out visitor is sent to sign in from ${path}`, async ({ page }) => {
     await page.goto(path);

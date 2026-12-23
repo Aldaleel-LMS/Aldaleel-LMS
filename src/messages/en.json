@@ -160,7 +160,6 @@
       "payments": "Payments",
       "training": "Training",
       "questions": "Questions",
-      "tutor": "AI tutor",
       "recordPayment": "Record a payment",
       "paymentsLog": "Payments log",
       "installments": "Installments & arrears",
@@ -1278,7 +1277,6 @@
       "groups": "My groups",
       "sessions": "Sessions",
       "materials": "Materials",
-      "progress": "Trainee progress",
       "reports": "Reports",
       "questions": "Question proposals",
       "tutor": "AI tutor",
@@ -1296,11 +1294,6 @@
       "trainees": "Active trainees",
       "sessionsToday": "Sessions today",
       "upcoming": "Upcoming sessions"
-    },
-    "progressPage": {
-      "intro": "Pick a course to see each trainee's progress: lessons done, exams passed and best mark.",
-      "show": "Show",
-      "none": "No trainees are enrolled in this course yet."
     },
     "col": {
       "group": "Group",
@@ -1357,7 +1350,6 @@
       }
     },
     "materials": {
-      "intro": "Links you add here appear to the confirmed trainees of the group, unless you hide them.",
       "none": "No materials added yet.",
       "add": "Add a material",
       "group": "Group",
@@ -2333,21 +2325,9 @@
         "title": "Trainer sessions",
         "keywords": "sessions, attendance, take attendance"
       },
-      "trainerMaterials": {
-        "title": "Training materials",
-        "keywords": "files, upload materials, content"
-      },
-      "trainerProgress": {
-        "title": "Trainee progress",
-        "keywords": "progress, trainee, lessons, marks, course"
-      },
       "trainerReports": {
         "title": "Trainer reports",
         "keywords": "reports, progress, attendance"
-      },
-      "trainerTutor": {
-        "title": "Trainer AI tutor",
-        "keywords": "artificial intelligence, ask, chat"
       },
       "adminHome": {
         "title": "Administration",

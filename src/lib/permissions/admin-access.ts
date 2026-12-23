@@ -6,9 +6,9 @@ import type { Role } from "@/lib/auth/roles";
  * "no access". This only decides what the screen shows: the database (RLS and the trainer_* RPCs)
  * still limits every read and write to the trainer's own groups and questions.
  */
-export const TRAINING_PATHS = ["/admin/sessions", "/admin/my-groups", "/admin/materials", "/admin/progress", "/admin/reports"];
+export const TRAINING_PATHS = ["/admin/sessions", "/admin/my-groups", "/admin/reports"];
 
-const TRAINER_PATHS = [...TRAINING_PATHS, "/admin/questions", "/admin/tutor"];
+const TRAINER_PATHS = [...TRAINING_PATHS, "/admin/questions"];
 
 /** The Registration & Payment Officer's section of the dashboard (its five pages live under it). */
 export const REGISTRATION_PATH = "/admin/registration";
