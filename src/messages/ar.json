@@ -148,6 +148,30 @@
       "tutor": "المساعد الذكي",
       "logout": "تسجيل الخروج"
     },
+    "staff": {
+      "nav": "قائمة الإدارة",
+      "role": {
+        "admin": "المدرب (مدير النظام)",
+        "trainer": "المدرب",
+        "registrar": "مسؤول التسجيل والتحصيل"
+      },
+      "overview": "لوحة الإدارة",
+      "users": "المستخدمون",
+      "courses": "الدورات",
+      "progress": "التقدم والنتائج",
+      "trainees": "المتدربون",
+      "collection": "ملخص التحصيل",
+      "payments": "المدفوعات",
+      "training": "التدريب",
+      "permissions": "الصلاحيات",
+      "questions": "الأسئلة",
+      "tutor": "المساعد الذكي",
+      "recordPayment": "تسجيل دفعة",
+      "paymentsLog": "سجل المدفوعات",
+      "installments": "الأقساط والمتأخرات",
+      "account": "حسابي",
+      "enrollments": "التسجيلات"
+    },
     "account": "حسابي",
     "welcome": "مرحباً، {name}",
     "welcomeNoName": "مرحباً",
