@@ -5,7 +5,6 @@ import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/auth-forms";
-import { GoogleButton } from "@/components/auth/google-button";
 import { Alert } from "@/components/ui/alert";
 import { safeNextPath } from "@/lib/auth/paths";
 
@@ -27,7 +26,6 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
     <AuthCard title={t("loginTitle")} subtitle={t("loginSubtitle")}>
       {sp.error === "link" ? <Alert tone="error">{t("linkExpired")}</Alert> : null}
       <LoginForm next={next} />
-      <GoogleButton next={next} />
       <div className="flex flex-col gap-2 text-sm">
         <Link href="/auth/forgot-password">{t("forgotLink")}</Link>
         <p className="text-muted">
