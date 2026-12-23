@@ -2822,7 +2822,9 @@
       "receipts": "Receipts",
       "section": "Registration & payments",
       "enrollments": "Enrollments",
-      "groups": "Courses & groups"
+      "groups": "Courses & groups",
+      "enrollmentsGroup": "Enrollments & groups",
+      "paymentsGroup": "Payments & receipts"
     },
     "loadError": "The figures could not be loaded right now.",
     "dash": {
