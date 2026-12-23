@@ -5,7 +5,7 @@ import type { DailyPoint } from "@/lib/admin/supabase-monitor";
 // Small dependency-free SVG charts in the brand palette. Time runs left to right in
 // both languages (the usual convention for charts), so the SVGs are always LTR.
 
-export const SERIES_COLORS = ["#3B3F96", "#0F8B8D", "#C8962E", "#4A4FB8", "#B42318"];
+export const SERIES_COLORS = ["#0F6E6B", "#102A43", "#C8962E", "#14713F", "#9B1C1C"];
 
 export function levelClass(percent: number | null): string {
   if (percent === null) return "bg-line";
@@ -44,8 +44,8 @@ function axis(max: number, fmt: Fmt) {
     const y = PAD.top + ih - (ih * v) / (max || 1);
     return (
       <g key={i}>
-        <line x1={PAD.left} x2={W - PAD.right} y1={y} y2={y} stroke="#E1E7EF" strokeWidth={1} />
-        <text x={PAD.left - 6} y={y + 4} textAnchor="end" fontSize={11} fill="#465264">
+        <line x1={PAD.left} x2={W - PAD.right} y1={y} y2={y} stroke="#D5DFE1" strokeWidth={1} />
+        <text x={PAD.left - 6} y={y + 4} textAnchor="end" fontSize={11} fill="#4D6268">
           {fmt(v)}
         </text>
       </g>
@@ -95,10 +95,10 @@ export function BarChart({
           </rect>
         );
       })}
-      <text x={PAD.left} y={H - 6} fontSize={11} fill="#465264">
+      <text x={PAD.left} y={H - 6} fontSize={11} fill="#4D6268">
         {dayLabel(points[0].day, locale)}
       </text>
-      <text x={W - PAD.right} y={H - 6} fontSize={11} fill="#465264" textAnchor="end">
+      <text x={W - PAD.right} y={H - 6} fontSize={11} fill="#4D6268" textAnchor="end">
         {dayLabel(points[points.length - 1].day, locale)}
       </text>
     </svg>
@@ -150,10 +150,10 @@ export function LineChart({
             </g>
           );
         })}
-        <text x={PAD.left} y={H - 6} fontSize={11} fill="#465264">
+        <text x={PAD.left} y={H - 6} fontSize={11} fill="#4D6268">
           {dayLabel(days[0], locale)}
         </text>
-        <text x={W - PAD.right} y={H - 6} fontSize={11} fill="#465264" textAnchor="end">
+        <text x={W - PAD.right} y={H - 6} fontSize={11} fill="#4D6268" textAnchor="end">
           {dayLabel(days[days.length - 1], locale)}
         </text>
       </svg>
