@@ -96,7 +96,7 @@ function useFormat() {
 }
 
 const KIND_STYLES: Record<SourceKind, string> = {
-  live: "bg-teal-light text-[#0B6466]",
+  live: "bg-teal-light text-[#0E5C32]",
   calculated: "bg-brand-light text-brand",
   estimated: "bg-gold-light text-gold-text",
   published: "bg-canvas text-brand-deep",
@@ -696,7 +696,7 @@ function AuthSection({ facts, mau }: { facts: FactsT; mau?: Resource }) {
         label={t("au.signups30")}
         locale={fmt.locale}
         empty={t("chartNoData")}
-        color="#0F8B8D"
+        color="#14713F"
       />
     </Section>
   );

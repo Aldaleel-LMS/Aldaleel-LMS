@@ -55,6 +55,7 @@ export const FEATURES: readonly Feature[] = [
   { id: "learnHome", href: "/learn", group: "student", audience: ["student"] },
   { id: "learnExams", href: "/learn/exams", group: "student", audience: ["student"] },
   { id: "learnCertificates", href: "/learn/certificates", group: "student", audience: ["student"] },
+  { id: "learnReceipts", href: "/learn/receipts", group: "student", audience: ["student"] },
   { id: "learnTutor", href: "/learn/tutor", group: "student", audience: ["student"] },
 
   // Training (the trainer's sections of the admin dashboard; admins pass every role check)

@@ -36,7 +36,7 @@ export async function LessonNav({
                     ✓
                   </span>
                 ) : href ? (
-                  <span aria-hidden className="inline-block size-3 rounded-full border border-[#B7C3D3]" />
+                  <span aria-hidden className="inline-block size-3 rounded-full border border-[#B4C4C7]" />
                 ) : (
                   <span aria-label={t("lockedShort")}>🔒</span>
                 );
@@ -45,7 +45,7 @@ export async function LessonNav({
                     <span className="w-4 shrink-0 text-center">{mark}</span>
                     <span className="flex-1">{ls.title}</span>
                     {ls.free ? (
-                      <span className="rounded-full bg-teal-light px-2 py-0.5 text-xs text-[#0B6466]">
+                      <span className="rounded-full bg-teal-light px-2 py-0.5 text-xs text-[#0E5C32]">
                         {t("previewBadge")}
                       </span>
                     ) : null}
@@ -60,7 +60,7 @@ export async function LessonNav({
                         className={`flex items-center gap-2 px-3 py-2 no-underline ${
                           current
                             ? "bg-brand-light font-semibold text-brand-deep"
-                            : "text-ink hover:bg-[#F7F8FC]"
+                            : "text-ink hover:bg-[#F3F6F6]"
                         }`}
                       >
                         {row}

@@ -910,6 +910,23 @@
     "myAttendance": "حضوري",
     "attendanceRate": "نسبة الحضور: {rate}",
     "myCertificates": "شهاداتي",
+    "myReceipts": "إيصالاتي",
+    "remainingInstallments": "أقساطي المتبقية",
+    "installmentNo": "القسط",
+    "dueOn": "الاستحقاق",
+    "amountLeft": "المتبقي",
+    "state": "الحالة",
+    "stateOverdue": "متأخر",
+    "stateUpcoming": "لم يحن",
+    "totalLeft": "مجموع المتبقي",
+    "receiptsError": "تعذّر تحميل الإيصالات الآن.",
+    "noReceipts": "لا توجد إيصالات بعد.",
+    "receiptNo": "رقم الإيصال",
+    "course": "الدورة",
+    "paidAmount": "المبلغ المدفوع",
+    "balanceAfter": "المتبقي بعده",
+    "date": "التاريخ",
+    "viewReceipt": "عرض وطباعة",
     "tutor": "المساعد الذكي"
   },
   "Exams": {
@@ -2272,6 +2289,10 @@
       "learnExams": {
         "title": "اختباراتي",
         "keywords": "الاختبارات، الامتحانات، النتائج، محاولة"
+      },
+      "learnReceipts": {
+        "title": "إيصالاتي",
+        "keywords": "إيصال، قسط، دفع، متبقي"
       },
       "learnCertificates": {
         "title": "شهاداتي",

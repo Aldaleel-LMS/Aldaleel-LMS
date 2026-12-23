@@ -42,7 +42,7 @@ export async function CourseGroups({
                   <bdi dir="ltr" className="font-latin font-semibold text-brand">
                     {g.code}
                   </bdi>
-                  <span className={g.seatsLeft === 0 ? "text-danger" : "text-[#0B6466]"}>
+                  <span className={g.seatsLeft === 0 ? "text-danger" : "text-[#0E5C32]"}>
                     {t("seatsLeft", { count: g.seatsLeft })}
                   </span>
                 </div>

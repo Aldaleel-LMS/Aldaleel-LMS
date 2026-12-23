@@ -41,7 +41,7 @@ export function SupabaseAlertBanner() {
     <div
       role="alert"
       className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border-s-4 px-4 py-3 text-sm ${
-        severe ? "border-danger bg-danger-light text-[#8F1D14]" : "border-gold bg-gold-light text-gold-text"
+        severe ? "border-danger bg-danger-light text-[#7F1717]" : "border-gold bg-gold-light text-gold-text"
       }`}
     >
       <span>

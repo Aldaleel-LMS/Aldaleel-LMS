@@ -225,7 +225,7 @@ export function BankQuestionImporter({
         {shown.map((q) => {
           const ok = usable(q);
           return (
-            <li key={q.id} className="rounded px-2 py-1.5 hover:bg-[#F7F8FC]">
+            <li key={q.id} className="rounded px-2 py-1.5 hover:bg-[#F3F6F6]">
               <div className="flex items-start gap-3 text-sm">
                 <input
                   type="checkbox"
@@ -253,7 +253,7 @@ export function BankQuestionImporter({
                   </summary>
                   <ol dir="auto" className="mt-2 flex list-[upper-alpha] flex-col gap-1 ps-6">
                     {q.answers.map((a, i) => (
-                      <li key={i} className={a.correct ? "font-semibold text-[#0F8B8D]" : ""}>
+                      <li key={i} className={a.correct ? "font-semibold text-[#14713F]" : ""}>
                         {a.label}
                         {a.correct ? ` ✓ ${t("correct")}` : ""}
                       </li>
@@ -285,7 +285,7 @@ export function BankQuestionImporter({
           {pendingPicked > 0 ? ` · ${t("willApprove", { count: pendingPicked })}` : ""}
         </span>
         {totals.target !== null && totals.short > 0 ? (
-          <span className="text-sm text-[#8A6516]">{t("short", { short: totals.short })}</span>
+          <span className="text-sm text-[#9A4D00]">{t("short", { short: totals.short })}</span>
         ) : null}
       </div>
     </ActionForm>
