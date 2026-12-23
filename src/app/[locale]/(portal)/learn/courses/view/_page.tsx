@@ -26,6 +26,8 @@ import { Card } from "@/components/ui/card";
 import { buttonStyles } from "@/components/ui/button";
 import { CourseHeader } from "@/components/content/course-card";
 import { CourseFilesLearn } from "@/components/training-files/learn-files";
+import { LearningPathCard } from "@/components/learning/learning-path-card";
+import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({
   params,
@@ -42,8 +44,9 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
   const user = await requireUser(l, `/${locale}/learn/courses/view?slug=${slug}`);
   const course = await getCourseBySlug(slug);
   if (!course) notFound();
-  const [t, tr, access, outline] = await Promise.all([
+  const [t, tb, tr, access, outline] = await Promise.all([
     getTranslations("Learning"),
+    getTranslations("Exams.bloom"),
     getTranslations("Ratings"),
     hasCourseAccess(user, course.id),
     getOutline(course.id),
@@ -66,6 +69,21 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
     access ? myAttendance(user.id, course.id) : Promise.resolve([]),
     myRatableEnrollment(user.id, course.id),
   ]);
+  const supabase = await createClient();
+  const [{ data: pathRows }, { data: bloomRows }] = access
+    ? await Promise.all([
+        supabase
+          .from("enrollments")
+          .select("id, learning_path, start_unit, course_groups!inner(course_id)")
+          .eq("user_id", user.id)
+          .eq("course_groups.course_id", course.id)
+          .in("status", ["confirmed", "completed"])
+          .limit(1),
+        supabase.rpc("my_bloom_performance", { p_course: course.id }),
+      ])
+    : [{ data: null }, { data: null }];
+  const pathEnrollment = pathRows?.[0] ?? null;
+  const bloom = bloomRows ?? [];
   const count = (s: string) => marks.filter((m) => m.status === s).length;
   const rate = attendanceRate({ present: count("present"), late: count("late"), absent: count("absent") });
 
@@ -105,6 +123,32 @@ export default async function LearnCoursePage({ params }: PageProps<"/[locale]/l
               {t("myExams")}
             </Link>
           </div>
+        </Card>
+      ) : null}
+
+      {pathEnrollment ? (
+        <Card>
+          <LearningPathCard
+            enrollmentId={pathEnrollment.id}
+            path={pathEnrollment.learning_path}
+            startUnit={pathEnrollment.start_unit}
+          />
+        </Card>
+      ) : null}
+
+      {bloom.length > 0 ? (
+        <Card className="flex flex-col gap-2">
+          <h2 className="text-lg font-bold text-brand">{t("path.bloomTitle")}</h2>
+          <ul className="flex flex-col gap-2 text-sm">
+            {bloom.map((b) => (
+              <li key={b.bloom_level} className="flex items-center justify-between gap-3">
+                <span className="font-semibold">{tb(b.bloom_level as "remember")}</span>
+                <span className="font-latin">
+                  {b.correct}/{b.answered} ({Math.round((b.correct / b.answered) * 100)}%)
+                </span>
+              </li>
+            ))}
+          </ul>
         </Card>
       ) : null}
 

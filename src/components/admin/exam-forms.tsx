@@ -13,7 +13,7 @@ import {
   setAnswerCorrect,
   setQuestionStatus,
 } from "@/lib/exams/admin-actions";
-import { DIFFICULTIES, EXAM_STATUSES, EXAM_TYPES } from "@/lib/validation/exams";
+import { BLOOM_LEVELS, DIFFICULTIES, EXAM_STATUSES, EXAM_TYPES } from "@/lib/validation/exams";
 import { isoToLibyaLocal } from "@/lib/validation/enrollment";
 import type { Tables } from "@/lib/supabase/database.types";
 
@@ -40,6 +40,7 @@ export function QuestionForm({
 }) {
   const t = useTranslations("Exams.fields");
   const d = useTranslations("Exams.difficulty");
+  const bl = useTranslations("Exams.bloom");
   const f = useTranslations("Forms");
   const locked = question?.status === "approved" || question?.status === "archived";
   return (
@@ -55,7 +56,7 @@ export function QuestionForm({
           options={[{ value: "", label: t("sharedBank") }, ...courses]}
         />
       ) : null}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-4">
         <TextInput name="domain" label={t("domain")} maxLength={120} defaultValue={question?.domain ?? ""} />
         <TextInput name="topic" label={t("topic")} maxLength={200} defaultValue={question?.topic ?? ""} />
         <SelectInput
@@ -63,6 +64,15 @@ export function QuestionForm({
           label={t("difficulty")}
           defaultValue={question?.difficulty ?? ""}
           options={[{ value: "", label: t("none") }, ...DIFFICULTIES.map((x) => ({ value: x, label: d(x) }))]}
+        />
+        <SelectInput
+          name="bloom_level"
+          label={t("bloomLevel")}
+          defaultValue={question?.bloom_level ?? ""}
+          options={[
+            { value: "", label: t("none") },
+            ...BLOOM_LEVELS.map((x) => ({ value: x, label: bl(x) })),
+          ]}
         />
       </div>
       {courses && !locked ? (

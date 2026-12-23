@@ -87,3 +87,18 @@ export async function markStaffAlertsRead(): Promise<void> {
     .is("read_at", null);
   revalidatePath("/", "layout");
 }
+
+/** The trainee chooses the beginner or advanced path of their own registration (checked again in the database). */
+export async function chooseLearningPath(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = formToObject(formData);
+  const id = uuid.safeParse(raw.enrollment_id);
+  const path = raw.path === "beginner" || raw.path === "advanced" ? raw.path : null;
+  if (!id.success || !path) return { error: "invalid" };
+  const user = await getCurrentUser();
+  if (!user) return { error: "notAllowed" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("choose_learning_path", { p_enrollment: id.data, p_path: path });
+  if (error) return { error: dbErrorKey(error) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
