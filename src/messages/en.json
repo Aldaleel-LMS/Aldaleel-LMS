@@ -279,6 +279,9 @@
       "ratingNotAllowed": "Only an active or completed registration can be rated.",
       "contactsNotReady": "The trainer was saved, but the phone and email were not, because the database update has not been applied yet.",
       "pickCourse": "Pick the course from the list.",
+      "planInvalid": "The installments are not valid: each needs a positive amount and a date, and dates must not go backwards.",
+      "planSumMismatch": "The installments must add up to the enrollment fee.",
+      "planLocked": "The plan cannot be changed after a payment was approved.",
       "feeNotSet": "The fee for this enrollment is not set yet. Setting fees is for the administration.",
       "overBalance": "The amount is more than the remaining balance.",
       "notTrainee": "This is not a trainee account, so it cannot be handled here.",
@@ -2410,6 +2413,10 @@
         "title": "Enrollments",
         "keywords": "enrollment, group, course, registered"
       },
+      "registrarInstallments": {
+        "title": "Installments & arrears",
+        "keywords": "installment, arrears, overdue, payment plan"
+      },
       "registrarGroups": {
         "title": "Courses & groups",
         "keywords": "group, seats, full, closed, open"
@@ -2720,6 +2727,7 @@
       "overview": "Dashboard",
       "requests": "Registration requests",
       "trainees": "Trainees",
+      "installments": "Installments & arrears",
       "payments": "Record payments",
       "receipts": "Receipts",
       "section": "Registration & payments",
@@ -2935,6 +2943,38 @@
       "kind_partial": "Partial payment",
       "admits": "This receipt admits its holder to “{course}” — group {group}.",
       "scan": "Scan to verify this receipt"
+    },
+    "installments": {
+      "title": "Installments & arrears",
+      "intro": "Overdue installments are listed here for follow-up only; they never stop a course automatically. Pick an enrollment from the Enrollments page to set its installment plan.",
+      "plan": "Installment plan",
+      "arrears": "Overdue installments",
+      "noArrears": "No overdue installments right now.",
+      "trainee": "Trainee",
+      "course": "Course",
+      "installment": "Installment",
+      "amount": "Amount",
+      "remaining": "Remaining",
+      "due": "Due",
+      "daysLate": "Days late",
+      "n": "{seq} of {total}",
+      "record": "Record a payment",
+      "planFor": "Installment plan of {name}",
+      "current": "Current plan",
+      "noPlan": "This enrollment has no installment plan. Part payments work as before.",
+      "status": "Status",
+      "paid": "Paid",
+      "overdue": "Overdue",
+      "upcoming": "Upcoming",
+      "count": "Number of installments",
+      "firstDue": "First installment due",
+      "interval": "Days between installments",
+      "planNote": "The fee is split equally; the last installment takes the rounding difference. The plan cannot change after the first payment is approved.",
+      "save": "Save plan",
+      "back": "Back to the list",
+      "pickHint": "No enrollment with this id, or you cannot view it.",
+      "fee": "Fee",
+      "feeNotSet": "The fee of this enrollment is not set yet, so no plan."
     },
     "enrollments": {
       "title": "Enrollments",

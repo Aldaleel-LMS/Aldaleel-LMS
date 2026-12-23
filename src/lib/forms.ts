@@ -54,6 +54,9 @@ export function dbErrorKey(error: { code?: string; hint?: string | null; message
   if (error.hint === "not_org_member") return "notOrgMember";
   if (error.hint === "rating_not_allowed") return "ratingNotAllowed";
   if (error.hint === "fee_not_set") return "feeNotSet";
+  if (error.hint === "plan_invalid") return "planInvalid";
+  if (error.hint === "plan_sum_mismatch") return "planSumMismatch";
+  if (error.hint === "plan_locked") return "planLocked";
   if (error.hint === "over_balance") return "overBalance";
   if (error.hint === "already_paid") return "alreadyPaid";
   if (error.hint === "amount_changed") return "amountChanged";

@@ -1299,6 +1299,28 @@ export type Database = {
           },
         ];
       };
+      installments: {
+        Row: {
+          id: string;
+          enrollment_id: string;
+          seq: number;
+          amount_lyd: number;
+          due_on: string;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "installments_enrollment_id_fkey";
+            columns: ["enrollment_id"];
+            isOneToOne: false;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       lesson_progress: {
         Row: {
           user_id: string;
@@ -2116,6 +2138,40 @@ export type Database = {
         };
         Relationships: [];
       };
+      installment_status: {
+        Row: {
+          id: string;
+          enrollment_id: string;
+          user_id: string;
+          group_id: string;
+          enrollment_status: string;
+          seq: number;
+          amount_lyd: number;
+          due_on: string;
+          paid_lyd: number;
+          remaining_lyd: number;
+          status: "paid" | "overdue" | "upcoming";
+          days_late: number;
+        };
+        Relationships: [];
+      };
+      overdue_installments: {
+        Row: {
+          id: string;
+          enrollment_id: string;
+          user_id: string;
+          group_id: string;
+          enrollment_status: string;
+          seq: number;
+          amount_lyd: number;
+          due_on: string;
+          paid_lyd: number;
+          remaining_lyd: number;
+          status: "paid" | "overdue" | "upcoming";
+          days_late: number;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       published_testimonials: {
@@ -2425,6 +2481,10 @@ export type Database = {
           status: string;
           admits: boolean;
         }[];
+      };
+      registrar_set_installment_plan: {
+        Args: { p_enrollment: string; p_amounts: number[]; p_due_dates: string[] };
+        Returns: number;
       };
       registrar_record_payment: {
         Args: {

@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   email,
   optionalDate,
+  optionalInt,
   optionalNumber,
   optionalPhone,
   optionalText,
@@ -67,6 +68,14 @@ export const registrarPaymentSchema = z.object({
   paid_on: optionalDate.refine((v) => v !== null, "required"),
   reference: optionalText(120),
   note: optionalText(1000),
+});
+
+/** An equal-installment plan: how many, the first due date and the days between installments. */
+export const installmentPlanSchema = z.object({
+  enrollment_id: uuid,
+  count: optionalInt(1, 24).refine((v) => v !== null, "required"),
+  first_due: optionalDate.refine((v) => v !== null, "required"),
+  interval_days: optionalInt(1, 366).refine((v) => v !== null, "required"),
 });
 
 export const directPaymentSchema = z.object({

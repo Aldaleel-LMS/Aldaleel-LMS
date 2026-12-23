@@ -14,6 +14,7 @@ import {
   decideEnrollment,
   enrollTrainee,
   handleRegistrationRequest,
+  setInstallmentPlan,
   recordDirectPayment,
   recordTraineePayment,
   updateTrainee,
@@ -712,6 +713,56 @@ export function CorrectPaymentForm({
         <Button type="submit" variant="secondary">
           {a("correctButton")}
         </Button>
+      </div>
+    </ActionForm>
+  );
+}
+
+/** Equal installments for one enrollment: how many, the first due date and the days between them. */
+export function InstallmentPlanForm({ enrollmentId, today }: { enrollmentId: string; today: string }) {
+  const t = useTranslations("Registrar.installments");
+  const id = enrollmentId;
+  return (
+    <ActionForm action={setInstallmentPlan}>
+      <input type="hidden" name="enrollment_id" value={id} />
+      <div className="grid gap-3 md:grid-cols-3">
+        <TextInput
+          name="count"
+          id={`ic-${id}`}
+          type="number"
+          min={1}
+          max={24}
+          step="1"
+          dir="ltr"
+          required
+          label={t("count")}
+          defaultValue={2}
+        />
+        <TextInput
+          name="first_due"
+          id={`fd-${id}`}
+          type="date"
+          dir="ltr"
+          required
+          label={t("firstDue")}
+          defaultValue={today}
+        />
+        <TextInput
+          name="interval_days"
+          id={`iv-${id}`}
+          type="number"
+          min={1}
+          max={366}
+          step="1"
+          dir="ltr"
+          required
+          label={t("interval")}
+          defaultValue={30}
+        />
+      </div>
+      <p className="text-sm text-muted">{t("planNote")}</p>
+      <div>
+        <Button type="submit">{t("save")}</Button>
       </div>
     </ActionForm>
   );
