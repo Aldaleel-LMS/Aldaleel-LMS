@@ -35,6 +35,6 @@ describe("screen help", () => {
 
   it("uses the screen's own wording", () => {
     expect(helpFor("/account", "en")?.title).toBe("My account");
-    expect(helpFor("/admin", "en")?.title).toBe("Dashboard");
+    expect(helpFor("/admin", "en")?.title).toBe("Dashboard: users");
   });
 });

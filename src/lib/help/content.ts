@@ -17,8 +17,12 @@ const HELP: Record<string, Both> = {
   ),
 
   "/admin": h(
-    ["لوحة الإدارة", "اللوحة فارغة حالياً ريثما يُعاد بناء النظام.", ["من «حسابي» تعدّل بياناتك وكلمة المرور."]],
-    ["Dashboard", "The dashboard is empty while the system is being rebuilt.", ["Use My account to edit your details and password."]],
+    ["لوحة الإدارة: المستخدمون", "قائمة الحسابات، مع البحث والإضافة.", ["أضف مستخدماً من «إضافة مستخدم جديد».", "ابحث بالاسم أو البريد أو الهاتف.", "اضغط «تعديل» لفتح المستخدم."]],
+    ["Dashboard: users", "The list of accounts, with search and adding.", ["Use Add a new user to create an account.", "Search by name, email or phone.", "Press Edit to open a user."]],
+  ),
+  "/admin/users/edit": h(
+    ["تعديل مستخدم", "بيانات المستخدم وحسابه ودوراته.", ["عدّل البيانات ثم «حفظ».", "فعّل الحساب أو عطّله أو احذفه من قسم «الحساب».", "اختر دورة ثم «تسجيل في الدورة»، وغيّر حالة التسجيل أو ألغه."]],
+    ["Edit user", "The user's details, account and courses.", ["Change the details, then Save.", "Enable, disable or delete from the Account section.", "Pick a course and register; change or cancel the registration."]],
   ),
 };
 

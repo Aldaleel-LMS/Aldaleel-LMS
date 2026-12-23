@@ -1,5 +1,5 @@
-// Admin → Users → "Login details": set a temporary password, change the email, or force a
-// password change at next sign-in, for ANOTHER account. Only active admins may call it; an admin
+// Admin → Users: set a temporary password, change the email, force a password change at next
+// sign-in, or delete ANOTHER account. Only active admins may call it; an admin
 // changes their own password on the account page instead.
 // Every change is written to the audit log first (public.admin_log_credential_change, called
 // with the admin's own session); if that fails nothing is changed. The passwords are neither
@@ -16,7 +16,8 @@ type Parsed =
   | { error: string }
   | { action: "set_password"; userId: string; password: string }
   | { action: "set_email"; userId: string; email: string }
-  | { action: "force_change"; userId: string };
+  | { action: "force_change"; userId: string }
+  | { action: "delete"; userId: string };
 
 function parseBody(body: unknown): Parsed | null {
   if (!body || typeof body !== "object") return null;
@@ -24,6 +25,7 @@ function parseBody(body: unknown): Parsed | null {
   const userId = typeof b.userId === "string" ? b.userId : "";
   if (!UUID.test(userId)) return { error: "invalid" };
   if (b.action === "force_change") return { action: "force_change", userId };
+  if (b.action === "delete") return { action: "delete", userId };
   if (b.action === "set_email") {
     const email = typeof b.email === "string" ? b.email.trim().toLowerCase() : "";
     if (!EMAIL.test(email) || email.length > 254) return { error: "invalid" };
@@ -42,6 +44,7 @@ const LOG_ACTION = {
   set_password: "password_reset",
   set_email: "email_change",
   force_change: "force_password_change",
+  delete: "user_delete",
 } as const;
 
 Deno.serve(async (request) => {
@@ -87,6 +90,12 @@ Deno.serve(async (request) => {
     p_action: LOG_ACTION[parsed.action],
   });
   if (logError) return json(request, 500, "generic");
+
+  if (parsed.action === "delete") {
+    // Registrations and receipts keep their owner (ON DELETE RESTRICT): such accounts are only disabled.
+    const { error: deleteError } = await admin.auth.admin.deleteUser(parsed.userId);
+    return deleteError ? json(request, 409, "userHasRecords") : ok(request, { ok: true });
+  }
 
   const metadata = { ...(target.user.user_metadata ?? {}) };
   let attrs: Record<string, unknown>;
