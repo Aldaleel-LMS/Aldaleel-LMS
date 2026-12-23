@@ -1261,6 +1261,7 @@
       "groups": "My groups",
       "sessions": "Sessions",
       "materials": "Materials",
+      "progress": "Trainee progress",
       "reports": "Reports",
       "questions": "Question proposals",
       "tutor": "AI tutor",
@@ -1278,6 +1279,11 @@
       "trainees": "Active trainees",
       "sessionsToday": "Sessions today",
       "upcoming": "Upcoming sessions"
+    },
+    "progressPage": {
+      "intro": "Pick a course to see each trainee's progress: lessons done, exams passed and best mark.",
+      "show": "Show",
+      "none": "No trainees are enrolled in this course yet."
     },
     "col": {
       "group": "Group",
@@ -2313,6 +2319,10 @@
       "trainerMaterials": {
         "title": "Training materials",
         "keywords": "files, upload materials, content"
+      },
+      "trainerProgress": {
+        "title": "Trainee progress",
+        "keywords": "progress, trainee, lessons, marks, course"
       },
       "trainerReports": {
         "title": "Trainer reports",
