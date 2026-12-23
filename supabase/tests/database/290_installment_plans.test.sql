@@ -1,4 +1,4 @@
--- Optional installment plans (migration 20261223010000).
+-- Optional installment plans (migration 20261222235114).
 begin;
 select plan(14);
 
