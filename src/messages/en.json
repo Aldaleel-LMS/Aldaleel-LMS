@@ -941,6 +941,17 @@
     "back": "My dashboard",
     "upcoming": "Upcoming sessions",
     "noUpcoming": "No upcoming sessions.",
+    "path": {
+      "title": "Learning path",
+      "beginner": "Beginner path",
+      "beginnerHelp": "You go through the units in order from the first.",
+      "advanced": "Advanced path",
+      "advancedHelp": "You take a diagnostic exam; with 80% or more you start from unit 4.",
+      "save": "Save path",
+      "saved": "The path was saved.",
+      "startFrom": "You start from unit {unit}.",
+      "bloomTitle": "My performance by Bloom level"
+    },
     "followUp": "Continue",
     "paidOnly": "Only courses with paid fees appear here.",
     "myExams": "My exams",
@@ -1023,6 +1034,7 @@
       "none": "—",
       "domain": "Domain",
       "topic": "Topic",
+      "bloomLevel": "Bloom level",
       "difficulty": "Difficulty",
       "stemAr": "Question (Arabic)",
       "stemEn": "Question (English)",
@@ -1079,6 +1091,13 @@
       "sharedBank": "Shared bank (no course)",
       "explanation": "Explanation",
       "answer": "Answer"
+    },
+    "bloom": {
+      "remember": "Remember",
+      "understand": "Understand",
+      "apply": "Apply",
+      "analyze": "Analyze",
+      "evaluate": "Evaluate"
     },
     "difficulty": {
       "easy": "Easy",

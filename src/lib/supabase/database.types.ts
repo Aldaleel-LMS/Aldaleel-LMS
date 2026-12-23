@@ -822,6 +822,8 @@ export type Database = {
           created_by: string | null;
           created_at: string;
           updated_at: string;
+          learning_path: string;
+          start_unit: number;
         };
         Insert: {
           id?: string;
@@ -836,6 +838,8 @@ export type Database = {
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
+          learning_path?: string;
+          start_unit?: number;
         };
         Update: {
           id?: string;
@@ -850,6 +854,8 @@ export type Database = {
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
+          learning_path?: string;
+          start_unit?: number;
         };
         Relationships: [
           {
@@ -1055,6 +1061,7 @@ export type Database = {
           created_by: string | null;
           created_at: string;
           updated_at: string;
+          is_diagnostic: boolean;
         };
         Insert: {
           id?: string;
@@ -1078,6 +1085,7 @@ export type Database = {
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
+          is_diagnostic?: boolean;
         };
         Update: {
           id?: string;
@@ -1101,6 +1109,7 @@ export type Database = {
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
+          is_diagnostic?: boolean;
         };
         Relationships: [
           {
@@ -1788,6 +1797,8 @@ export type Database = {
           is_correct: boolean;
           sort_order: number;
           created_at: string;
+          feedback_ar: string | null;
+          feedback_en: string | null;
         };
         Insert: {
           id?: string;
@@ -1797,6 +1808,8 @@ export type Database = {
           is_correct?: boolean;
           sort_order?: number;
           created_at?: string;
+          feedback_ar?: string | null;
+          feedback_en?: string | null;
         };
         Update: {
           id?: string;
@@ -1806,6 +1819,8 @@ export type Database = {
           is_correct?: boolean;
           sort_order?: number;
           created_at?: string;
+          feedback_ar?: string | null;
+          feedback_en?: string | null;
         };
         Relationships: [
           {
@@ -1836,6 +1851,7 @@ export type Database = {
           approved_at: string | null;
           created_at: string;
           updated_at: string;
+          bloom_level: string | null;
         };
         Insert: {
           id?: string;
@@ -1855,6 +1871,7 @@ export type Database = {
           approved_at?: string | null;
           created_at?: string;
           updated_at?: string;
+          bloom_level?: string | null;
         };
         Update: {
           id?: string;
@@ -1874,6 +1891,7 @@ export type Database = {
           approved_at?: string | null;
           created_at?: string;
           updated_at?: string;
+          bloom_level?: string | null;
         };
         Relationships: [
           {
@@ -2481,6 +2499,11 @@ export type Database = {
           status: string;
           admits: boolean;
         }[];
+      };
+      choose_learning_path: { Args: { p_enrollment: string; p_path: string }; Returns: undefined };
+      my_bloom_performance: {
+        Args: { p_course: string };
+        Returns: { bloom_level: string; answered: number; correct: number }[];
       };
       registrar_set_installment_plan: {
         Args: { p_enrollment: string; p_amounts: number[]; p_due_dates: string[] };
