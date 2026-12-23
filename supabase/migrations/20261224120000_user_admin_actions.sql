@@ -23,6 +23,12 @@ $$;
 revoke all on function public.admin_set_user_active(uuid, boolean) from public, anon;
 grant execute on function public.admin_set_user_active(uuid, boolean) to authenticated;
 
+-- The audit log only accepted insert, update and delete, so every record of a change to login
+-- details was refused and manage-user stopped there.
+alter table public.audit_logs drop constraint audit_logs_action_check;
+alter table public.audit_logs add constraint audit_logs_action_check
+  check (action in ('insert', 'update', 'delete', 'password_reset', 'email_change', 'force_password_change', 'user_delete'));
+
 create or replace function public.admin_log_credential_change(p_user uuid, p_action text)
 returns void
 language plpgsql

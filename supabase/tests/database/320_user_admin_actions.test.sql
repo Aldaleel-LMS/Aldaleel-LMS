@@ -1,6 +1,6 @@
 -- The users screen: only an administrator enables or disables accounts, never their own.
 begin;
-select plan(6);
+select plan(7);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('fb000000-0000-0000-0000-000000000001', 'u-admin@test.local', '{"full_name_ar":"مدير"}'),
@@ -30,6 +30,9 @@ select is((select is_active from public.profiles where id = 'fb000000-0000-0000-
   'the account is disabled');
 select lives_ok($$ select public.admin_log_credential_change('fb000000-0000-0000-0000-000000000002', 'user_delete') $$,
   'a deletion can be recorded');
+
+select lives_ok($$ select public.admin_log_credential_change('fb000000-0000-0000-0000-000000000002', 'password_reset') $$,
+  'a password reset can be recorded');
 
 select * from finish();
 rollback;
