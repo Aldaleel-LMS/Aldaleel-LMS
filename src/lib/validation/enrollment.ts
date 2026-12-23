@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { optionalDate, optionalNumber, optionalText, optionalUuid, requiredText, uuid } from "./common";
-import { PAY_METHODS } from "./registrar";
 import { DELIVERY_MODES } from "./catalog";
 
 export const GROUP_STATUSES = ["draft", "open", "closed", "completed", "cancelled"] as const;
@@ -69,14 +68,6 @@ export const transferSchema = z.object({
   paid_on: optionalDate,
   payer_note: optionalText(1000),
   proof_path: optionalText(200),
-});
-
-export const recordPaymentSchema = z.object({
-  enrollment_id: uuid,
-  amount_lyd: optionalNumber(0.01, 10_000_000).refine((v) => v !== null, "required"),
-  method: z.enum(PAY_METHODS, { error: "invalid" }),
-  reference: optionalText(120),
-  paid_on: optionalDate,
 });
 
 export const reviewPaymentSchema = z.object({

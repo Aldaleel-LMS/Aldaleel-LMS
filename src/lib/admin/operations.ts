@@ -11,7 +11,6 @@ import {
   enrollmentUpdateSchema,
   groupSchema,
   libyaLocalToIso,
-  recordPaymentSchema,
   reviewPaymentSchema,
   ROLES,
   sessionSchema,
@@ -172,23 +171,6 @@ export async function enrollByEmail(_prev: FormState, formData: FormData): Promi
 }
 
 // ------------------------------------------------------------------ payments
-export async function recordPayment(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
-  if (!ctx) return { error: "notAllowed" };
-  const parsed = recordPaymentSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return zodToState(parsed.error);
-  // Money received in person is recorded as already confirmed by the staff member.
-  const { error } = await ctx.supabase.from("payments").insert({
-    ...parsed.data,
-    amount_lyd: parsed.data.amount_lyd as number,
-    provider: "manual",
-    status: "approved",
-  });
-  if (error) return { error: dbErrorKey(error) };
-  refresh();
-  return { ok: true };
-}
-
 export async function reviewPayment(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await guard();
   if (!ctx) return { error: "notAllowed" };

@@ -12,7 +12,6 @@ import {
   EnrollByEmailForm,
   EnrollmentForm,
   GroupForm,
-  RecordPaymentForm,
   SessionForm,
   TrainerAssignForm,
   TrainerRemoveButton,
@@ -197,23 +196,6 @@ export default async function EditGroupPage({
                 </ul>
               ) : null}
               <EnrollmentForm enrollment={e} orgs={orgsOf(e.user_id)} />
-              {e.status !== "cancelled" ? (
-                <details>
-                  <summary className="cursor-pointer text-sm font-semibold text-brand">
-                    {o("recordPayment")}
-                  </summary>
-                  <div className="pt-3">
-                    <RecordPaymentForm
-                      enrollmentId={e.id}
-                      due={
-                        e.amount_due_lyd !== null
-                          ? Math.max(Number(e.amount_due_lyd) - paid, 0) || null
-                          : null
-                      }
-                    />
-                  </div>
-                </details>
-              ) : null}
             </section>
           );
         })}

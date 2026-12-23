@@ -692,8 +692,6 @@
     "approve": "Confirm payment",
     "reject": "Reject",
     "reviewHint": "Required when rejecting.",
-    "recordPayment": "Record payment",
-    "paymentRecorded": "Payment recorded.",
     "onlineLink": "Online link",
     "usersTitle": "Users",
     "usersIntro": "Click a role to give or remove it. Deactivated accounts can sign in but have no access.",

@@ -8,7 +8,6 @@ import {
   addSession,
   assignTrainer,
   enrollByEmail,
-  recordPayment,
   removeTrainer,
   reviewPayment,
   saveGroup,
@@ -19,7 +18,6 @@ import {
 import { ENROLLMENT_STATUSES, GROUP_STATUSES } from "@/lib/validation/enrollment";
 import { DELIVERY_MODES } from "@/lib/validation/catalog";
 import type { Tables } from "@/lib/supabase/database.types";
-import { PAY_METHODS } from "@/lib/validation/registrar";
 
 type Option = { value: string; label: string };
 
@@ -279,48 +277,6 @@ export function EnrollByEmailForm({ groupId }: { groupId: string }) {
         <TextInput name="email" type="email" label={t("fields.userEmail")} dir="ltr" required />
         <Button type="submit" variant="secondary">
           {t("enrollUser")}
-        </Button>
-      </div>
-    </ActionForm>
-  );
-}
-
-export function RecordPaymentForm({ enrollmentId, due }: { enrollmentId: string; due: number | null }) {
-  const t = useTranslations("Ops");
-  const p = useTranslations("Payments.methods");
-  const id = enrollmentId;
-  return (
-    <ActionForm action={recordPayment} resetOnSuccess successMessage={t("paymentRecorded")}>
-      <input type="hidden" name="enrollment_id" value={id} />
-      <div className="grid gap-3 md:grid-cols-[9rem_10rem_1fr_10rem_auto] md:items-end">
-        <TextInput
-          name="amount_lyd"
-          id={`amount-${id}`}
-          type="number"
-          min={0.01}
-          step="0.01"
-          dir="ltr"
-          required
-          label={t("fields.amount")}
-          defaultValue={due ?? ""}
-        />
-        <SelectInput
-          name="method"
-          id={`method-${id}`}
-          label={t("fields.method")}
-          defaultValue="cash"
-          options={PAY_METHODS.map((v) => ({ value: v, label: p(v) }))}
-        />
-        <TextInput
-          name="reference"
-          id={`ref-${id}`}
-          label={t("fields.reference")}
-          dir="ltr"
-          maxLength={120}
-        />
-        <TextInput name="paid_on" id={`paid-${id}`} type="date" label={t("fields.paidOn")} dir="ltr" />
-        <Button type="submit" variant="secondary">
-          {t("recordPayment")}
         </Button>
       </div>
     </ActionForm>
