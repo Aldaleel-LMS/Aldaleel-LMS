@@ -3,39 +3,32 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Role } from "@/lib/auth/roles";
+import { REGISTRATION_PATH, TRAINING_PATHS } from "@/lib/permissions/admin-access";
 
-type Item = { href: string; label: string; exact?: boolean };
+type Item = { href: string; label: string; exact?: boolean; also?: string[] };
 
-// Side menus from the design board. The system administrator is the trainer with every permission:
-// users, courses, progress, trainees, collection summary and payments, then the pages that already existed.
+// One side menu per role and nothing else on top of it. Each section opens its own page, whose
+// in-page tabs (training, registration) carry the sub-pages, so no page is listed twice.
+const UNDER_COURSES = ["/admin/groups", "/admin/questions", "/admin/exams", "/admin/certificates", "/admin/ratings"];
 const ADMIN_ITEMS: Item[] = [
   { href: "/admin", label: "overview", exact: true },
-  { href: "/admin/users", label: "users" },
-  { href: "/admin/courses", label: "courses" },
-  { href: "/admin/progress", label: "progress" },
-  { href: "/admin/registration/trainees", label: "trainees" },
-  { href: "/admin/registration", label: "collection", exact: true },
-  { href: "/admin/registration/payments", label: "payments" },
-  { href: "/admin/sessions", label: "training" },
+  { href: "/admin/users", label: "users", also: ["/admin/trainers"] },
+  { href: "/admin/courses", label: "courses", also: UNDER_COURSES },
+  { href: "/admin/sessions", label: "training", also: TRAINING_PATHS },
+  { href: REGISTRATION_PATH, label: "registration" },
   { href: "/admin/permissions", label: "permissions" },
   { href: "/account", label: "account" },
 ];
 const TRAINER_ITEMS: Item[] = [
   { href: "/admin", label: "overview", exact: true },
-  { href: "/admin/sessions", label: "training" },
-  { href: "/admin/progress", label: "progress" },
+  { href: "/admin/sessions", label: "training", also: TRAINING_PATHS },
   { href: "/admin/questions", label: "questions" },
   { href: "/admin/tutor", label: "tutor" },
   { href: "/admin/permissions", label: "permissions" },
   { href: "/account", label: "account" },
 ];
 const REGISTRAR_ITEMS: Item[] = [
-  { href: "/admin/registration", label: "collection", exact: true },
-  { href: "/admin/registration/trainees", label: "trainees" },
-  { href: "/admin/registration/payments", label: "recordPayment" },
-  { href: "/admin/registration/receipts", label: "paymentsLog" },
-  { href: "/admin/registration/installments", label: "installments" },
-  { href: "/admin/registration/enrollments", label: "enrollments" },
+  { href: REGISTRATION_PATH, label: "registration" },
   { href: "/account", label: "account" },
 ];
 
@@ -54,11 +47,9 @@ export function StaffNav({ roles }: { roles: Role[] }) {
   return (
     <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto md:flex-col">
       {items.map((item) => {
-        // The most specific matching item wins (/admin/registration/trainees beats /admin/registration).
         const active = item.exact
           ? pathname === item.href
-          : within(item.href) &&
-            !items.some((o) => o.href.length > item.href.length && o.href !== item.href && within(o.href));
+          : [item.href, ...(item.also ?? [])].some(within);
         return (
           <Link
             key={item.href}

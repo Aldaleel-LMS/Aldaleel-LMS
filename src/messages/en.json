@@ -170,7 +170,8 @@
       "paymentsLog": "Payments log",
       "installments": "Installments & arrears",
       "account": "My account",
-      "enrollments": "Enrollments"
+      "enrollments": "Enrollments",
+      "registration": "Registration & payments"
     },
     "account": "My account",
     "welcome": "Welcome, {name}",
