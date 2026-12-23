@@ -1,4 +1,4 @@
--- Bloom level, answer feedback, learning path and diagnostic exam (migration 20261223020000).
+-- Bloom level, answer feedback, learning path and diagnostic exam (migration 20261223013444).
 begin;
 select plan(10);
 
