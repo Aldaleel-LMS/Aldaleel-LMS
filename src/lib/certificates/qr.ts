@@ -6,6 +6,6 @@ export async function qrSvg(text: string): Promise<string> {
     type: "svg",
     errorCorrectionLevel: "M",
     margin: 0,
-    color: { dark: "#24275E", light: "#0000" },
+    color: { dark: "#102A43", light: "#0000" },
   });
 }
