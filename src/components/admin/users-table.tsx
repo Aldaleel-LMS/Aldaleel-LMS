@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { writeXlsx } from "@/lib/exams/transfer/xlsx";
+import { sortUsers, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
 
 export type UserRow = {
   id: string;
@@ -25,27 +26,36 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
   const t = useTranslations("Users");
   const locale = useLocale();
   const [picked, setPicked] = useState<string[]>([]);
-  // A new search can drop ticked users from the list: only those still shown count.
-  const selected = rows.filter((r) => picked.includes(r.id));
-  const exported = selected.length > 0 ? selected : rows;
-  const head = [t("col.name"), t("col.registered"), t("col.email"), t("col.phone")];
-  const courseHead = [t("col.status"), t("col.enrolled"), t("col.course")];
+  const [sort, setSort] = useState<UserSort | null>(null);
   const statusName = (s: string) => t(`status.${s}` as "status.confirmed");
+  const typeName = (s: string) => t(`type.${s}` as "type.student");
+  const shown = sortUsers(rows, sort, locale, (column, value) =>
+    column === "type" ? typeName(value) : statusName(value),
+  );
+  // A new search can drop ticked users from the list: only those still shown count.
+  const selected = shown.filter((r) => picked.includes(r.id));
+  const exported = selected.length > 0 ? selected : shown;
+  const sortBy = (column: UserColumn) =>
+    setSort((old) => ({ column, descending: old?.column === column && !old.descending }));
 
   async function exportRows() {
     const data = await writeXlsx([
       {
         name: t("title"),
         rows: [
-          [...head, t("col.type"), t("col.account"), ...courseHead],
+          [
+            ...USER_COLUMNS.slice(0, 5).map((c) => t(`col.${c}`)),
+            t("col.account"),
+            ...USER_COLUMNS.slice(5).map((c) => t(`col.${c}`)),
+          ],
           // One line per registration, so the sheet can be filtered by course.
           ...exported.flatMap((u) =>
             (u.courses.length > 0 ? u.courses : [null]).map((c) => [
               u.name,
+              typeName(u.type),
               u.registered,
               u.email,
               u.phone,
-              t(`type.${u.type}` as "type.student"),
               u.active ? t("activeState") : t("inactive"),
               c ? statusName(c.status) : "",
               c?.date ?? "",
@@ -53,7 +63,7 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
             ]),
           ),
         ],
-        widths: [30, 16, 32, 18, 12, 12, 16, 16, 40],
+        widths: [30, 14, 16, 32, 18, 12, 16, 16, 40],
         rightToLeft: locale === "ar",
       },
     ]);
@@ -96,18 +106,35 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
                   onChange={(e) => setPicked(e.target.checked ? rows.map((r) => r.id) : [])}
                 />
               </th>
-              {[...head, ...courseHead].map((h) => (
-                <th key={h} scope="col" className="p-3 text-start font-semibold">
-                  {h}
-                </th>
-              ))}
+              {USER_COLUMNS.map((column) => {
+                const active = sort?.column === column;
+                return (
+                  <th
+                    key={column}
+                    scope="col"
+                    className="p-3 text-start font-semibold"
+                    aria-sort={active ? (sort.descending ? "descending" : "ascending") : "none"}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => sortBy(column)}
+                      className="inline-flex min-h-8 items-center gap-1 whitespace-nowrap font-semibold"
+                    >
+                      {t(`col.${column}`)}
+                      <span aria-hidden="true" className={active ? "" : "text-muted"}>
+                        {active ? (sort.descending ? "▼" : "▲") : "↕"}
+                      </span>
+                    </button>
+                  </th>
+                );
+              })}
               <th className="p-3">
                 <span className="sr-only">{t("edit")}</span>
               </th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((u) => (
+            {shown.map((u) => (
               <tr key={u.id} className="border-t border-line">
                 <td className="p-3">
                   <input
@@ -120,11 +147,11 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
                 </td>
                 <td className="p-3">
                   <span className="font-semibold text-brand">{u.name || "—"}</span>
-                  <span className="block text-xs text-muted">
-                    {t(`type.${u.type}` as "type.student")}
-                    {u.active ? null : <span className="ms-2 font-medium text-danger">{t("inactive")}</span>}
-                  </span>
+                  {u.active ? null : (
+                    <span className="ms-2 text-xs font-medium text-danger">{t("inactive")}</span>
+                  )}
                 </td>
+                <td className="whitespace-nowrap p-3">{typeName(u.type)}</td>
                 <td className="whitespace-nowrap p-3" dir="ltr">
                   {u.registered}
                 </td>

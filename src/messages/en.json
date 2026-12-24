@@ -763,7 +763,7 @@
       "registered": "Registered on",
       "email": "Email",
       "phone": "Phone",
-      "type": "User type",
+      "type": "User role",
       "account": "Account",
       "status": "Subscription status",
       "enrolled": "Subscribed on",
