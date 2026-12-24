@@ -92,9 +92,6 @@ export async function SiteFooter() {
             </nav>
           ))}
         </div>
-        <p className="max-w-3xl leading-7" data-testid="pmi-disclaimer">
-          {t.rich("disclaimer", { en: (chunks) => <bdi dir="ltr">{chunks}</bdi> })}
-        </p>
         <p>
           © {year} {meta("siteName")}. {t("rights")}
         </p>

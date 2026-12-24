@@ -35,7 +35,6 @@ test("home shows empty states, never invented courses", async ({ page }) => {
     page.getByRole("heading", { name: "كن أول من يعرف بموعد إطلاق برامجنا التدريبية القادمة." }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "سجّل اهتمامي" })).toBeVisible();
-  await expect(page.getByTestId("pmi-disclaimer")).toContainText("ليست شهادات PMI");
 });
 
 test("register form validates on the server", async ({ page }) => {
