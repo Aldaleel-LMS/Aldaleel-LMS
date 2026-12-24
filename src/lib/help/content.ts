@@ -53,8 +53,8 @@ const HELP: Record<string, Both> = {
     ["Question bank", "The questions and their status.", ["Add a question or import a file.", "Tick questions to approve, archive or delete them."]],
   ),
   "/admin/questions/new": h(
-    ["سؤال جديد", "نص السؤال وإجاباته.", ["اختر نوع السؤال، واكتبه مع الشرح، وأضف صورة إن أردت، ثم احفظ.", "أضف بعد ذلك الإجابات أو الأزواج أو مناطق الصورة حسب النوع."]],
-    ["New question", "The question and its answers.", ["Choose the question type, write it with its explanation, add a picture if you like, then save.", "Then add the answers, pairs or picture areas the type needs."]],
+    ["سؤال جديد", "نص السؤال وإجاباته.", ["اختر نوع السؤال واكتبه، وأضف صورة إن أردت.", "أدخل الإجابات أو الأزواج أو مناطق الصورة وحدد الصحيحة، ثم اكتب الشرح واحفظ."]],
+    ["New question", "The question and its answers.", ["Choose the question type, write the question and add a picture if you like.", "Enter the answers, pairs or picture areas, mark the correct ones, write the explanation and save."]],
   ),
   "/admin/questions/edit": h(
     ["السؤال", "تعديل السؤال وإجاباته.", ["عدّل ثم احفظ."]],

@@ -20,6 +20,7 @@ import {
   EXAM_STATUSES,
   EXAM_TYPES,
   isMatching,
+  maxAnswers,
   needsImage,
   QUESTION_TYPES,
 } from "@/lib/validation/exams";
@@ -37,6 +38,89 @@ function Pair({ children }: { children: React.ReactNode }) {
 }
 
 // ------------------------------------------------------------------ questions
+/** The answers typed with a new question, shaped by its type. */
+function AnswerRows({ type, imagePath }: { type: string; imagePath: string }) {
+  const t = useTranslations("Exams.fields");
+  const kind = useTranslations("Exams.answerKind");
+  const pairs = isMatching(type);
+  const oneOnly = type === "single" || type === "pulldown";
+  const [rows, setRows] = useState<{ key: number; area?: number[] }[]>(() =>
+    type === "point_click" ? [] : Array.from({ length: pairs ? 3 : 4 }, (_, key) => ({ key })),
+  );
+  const add = (area?: number[]) =>
+    setRows((now) =>
+      now.length < maxAnswers(type) ? [...now, { key: (now.at(-1)?.key ?? -1) + 1, area }] : now,
+    );
+
+  return (
+    <fieldset className="flex flex-col gap-3 rounded-xl border border-line p-4">
+      <legend className="px-1 font-bold text-brand">{pairs || type === "point_click" ? t("answers") : t("options")}</legend>
+      <p className="text-sm font-medium">{kind(type as "single")}</p>
+      {type === "point_click" ? (
+        imagePath ? (
+          <AreaPicker
+            path={imagePath}
+            areas={rows.map((r, i) => ({ area: r.area ?? [], correct: true, label: String(i + 1) }))}
+            alt={t("imageRequired")}
+            draw
+            onDrawn={add}
+          />
+        ) : (
+          <p className="text-sm text-muted">{t("imageAbove")}</p>
+        )
+      ) : null}
+      {rows.map((row, i) => (
+        <div key={row.key} className="flex items-end gap-3">
+          {pairs ? null : (
+            <input
+              type={oneOnly ? "radio" : "checkbox"}
+              name={oneOnly ? "correct_one" : `a${row.key}_correct`}
+              value={oneOnly ? row.key : "on"}
+              defaultChecked={Boolean(row.area)}
+              aria-label={`${t("isCorrect")} ${i + 1}`}
+              className="mb-3 size-5 shrink-0 accent-brand"
+            />
+          )}
+          {row.area ? (
+            <>
+              <span className="min-h-11 grow content-center text-sm">
+                {t("area")} {i + 1}
+              </span>
+              <input type="hidden" name={`a${row.key}_area`} value={row.area.join()} readOnly />
+              <input type="hidden" name={`a${row.key}_label_ar`} value={`منطقة ${i + 1}`} readOnly />
+              <input type="hidden" name={`a${row.key}_label_en`} value={`Area ${i + 1}`} readOnly />
+            </>
+          ) : (
+            <div className={`grid min-w-0 grow gap-3 ${pairs ? "md:grid-cols-2" : ""}`}>
+              <LocalizedField
+                kind="input"
+                name={`a${row.key}_label`}
+                label={`${pairs ? t("item") : t("option")} ${i + 1}`}
+                maxLength={1000}
+              />
+              {pairs ? (
+                <LocalizedField kind="input" name={`a${row.key}_match`} label={t("match")} maxLength={1000} />
+              ) : null}
+            </div>
+          )}
+          <Button
+            variant="ghost"
+            className="min-h-11 px-3 text-sm"
+            onClick={() => setRows((now) => now.filter((r) => r.key !== row.key))}
+          >
+            {t("removeRow")}
+          </Button>
+        </div>
+      ))}
+      {type !== "point_click" && rows.length < maxAnswers(type) ? (
+        <Button variant="secondary" className="self-start" onClick={() => add()}>
+          {pairs ? t("addPair") : t("addOption")}
+        </Button>
+      ) : null}
+    </fieldset>
+  );
+}
+
 export function QuestionForm({
   question,
   courses,
@@ -58,24 +142,16 @@ export function QuestionForm({
   const help = useTranslations("Exams.typeHelp");
   const [type, setType] = useState(question?.type ?? "single");
   const [caseId, setCaseId] = useState(question?.case_id ?? "");
+  const [imagePath, setImagePath] = useState(question?.image_path ?? "");
   return (
     <ActionForm action={saveQuestion}>
       <input type="hidden" name="locale" value={useLocale()} />
       {question ? <input type="hidden" name="id" value={question.id} /> : null}
-      {courses ? (
-        <SelectInput
-          name="course_id"
-          label={t("courseBank")}
-          hint={t("courseBankHint")}
-          defaultValue={question ? (question.course_id ?? "") : (defaultCourseId ?? "")}
-          options={[{ value: "", label: t("sharedBank") }, ...courses]}
-        />
-      ) : null}
       {locked ? <input type="hidden" name="type" value={type} /> : null}
       <SelectInput
         name={locked ? "type_shown" : "type"}
         label={t("type")}
-        hint={help(type as "single")}
+        hint={question ? help(type as "single") : undefined}
         value={type}
         disabled={locked}
         onChange={(e) => setType(e.target.value)}
@@ -100,16 +176,6 @@ export function QuestionForm({
           )}
         </>
       ) : null}
-      <div className="grid gap-4 md:grid-cols-3">
-        <TextInput name="domain" label={t("domain")} maxLength={120} defaultValue={question?.domain ?? ""} />
-        <TextInput name="topic" label={t("topic")} maxLength={200} defaultValue={question?.topic ?? ""} />
-        <SelectInput
-          name="difficulty"
-          label={t("difficulty")}
-          defaultValue={question?.difficulty ?? ""}
-          options={[{ value: "", label: t("none") }, ...DIFFICULTIES.map((x) => ({ value: x, label: d(x) }))]}
-        />
-      </div>
       <LocalizedField
         name="stem"
         label={t("stem")}
@@ -123,14 +189,15 @@ export function QuestionForm({
         label={needsImage(type) ? t("imageRequired") : t("image")}
         defaultPath={question?.image_path}
         readOnly={locked}
+        onChange={setImagePath}
       />
+      {question ? null : <AnswerRows key={type} type={type} imagePath={imagePath} />}
       <LocalizedField
         name="explanation"
         label={t("explanation")}
         values={{ ar: question?.explanation_ar, en: question?.explanation_en }}
         rows={3}
         maxLength={5000}
-        hint={t("explanationHint")}
         readOnly={question?.status === "archived"}
       />
       <ImageField
@@ -139,23 +206,47 @@ export function QuestionForm({
         defaultPath={question?.explanation_image_path}
         readOnly={question?.status === "archived"}
       />
-      <Pair>
-        <TextInput
-          name="source"
-          label={t("source")}
-          hint={t("sourceHint")}
-          maxLength={500}
-          defaultValue={question?.source ?? ""}
-        />
-        <TextInput
-          name="author_note"
-          label={t("authorNote")}
-          maxLength={2000}
-          defaultValue={question?.author_note ?? ""}
-        />
-      </Pair>
+      <details className="rounded-xl border border-line p-4">
+        <summary className="cursor-pointer font-medium">{t("moreDetails")}</summary>
+        <div className="mt-4 flex flex-col gap-4">
+          {courses ? (
+            <SelectInput
+              name="course_id"
+              label={t("courseBank")}
+              hint={t("courseBankHint")}
+              defaultValue={question ? (question.course_id ?? "") : (defaultCourseId ?? "")}
+              options={[{ value: "", label: t("sharedBank") }, ...courses]}
+            />
+          ) : null}
+          <div className="grid gap-4 md:grid-cols-3">
+            <TextInput name="domain" label={t("domain")} maxLength={120} defaultValue={question?.domain ?? ""} />
+            <TextInput name="topic" label={t("topic")} maxLength={200} defaultValue={question?.topic ?? ""} />
+            <SelectInput
+              name="difficulty"
+              label={t("difficulty")}
+              defaultValue={question?.difficulty ?? ""}
+              options={[{ value: "", label: t("none") }, ...DIFFICULTIES.map((x) => ({ value: x, label: d(x) }))]}
+            />
+          </div>
+          <Pair>
+            <TextInput
+              name="source"
+              label={t("source")}
+              hint={t("sourceHint")}
+              maxLength={500}
+              defaultValue={question?.source ?? ""}
+            />
+            <TextInput
+              name="author_note"
+              label={t("authorNote")}
+              maxLength={2000}
+              defaultValue={question?.author_note ?? ""}
+            />
+          </Pair>
+        </div>
+      </details>
       <Button type="submit" className="self-start">
-        {question ? f("save") : t("createAndAddAnswers")}
+        {question ? f("save") : t("saveQuestion")}
       </Button>
     </ActionForm>
   );

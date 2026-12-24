@@ -259,7 +259,8 @@
       "questionNotApproved": "Only approved questions can be added to an exam.",
       "courseHasRecords": "This course has students or payments on record and cannot be deleted. Set it to Archived.",
       "question_incomplete": "The question is not complete for its type.",
-      "too_many_answers": "This question has the most answers its type allows."
+      "too_many_answers": "This question has the most answers its type allows.",
+      "pairIncomplete": "Fill in both sides of every pair."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -967,11 +968,9 @@
       "domain": "Domain",
       "topic": "Topic",
       "difficulty": "Difficulty",
-      "explanationHint": "Why the right answer is right. Shown to trainees after they submit when “show answers and explanation” is on. Can be written or changed even after approval.",
       "source": "Source",
       "sourceHint": "Where the question comes from (for your team only).",
       "authorNote": "Internal note",
-      "createAndAddAnswers": "Create and add answers",
       "isCorrect": "Correct answer",
       "wrong": "Wrong answer",
       "addAnswer": "Add answer",
@@ -1025,7 +1024,15 @@
       "addArea": "Add area",
       "item": "Item",
       "match": "Matches with",
-      "addPair": "Add pair"
+      "addPair": "Add pair",
+      "saveQuestion": "Save question",
+      "area": "Area",
+      "removeRow": "Remove",
+      "imageAbove": "Add the picture in the field above, then draw the areas on it.",
+      "options": "Options",
+      "option": "Option",
+      "addOption": "Add option",
+      "moreDetails": "More details (optional)"
     },
     "difficulty": {
       "easy": "Easy",
@@ -1207,6 +1214,16 @@
       "failed": "The picture could not be uploaded. Try again.",
       "badFile": "Choose a PNG, JPG or WebP picture up to 2 MB.",
       "remove": "Remove picture"
+    },
+    "answerKind": {
+      "single": "Write the choices and mark one correct answer.",
+      "multiple": "Write the choices and mark every correct answer (at least two).",
+      "case": "Write the choices and mark the correct answer or answers.",
+      "graphic": "Write the choices about the picture and mark the correct answer or answers.",
+      "matching": "Write each item and what matches it.",
+      "enhanced_matching": "Write each item and its place on the picture.",
+      "pulldown": "Write the drop-down choices and mark the correct one.",
+      "point_click": "Drag on the picture to draw areas, and leave “Correct answer” on the right ones."
     }
   },
   "Ops": {

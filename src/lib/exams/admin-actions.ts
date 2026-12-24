@@ -5,9 +5,11 @@ import { routing, type Locale } from "@/i18n/routing";
 import { NotAllowedError, requireRoleForAction } from "@/lib/auth/guard";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
 import { uuid } from "@/lib/validation/common";
+import { newAnswers } from "@/lib/exams/new-answers";
 import { BULK_OPS, planAdd, planBulk, planTransfer } from "@/lib/exams/bank-picker";
 import {
   answerSchema,
+  isMatching,
   bulkQuestionIdsSchema,
   examQuestionsSchema,
   examSchema,
@@ -55,6 +57,8 @@ export async function saveQuestion(_prev: FormState, formData: FormData): Promis
   if (!parsed.success) return zodToState(parsed.error);
   const { course_id, case_id, case_title, scenario_ar, scenario_en, ...input } = parsed.data;
   const fields: typeof input & { case_id: string | null } = { ...input, case_id: null };
+  const answers = raw.id === undefined ? newAnswers(raw, input.type) : [];
+  if (!answers) return { error: isMatching(input.type) ? "pairIncomplete" : "invalid" };
   if (input.type === "case") {
     if (case_id) {
       fields.case_id = case_id;
@@ -82,6 +86,16 @@ export async function saveQuestion(_prev: FormState, formData: FormData): Promis
   }
   const { data, error } = await ctx.supabase.from("question_bank").insert(row).select("id").single();
   if (error || !data) return { error: error ? dbErrorKey(error) : "generic" };
+  if (answers.length > 0) {
+    const { error: answerError } = await ctx.supabase
+      .from("question_answers")
+      .insert(answers.map((a) => ({ ...a, question_id: data.id })));
+    if (answerError) {
+      // No question is left behind without the answers typed with it.
+      await ctx.supabase.from("question_bank").delete().eq("id", data.id);
+      return { error: dbErrorKey(answerError) };
+    }
+  }
   refresh();
   redirect(`/${localeFrom(raw)}/admin/questions/edit/?id=${data.id}`);
 }

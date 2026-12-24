@@ -41,11 +41,13 @@ export function ImageField({
   label,
   defaultPath,
   readOnly,
+  onChange,
 }: {
   name: string;
   label: string;
   defaultPath?: string | null;
   readOnly?: boolean;
+  onChange?: (path: string) => void;
 }) {
   const t = useTranslations("Exams.image");
   const [path, setPath] = useState(defaultPath ?? "");
@@ -60,6 +62,7 @@ export function ImageField({
     const { error } = await supabase.storage.from(QUESTION_IMAGE_BUCKET).upload(next, file);
     if (error) return setState("failed");
     setPath(next);
+    onChange?.(next);
     setState("");
   }
 
@@ -87,7 +90,11 @@ export function ImageField({
       {state ? <Alert tone={state === "busy" ? "info" : "error"}>{t(state)}</Alert> : null}
       <QuestionImage path={path || null} alt={label} />
       {path && !readOnly ? (
-        <Button variant="ghost" className="min-h-9 self-start px-3 text-sm" onClick={() => setPath("")}>
+        <Button variant="ghost" className="min-h-9 self-start px-3 text-sm" onClick={() => {
+            setPath("");
+            onChange?.("");
+          }}
+        >
           {t("remove")}
         </Button>
       ) : null}
@@ -103,12 +110,15 @@ export function AreaPicker({
   areas,
   alt,
   draw = false,
+  onDrawn,
 }: {
   path: string;
   areas: { area: number[]; correct: boolean; label: string }[];
   alt: string;
   /** Adds a hidden "area" input holding the rectangle just drawn. */
   draw?: boolean;
+  /** Takes each finished rectangle instead of the hidden input. */
+  onDrawn?: (area: number[]) => void;
 }) {
   const url = useSignedUrl(path);
   const [start, setStart] = useState<{ x: number; y: number } | null>(null);
@@ -149,7 +159,17 @@ export function AreaPicker({
               }
             : undefined
         }
-        onPointerUp={draw ? () => setStart(null) : undefined}
+        onPointerUp={
+          draw
+            ? () => {
+                setStart(null);
+                if (onDrawn && drawn && drawn.w > 0 && drawn.h > 0) {
+                  onDrawn([drawn.x, drawn.y, drawn.w, drawn.h]);
+                  setDrawn(null);
+                }
+              }
+            : undefined
+        }
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- a signed, short-lived link */}
         <img src={url} alt={alt} draggable={false} className="block max-h-[32rem] max-w-full" />
@@ -168,7 +188,7 @@ export function AreaPicker({
           <span className="pointer-events-none absolute border-2 border-dashed border-brand bg-brand/20" style={box(drawn)} />
         ) : null}
       </div>
-      {draw ? (
+      {draw && !onDrawn ? (
         <input
           type="hidden"
           name="area"
