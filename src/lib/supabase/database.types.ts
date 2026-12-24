@@ -1014,6 +1014,7 @@ export type Database = {
           attempt_id: string;
           question_id: string;
           selected_answer_ids: string[];
+          matches: Json | null;
           flagged: boolean;
           answered_at: string;
           is_correct: boolean | null;
@@ -1022,6 +1023,7 @@ export type Database = {
           attempt_id: string;
           question_id: string;
           selected_answer_ids?: string[];
+          matches?: Json | null;
           flagged?: boolean;
           answered_at?: string;
           is_correct?: boolean | null;
@@ -1030,6 +1032,7 @@ export type Database = {
           attempt_id?: string;
           question_id?: string;
           selected_answer_ids?: string[];
+          matches?: Json | null;
           flagged?: boolean;
           answered_at?: string;
           is_correct?: boolean | null;
@@ -2285,6 +2288,10 @@ export type Database = {
       };
       start_exam_attempt: { Args: { p_exam_id: string }; Returns: string };
       submit_exam_attempt: { Args: { p_attempt_id: string }; Returns: string };
+      save_exam_matches: {
+        Args: { p_attempt_id: string; p_question_id: string; p_matches: Json; p_flagged: boolean };
+        Returns: undefined;
+      };
       save_exam_response: {
         Args: { p_attempt_id: string; p_question_id: string; p_selected: string[]; p_flagged: boolean };
         Returns: undefined;
