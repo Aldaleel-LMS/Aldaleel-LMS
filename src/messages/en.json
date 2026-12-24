@@ -719,7 +719,8 @@
       "student": "Student",
       "trainer": "Trainer",
       "admin": "Admin",
-      "registered": "Registered"
+      "registered": "Registered",
+      "alumni": "Former student"
     },
     "create": "Create account",
     "created": "Account created.",

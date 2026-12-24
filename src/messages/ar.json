@@ -719,7 +719,8 @@
       "student": "طالب",
       "trainer": "مدرب",
       "admin": "مدير",
-      "registered": "مسجّل"
+      "registered": "مسجّل",
+      "alumni": "طالب سابق"
     },
     "create": "إنشاء الحساب",
     "created": "تم إنشاء الحساب.",
