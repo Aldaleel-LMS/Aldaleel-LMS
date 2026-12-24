@@ -769,8 +769,9 @@
       "course": "الدورة المشترك فيها"
     },
     "activeState": "مفعّل",
-    "exportAll": "تصدير الكل (Excel)",
-    "exportSelected": "تصدير المحدد ({count})",
+    "export": "تصدير ({format})",
+    "exportAll": "تصدير الكل ({format})",
+    "exportSelected": "تصدير المحدد: {count} ({format})",
     "selectAll": "تحديد الكل",
     "selectUser": "تحديد {name}"
   },

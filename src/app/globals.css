@@ -89,3 +89,42 @@
     opacity: 0.6;
   }
 }
+
+/* PDF export (src/components/admin/users-table.tsx): printing shows only the sheet. */
+.print-sheet {
+  display: none;
+}
+@page users-sheet {
+  size: A4 landscape;
+  margin: 10mm;
+}
+@media print {
+  body:has(> .print-sheet) {
+    background: #fff;
+  }
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block;
+    page: users-sheet;
+    font-size: 9pt;
+  }
+  .print-sheet h1 {
+    margin-bottom: 4mm;
+    font-size: 14pt;
+    font-weight: 700;
+  }
+  .print-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .print-sheet th,
+  .print-sheet td {
+    border: 1px solid var(--color-line);
+    padding: 1.5mm;
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+}

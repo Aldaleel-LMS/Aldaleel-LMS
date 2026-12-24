@@ -769,8 +769,9 @@
       "course": "Course"
     },
     "activeState": "Enabled",
-    "exportAll": "Export all (Excel)",
-    "exportSelected": "Export selected ({count})",
+    "export": "Export ({format})",
+    "exportAll": "Export all ({format})",
+    "exportSelected": "Export selected: {count} ({format})",
     "selectAll": "Select all",
     "selectUser": "Select {name}"
   },

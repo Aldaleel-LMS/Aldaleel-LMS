@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
@@ -21,12 +22,13 @@ export type UserRow = {
 
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-/** The users as a table; the ticked ones (or all listed) can be exported to Excel. */
+/** The users as a table; the ticked ones (or all listed) can be exported to Excel or PDF. */
 export function UsersTable({ rows }: { rows: UserRow[] }) {
   const t = useTranslations("Users");
   const locale = useLocale();
   const [picked, setPicked] = useState<string[]>([]);
   const [sort, setSort] = useState<UserSort | null>(null);
+  const [printing, setPrinting] = useState(false);
   const statusName = (s: string) => t(`status.${s}` as "status.confirmed");
   const typeName = (s: string) => t(`type.${s}` as "type.student");
   const shown = sortUsers(rows, sort, locale, (column, value) =>
@@ -38,31 +40,47 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
   const sortBy = (column: UserColumn) =>
     setSort((old) => ({ column, descending: old?.column === column && !old.descending }));
 
-  async function exportRows() {
+  // Excel and PDF carry the same columns, one line per registration so it can be filtered by course.
+  const sheetHead = () => [
+    ...USER_COLUMNS.slice(0, 5).map((c) => t(`col.${c}`)),
+    t("col.account"),
+    ...USER_COLUMNS.slice(5).map((c) => t(`col.${c}`)),
+  ];
+  const sheetRows = () =>
+    exported.flatMap((u) =>
+      (u.courses.length > 0 ? u.courses : [null]).map((c) => [
+        u.name,
+        typeName(u.type),
+        u.registered,
+        u.email,
+        u.phone,
+        u.active ? t("activeState") : t("inactive"),
+        c ? statusName(c.status) : "",
+        c?.date ?? "",
+        c?.course ?? "",
+      ]),
+    );
+  const fileName = () => `users-${new Date().toISOString().slice(0, 10)}`;
+
+  // The PDF is the browser's own "Save as PDF", which shapes Arabic correctly.
+  useEffect(() => {
+    if (!printing) return;
+    const title = document.title;
+    const done = () => setPrinting(false);
+    document.title = fileName(); // the suggested file name
+    window.addEventListener("afterprint", done, { once: true });
+    window.print();
+    return () => {
+      document.title = title;
+      window.removeEventListener("afterprint", done);
+    };
+  }, [printing]);
+
+  async function exportExcel() {
     const data = await writeXlsx([
       {
         name: t("title"),
-        rows: [
-          [
-            ...USER_COLUMNS.slice(0, 5).map((c) => t(`col.${c}`)),
-            t("col.account"),
-            ...USER_COLUMNS.slice(5).map((c) => t(`col.${c}`)),
-          ],
-          // One line per registration, so the sheet can be filtered by course.
-          ...exported.flatMap((u) =>
-            (u.courses.length > 0 ? u.courses : [null]).map((c) => [
-              u.name,
-              typeName(u.type),
-              u.registered,
-              u.email,
-              u.phone,
-              u.active ? t("activeState") : t("inactive"),
-              c ? statusName(c.status) : "",
-              c?.date ?? "",
-              c?.course ?? "",
-            ]),
-          ),
-        ],
+        rows: [sheetHead(), ...sheetRows()],
         widths: [30, 14, 16, 32, 18, 12, 16, 16, 40],
         rightToLeft: locale === "ar",
       },
@@ -70,7 +88,7 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
     const url = URL.createObjectURL(new Blob([data as BlobPart], { type: XLSX_MIME }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `users-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    a.download = `${fileName()}.xlsx`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -90,9 +108,51 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <button type="button" onClick={exportRows} className={`${buttonStyles.secondary} self-start`}>
-        {selected.length > 0 ? t("exportSelected", { count: selected.length }) : t("exportAll")}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        {(["Excel", "PDF"] as const).map((format) => (
+          <button
+            key={format}
+            type="button"
+            onClick={format === "Excel" ? exportExcel : () => setPrinting(true)}
+            className={buttonStyles.secondary}
+          >
+            {/* Nothing ticked: "Export"; some: how many; every one: "Export all". */}
+            {selected.length === 0
+              ? t("export", { format })
+              : selected.length === rows.length
+                ? t("exportAll", { format })
+                : t("exportSelected", { count: selected.length, format })}
+          </button>
+        ))}
+      </div>
+      {printing
+        ? createPortal(
+            <div className="print-sheet">
+              <h1>{t("title")}</h1>
+              <table>
+                <thead>
+                  <tr>
+                    {sheetHead().map((h) => (
+                      <th key={h}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sheetRows().map((row, i) => (
+                    <tr key={i}>
+                      {row.map((cell, j) => (
+                        <td key={j} dir="auto">
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>,
+            document.body,
+          )
+        : null}
       <div className="relative overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full text-sm">
           <thead className="bg-brand-light text-brand">
