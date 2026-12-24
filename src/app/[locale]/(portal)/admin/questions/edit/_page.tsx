@@ -19,6 +19,8 @@ import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { QuestionAssist } from "@/components/admin/question-assist";
 import { needsExplanation, needsTranslation } from "@/lib/exams/missing";
+import { AreaPicker } from "@/components/admin/question-image";
+import { isMatching, maxAnswers } from "@/lib/validation/exams";
 
 export default async function QuestionPage({
   params,
@@ -28,11 +30,12 @@ export default async function QuestionPage({
   if (!uuid.safeParse(id).success) notFound();
   const l = locale as Locale;
   const supabase = await createClient();
-  const [t, courses, { data: q }, { count: usedIn }] = await Promise.all([
+  const [t, courses, { data: q }, { count: usedIn }, { data: cases }] = await Promise.all([
     getTranslations("Exams"),
     courseOptions(l),
     supabase.from("question_bank").select("*, question_answers(*)").eq("id", id).maybeSingle(),
     supabase.from("exam_questions").select("exam_id", { count: "exact", head: true }).eq("question_id", id),
+    supabase.from("question_cases").select("id, title").order("title"),
   ]);
   if (!q) notFound();
   const { question_answers: answers, ...question } = q;
@@ -40,6 +43,10 @@ export default async function QuestionPage({
   const locked = question.status === "approved" || question.status === "archived";
   const back = `/${locale}/admin/questions/edit?id=${id}`;
   const correct = sorted.filter((a) => a.is_correct).length;
+  const pairs = isMatching(question.type);
+  const areas = sorted.flatMap((a) =>
+    a.area ? [{ area: a.area.map(Number), correct: a.is_correct, label: pick(a, "label", l) ?? "" }] : [],
+  );
 
   return (
     <>
@@ -69,9 +76,10 @@ export default async function QuestionPage({
 
       <Card className="flex flex-col gap-4">
         <h2 className="text-lg font-bold text-brand">{t("answers")}</h2>
+        <p className="text-sm text-muted">{t(`typeHelp.${question.type}` as "typeHelp.single")}</p>
         {locked ? <Alert tone="info">{t("lockedNote")}</Alert> : null}
         {sorted.length === 0 ? (
-          <p className="text-sm text-muted">{t("noAnswers")}</p>
+          <p className="text-sm text-muted">{t("noAnswersYet")}</p>
         ) : (
           <ol className="flex flex-col divide-y divide-line text-sm">
             {sorted.map((a) => (
@@ -83,11 +91,14 @@ export default async function QuestionPage({
                   >
                     {a.is_correct ? "✓" : "✗"}
                   </span>
-                  <span>{pick(a, "label", l)}</span>
+                  <span>
+                    {pick(a, "label", l)}
+                    {pairs ? <> ↔ {pick(a, "match", l)}</> : null}
+                  </span>
                 </span>
                 {locked ? null : (
                   <span className="flex gap-1">
-                    <AnswerCorrectToggle id={a.id} correct={a.is_correct} />
+                    {pairs ? null : <AnswerCorrectToggle id={a.id} correct={a.is_correct} />}
                     <DeleteButton table="question_answers" id={a.id} redirectTo={back} />
                   </span>
                 )}
@@ -95,16 +106,30 @@ export default async function QuestionPage({
             ))}
           </ol>
         )}
-        {!locked && sorted.length < 6 ? (
-          <AnswerForm questionId={id} nextOrder={(sorted.at(-1)?.sort_order ?? 0) + 1} />
+        {question.type === "point_click" && question.image_path && (locked || sorted.length >= 10) ? (
+          <AreaPicker path={question.image_path} areas={areas} alt={t("fields.image")} />
         ) : null}
-        <p className="text-xs text-muted">{t("approvalRule", { count: sorted.length, correct })}</p>
+        {!locked && sorted.length < maxAnswers(question.type) ? (
+          <AnswerForm
+            questionId={id}
+            nextOrder={(sorted.at(-1)?.sort_order ?? 0) + 1}
+            type={question.type}
+            imagePath={question.image_path}
+            areas={areas}
+          />
+        ) : null}
+        <p className="text-xs text-muted">{t("answerCount", { count: sorted.length, correct })}</p>
         <QuestionStatusButtons id={id} status={question.status} />
       </Card>
 
       <Card className="flex flex-col gap-4">
         <h2 className="text-lg font-bold text-brand">{t("details")}</h2>
-        <QuestionForm question={question} courses={courses} />
+        <QuestionForm
+          key={question.updated_at}
+          question={question}
+          courses={courses}
+          cases={(cases ?? []).map((c) => ({ value: c.id, label: c.title }))}
+        />
       </Card>
 
       {(usedIn ?? 0) === 0 ? (

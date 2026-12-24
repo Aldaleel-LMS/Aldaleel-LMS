@@ -53,7 +53,23 @@ export async function saveQuestion(_prev: FormState, formData: FormData): Promis
   const raw = formToObject(formData);
   const parsed = questionSchema.safeParse(raw);
   if (!parsed.success) return zodToState(parsed.error);
-  const { course_id, ...fields } = parsed.data;
+  const { course_id, case_id, case_title, scenario_ar, scenario_en, ...input } = parsed.data;
+  const fields: typeof input & { case_id: string | null } = { ...input, case_id: null };
+  if (input.type === "case") {
+    if (case_id) {
+      fields.case_id = case_id;
+    } else {
+      if (!case_title) return { fieldErrors: { case_title: "required" } };
+      if (!scenario_ar && !scenario_en) return { fieldErrors: { scenario_ar: "required", scenario_en: "required" } };
+      const { data: made, error } = await ctx.supabase
+        .from("question_cases")
+        .insert({ title: case_title, scenario_ar, scenario_en })
+        .select("id")
+        .single();
+      if (error || !made) return { error: error ? dbErrorKey(error) : "generic" };
+      fields.case_id = made.id;
+    }
+  }
   // A form without the course field (the trainer's) keeps the question's course as it is.
   const row = course_id === undefined ? fields : { ...fields, course_id: course_id || null };
   if (raw.id !== undefined) {
@@ -118,8 +134,11 @@ export async function saveQuestionAssist(_prev: FormState, formData: FormData): 
 export async function addAnswer(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await questionGuard();
   if (!ctx) return { error: "notAllowed" };
-  const parsed = answerSchema.safeParse(formToObject(formData));
+  const raw = formToObject(formData);
+  const parsed = answerSchema.safeParse(raw);
   if (!parsed.success) return zodToState(parsed.error);
+  if (raw.pair === "1" && !parsed.data.match_ar && !parsed.data.match_en)
+    return { fieldErrors: { match_ar: "required", match_en: "required" } };
   const { error } = await ctx.supabase.from("question_answers").insert(parsed.data);
   if (error) return { error: dbErrorKey(error) };
   refresh();
@@ -191,12 +210,12 @@ export async function addExamQuestions(_prev: FormState, formData: FormData): Pr
   if (!parsed.success) return zodToState(parsed.error);
   const { data: rows, error: readError } = await ctx.supabase
     .from("question_bank")
-    .select("id, status, question_answers(is_correct)")
+    .select("id, status, type, image_path, question_answers(is_correct)")
     .in("id", parsed.data.question_ids);
   if (readError) return { error: dbErrorKey(readError) };
   const plan = planAdd(
     parsed.data.question_ids,
-    (rows ?? []).map((r) => ({ id: r.id, status: r.status, answers: r.question_answers })),
+    (rows ?? []).map(({ question_answers, ...r }) => ({ ...r, answers: question_answers })),
     raw.approve === "true",
   );
   if (plan.add.length === 0) return { error: "questionNotApproved" };
@@ -244,12 +263,12 @@ export async function bulkQuestions(_prev: FormState, formData: FormData): Promi
   if (!op) return { error: "invalid" };
   const { data: rows, error: readError } = await ctx.supabase
     .from("question_bank")
-    .select("id, status, question_answers(is_correct)")
+    .select("id, status, type, image_path, question_answers(is_correct)")
     .in("id", parsed.data.question_ids);
   if (readError) return { error: dbErrorKey(readError) };
   const plan = planBulk(
     op,
-    (rows ?? []).map((r) => ({ id: r.id, status: r.status, answers: r.question_answers })),
+    (rows ?? []).map(({ question_answers, ...r }) => ({ ...r, answers: question_answers })),
   );
   const skipped = { locked: plan.locked, incomplete: plan.incomplete, unchanged: plan.unchanged };
   if (plan.apply.length === 0) return { ok: true, counts: { done: 0, ...skipped } };

@@ -40,7 +40,7 @@ export default async function QuestionsPage({
   let q = supabase
     .from("question_bank")
     .select(
-      "id, stem_ar, stem_en, status, domain, explanation_ar, explanation_en, question_answers(is_correct, label_ar, label_en), courses(title_ar, title_en)",
+      "id, type, stem_ar, stem_en, status, domain, explanation_ar, explanation_en, question_answers(is_correct, label_ar, label_en), courses(title_ar, title_en)",
       // The total tells us where the last page is.
       { count: "exact" },
     )
@@ -164,6 +164,7 @@ export default async function QuestionsPage({
           head={[
             "#",
             t("fields.stem"),
+            t("fields.type"),
             t("fields.course"),
             t("fields.answers"),
             t("explanationCol"),
@@ -184,6 +185,9 @@ export default async function QuestionsPage({
               >
                 {pick(r, "stem", l) ?? "—"}
               </Link>,
+              <span key="t" className="text-muted">
+                {t(`questionTypes.${r.type}` as "questionTypes.single")}
+              </span>,
               <span key="c" className="text-muted">
                 {r.courses ? <CourseName title={pick(r.courses, "title", l)} /> : null}
                 {r.courses && r.domain ? " · " : null}

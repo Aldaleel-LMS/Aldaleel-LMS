@@ -55,6 +55,7 @@ export async function importQuestions(
         explanation_ar: q.explanation_ar,
         explanation_en: q.explanation_en,
         source: q.source,
+        type: q.answers.filter((a) => a.is_correct).length > 1 ? "multiple" : "single",
         status,
       })),
     );
@@ -109,6 +110,10 @@ export async function questionsForExport(filter: ExportFilter): Promise<Transfer
       .select(
         "domain, topic, difficulty, stem_ar, stem_en, explanation_ar, explanation_en, source, question_answers(label_ar, label_en, is_correct, sort_order, created_at)",
       )
+      // Files carry choices only: matching, point and click, scenarios and pictures stay in the bank.
+      .in("type", ["single", "multiple", "pulldown"])
+      .is("image_path", null)
+      .is("explanation_image_path", null)
       .order("created_at", { ascending: true })
       .order("id", { ascending: true })
       .range(from, from + PAGE - 1);
