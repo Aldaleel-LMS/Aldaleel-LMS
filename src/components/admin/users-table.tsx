@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { writeXlsx } from "@/lib/exams/transfer/xlsx";
-import { printOrientation } from "@/lib/admin/print-orientation";
+import { writePdfReport } from "@/lib/admin/pdf-report";
 import { sortUsers, UNSORTED_COLUMNS, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
 
 export type UserRow = {
@@ -29,7 +28,6 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
   const locale = useLocale();
   const [picked, setPicked] = useState<string[]>([]);
   const [sort, setSort] = useState<UserSort | null>(null);
-  const [printing, setPrinting] = useState<{ orientation: "portrait" | "landscape"; name: string } | null>(null);
   const statusName = (s: string) => t(`status.${s}` as "status.confirmed");
   const typeName = (s: string) => t(`type.${s}` as "type.student");
   const shown = sortUsers(rows, sort, locale, (column, value) =>
@@ -61,44 +59,40 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
         c?.course ?? "",
       ]),
     );
-  // Also the title the browser prints in the page header, so it follows the language.
-  const fileName = () => `${t("reportTitle")} ${new Date().toISOString().slice(0, 10)}`;
+  const today = () => new Date().toISOString().slice(0, 10);
+  // The mark keeps the date reading left to right after the Arabic title.
+  const reportTitle = () => `${t("title")} \u200E${today()}`;
 
-  // The PDF is the browser's own "Save as PDF", which shapes Arabic correctly.
-  useEffect(() => {
-    if (!printing) return;
-    const title = document.title;
-    const done = () => setPrinting(null);
-    document.title = printing.name; // the suggested file name
-    // The unnamed @page is the one every print window obeys; it is added only while printing.
-    const page = new CSSStyleSheet();
-    page.replaceSync(`@page { size: A4 ${printing.orientation}; margin: 10mm; }`);
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
-    window.addEventListener("afterprint", done, { once: true });
-    window.print();
-    return () => {
-      document.title = title;
-      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== page);
-      window.removeEventListener("afterprint", done);
-    };
-  }, [printing]);
+  function download(data: Uint8Array, mime: string, extension: string) {
+    const url = URL.createObjectURL(new Blob([data as BlobPart], { type: mime }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${t("title")} ${today()}.${extension}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function exportPdf() {
+    const data = await writePdfReport({
+      title: reportTitle(),
+      head: sheetHead(),
+      rows: sheetRows(),
+      rightToLeft: locale === "ar",
+    });
+    download(data, "application/pdf", "pdf");
+  }
 
   async function exportExcel() {
     const data = await writeXlsx([
       {
-        name: t("reportTitle"),
-        title: t("reportTitle"),
+        name: t("title"),
+        title: reportTitle(),
         rows: [sheetHead(), ...sheetRows()],
         widths: [30, 14, 16, 32, 18, 12, 16, 16, 40],
         rightToLeft: locale === "ar",
       },
     ]);
-    const url = URL.createObjectURL(new Blob([data as BlobPart], { type: XLSX_MIME }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${fileName()}.xlsx`;
-    a.click();
-    URL.revokeObjectURL(url);
+    download(data, XLSX_MIME, "xlsx");
   }
 
   // One line per registration, lined up across the three course columns.
@@ -121,11 +115,7 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
           <button
             key={format}
             type="button"
-            onClick={
-              format === "Excel"
-                ? exportExcel
-                : () => setPrinting({ orientation: printOrientation([sheetHead(), ...sheetRows()]), name: fileName() })
-            }
+            onClick={format === "Excel" ? exportExcel : exportPdf}
             className={buttonStyles.secondary}
           >
             {/* Nothing ticked: "Export"; some: how many; every one: "Export all". */}
@@ -137,34 +127,6 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
           </button>
         ))}
       </div>
-      {printing
-        ? createPortal(
-            <div className="print-sheet">
-              <h1>{t("reportTitle")}</h1>
-              <table>
-                <thead>
-                  <tr>
-                    {sheetHead().map((h) => (
-                      <th key={h}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {sheetRows().map((row, i) => (
-                    <tr key={i}>
-                      {row.map((cell, j) => (
-                        <td key={j} dir="auto">
-                          {cell}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>,
-            document.body,
-          )
-        : null}
       <div className="relative overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full text-sm">
           <thead className="bg-brand-light text-brand">
