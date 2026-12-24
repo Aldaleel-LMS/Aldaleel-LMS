@@ -732,6 +732,7 @@ export type Database = {
           slug: string;
           title_ar: string;
           title_en: string;
+          trainer_id: string | null;
           description_ar: string | null;
           description_en: string | null;
           objectives_ar: string | null;
@@ -745,6 +746,7 @@ export type Database = {
           created_by: string | null;
           created_at: string;
           updated_at: string;
+          access_days: number | null
           audience_ar: string | null;
           audience_en: string | null;
           level: string | null;
@@ -756,6 +758,7 @@ export type Database = {
           slug: string;
           title_ar: string;
           title_en: string;
+          trainer_id?: string | null;
           description_ar?: string | null;
           description_en?: string | null;
           objectives_ar?: string | null;
@@ -769,6 +772,7 @@ export type Database = {
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
+          access_days?: number | null
           audience_ar?: string | null;
           audience_en?: string | null;
           level?: string | null;
@@ -780,6 +784,7 @@ export type Database = {
           slug?: string;
           title_ar?: string;
           title_en?: string;
+          trainer_id?: string | null;
           description_ar?: string | null;
           description_en?: string | null;
           objectives_ar?: string | null;
@@ -793,6 +798,7 @@ export type Database = {
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
+          access_days?: number | null
           audience_ar?: string | null;
           audience_en?: string | null;
           level?: string | null;

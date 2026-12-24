@@ -20,6 +20,50 @@ const HELP: Record<string, Both> = {
     ["لوحة الإدارة: المستخدمون", "قائمة الحسابات، مع البحث والإضافة.", ["أضف مستخدماً من «إضافة مستخدم جديد».", "ابحث بالاسم أو البريد أو الهاتف.", "اضغط «تعديل» لفتح المستخدم."]],
     ["Dashboard: users", "The list of accounts, with search and adding.", ["Use Add a new user to create an account.", "Search by name, email or phone.", "Press Edit to open a user."]],
   ),
+  "/admin/courses": h(
+    ["الدورات", "قائمة الدورات مع البحث والتصفية.", ["أضف دورة من «إضافة دورة جديدة».", "ابحث بالاسم أو اختر الحالة.", "اضغط اسم الدورة لفتحها."]],
+    ["Courses", "The list of courses, with search and filtering.", ["Use Add a new course.", "Search by name or pick a status.", "Press a course name to open it."]],
+  ),
+  "/admin/courses/new": h(
+    ["دورة جديدة", "أدخل بيانات الدورة واحفظها.", ["اكتب الاسم بالعربية والإنجليزية.", "احفظ، ثم أضف السعر والصورة والمحتوى."]],
+    ["New course", "Enter the course details and save.", ["Write the name in Arabic and English.", "Save, then add the price, image and content."]],
+  ),
+  "/admin/courses/edit": h(
+    ["الدورة", "كل ما يخص الدورة في تبويبات.", ["«البيانات والسعر»: الاسم والوصف والصورة والمدرب والحالة والسعر والحذف.", "«المجالات والدروس» و«المواد التعليمية»: المحتوى والملفات.", "«بنك الأسئلة» و«الاختبارات» و«الطلاب»."]],
+    ["Course", "Everything about the course, in tabs.", ["Details and price: name, description, image, trainer, status, price, delete.", "Domains and lessons, Materials: content and files.", "Question bank, Exams and Students."]],
+  ),
+  "/admin/courses/lesson": h(
+    ["الدرس", "محتوى الدرس والفيديو ومرفقاته.", ["عدّل الدرس ثم احفظ.", "أضف رابط مرفق إن لزم."]],
+    ["Lesson", "The lesson's content, video and attachments.", ["Edit the lesson, then save.", "Add an attachment link if needed."]],
+  ),
+  "/admin/exams": h(
+    ["الاختبارات", "قائمة الاختبارات.", ["أضف اختباراً أو افتح اختباراً لتعديله."]],
+    ["Exams", "The list of exams.", ["Add an exam, or open one to edit it."]],
+  ),
+  "/admin/exams/new": h(
+    ["اختبار جديد", "بيانات الاختبار.", ["املأ الحقول ثم احفظ، وبعدها أضف الأسئلة."]],
+    ["New exam", "The exam's details.", ["Fill in the fields and save, then add questions."]],
+  ),
+  "/admin/exams/edit": h(
+    ["الاختبار", "إعدادات الاختبار وأسئلته.", ["عدّل الإعدادات ثم احفظ.", "أضف الأسئلة من بنك الأسئلة."]],
+    ["Exam", "The exam's settings and questions.", ["Change the settings, then save.", "Add questions from the bank."]],
+  ),
+  "/admin/questions": h(
+    ["بنك الأسئلة", "قائمة الأسئلة وحالتها.", ["أضف سؤالاً أو استورد ملفاً.", "حدّد أسئلة لاعتمادها أو أرشفتها أو حذفها."]],
+    ["Question bank", "The questions and their status.", ["Add a question or import a file.", "Tick questions to approve, archive or delete them."]],
+  ),
+  "/admin/questions/new": h(
+    ["سؤال جديد", "نص السؤال وإجاباته.", ["اكتب السؤال واحفظ، ثم أضف الإجابات."]],
+    ["New question", "The question and its answers.", ["Write the question, save, then add answers."]],
+  ),
+  "/admin/questions/edit": h(
+    ["السؤال", "تعديل السؤال وإجاباته.", ["عدّل ثم احفظ."]],
+    ["Question", "Edit the question and its answers.", ["Change, then save."]],
+  ),
+  "/admin/questions/transfer": h(
+    ["استيراد وتصدير", "نقل الأسئلة من ملف وإليه.", ["اختر ملفاً وراجع المعاينة قبل الاستيراد."]],
+    ["Import and export", "Move questions to and from files.", ["Pick a file and check the preview before importing."]],
+  ),
   "/admin/users/edit": h(
     ["تعديل مستخدم", "بيانات المستخدم وحسابه ودوراته.", ["عدّل البيانات ثم «حفظ».", "فعّل الحساب أو عطّله أو احذفه من قسم «الحساب».", "اختر دورة ثم «تسجيل في الدورة»، وغيّر حالة التسجيل أو ألغه."]],
     ["Edit user", "The user's details, account and courses.", ["Change the details, then Save.", "Enable, disable or delete from the Account section.", "Pick a course and register; change or cancel the registration."]],
