@@ -145,7 +145,7 @@ test("switching language keeps what the address names", async ({ page }) => {
   await page.goto("/ar/auth/login/?next=%2Far%2Fadmin");
   await page.getByTestId("locale-switcher").click();
   await expect(page).toHaveURL(/\/en\/auth\/login\/\?next=%2Fen%2Fadmin$/);
-  await page.goto("/ar/courses/view/?slug=any-course");
+  await page.goto("/ar/courses/?q=pmp");
   await page.getByTestId("locale-switcher").click();
-  await expect(page).toHaveURL(/\/en\/courses\/view\/\?slug=any-course$/);
+  await expect(page).toHaveURL(/\/en\/courses\/\?q=pmp$/);
 });

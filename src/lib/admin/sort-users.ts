@@ -12,6 +12,9 @@ export const USER_COLUMNS = [
   "course",
 ] as const;
 export type UserColumn = (typeof USER_COLUMNS)[number];
+
+/** Email and phone are shown and searched, but the list is not sorted by them. */
+export const UNSORTED_COLUMNS: readonly UserColumn[] = ["email", "phone"];
 export type UserSort = { column: UserColumn; descending: boolean };
 
 /** A user's text in one column; the course columns go by the newest registration. */

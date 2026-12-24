@@ -14,7 +14,7 @@ const user = (name: string, phone: string, course?: string) => ({
 
 describe("sortUsers", () => {
   const rows = [user("b", "", "PMP"), user("a", "2"), user("c", "1", "CAPM")];
-  const names = (column: "name" | "phone" | "course", descending = false) =>
+  const names = (column: "name" | "course", descending = false) =>
     sortUsers(rows, { column, descending }, "en").map((u) => u.name);
 
   it("sorts by a column in either direction", () => {
@@ -24,8 +24,8 @@ describe("sortUsers", () => {
   });
 
   it("keeps empty values last in both directions", () => {
-    expect(names("phone")).toEqual(["c", "a", "b"]);
-    expect(names("phone", true)).toEqual(["a", "c", "b"]);
+    expect(names("course")).toEqual(["c", "b", "a"]);
+    expect(names("course", true)).toEqual(["b", "c", "a"]);
   });
 
   it("keeps the given order until a column is chosen", () => {

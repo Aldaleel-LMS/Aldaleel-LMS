@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { writeXlsx } from "@/lib/exams/transfer/xlsx";
-import { sortUsers, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
+import { sortUsers, UNSORTED_COLUMNS, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
 
 export type UserRow = {
   id: string;
@@ -108,6 +108,12 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
               </th>
               {USER_COLUMNS.map((column) => {
                 const active = sort?.column === column;
+                if (UNSORTED_COLUMNS.includes(column))
+                  return (
+                    <th key={column} scope="col" className="whitespace-nowrap p-3 text-start font-semibold">
+                      {t(`col.${column}`)}
+                    </th>
+                  );
                 return (
                   <th
                     key={column}
