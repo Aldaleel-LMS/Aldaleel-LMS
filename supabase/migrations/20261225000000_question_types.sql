@@ -142,7 +142,7 @@ begin
     raise exception 'Answers of an approved question cannot change' using errcode = 'P0001', hint = 'question_locked';
   end if;
   if tg_op = 'INSERT' and (select count(*) from public.question_answers where question_id = v_qid)
-       >= case when v_type in ('matching', 'enhanced_matching', 'point_click') then 10 else 6 end then
+       >= (case when v_type in ('matching', 'enhanced_matching', 'point_click') then 10 else 6 end) then
     raise exception 'Too many answers' using errcode = 'P0001', hint = 'too_many_answers';
   end if;
   return coalesce(new, old);
