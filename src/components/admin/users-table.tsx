@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { writeXlsx } from "@/lib/exams/transfer/xlsx";
+import { printOrientation } from "@/lib/admin/print-orientation";
 import { sortUsers, UNSORTED_COLUMNS, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
 
 export type UserRow = {
@@ -127,7 +128,7 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
       </div>
       {printing
         ? createPortal(
-            <div className="print-sheet">
+            <div className={`print-sheet print-${printOrientation([sheetHead(), ...sheetRows()])}`}>
               <h1>{t("title")}</h1>
               <table>
                 <thead>

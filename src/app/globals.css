@@ -94,7 +94,11 @@
 .print-sheet {
   display: none;
 }
-@page users-sheet {
+@page report-portrait {
+  size: A4 portrait;
+  margin: 10mm;
+}
+@page report-landscape {
   size: A4 landscape;
   margin: 10mm;
 }
@@ -107,8 +111,13 @@
   }
   .print-sheet {
     display: block;
-    page: users-sheet;
     font-size: 9pt;
+  }
+  .print-portrait {
+    page: report-portrait;
+  }
+  .print-landscape {
+    page: report-landscape;
   }
   .print-sheet h1 {
     margin-bottom: 4mm;
