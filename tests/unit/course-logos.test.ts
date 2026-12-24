@@ -5,7 +5,6 @@ import { buildCourseLogoLookup } from "@/lib/catalog/course-logo-lookup";
 const ID = "3f1c2b9e-1111-4a2b-9c3d-123456789abc";
 
 describe("course logo paths", () => {
-
   it("builds a public URL only for a valid path", () => {
     expect(courseLogoUrl(`${ID}/1.png`)).toMatch(
       /\/storage\/v1\/object\/public\/course-logos\/3f1c2b9e-.*\/1\.png$/,
@@ -37,12 +36,18 @@ describe("course logo lookup", () => {
 });
 
 describe("official course logos", () => {
-  it("has the owner's file for each of the five courses, and nothing for others", async () => {
+  it("has the owner's file for each of the five original courses, and nothing for others", async () => {
     const { officialCourseLogoUrl } = await import("@/lib/catalog/course-logos");
-    const { COURSE_DEFINITIONS } = await import("@/lib/admin/course-definitions");
     const fs = await import("node:fs");
-    for (const d of COURSE_DEFINITIONS) {
-      const url = officialCourseLogoUrl(d.slug);
+    const slugs = [
+      "pmp-preparation",
+      "pmi-rmp-preparation",
+      "pmi-acp-preparation",
+      "capm-preparation",
+      "microsoft-project",
+    ];
+    for (const slug of slugs) {
+      const url = officialCourseLogoUrl(slug);
       expect(url).toMatch(/\/brand\/courses\//);
       expect(fs.existsSync(`public${url!.replace(process.env.NEXT_PUBLIC_BASE_PATH ?? "", "")}`)).toBe(true);
     }

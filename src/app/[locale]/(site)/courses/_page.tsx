@@ -7,7 +7,6 @@ import { PageContainer, PageHeader } from "@/components/content/page-header";
 import { CourseCard } from "@/components/content/course-card";
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { orderByDefinitions } from "@/lib/admin/course-definitions";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/courses">): Promise<Metadata> {
   const { locale } = await params;
@@ -22,8 +21,7 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
   setRequestLocale(locale as Locale);
   const sp = await searchParams;
   const filters = { q: str(sp.q)?.slice(0, 80) };
-  const [t, found] = await Promise.all([getTranslations("Catalog"), searchCourses(filters)]);
-  const courses = orderByDefinitions(found);
+  const [t, courses] = await Promise.all([getTranslations("Catalog"), searchCourses(filters)]);
   const filtered = Boolean(filters.q);
   const l = locale as Locale;
   const selectClass = "min-h-11 rounded-lg border border-line bg-white px-3";

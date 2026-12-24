@@ -21,16 +21,17 @@ for (const [path, heading, empty] of emptyPages) {
   });
 }
 
-test("the home page lists the five courses in the owner's order", async ({ page }) => {
+test("the home page lists whatever courses are published", async ({ page }) => {
+  const course = (id: string, title_ar: string) => ({ id, slug: `c-${id}`, title_ar, title_en: title_ar });
+  await page.route(/\/rest\/v1\/courses\?/, (route) =>
+    route.fulfill({
+      headers: { "access-control-allow-origin": "*" },
+      json: [course("1", "دورة أولى"), course("2", "دورة مضافة حديثاً")],
+    }),
+  );
   await page.goto("/ar");
   const names = page.locator('section[aria-labelledby="home-courses"] li');
-  await expect(names).toHaveText([
-    /التحضير لشهادة إدارة المشاريع الاحترافية PMP/,
-    /التحضير لشهادة إدارة المخاطر PMI-RMP/,
-    /التحضير لشهادة الادارة الرشيقة PMI-ACP/,
-    /التحضير لشهادة CAPM/,
-    /التخطيط للمشروع بإستخدام Microsoft Project/,
-  ]);
+  await expect(names).toHaveText([/دورة أولى/, /دورة مضافة حديثاً/]);
 });
 
 test("unknown catalog slugs are 404", async ({ page }) => {

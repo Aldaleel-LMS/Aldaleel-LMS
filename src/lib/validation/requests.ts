@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { email, locale, optionalInt, optionalPhone, optionalText, requiredText, uuid } from "./common";
 import { DELIVERY_MODES } from "./catalog";
-import { COURSE_DEFINITIONS } from "@/lib/admin/course-definitions";
 
 const honeypot = z.string().max(0, "spam").optional();
 
@@ -30,13 +29,15 @@ export const interestSchema = z.object({
   website: honeypot,
 });
 
-const COURSE_SLUGS = COURSE_DEFINITIONS.map((d) => d.slug) as [string, ...string[]];
-
 export const courseInterestSchema = z.object({
   name: requiredText(120, 2),
   email,
   phone: optionalPhone.refine((v) => v !== null, "required"),
-  course: z.enum(COURSE_SLUGS, { error: "required" }),
+  // The slug of a published course, as the form lists them from the database.
+  course: z
+    .string({ error: "required" })
+    .max(80)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "required"),
   preferred_mode: z.enum(DELIVERY_MODES).or(z.literal("")).optional(),
   consent: z.literal("on", { error: "required" }),
   locale,

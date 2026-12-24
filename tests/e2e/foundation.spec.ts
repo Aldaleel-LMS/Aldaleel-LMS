@@ -88,6 +88,10 @@ test("About page shows the PMI seal and certificate", async ({ page }) => {
 });
 
 test("course interest can be submitted", async ({ page }) => {
+  const course = { id: "1", slug: "pmp-preparation", title_ar: "PMP", title_en: "PMP Exam Preparation" };
+  await page.route(/\/rest\/v1\/courses\?/, (route) =>
+    route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: [course] }),
+  );
   await page.goto("/en");
   const form = page.locator("#register");
   await form.getByLabel("Full name").fill("Test Learner");

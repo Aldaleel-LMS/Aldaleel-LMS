@@ -14,7 +14,7 @@ const valid = {
 describe("course interest", () => {
   it("accepts a complete request", () => {
     expect(courseInterestSchema.safeParse(valid).success).toBe(true);
-    expect(courseInterestSchema.safeParse({ ...valid, course: "made-up" }).success).toBe(false);
+    expect(courseInterestSchema.safeParse({ ...valid, course: "Not a slug" }).success).toBe(false);
   });
   it.each(["phone", "email", "course", "consent"])("requires %s", (key) => {
     expect(courseInterestSchema.safeParse({ ...valid, [key]: "" }).success).toBe(false);

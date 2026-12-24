@@ -37,7 +37,7 @@ export const submitInterest = publicForm(interestSchema, (supabase, { website: _
   supabase.from("registration_requests").insert(row),
 );
 
-/** Interest in one of the five courses before it opens; kept with the contact requests. */
+/** Interest in a course before it opens; kept with the contact requests. */
 export const submitCourseInterest = publicForm(
   courseInterestSchema,
   (supabase, { name, email, phone, course, preferred_mode, locale }) =>

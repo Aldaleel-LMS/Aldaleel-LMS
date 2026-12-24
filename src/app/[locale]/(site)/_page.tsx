@@ -13,8 +13,6 @@ import { TestimonialsSection } from "@/components/content/testimonials-section";
 import { FaqList } from "@/components/content/faq-list";
 import { PlainText } from "@/components/content/plain-text";
 import { atpIsActive } from "@/lib/site/content";
-import { COURSE_DEFINITIONS, orderByDefinitions } from "@/lib/admin/course-definitions";
-import { CourseLogo } from "@/components/content/course-logo";
 
 const STEPS = ["i1", "i2", "i3", "i4", "i5"] as const;
 const INCLUDES = [
@@ -34,7 +32,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
-  const [t, s, found, settings] = await Promise.all([
+  const [t, s, catalog, settings] = await Promise.all([
     getTranslations("Home"),
     getTranslations("Site"),
     searchCourses({}),
@@ -45,8 +43,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     return row ? pick(row, "value", l) : null;
   };
   const freeContent = value("page.free_content");
-  const catalog = orderByDefinitions(found);
-  const publishedSlugs = new Set(catalog.map((c) => c.slug));
 
   return (
     <>
@@ -57,7 +53,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <h1 className="text-3xl font-bold leading-snug sm:text-4xl">{t("heroTitle")}</h1>
             <p className="text-lg text-[#DCDDF2]">{t("heroBody")}</p>
             {atpIsActive() ? (
-              <Link href="/about#atp" className="self-start font-semibold text-white underline hover:text-white">
+              <Link
+                href="/about#atp"
+                className="self-start font-semibold text-white underline hover:text-white"
+              >
                 {s("atpTitle")}
               </Link>
             ) : null}
@@ -84,11 +83,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       <div className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-12 sm:px-6">
         <AtpSection />
-        <section aria-labelledby="home-courses" className="flex flex-col gap-4">
-          <h2 id="home-courses" className={heading}>
-            {s("heroPanel")}
-          </h2>
-          {catalog.length > 0 ? (
+        {catalog.length > 0 ? (
+          <section aria-labelledby="home-courses" className="flex flex-col gap-4">
+            <h2 id="home-courses" className={heading}>
+              {s("heroPanel")}
+            </h2>
             <ol className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {catalog.map((c) => (
                 <li key={c.id}>
@@ -96,35 +95,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                 </li>
               ))}
             </ol>
-          ) : (
-            /* No published course could be read: list the course names so the section is never empty. */
-            <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {COURSE_DEFINITIONS.map((d) => {
-                const body = (
-                  <>
-                    <CourseLogo slug={d.slug} size="sm" />
-                    <span className="font-semibold text-brand">{pick(d, "title", l)}</span>
-                  </>
-                );
-                const row =
-                  "flex h-full items-center gap-3 rounded-xl border border-line bg-white p-4 text-ink no-underline shadow-sm hover:bg-brand-light";
-                return (
-                  <li key={d.slug}>
-                    {publishedSlugs.has(d.slug) ? (
-                      <Link href={`/courses/view?slug=${d.slug}`} className={row}>
-                        {body}
-                      </Link>
-                    ) : (
-                      <a href="#register" className={row}>
-                        {body}
-                      </a>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-        </section>
+          </section>
+        ) : null}
 
         <AboutPlatform />
 

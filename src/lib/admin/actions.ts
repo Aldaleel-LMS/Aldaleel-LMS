@@ -12,6 +12,7 @@ import {
   priceSchema,
   resourceSchema,
 } from "@/lib/validation/catalog";
+import { courseSlug } from "@/lib/catalog/course-slug";
 import { uuid } from "@/lib/validation/common";
 
 // Every action re-checks the caller on the server; RLS checks the permission again.
@@ -82,16 +83,21 @@ export async function saveCourse(_prev: FormState, formData: FormData): Promise<
     ctx.supabase.from("courses").select("sort_order").order("sort_order", { ascending: false }).limit(1),
   ]);
   if (program.error) return { error: dbErrorKey(program.error) };
-  const made = await ctx.supabase
-    .from("courses")
-    .insert({
-      ...parsed.data,
-      program_id: program.data.id,
-      slug: `course-${Date.now().toString(36)}`,
-      sort_order: (last.data?.[0]?.sort_order ?? 0) + 1,
-    })
-    .select("id")
-    .single();
+  const slug = courseSlug(parsed.data.title_en);
+  const insert = (value: string) =>
+    ctx.supabase
+      .from("courses")
+      .insert({
+        ...parsed.data,
+        program_id: program.data.id,
+        slug: value,
+        sort_order: (last.data?.[0]?.sort_order ?? 0) + 1,
+      })
+      .select("id")
+      .single();
+  let made = await insert(slug);
+  // Another course already has this address: tell them apart with a short suffix.
+  if (made.error?.code === "23505") made = await insert(`${slug}-${Date.now().toString(36)}`);
   if (made.error) return { error: dbErrorKey(made.error) };
   refreshPublic();
   redirect(`/${localeFrom(raw)}/admin/courses/edit?id=${made.data.id}`);

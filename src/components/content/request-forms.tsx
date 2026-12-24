@@ -5,7 +5,6 @@ import { ActionForm } from "@/components/ui/action-form";
 import { Checkbox, Honeypot, SelectInput, TextArea, TextInput } from "@/components/ui/form-fields";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { COURSE_DEFINITIONS } from "@/lib/admin/course-definitions";
 import { DELIVERY_MODES } from "@/lib/validation/catalog";
 import { submitContact, submitInterest, submitCourseInterest, submitQuotation } from "@/lib/requests/actions";
 
@@ -19,12 +18,17 @@ function Common() {
   );
 }
 
-export function CourseInterestForm({ course }: { course?: string }) {
+export function CourseInterestForm({
+  courses,
+  course,
+}: {
+  courses: { value: string; label: string }[];
+  course?: string;
+}) {
   const t = useTranslations("Requests");
   const s = useTranslations("Site");
   const c = useTranslations("Catalog.modes");
   const footer = useTranslations("Footer");
-  const locale = useLocale();
   return (
     <ActionForm action={submitCourseInterest} successMessage={s("formSent")} resetOnSuccess>
       <Common />
@@ -39,10 +43,7 @@ export function CourseInterestForm({ course }: { course?: string }) {
           required
           options={[
             { value: "", label: s("chooseCourse") },
-            ...COURSE_DEFINITIONS.map((d) => ({
-              value: d.slug,
-              label: locale === "en" ? d.title_en : d.title_ar,
-            })),
+            ...courses,
           ]}
         />
         <SelectInput
