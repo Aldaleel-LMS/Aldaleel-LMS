@@ -718,7 +718,8 @@
     "type": {
       "student": "Student",
       "trainer": "Trainer",
-      "admin": "Admin"
+      "admin": "Admin",
+      "registered": "Registered"
     },
     "create": "Create account",
     "created": "Account created.",

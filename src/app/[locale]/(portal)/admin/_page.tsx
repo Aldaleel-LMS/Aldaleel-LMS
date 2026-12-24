@@ -7,7 +7,7 @@ import { AddUserForm } from "@/components/admin/user-forms";
 import { UsersTable } from "@/components/admin/users-table";
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { userType } from "@/lib/admin/user-types";
+import { listedType } from "@/lib/admin/user-types";
 import { pick } from "@/lib/i18n/pick";
 import { isoToLibyaLocal } from "@/lib/validation/enrollment";
 
@@ -67,24 +67,25 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
         <>
           <p className="text-sm text-muted">{t("count", { count: rows[0].total })}</p>
           <UsersTable
-            rows={rows.map((u) => ({
-              id: u.id,
-              name: pick(u, "full_name", locale as Locale) ?? "",
-              registered: day(u.created_at),
-              email: u.email,
-              phone: u.phone ?? "",
-              type: userType(u.roles),
-              active: u.is_active,
-              courses: (enrollments ?? [])
-                .filter((e) => e.user_id === u.id)
-                .map((e) => ({
-                  course:
-                    (e.course_groups?.courses && pick(e.course_groups.courses, "title", locale as Locale)) ||
-                    "—",
-                  status: e.status,
-                  date: day(e.created_at),
-                })),
-            }))}
+            rows={rows.map((u) => {
+              const mine = (enrollments ?? []).filter((e) => e.user_id === u.id);
+              return {
+                id: u.id,
+                name: pick(u, "full_name", locale as Locale) ?? "",
+                registered: day(u.created_at),
+                email: u.email,
+                phone: u.phone ?? "",
+                type: listedType(u.roles, mine.length),
+                active: u.is_active,
+                courses: mine.map((e) => ({
+                    course:
+                      (e.course_groups?.courses && pick(e.course_groups.courses, "title", locale as Locale)) ||
+                      "—",
+                    status: e.status,
+                    date: day(e.created_at),
+                  })),
+              };
+            })}
           />
         </>
       )}

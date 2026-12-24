@@ -718,7 +718,8 @@
     "type": {
       "student": "طالب",
       "trainer": "مدرب",
-      "admin": "مدير"
+      "admin": "مدير",
+      "registered": "مسجّل"
     },
     "create": "إنشاء الحساب",
     "created": "تم إنشاء الحساب.",
