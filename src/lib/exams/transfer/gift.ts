@@ -77,7 +77,7 @@ function parseAnswers(section: string): { choices: Choice[]; feedback: string | 
 }
 
 /** The last part of a GIFT category path is the domain ("$course$/top/PMP/People" gives "People"). */
-function categoryDomain(category: string | null) {
+export function categoryDomain(category: string | null) {
   if (!category) return { domain: null };
   const parts = category
     .split("/")
@@ -166,7 +166,7 @@ export function parseGift(input: string): ParseResult {
   return result;
 }
 
-const MOODLE_WEIGHTS: Record<number, string> = {
+export const MOODLE_WEIGHTS: Record<number, string> = {
   1: "100",
   2: "50",
   3: "33.33333",

@@ -2,6 +2,7 @@ import { parseAiken, toQuestionsAiken } from "./aiken";
 import { parseCsv, toQuestionsCsv } from "./csv";
 import { parseGift, toQuestionsGift } from "./gift";
 import { parseJson, toQuestionsJson } from "./json";
+import { parseMoodleXml, toQuestionsMoodleXml } from "./moodle";
 import { finalize, MAX_FILE_BYTES, type ParseResult, type TransferQuestion } from "./model";
 import { TABLE_COLUMNS } from "./table";
 import { parseXlsx, toQuestionsXlsx, writeXlsx } from "./xlsx";
@@ -9,11 +10,11 @@ import { parseXlsx, toQuestionsXlsx, writeXlsx } from "./xlsx";
 export * from "./model";
 export { TABLE_COLUMNS } from "./table";
 
-export const FORMATS = ["xlsx", "csv", "json", "gift", "aiken"] as const;
+export const FORMATS = ["xlsx", "csv", "json", "gift", "aiken", "moodle"] as const;
 export type Format = (typeof FORMATS)[number];
 
 /** Formats that hold one language only (the export language is chosen). */
-export const SINGLE_LANGUAGE: readonly Format[] = ["gift", "aiken"];
+export const SINGLE_LANGUAGE: readonly Format[] = ["gift", "aiken", "moodle"];
 
 const EXTENSIONS: Record<Format, string> = {
   xlsx: "xlsx",
@@ -21,6 +22,7 @@ const EXTENSIONS: Record<Format, string> = {
   json: "json",
   gift: "gift.txt",
   aiken: "aiken.txt",
+  moodle: "moodle.xml",
 };
 const MIME: Record<Format, string> = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -28,6 +30,7 @@ const MIME: Record<Format, string> = {
   json: "application/json;charset=utf-8",
   gift: "text/plain;charset=utf-8",
   aiken: "text/plain;charset=utf-8",
+  moodle: "application/xml;charset=utf-8",
 };
 
 /** Guesses the format from the file name and, for .txt files, from the text. */
@@ -36,6 +39,7 @@ export function detectFormat(fileName: string, head = ""): Format | null {
   if (name.endsWith(".xlsx")) return "xlsx";
   if (name.endsWith(".csv") || name.endsWith(".tsv")) return "csv";
   if (name.endsWith(".json")) return "json";
+  if (name.endsWith(".xml")) return "moodle";
   if (name.endsWith(".gift") || name.includes(".gift.")) return "gift";
   if (name.includes("aiken")) return "aiken";
   if (name.endsWith(".txt")) {
@@ -60,7 +64,9 @@ export async function parseQuestions(format: Format, bytes: Uint8Array): Promise
             ? parseJson(text)
             : format === "gift"
               ? parseGift(text)
-              : parseAiken(text);
+              : format === "aiken"
+                ? parseAiken(text)
+                : parseMoodleXml(text);
     }
   } catch {
     return { questions: [], problems: [{ item: 0, reason: "format" }] };
@@ -88,6 +94,7 @@ export async function exportQuestions(
   if (format === "csv") return { data: toQuestionsCsv(questions), mime, fileName, skipped: 0 };
   if (format === "json") return { data: toQuestionsJson(questions), mime, fileName, skipped: 0 };
   if (format === "gift") return { data: toQuestionsGift(questions, lang), mime, fileName, skipped: 0 };
+  if (format === "moodle") return { data: toQuestionsMoodleXml(questions, lang), mime, fileName, skipped: 0 };
   const { text, skipped } = toQuestionsAiken(questions, lang);
   return { data: text, mime, fileName, skipped };
 }

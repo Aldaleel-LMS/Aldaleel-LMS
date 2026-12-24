@@ -45,7 +45,7 @@ function download(data: BlobPart, mime: string, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const ACCEPT = ".xlsx,.csv,.tsv,.json,.txt,.gift";
+const ACCEPT = ".xlsx,.csv,.tsv,.json,.txt,.gift,.xml";
 const PREVIEW_ROWS = 20;
 
 export function QuestionTransfer({ base, course }: Props) {
@@ -403,7 +403,15 @@ export function QuestionTransfer({ base, course }: Props) {
   );
 }
 
-const SAMPLES: Record<"json" | "gift" | "aiken", string> = {
+const SAMPLES: Record<"json" | "gift" | "aiken" | "moodle", string> = {
+  moodle: `<quiz>
+  <question type="multichoice">
+    <name><text>Q1</text></name>
+    <questiontext format="html"><text>…</text></questiontext>
+    <answer fraction="100"><text>…</text></answer>
+    <answer fraction="0"><text>…</text></answer>
+  </question>
+</quiz>`,
   json: `{
   "format": "aldaleel-questions",
   "version": 1,

@@ -836,7 +836,7 @@
     "introTrainer": "Propose many questions at once from a file. They are saved as your drafts (or sent for review), and the training team approves them before they can be used in an exam.",
     "importTitle": "Import from a file",
     "file": "File",
-    "fileHint": "Excel (.xlsx), CSV, JSON, or a Moodle GIFT or Aiken text file. Up to 1,000 questions and 5 MB per file.",
+    "fileHint": "Excel (.xlsx), CSV, JSON, Moodle XML, or a Moodle GIFT or Aiken text file. Up to 1,000 questions and 5 MB per file.",
     "format": "Format",
     "chooseFormat": "Choose the format",
     "importAs": "Save the questions as",
@@ -896,14 +896,16 @@
       "csv": "CSV (Excel, Google Sheets)",
       "json": "JSON (full backup)",
       "gift": "GIFT (Moodle)",
-      "aiken": "Aiken (Moodle, simple)"
+      "aiken": "Aiken (Moodle, simple)",
+      "moodle": "Moodle XML"
     },
     "guide": {
       "xlsx": "One row per question on the first sheet, with the column names in the first row. Columns can be in any order; extra columns are ignored. Both languages and every field are kept.",
       "csv": "The same columns as Excel. Save as “CSV UTF-8” so Arabic text is kept. Commas, semicolons or tabs are accepted as separators.",
       "json": "Keeps every field in both languages. Use it to move questions between Aldaleel sites or to keep a backup.",
       "gift": "Moodle's text format. Multiple choice (one or several right answers) and true/false are imported; the last part of the $CATEGORY line is read as the question domain. One language per file: Arabic text goes to the Arabic fields, other text to the English ones.",
-      "aiken": "The simplest Moodle format: the question on one line, lettered answers, then ANSWER: and the letter. One right answer, one language, no explanation."
+      "aiken": "The simplest Moodle format: the question on one line, lettered answers, then ANSWER: and the letter. One right answer, one language, no explanation.",
+      "moodle": "Moodle's own import and export format. Multiple choice and true/false questions are imported; the last part of the category name is read as the question domain. Questions with pictures or files are not imported. One language per file: Arabic text goes to the Arabic fields, other text to the English ones."
     },
     "columns": {
       "domain": "the exam domain (optional).",
