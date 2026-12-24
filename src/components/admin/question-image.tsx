@@ -11,7 +11,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const EXTENSIONS: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
 
 /** A short-lived link to a picture in the private bucket. */
-function useSignedUrl(path: string | null): string | null {
+export function useSignedUrl(path: string | null): string | null {
   const [signed, setSigned] = useState<{ path: string; url: string } | null>(null);
   useEffect(() => {
     let live = true;

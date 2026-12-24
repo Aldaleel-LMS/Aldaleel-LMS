@@ -6,10 +6,11 @@ import type { Role } from "@/lib/auth/roles";
 
 const ITEMS: {
   href: string;
-  label: "admin" | "account";
+  label: "admin" | "exams" | "account";
   roles: Role[] | "all";
 }[] = [
   { href: "/admin", label: "admin", roles: ["admin"] },
+  { href: "/learn/exams", label: "exams", roles: "all" },
   { href: "/account", label: "account", roles: "all" },
 ];
 

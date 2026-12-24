@@ -2296,6 +2296,8 @@ export type Database = {
         Args: { p_attempt_id: string; p_question_id: string; p_selected: string[]; p_flagged: boolean };
         Returns: undefined;
       };
+      attempt_paper: { Args: { p_attempt_id: string }; Returns: Json };
+      attempt_result: { Args: { p_attempt_id: string }; Returns: Json };
       attempt_questions: {
         Args: { p_attempt_id: string };
         Returns: {

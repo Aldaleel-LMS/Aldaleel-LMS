@@ -11,6 +11,18 @@ const h = (ar: [string, string, string[]], en: [string, string, string[]]): Both
 });
 
 const HELP: Record<string, Both> = {
+  "/learn/exams": h(
+    ["اختباراتي", "الاختبارات المتاحة لك.", ["اضغط «بدء الاختبار»، أو «متابعة المحاولة» لمحاولة مفتوحة."]],
+    ["My exams", "The exams open to you.", ["Press Start, or Resume for an open attempt."]],
+  ),
+  "/learn/exams/attempt": h(
+    ["الاختبار", "أجب عن الأسئلة، وتُحفظ إجاباتك فوراً.", ["في المطابقة اسحب العنصر إلى ما يطابقه، أو اضغط العنصر ثم الهدف.", "اضغط «إنهاء» للتسليم."]],
+    ["Exam", "Answer the questions; each answer is saved at once.", ["For matching, drag an item to its match, or tap the item and then the target.", "Press Finish to submit."]],
+  ),
+  "/learn/exams/result": h(
+    ["النتيجة", "درجتك ومراجعة إجاباتك.", ["راجع كل سؤال مع شرحه إن كان الاختبار يسمح بذلك."]],
+    ["Result", "Your score and a review of your answers.", ["Read each question with its explanation when the exam allows review."]],
+  ),
   "/account": h(
     ["حسابي", "بياناتك الشخصية وكلمة المرور.", ["عدّل الاسم ورقم الهاتف ثم اضغط حفظ.", "غيّر كلمة المرور في أي وقت: اكتب الحالية ثم الجديدة مرتين.", "اختر لغة الموقع التي تفضلها.", "يستطيع المدير تفعيل تسجيل الدخول بخطوتين: امسح رمز QR بتطبيق مصادقة ثم اكتب أول رمز."]],
     ["My account", "Your personal details and password.", ["Edit your name and phone, then press Save.", "Change your password any time: type the current one, then the new one twice.", "Pick the site language you prefer.", "Administrators can turn on two-step sign-in: scan the QR code with an authenticator app and type the first code."]],

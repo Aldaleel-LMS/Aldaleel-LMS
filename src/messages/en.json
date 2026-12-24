@@ -163,7 +163,8 @@
       "questions": "Questions",
       "account": "My account",
       "enrollments": "Enrollments"
-    }
+    },
+    "exams": "My exams"
   },
   "Account": {
     "title": "My account",
@@ -1224,7 +1225,22 @@
       "enhanced_matching": "Write each item and its place on the picture.",
       "pulldown": "Write the drop-down choices and mark the correct one.",
       "point_click": "Drag on the picture to draw areas, and leave “Correct answer” on the right ones."
-    }
+    },
+    "myExams": "My exams",
+    "noMyExams": "Exams for your courses appear here once your registration is confirmed and the exam is published.",
+    "noLimit": "No time limit",
+    "attemptsUnlimited": "{used} used, no limit",
+    "attemptsOf": "{used} of {max} used",
+    "opens": "Opens {date}",
+    "closes": "Closes {date}",
+    "bestScore": "Best score: {score}%",
+    "resume": "Resume attempt",
+    "retake": "Try again",
+    "start": "Start exam",
+    "notOpenYet": "Not open yet",
+    "noAttemptsLeft": "No attempts left",
+    "notReady": "Not ready yet",
+    "lastResult": "Last result"
   },
   "Ops": {
     "noCourses": "Add and save a course first.",
@@ -1448,5 +1464,67 @@
   "AdminTabs": {
     "users": "Users",
     "courses": "Courses"
+  },
+  "ExamPlayer": {
+    "title": "Exam",
+    "instructions": "Instructions",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "notSaved": "Not saved yet. Retrying…",
+    "timeLeft": "Time left",
+    "lowTime": "Less than five minutes left. The exam is submitted automatically when time runs out.",
+    "questionOf": "Question {n} of {total}",
+    "flag": "Mark for review",
+    "flagged": "Marked for review",
+    "chooseN": "Choose {count}.",
+    "answers": "Answers",
+    "prev": "Previous",
+    "next": "Next",
+    "finish": "Finish and submit",
+    "map": "Questions",
+    "mapItem": "Question {n}, {state}",
+    "state": {
+      "answered": "answered",
+      "empty": "not answered",
+      "flagged": "marked for review"
+    },
+    "progress": "{answered} of {total} answered",
+    "confirmTitle": "Submit your answers?",
+    "confirmBody": "{unanswered, plural, =0 {You've answered every question.} one {# question is not answered.} other {# questions are not answered.}} {flagged, plural, =0 {} one {# is marked for review.} other {# are marked for review.}} You can't change your answers after submitting.",
+    "submitFailed": "Couldn't submit. Check your connection and try again.",
+    "keepGoing": "Keep going",
+    "submitting": "Submitting…",
+    "submit": "Submit",
+    "timeUpTitle": "Time is up",
+    "timeUpBody": "Your saved answers are being submitted. Your result opens in a moment.",
+    "timeUpLink": "Open my result",
+    "matchHelp": "Drag each item to its match, or tap the item and then the target.",
+    "picture": "Question picture",
+    "area": "Area {n}",
+    "pickOne": "Choose…"
+  },
+  "ExamResult": {
+    "title": "Exam result",
+    "back": "My exams",
+    "attempt": "Attempt {n}",
+    "passed": "Passed",
+    "notPassed": "Not passed",
+    "passMark": "Pass mark: {score}%",
+    "rightOf": "{right} of {total} correct",
+    "autoSubmitted": "Time ran out, so your saved answers were submitted automatically.",
+    "review": "Review your answers",
+    "right": "Right",
+    "wrong": "Wrong",
+    "yourAnswer": "Your answer",
+    "correctAnswer": "Correct answer",
+    "explanation": "Explanation",
+    "noReview": "This exam doesn't show answers after submitting.",
+    "nav": {
+      "label": "After the exam",
+      "finish": "Finish",
+      "previous": "Previous page"
+    },
+    "picture": "Question picture",
+    "noAnswer": "Not answered"
   }
 }
