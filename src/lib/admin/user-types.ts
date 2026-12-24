@@ -5,10 +5,10 @@ export type UserType = (typeof USER_TYPES)[number];
 export const userType = (roles: readonly string[]): UserType =>
   USER_TYPES.find((t) => roles.includes(t)) ?? "student";
 
-/** In the list, a student with no course registration yet is shown as "registered". */
-export const listedType = (roles: readonly string[], courses: number): UserType | "registered" => {
+/** In the list, a student with no course registration, or only cancelled ones, is "registered". */
+export const listedType = (roles: readonly string[], statuses: readonly string[]): UserType | "registered" => {
   const type = userType(roles);
-  return type === "student" && courses === 0 ? "registered" : type;
+  return type === "student" && statuses.every((s) => s === "cancelled") ? "registered" : type;
 };
 
 /** Active, ended, cancelled: the database's words for them. */

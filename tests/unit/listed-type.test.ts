@@ -2,13 +2,15 @@ import { describe, expect, it } from "vitest";
 import { listedType } from "@/lib/admin/user-types";
 
 describe("listedType", () => {
-  it("shows a student without a course as registered", () => {
-    expect(listedType(["student"], 0)).toBe("registered");
-    expect(listedType([], 0)).toBe("registered");
-    expect(listedType(["student"], 1)).toBe("student");
+  it("shows a student without a live course registration as registered", () => {
+    expect(listedType(["student"], [])).toBe("registered");
+    expect(listedType([], [])).toBe("registered");
+    expect(listedType(["student"], ["confirmed"])).toBe("student");
+    expect(listedType(["student"], ["completed", "cancelled"])).toBe("student");
+    expect(listedType(["student"], ["cancelled"])).toBe("registered");
   });
   it("leaves admins and trainers as they are", () => {
-    expect(listedType(["admin"], 0)).toBe("admin");
-    expect(listedType(["trainer", "student"], 0)).toBe("trainer");
+    expect(listedType(["admin"], [])).toBe("admin");
+    expect(listedType(["trainer", "student"], ["cancelled"])).toBe("trainer");
   });
 });

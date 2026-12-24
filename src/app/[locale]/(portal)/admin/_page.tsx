@@ -75,7 +75,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
                 registered: day(u.created_at),
                 email: u.email,
                 phone: u.phone ?? "",
-                type: listedType(u.roles, mine.length),
+                type: listedType(u.roles, mine.map((e) => e.status)),
                 active: u.is_active,
                 courses: mine.map((e) => ({
                     course:
