@@ -127,3 +127,44 @@ begin
     using (bucket_id = 'question-images' and (select private.can_see_question_image(name)))$p$;
 end
 $$;
+
+-- Exam managers see every published exam, so they can try it as a trainee would.
+create or replace function public.my_exams()
+returns table (
+  exam_id uuid, course_id uuid, title_ar text, title_en text, type text,
+  duration_min integer, question_count integer, pass_score numeric, max_attempts integer,
+  opens_at timestamptz, closes_at timestamptz,
+  attempts_used integer, best_score numeric, passed boolean, open_attempt uuid, last_attempt uuid
+)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_uid uuid := (select auth.uid());
+begin
+  if v_uid is null then
+    raise exception 'Not allowed' using errcode = '42501';
+  end if;
+  perform private.close_expired_attempts(v_uid);
+  return query
+  select x.id, x.course_id, x.title_ar, x.title_en, x.type, x.duration_min,
+         coalesce(x.question_count, (select count(*)::int from public.exam_questions eq where eq.exam_id = x.id)),
+         x.pass_score, x.max_attempts, x.opens_at, x.closes_at,
+         (select count(*)::int from public.exam_attempts t where t.exam_id = x.id and t.user_id = v_uid),
+         (select max(t.score) from public.exam_attempts t where t.exam_id = x.id and t.user_id = v_uid),
+         coalesce((select bool_or(t.passed) from public.exam_attempts t where t.exam_id = x.id and t.user_id = v_uid), false),
+         (select t.id from public.exam_attempts t
+          where t.exam_id = x.id and t.user_id = v_uid and t.status = 'in_progress'),
+         (select t.id from public.exam_attempts t
+          where t.exam_id = x.id and t.user_id = v_uid and t.status = 'submitted'
+          order by t.attempt_no desc limit 1)
+  from public.exams x
+  where x.status = 'published' and (private.has_permission('exams.manage') or exists (
+    select 1 from public.enrollments e join public.course_groups g on g.id = e.group_id
+    where e.user_id = v_uid and e.status in ('confirmed', 'completed')
+      and g.course_id = x.course_id and (x.group_id is null or g.id = x.group_id)))
+  order by x.closes_at nulls last, x.created_at;
+end;
+$$;
