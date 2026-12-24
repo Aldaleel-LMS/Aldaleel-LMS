@@ -113,16 +113,18 @@ function columnName(i: number): string {
   return s;
 }
 
-export type Sheet = { name: string; rows: string[][]; rightToLeft?: boolean; widths?: number[] };
+export type Sheet = { name: string; rows: string[][]; title?: string; rightToLeft?: boolean; widths?: number[] };
 
-function sheetXml({ rows, rightToLeft, widths }: Sheet): string {
-  const body = rows
+function sheetXml({ rows, title, rightToLeft, widths }: Sheet): string {
+  const all = title ? [[title], ...rows] : rows;
+  const head = title ? 2 : 1; // the title and the column names stay bold and frozen
+  const body = all
     .map((row, r) => {
       const cells = row
         .map((v, c) =>
           v === ""
             ? ""
-            : `<c r="${columnName(c)}${r + 1}" t="inlineStr"${r === 0 ? ' s="1"' : ""}><is><t xml:space="preserve">${escapeXml(v)}</t></is></c>`,
+            : `<c r="${columnName(c)}${r + 1}" t="inlineStr"${r < head ? ' s="1"' : ""}><is><t xml:space="preserve">${escapeXml(v)}</t></is></c>`,
         )
         .join("");
       return `<row r="${r + 1}">${cells}</row>`;
@@ -135,12 +137,12 @@ function sheetXml({ rows, rightToLeft, widths }: Sheet): string {
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
     `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
     `<sheetViews><sheetView workbookViewId="0"${rightToLeft ? ' rightToLeft="1"' : ""}>` +
-    `<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+    `<pane ySplit="${head}" topLeftCell="A${head + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
     `${cols}<sheetData>${body}</sheetData></worksheet>`
   );
 }
 
-/** A workbook of text cells; the first row of each sheet is bold and frozen. */
+/** A workbook of text cells; each sheet's title (if any) and first row are bold and frozen. */
 export async function writeXlsx(sheets: Sheet[]): Promise<Uint8Array> {
   const enc = new TextEncoder();
   const ns = "http://schemas.openxmlformats.org";

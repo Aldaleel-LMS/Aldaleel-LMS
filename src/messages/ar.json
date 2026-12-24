@@ -773,7 +773,8 @@
     "exportAll": "تصدير الكل ({format})",
     "exportSelected": "تصدير المحدد: {count} ({format})",
     "selectAll": "تحديد الكل",
-    "selectUser": "تحديد {name}"
+    "selectUser": "تحديد {name}",
+    "reportTitle": "تقرير المستخدمين"
   },
   "TrainingFiles": {
     "tab": "الملفات التدريبية",

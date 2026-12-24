@@ -773,7 +773,8 @@
     "exportAll": "Export all ({format})",
     "exportSelected": "Export selected: {count} ({format})",
     "selectAll": "Select all",
-    "selectUser": "Select {name}"
+    "selectUser": "Select {name}",
+    "reportTitle": "Users report"
   },
   "TrainingFiles": {
     "tab": "Training files",
