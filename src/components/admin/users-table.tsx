@@ -29,7 +29,7 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
   const locale = useLocale();
   const [picked, setPicked] = useState<string[]>([]);
   const [sort, setSort] = useState<UserSort | null>(null);
-  const [printing, setPrinting] = useState(false);
+  const [printing, setPrinting] = useState<"portrait" | "landscape" | null>(null);
   const statusName = (s: string) => t(`status.${s}` as "status.confirmed");
   const typeName = (s: string) => t(`type.${s}` as "type.student");
   const shown = sortUsers(rows, sort, locale, (column, value) =>
@@ -67,12 +67,17 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
   useEffect(() => {
     if (!printing) return;
     const title = document.title;
-    const done = () => setPrinting(false);
+    const done = () => setPrinting(null);
     document.title = fileName(); // the suggested file name
+    // The unnamed @page is the one every print window obeys; it is added only while printing.
+    const page = new CSSStyleSheet();
+    page.replaceSync(`@page { size: A4 ${printing}; margin: 10mm; }`);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
     window.addEventListener("afterprint", done, { once: true });
     window.print();
     return () => {
       document.title = title;
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== page);
       window.removeEventListener("afterprint", done);
     };
   }, [printing]);
@@ -114,7 +119,7 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
           <button
             key={format}
             type="button"
-            onClick={format === "Excel" ? exportExcel : () => setPrinting(true)}
+            onClick={format === "Excel" ? exportExcel : () => setPrinting(printOrientation([sheetHead(), ...sheetRows()]))}
             className={buttonStyles.secondary}
           >
             {/* Nothing ticked: "Export"; some: how many; every one: "Export all". */}
@@ -128,7 +133,7 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
       </div>
       {printing
         ? createPortal(
-            <div className={`print-sheet print-${printOrientation([sheetHead(), ...sheetRows()])}`}>
+            <div className="print-sheet">
               <h1>{t("title")}</h1>
               <table>
                 <thead>
