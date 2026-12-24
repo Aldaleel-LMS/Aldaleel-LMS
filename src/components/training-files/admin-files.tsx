@@ -17,8 +17,11 @@ import {
 } from "@/lib/training-files/course-files";
 import { fileTitle, FILE_COLUMNS, type CourseFileRow } from "./shared";
 
-/** Admin > Course > Training files: upload, list and delete the course's PDFs and videos. */
-export function CourseFilesAdmin({ courseId }: { courseId: string }) {
+/**
+ * Upload, list and delete a course's files of one kind: videos sit with the lessons,
+ * documents under the course's materials.
+ */
+export function CourseFilesAdmin({ courseId, kind }: { courseId: string; kind: CourseFileKind }) {
   const t = useTranslations("TrainingFiles");
   const locale = useLocale();
   const format = useFormatter();
@@ -31,11 +34,12 @@ export function CourseFilesAdmin({ courseId }: { courseId: string }) {
       .from("course_files")
       .select(FILE_COLUMNS)
       .eq("course_id", courseId)
+      .eq("kind", kind)
       .order("created_at", { ascending: false });
     if (error) return setLoadError(true);
     setLoadError(false);
     setFiles(data ?? []);
-  }, [courseId]);
+  }, [courseId, kind]);
 
   useEffect(() => {
     // Initial fetch; the state is set once the request returns.
@@ -56,48 +60,45 @@ export function CourseFilesAdmin({ courseId }: { courseId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="max-w-3xl text-sm text-muted">{t("intro")}</p>
       {notice ? <Alert tone="success">{notice}</Alert> : null}
       {loadError ? <Alert tone="error">{t("errors.load")}</Alert> : null}
-      {(["document", "video"] as const).map((kind) => {
-        const rows = (files ?? []).filter((f) => f.kind === kind);
-        return (
-          <Card key={kind} className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold text-brand">{t(kind === "document" ? "documents" : "videos")}</h2>
-            {files && rows.length === 0 ? <p className="text-sm text-muted">{t("none")}</p> : null}
-            {rows.length > 0 ? (
-              <ul className="flex flex-col divide-y divide-line text-sm">
-                {rows.map((f) => (
-                  <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                    <div className="flex min-w-0 flex-col">
-                      <span className="font-semibold">{fileTitle(f, locale)}</span>
-                      <span className="text-muted">
-                        <bdi dir="ltr">{f.file_name}</bdi> · <bdi dir="ltr">{formatBytes(f.size_bytes)}</bdi> ·{" "}
-                        {format.dateTime(new Date(f.created_at), { dateStyle: "medium" })}
-                      </span>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      className="min-h-9 px-3 text-sm text-danger hover:bg-danger-light"
-                      onClick={() => void remove(f)}
-                    >
-                      {t("delete")}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <UploadForm
-              courseId={courseId}
-              kind={kind}
-              onDone={async () => {
-                setNotice(t("added"));
-                await load();
-              }}
-            />
-          </Card>
-        );
-      })}
+      <Card className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold text-brand">{t(kind === "document" ? "documents" : "videos")}</h2>
+        <p className="max-w-3xl text-sm text-muted">
+          {t(kind === "document" ? "documentIntro" : "videoIntro")}
+        </p>
+        {files && files.length === 0 ? <p className="text-sm text-muted">{t("none")}</p> : null}
+        {files && files.length > 0 ? (
+          <ul className="flex flex-col divide-y divide-line text-sm">
+            {files.map((f) => (
+              <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <div className="flex min-w-0 flex-col">
+                  <span className="font-semibold">{fileTitle(f, locale)}</span>
+                  <span className="text-muted">
+                    <bdi dir="ltr">{f.file_name}</bdi> · <bdi dir="ltr">{formatBytes(f.size_bytes)}</bdi> ·{" "}
+                    {format.dateTime(new Date(f.created_at), { dateStyle: "medium" })}
+                  </span>
+                </div>
+                <Button
+                  variant="ghost"
+                  className="min-h-9 px-3 text-sm text-danger hover:bg-danger-light"
+                  onClick={() => void remove(f)}
+                >
+                  {t("delete")}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <UploadForm
+          courseId={courseId}
+          kind={kind}
+          onDone={async () => {
+            setNotice(t("added"));
+            await load();
+          }}
+        />
+      </Card>
     </div>
   );
 }
@@ -148,8 +149,12 @@ function UploadForm({
     if (!path) return setError(t("errors.type"));
     const base = file.name.replace(/\.[^.]+$/, "").slice(0, 200);
     const titles = new FormData(e.currentTarget);
-    const ar = String(titles.get("title_ar") ?? "").trim().slice(0, 200);
-    const en = String(titles.get("title_en") ?? "").trim().slice(0, 200);
+    const ar = String(titles.get("title_ar") ?? "")
+      .trim()
+      .slice(0, 200);
+    const en = String(titles.get("title_en") ?? "")
+      .trim()
+      .slice(0, 200);
 
     setBusy(true);
     const supabase = createClient();
@@ -187,7 +192,11 @@ function UploadForm({
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-3 border-t border-line pt-3" noValidate>
+    <form
+      onSubmit={(e) => void submit(e)}
+      className="flex flex-col gap-3 border-t border-line pt-3"
+      noValidate
+    >
       <h3 className="font-semibold text-brand">{t(kind === "document" ? "addDocument" : "addVideo")}</h3>
       {/* Type the title in one language; the other is translated and can be corrected. */}
       <BilingualScope key={formKey} defaultSource={seed?.lang ?? "ar"}>

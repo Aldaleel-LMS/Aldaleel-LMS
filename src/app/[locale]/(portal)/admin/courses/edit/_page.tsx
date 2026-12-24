@@ -38,7 +38,8 @@ export default async function EditCoursePage({
   const l = locale as Locale;
   const sp = await searchParams;
   const tab: CourseTab = COURSE_TABS.find((x) => x === sp.tab) ?? "details";
-  if (tab !== "details" && tab !== "content") return <CourseSection id={id} locale={locale} tab={tab} sp={sp} />;
+  if (tab !== "details" && tab !== "content")
+    return <CourseSection id={id} locale={locale} tab={tab} sp={sp} />;
   const supabase = await createClient();
   const [t, m, format, course, modes, prices, modules, trainers] = await Promise.all([
     getTranslations("Admin"),
@@ -80,94 +81,101 @@ export default async function EditCoursePage({
       <CourseTabs courseId={c.id} active={tab === "content" ? "content" : "details"} />
       {tab === "details" ? (
         <>
-      {c.status === "published" ? (
-        <Link href={`/courses/view?slug=${c.slug}`} className="text-sm">
-          {t("course.viewPublic")}
-        </Link>
-      ) : null}
+          {c.status === "published" ? (
+            <Link href={`/courses/view?slug=${c.slug}`} className="text-sm">
+              {t("course.viewPublic")}
+            </Link>
+          ) : null}
 
-      <Card className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-brand">{t("course.details")}</h2>
-        <CourseImageForm courseId={c.id} path={c.logo_path} />
-        <CourseForm course={c} trainers={trainers} />
-      </Card>
+          <Card className="flex flex-col gap-3">
+            <h2 className="text-lg font-bold text-brand">{t("course.details")}</h2>
+            <CourseImageForm courseId={c.id} path={c.logo_path} />
+            <CourseForm course={c} trainers={trainers} />
+          </Card>
 
-      <Card className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-brand">{t("course.delivery")}</h2>
-        <DeliveryModesForm courseId={c.id} selected={modeRows.map((x) => x.mode)} />
-      </Card>
+          <Card className="flex flex-col gap-3">
+            <h2 className="text-lg font-bold text-brand">{t("course.delivery")}</h2>
+            <DeliveryModesForm courseId={c.id} selected={modeRows.map((x) => x.mode)} />
+          </Card>
 
-      <Card className="flex flex-col gap-4">
-        <h2 className="text-lg font-bold text-brand">{t("course.pricing")}</h2>
-        {prices.data && prices.data.length > 0 ? (
-          <ul className="flex flex-col divide-y divide-line text-sm">
-            {prices.data.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <div className="flex flex-col">
-                  <span className="font-semibold" dir="ltr">
-                    {money(Number(p.amount_lyd))}
-                  </span>
-                  <span className="text-muted">
-                    {modeName(p.delivery_option_id)} · {day(p.valid_from)} – {day(p.valid_to)} ·{" "}
-                    {p.is_published ? t("course.published") : t("course.unpublished")}
-                  </span>
-                </div>
-                <div className="flex gap-1">
-                  <PricePublishToggle id={p.id} published={p.is_published} />
-                  <DeleteButton table="course_pricing" id={p.id} redirectTo={`/${locale}/admin/courses/edit?id=${c.id}`} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted">{t("course.noPrices")}</p>
-        )}
-        <PriceForm courseId={c.id} modes={modeRows} />
-      </Card>
-
-      <Card className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-brand">{t("course.delete")}</h2>
-        <DeleteCourseForm id={c.id} />
-      </Card>
-        </>
-      ) : (
-      <Card className="flex flex-col gap-4">
-        <h2 className="text-lg font-bold text-brand">{t("course.content")}</h2>
-        {mods.length === 0 ? <p className="text-sm text-muted">{t("course.noModules")}</p> : null}
-        {mods.map((mod) => (
-          <section key={mod.id} className="flex flex-col gap-3 rounded-lg border border-line p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="font-semibold text-brand">
-                {mod.sort_order}. {pick(mod, "title", l)}
-              </h3>
-              <DeleteButton table="course_modules" id={mod.id} redirectTo={back} />
-            </div>
-            {mod.lessons.length === 0 ? (
-              <p className="text-sm text-muted">{t("course.noLessons")}</p>
-            ) : (
+          <Card className="flex flex-col gap-4">
+            <h2 className="text-lg font-bold text-brand">{t("course.pricing")}</h2>
+            {prices.data && prices.data.length > 0 ? (
               <ul className="flex flex-col divide-y divide-line text-sm">
-                {mod.lessons.map((lesson) => (
-                  <li key={lesson.id} className="flex items-center justify-between gap-2 py-1.5">
-                    <Link href={`/admin/courses/lesson?id=${c.id}&lessonId=${lesson.id}`}>
-                      {lesson.sort_order}. {pick(lesson, "title", l)}
-                    </Link>
-                    <DeleteButton table="lessons" id={lesson.id} redirectTo={back} />
+                {prices.data.map((p) => (
+                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <div className="flex flex-col">
+                      <span className="font-semibold" dir="ltr">
+                        {money(Number(p.amount_lyd))}
+                      </span>
+                      <span className="text-muted">
+                        {modeName(p.delivery_option_id)} · {day(p.valid_from)} – {day(p.valid_to)} ·{" "}
+                        {p.is_published ? t("course.published") : t("course.unpublished")}
+                      </span>
+                    </div>
+                    <div className="flex gap-1">
+                      <PricePublishToggle id={p.id} published={p.is_published} />
+                      <DeleteButton
+                        table="course_pricing"
+                        id={p.id}
+                        redirectTo={`/${locale}/admin/courses/edit?id=${c.id}`}
+                      />
+                    </div>
                   </li>
                 ))}
               </ul>
+            ) : (
+              <p className="text-sm text-muted">{t("course.noPrices")}</p>
             )}
-            <details>
-              <summary className="cursor-pointer text-sm font-semibold text-brand">
-                {t("course.addLesson")}
-              </summary>
-              <div className="pt-3">
-                <LessonForm moduleId={mod.id} nextOrder={(mod.lessons.at(-1)?.sort_order ?? 0) + 1} />
-              </div>
-            </details>
-          </section>
-        ))}
-        <ModuleForm courseId={c.id} nextOrder={(mods.at(-1)?.sort_order ?? 0) + 1} />
-      </Card>
+            <PriceForm courseId={c.id} modes={modeRows} />
+          </Card>
+
+          <Card className="flex flex-col gap-3">
+            <h2 className="text-lg font-bold text-brand">{t("course.delete")}</h2>
+            <DeleteCourseForm id={c.id} />
+          </Card>
+        </>
+      ) : (
+        <>
+          <Card className="flex flex-col gap-4">
+            <h2 className="text-lg font-bold text-brand">{t("course.content")}</h2>
+            {mods.length === 0 ? <p className="text-sm text-muted">{t("course.noModules")}</p> : null}
+            {mods.map((mod) => (
+              <section key={mod.id} className="flex flex-col gap-3 rounded-lg border border-line p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-semibold text-brand">
+                    {mod.sort_order}. {pick(mod, "title", l)}
+                  </h3>
+                  <DeleteButton table="course_modules" id={mod.id} redirectTo={back} />
+                </div>
+                {mod.lessons.length === 0 ? (
+                  <p className="text-sm text-muted">{t("course.noLessons")}</p>
+                ) : (
+                  <ul className="flex flex-col divide-y divide-line text-sm">
+                    {mod.lessons.map((lesson) => (
+                      <li key={lesson.id} className="flex items-center justify-between gap-2 py-1.5">
+                        <Link href={`/admin/courses/lesson?id=${c.id}&lessonId=${lesson.id}`}>
+                          {lesson.sort_order}. {pick(lesson, "title", l)}
+                        </Link>
+                        <DeleteButton table="lessons" id={lesson.id} redirectTo={back} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <details>
+                  <summary className="cursor-pointer text-sm font-semibold text-brand">
+                    {t("course.addLesson")}
+                  </summary>
+                  <div className="pt-3">
+                    <LessonForm moduleId={mod.id} nextOrder={(mod.lessons.at(-1)?.sort_order ?? 0) + 1} />
+                  </div>
+                </details>
+              </section>
+            ))}
+            <ModuleForm courseId={c.id} nextOrder={(mods.at(-1)?.sort_order ?? 0) + 1} />
+          </Card>
+          <CourseFilesAdmin courseId={c.id} kind="video" />
+        </>
       )}
     </>
   );
@@ -203,7 +211,7 @@ async function CourseSection({
       <>
         <AdminHeader title={pick(c, "title", l) ?? ""} logo={<CourseLogo id={c.id} size="md" />} />
         <CourseTabs courseId={c.id} active={tab} />
-        <CourseFilesAdmin courseId={c.id} />
+        <CourseFilesAdmin courseId={c.id} kind="document" />
       </>
     );
   }

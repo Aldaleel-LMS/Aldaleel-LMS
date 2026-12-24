@@ -29,8 +29,8 @@ const HELP: Record<string, Both> = {
     ["New course", "Enter the course details and save.", ["Write the name in Arabic and English.", "Save, then add the price, image and content."]],
   ),
   "/admin/courses/edit": h(
-    ["الدورة", "كل ما يخص الدورة في تبويبات.", ["«البيانات والسعر»: الاسم والوصف والصورة والمدرب والحالة والسعر والحذف.", "«المجالات والدروس» و«المواد التعليمية»: المحتوى والملفات.", "«بنك الأسئلة» و«الاختبارات» و«الطلاب»."]],
-    ["Course", "Everything about the course, in tabs.", ["Details and price: name, description, image, trainer, status, price, delete.", "Domains and lessons, Materials: content and files.", "Question bank, Exams and Students."]],
+    ["الدورة", "كل ما يخص الدورة في تبويبات.", ["«البيانات والسعر»: الاسم والوصف والصورة والمدرب والحالة والسعر والحذف.", "«المجالات والدروس»: الدروس والفيديوهات التعليمية.", "«المواد التعليمية»: ملفات الدورة.", "«بنك الأسئلة» و«الاختبارات» و«الطلاب»."]],
+    ["Course", "Everything about the course, in tabs.", ["Details and price: name, description, image, trainer, status, price, delete.", "Domains and lessons: the lessons and teaching videos.", "Materials: the course files.", "Question bank, Exams and Students."]],
   ),
   "/admin/courses/lesson": h(
     ["الدرس", "محتوى الدرس والفيديو ومرفقاته.", ["عدّل الدرس ثم احفظ.", "أضف رابط مرفق إن لزم."]],

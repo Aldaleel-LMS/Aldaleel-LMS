@@ -777,7 +777,6 @@
   },
   "TrainingFiles": {
     "tab": "Training files",
-    "intro": "Upload the course's PDF documents and videos here. A trainee can download them once registered and paid (a partial payment is enough). Every PDF is stamped with the trainee's name, the date and the course name when downloaded. Save PowerPoint files as PDF first.",
     "documents": "Documents (PDF)",
     "videos": "Videos",
     "addDocument": "Add a document",
@@ -812,7 +811,9 @@
     "traineeFile": {
       "open": "Open the trainee file",
       "summary": "Trainee file"
-    }
+    },
+    "documentIntro": "The course files, as PDF. Save PowerPoint files as PDF first. Each download is stamped with the trainee's name, the date and the course.",
+    "videoIntro": "The course's teaching videos. A trainee watches them once registration and payment are confirmed."
   },
   "Bilingual": {
     "sourceLanguage": "Input language",
