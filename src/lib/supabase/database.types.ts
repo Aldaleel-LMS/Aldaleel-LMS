@@ -1805,6 +1805,9 @@ export type Database = {
           created_at: string;
           feedback_ar: string | null;
           feedback_en: string | null;
+          match_ar: string | null;
+          match_en: string | null;
+          area: number[] | null;
         };
         Insert: {
           id?: string;
@@ -1816,6 +1819,9 @@ export type Database = {
           created_at?: string;
           feedback_ar?: string | null;
           feedback_en?: string | null;
+          match_ar?: string | null;
+          match_en?: string | null;
+          area?: number[] | null;
         };
         Update: {
           id?: string;
@@ -1827,6 +1833,9 @@ export type Database = {
           created_at?: string;
           feedback_ar?: string | null;
           feedback_en?: string | null;
+          match_ar?: string | null;
+          match_en?: string | null;
+          area?: number[] | null;
         };
         Relationships: [
           {
@@ -1837,6 +1846,33 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      question_cases: {
+        Row: {
+          id: string;
+          title: string;
+          scenario_ar: string | null;
+          scenario_en: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          scenario_ar?: string | null;
+          scenario_en?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          scenario_ar?: string | null;
+          scenario_en?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
       };
       question_bank: {
         Row: {
@@ -1858,6 +1894,10 @@ export type Database = {
           created_at: string;
           updated_at: string;
           bloom_level: string | null;
+          type: string;
+          case_id: string | null;
+          image_path: string | null;
+          explanation_image_path: string | null;
         };
         Insert: {
           id?: string;
@@ -1878,6 +1918,10 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           bloom_level?: string | null;
+          type?: string;
+          case_id?: string | null;
+          image_path?: string | null;
+          explanation_image_path?: string | null;
         };
         Update: {
           id?: string;
@@ -1898,6 +1942,10 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           bloom_level?: string | null;
+          type?: string;
+          case_id?: string | null;
+          image_path?: string | null;
+          explanation_image_path?: string | null;
         };
         Relationships: [
           {

@@ -1,3 +1,4 @@
+import { maxAnswers, needsImage } from "@/lib/validation/exams";
 // Pure helpers for adding question-bank questions to an exam (no I/O, unit tested).
 
 export type BankStatus = "draft" | "review" | "approved";
@@ -18,6 +19,8 @@ export type BankItem = {
   exams?: string[];
   /** Day the question was added (YYYY-MM-DD, Libya time): one import is one day. */
   addedOn?: string;
+  type?: string;
+  image_path?: string | null;
 };
 
 export type BankFilter = {
@@ -42,15 +45,23 @@ export const EMPTY_FILTER: BankFilter = {
   search: "",
 };
 
-/** Same rule as the database trigger: 2 to 6 answers and at least one correct. */
-export function canApprove(answers: { correct?: boolean; is_correct?: boolean }[]): boolean {
+type Typed = { type?: string; image_path?: string | null };
+
+/** Same counts as the database trigger, which also checks pairs, areas and scenarios. */
+export function canApprove(
+  answers: { correct?: boolean; is_correct?: boolean }[],
+  { type = "single", image_path }: Typed = {},
+): boolean {
   const correct = answers.filter((a) => a.correct ?? a.is_correct).length;
-  return answers.length >= 2 && answers.length <= 6 && correct >= 1;
+  if (needsImage(type) && image_path === null) return false;
+  if (answers.length < (type === "point_click" ? 1 : 2) || answers.length > maxAnswers(type)) return false;
+  if (type === "single" || type === "pulldown") return correct === 1;
+  return correct >= (type === "multiple" ? 2 : 1);
 }
 
 /** Whether a question can go into the exam now (approved, or approvable by staff). */
 export function isAddable(item: BankItem): boolean {
-  return item.status === "approved" || canApprove(item.answers);
+  return item.status === "approved" || canApprove(item.answers, item);
 }
 
 function norm(s: string): string {
@@ -108,7 +119,7 @@ export function examTotals(inExam: number, selected: number, perAttempt: number 
  */
 export function planAdd(
   ids: string[],
-  rows: { id: string; status: string; answers: { is_correct: boolean }[] }[],
+  rows: ({ id: string; status: string; answers: { is_correct: boolean }[] } & Typed)[],
   approve: boolean,
 ): { add: string[]; approve: string[]; skipped: string[] } {
   const byId = new Map(rows.map((r) => [r.id, r]));
@@ -121,7 +132,7 @@ export function planAdd(
       skipped.push(id);
     } else if (r.status === "approved") {
       add.push(id);
-    } else if (approve && (r.status === "draft" || r.status === "review") && canApprove(r.answers)) {
+    } else if (approve && (r.status === "draft" || r.status === "review") && canApprove(r.answers, r)) {
       add.push(id);
       toApprove.push(id);
     } else {
@@ -143,7 +154,7 @@ export type BulkOp = (typeof BULK_OPS)[number];
  */
 export function planBulk(
   op: BulkOp,
-  rows: { id: string; status: string; answers: { is_correct: boolean }[] }[],
+  rows: ({ id: string; status: string; answers: { is_correct: boolean }[] } & Typed)[],
 ): { apply: string[]; locked: number; incomplete: number; unchanged: number } {
   const apply: string[] = [];
   let locked = 0;
@@ -159,7 +170,7 @@ export function planBulk(
       else apply.push(r.id);
     } else if (r.status === "approved" || r.status === "archived") {
       unchanged++;
-    } else if (canApprove(r.answers)) {
+    } else if (canApprove(r.answers, r)) {
       apply.push(r.id);
     } else {
       incomplete++;

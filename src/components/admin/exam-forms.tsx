@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Checkbox, SelectInput, TextInput } from "@/components/ui/form-fields";
 import { Button } from "@/components/ui/button";
 import { LocalizedField } from "@/components/ui/localized-field";
+import { AreaPicker, ImageField } from "@/components/admin/question-image";
 import {
   addAnswer,
   removeExamQuestion,
@@ -13,7 +15,14 @@ import {
   setAnswerCorrect,
   setQuestionStatus,
 } from "@/lib/exams/admin-actions";
-import { DIFFICULTIES, EXAM_STATUSES, EXAM_TYPES } from "@/lib/validation/exams";
+import {
+  DIFFICULTIES,
+  EXAM_STATUSES,
+  EXAM_TYPES,
+  isMatching,
+  needsImage,
+  QUESTION_TYPES,
+} from "@/lib/validation/exams";
 import { isoToLibyaLocal } from "@/lib/validation/enrollment";
 import type { Tables } from "@/lib/supabase/database.types";
 
@@ -32,8 +41,11 @@ export function QuestionForm({
   question,
   courses,
   defaultCourseId,
+  cases = [],
 }: {
   question?: Tables<"question_bank">;
+  /** Scenarios already written, for a case question. */
+  cases?: Option[];
   /** Shows the course bank picker (admin). */
   courses?: Option[];
   defaultCourseId?: string;
@@ -42,6 +54,10 @@ export function QuestionForm({
   const d = useTranslations("Exams.difficulty");
   const f = useTranslations("Forms");
   const locked = question?.status === "approved" || question?.status === "archived";
+  const ty = useTranslations("Exams.questionTypes");
+  const help = useTranslations("Exams.typeHelp");
+  const [type, setType] = useState(question?.type ?? "single");
+  const [caseId, setCaseId] = useState(question?.case_id ?? "");
   return (
     <ActionForm action={saveQuestion}>
       <input type="hidden" name="locale" value={useLocale()} />
@@ -54,6 +70,35 @@ export function QuestionForm({
           defaultValue={question ? (question.course_id ?? "") : (defaultCourseId ?? "")}
           options={[{ value: "", label: t("sharedBank") }, ...courses]}
         />
+      ) : null}
+      {locked ? <input type="hidden" name="type" value={type} /> : null}
+      <SelectInput
+        name={locked ? "type_shown" : "type"}
+        label={t("type")}
+        hint={help(type as "single")}
+        value={type}
+        disabled={locked}
+        onChange={(e) => setType(e.target.value)}
+        options={QUESTION_TYPES.map((x) => ({ value: x, label: ty(x) }))}
+      />
+      {type === "case" ? (
+        <>
+          {locked ? <input type="hidden" name="case_id" value={caseId} /> : null}
+          <SelectInput
+            name={locked ? "case_shown" : "case_id"}
+            label={t("case")}
+            value={caseId}
+            disabled={locked}
+            onChange={(e) => setCaseId(e.target.value)}
+            options={[{ value: "", label: t("newCase") }, ...cases]}
+          />
+          {caseId ? null : (
+            <>
+              <TextInput name="case_title" label={t("caseTitle")} maxLength={200} />
+              <LocalizedField name="scenario" label={t("scenario")} rows={5} maxLength={5000} />
+            </>
+          )}
+        </>
       ) : null}
       <div className="grid gap-4 md:grid-cols-3">
         <TextInput name="domain" label={t("domain")} maxLength={120} defaultValue={question?.domain ?? ""} />
@@ -73,6 +118,12 @@ export function QuestionForm({
         maxLength={5000}
         readOnly={locked}
       />
+      <ImageField
+        name="image_path"
+        label={needsImage(type) ? t("imageRequired") : t("image")}
+        defaultPath={question?.image_path}
+        readOnly={locked}
+      />
       <LocalizedField
         name="explanation"
         label={t("explanation")}
@@ -80,6 +131,12 @@ export function QuestionForm({
         rows={3}
         maxLength={5000}
         hint={t("explanationHint")}
+        readOnly={question?.status === "archived"}
+      />
+      <ImageField
+        name="explanation_image_path"
+        label={t("explanationImage")}
+        defaultPath={question?.explanation_image_path}
         readOnly={question?.status === "archived"}
       />
       <Pair>
@@ -104,17 +161,67 @@ export function QuestionForm({
   );
 }
 
-export function AnswerForm({ questionId, nextOrder }: { questionId: string; nextOrder: number }) {
+export function AnswerForm({
+  questionId,
+  nextOrder,
+  type,
+  imagePath,
+  areas,
+}: {
+  questionId: string;
+  nextOrder: number;
+  type: string;
+  imagePath: string | null;
+  areas: { area: number[]; correct: boolean; label: string }[];
+}) {
   const t = useTranslations("Exams.fields");
-  return (
-    <ActionForm action={addAnswer} resetOnSuccess>
+  const hidden = (
+    <>
       <input type="hidden" name="question_id" value={questionId} />
       <input type="hidden" name="sort_order" value={nextOrder} />
+    </>
+  );
+  const add = (label: string) => (
+    <Button type="submit" variant="secondary" className="self-start">
+      {label}
+    </Button>
+  );
+
+  if (type === "point_click") {
+    if (!imagePath) return <p className="text-sm text-muted">{t("imageFirst")}</p>;
+    return (
+      // A new key after each added area clears the drawn rectangle.
+      <ActionForm key={nextOrder} action={addAnswer}>
+        {hidden}
+        <p className="text-sm">{t("drawArea")}</p>
+        <AreaPicker path={imagePath} areas={areas} alt={t("image")} draw />
+        <input type="hidden" name="label_en" value={`Area ${nextOrder}`} />
+        <input type="hidden" name="label_ar" value={`منطقة ${nextOrder}`} />
+        <Checkbox name="is_correct" label={t("correctArea")} defaultChecked />
+        {add(t("addArea"))}
+      </ActionForm>
+    );
+  }
+  if (isMatching(type)) {
+    return (
+      <ActionForm action={addAnswer} resetOnSuccess>
+        {hidden}
+        <input type="hidden" name="is_correct" value="on" />
+        <input type="hidden" name="pair" value="1" />
+        <Pair>
+          <LocalizedField kind="input" name="label" label={t("item")} maxLength={1000} />
+          <LocalizedField kind="input" name="match" label={t("match")} maxLength={1000} />
+        </Pair>
+        {add(t("addPair"))}
+      </ActionForm>
+    );
+  }
+  return (
+    <ActionForm action={addAnswer} resetOnSuccess>
+      {hidden}
       <LocalizedField kind="input" name="label" label={t("answer")} maxLength={1000} />
       <Checkbox name="is_correct" label={t("isCorrect")} />
-      <Button type="submit" variant="secondary" className="self-start">
-        {t("addAnswer")}
-      </Button>
+      {add(t("addAnswer"))}
     </ActionForm>
   );
 }

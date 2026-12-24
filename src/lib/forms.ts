@@ -32,6 +32,7 @@ export function zodToState(error: z.ZodError): FormState {
 /** Maps a Postgres/PostgREST error to a translation key. */
 export function dbErrorKey(error: { code?: string; hint?: string | null }): string {
   if (error.hint === "rate_limited") return "rateLimited";
+  if (error.hint === "question_incomplete" || error.hint === "too_many_answers") return error.hint;
   if (error.code === "23505") return "duplicate";
   if (error.code === "23514") return "invalid";
   if (error.code === "42501") return "notAllowed";

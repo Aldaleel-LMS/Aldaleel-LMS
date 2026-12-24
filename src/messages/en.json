@@ -257,7 +257,9 @@
       "dateOrder": "The end date must be after the start date.",
       "https": "Use a secure link starting with https://",
       "questionNotApproved": "Only approved questions can be added to an exam.",
-      "courseHasRecords": "This course has students or payments on record and cannot be deleted. Set it to Archived."
+      "courseHasRecords": "This course has students or payments on record and cannot be deleted. Set it to Archived.",
+      "question_incomplete": "The question is not complete for its type.",
+      "too_many_answers": "This question has the most answers its type allows."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -924,7 +926,8 @@
     },
     "templateExplanation": "Explanation",
     "backToCourse": "Back to {course} questions",
-    "courseScope": "What you import here goes into the {course} course bank, and export covers only this course's questions."
+    "courseScope": "What you import here goes into the {course} course bank, and export covers only this course's questions.",
+    "choicesOnly": "Import and export files carry choice questions only. Matching, point and click, case and picture questions stay in the bank."
   },
   "Exams": {
     "editCol": "Edit",
@@ -944,8 +947,6 @@
     "question": "Question",
     "answers": "Answers",
     "lockedNote": "This question is approved, so its text and answers are locked. Archive it and write a new one to change it.",
-    "noAnswers": "No answers yet. Add 2 to 6, and mark at least one as correct.",
-    "approvalRule": "{count} answers, {correct} marked correct. Approval needs 2 to 6 answers with at least one correct.",
     "details": "Question details",
     "usedIn": "Used in {count, plural, one {# exam} other {# exams}}, so it can't be deleted. Archive it instead.",
     "exams": "Exams",
@@ -1010,7 +1011,21 @@
       "sharedBank": "Shared bank (no course)",
       "explanation": "Explanation",
       "answer": "Answer",
-      "instructions": "Instructions"
+      "instructions": "Instructions",
+      "case": "Scenario",
+      "newCase": "New scenario",
+      "caseTitle": "Scenario name",
+      "scenario": "Scenario text",
+      "image": "Picture (optional)",
+      "imageRequired": "Picture",
+      "explanationImage": "Explanation picture (optional)",
+      "imageFirst": "Add the picture in the question details below and save, then draw the areas here.",
+      "drawArea": "Drag on the picture to draw an area, then press Add area.",
+      "correctArea": "Correct area",
+      "addArea": "Add area",
+      "item": "Item",
+      "match": "Matches with",
+      "addPair": "Add pair"
     },
     "difficulty": {
       "easy": "Easy",
@@ -1163,6 +1178,35 @@
         "explain": "Select without explanation ({count})"
       },
       "explanation": "Explanation"
+    },
+    "noAnswersYet": "No answers yet.",
+    "answerCount": "{count} answers, {correct} marked correct.",
+    "questionTypes": {
+      "single": "Multiple choice: one answer",
+      "multiple": "Multiple response",
+      "case": "Case or scenario",
+      "graphic": "Graphic-based",
+      "matching": "Matching",
+      "enhanced_matching": "Enhanced matching",
+      "pulldown": "Pull-down list",
+      "point_click": "Point and click"
+    },
+    "typeHelp": {
+      "single": "2 to 6 answers, exactly one correct.",
+      "multiple": "2 to 6 answers, at least two correct.",
+      "case": "A question in a series that shares one scenario. 2 to 6 answers, at least one correct.",
+      "graphic": "A question about a picture, which is required. 2 to 6 answers, at least one correct.",
+      "matching": "2 to 10 pairs: each item with its match.",
+      "enhanced_matching": "A picture is required. 2 to 10 pairs: each item with its place on the picture.",
+      "pulldown": "2 to 6 choices shown in a drop-down list, exactly one correct.",
+      "point_click": "A picture is required. Draw up to 10 areas on it and mark the correct ones."
+    },
+    "image": {
+      "hint": "PNG, JPG or WebP, up to 2 MB.",
+      "busy": "Uploading…",
+      "failed": "The picture could not be uploaded. Try again.",
+      "badFile": "Choose a PNG, JPG or WebP picture up to 2 MB.",
+      "remove": "Remove picture"
     }
   },
   "Ops": {

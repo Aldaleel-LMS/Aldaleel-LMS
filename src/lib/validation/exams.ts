@@ -11,6 +11,29 @@ import {
 import { libyaLocalToIso } from "./enrollment";
 
 export const QUESTION_STATUSES = ["draft", "review", "approved", "archived"] as const;
+/** The question types of the PMP Examination Content Outline. */
+export const QUESTION_TYPES = [
+  "single",
+  "multiple",
+  "case",
+  "graphic",
+  "matching",
+  "enhanced_matching",
+  "pulldown",
+  "point_click",
+] as const;
+export type QuestionType = (typeof QUESTION_TYPES)[number];
+export const isMatching = (type: string) => type === "matching" || type === "enhanced_matching";
+export const maxAnswers = (type: string) => (isMatching(type) || type === "point_click" ? 10 : 6);
+/** Types that cannot be approved without a picture. */
+export const needsImage = (type: string) => type === "graphic" || type === "enhanced_matching" || type === "point_click";
+
+const imagePath = z
+  .string()
+  .optional()
+  .transform((v) => (v ? v : null))
+  .refine((v) => v === null || /^[0-9a-f-]{36}\.(png|jpg|webp)$/.test(v), "invalid");
+
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 /** A domain exam ("practice") or a comprehensive exam ("final": passing it is required for a completion certificate). */
 export const EXAM_TYPES = ["practice", "final"] as const;
@@ -33,6 +56,13 @@ export const questionSchema = z
   .object({
     /** The course bank. Left out = unchanged; "" = the shared bank. */
     course_id: z.union([uuid, z.literal("")]).optional(),
+    type: z.enum(QUESTION_TYPES, { error: "invalid" }),
+    case_id: z.union([uuid, z.literal("")]).optional(),
+    case_title: optionalText(200),
+    scenario_ar: optionalText(5000),
+    scenario_en: optionalText(5000),
+    image_path: imagePath,
+    explanation_image_path: imagePath,
     domain: optionalText(120),
     topic: optionalText(200),
     difficulty: optionalEnum(DIFFICULTIES),
@@ -51,6 +81,14 @@ export const answerSchema = z
     label_ar: optionalText(1000),
     label_en: optionalText(1000),
     is_correct: checkbox,
+    match_ar: optionalText(1000),
+    match_en: optionalText(1000),
+    /** "x,y,width,height" in percent of the picture. */
+    area: z
+      .string()
+      .optional()
+      .transform((v) => (v ? v.split(",").map(Number) : null))
+      .refine((v) => v === null || (v.length === 4 && v.every((n) => n >= 0 && n <= 100)), "invalid"),
     sort_order: optionalInt(0, 100).transform((v) => v ?? 0),
   })
   .refine(eitherLanguage("label_ar", "label_en"), { path: ["label_ar"], message: "required" });

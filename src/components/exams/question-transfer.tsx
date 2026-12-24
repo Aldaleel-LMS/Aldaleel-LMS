@@ -342,6 +342,7 @@ export function QuestionTransfer({ base, course }: Props) {
             ]}
           />
         </div>
+        <p className="text-xs text-muted">{t("choicesOnly")}</p>
         {exportFormat === "aiken" ? <p className="text-xs text-muted">{t("aikenNote")}</p> : null}
         <div>
           <Button onClick={runExport} disabled={exporting}>

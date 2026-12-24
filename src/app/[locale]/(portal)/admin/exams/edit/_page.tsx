@@ -47,7 +47,7 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
     supabase
       .from("question_bank")
       .select(
-        "id, stem_ar, stem_en, status, domain, topic, difficulty, created_at, explanation_ar, explanation_en, question_answers(label_ar, label_en, is_correct, sort_order)",
+        "id, type, image_path, stem_ar, stem_en, status, domain, topic, difficulty, created_at, explanation_ar, explanation_en, question_answers(label_ar, label_en, match_ar, match_en, is_correct, sort_order)",
       )
       .in("status", ["approved", "draft", "review"])
       .order("domain")
@@ -75,12 +75,17 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
       id: q.id,
       stem: pick(q, "stem", l) ?? "",
       status: q.status as BankItem["status"],
+      type: q.type,
+      image_path: q.image_path,
       domain: q.domain,
       topic: q.topic,
       difficulty: q.difficulty,
       answers: [...q.question_answers]
         .sort((a, b) => a.sort_order - b.sort_order)
-        .map((a) => ({ label: pick(a, "label", l) ?? "", correct: a.is_correct })),
+        .map((a) => ({
+          label: [pick(a, "label", l), pick(a, "match", l)].filter(Boolean).join(" ↔ "),
+          correct: a.is_correct,
+        })),
       exams: usedBy.get(q.id) ?? [],
       addedOn: libyaDay(q.created_at),
       explanation: pick(q, "explanation", l),
