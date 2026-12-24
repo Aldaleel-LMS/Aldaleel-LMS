@@ -1,10 +1,32 @@
 "use client";
 
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
 /** Switches language while staying on the same page. */
 export function LocaleSwitcher() {
+  // A static export knows the query only in the browser, hence the Suspense boundary.
+  return (
+    <Suspense fallback={<SwitchLink query="" />}>
+      <SwitchWithQuery />
+    </Suspense>
+  );
+}
+
+/** Keeps the query: detail pages name what they show there (?slug=, ?id=, ?tab=). */
+function SwitchWithQuery() {
+  const locale = useLocale();
+  const other = locale === "ar" ? "en" : "ar";
+  const params = new URLSearchParams(useSearchParams().toString());
+  // After signing in, "next" should lead to the language now chosen.
+  const next = params.get("next");
+  if (next?.startsWith(`/${locale}/`)) params.set("next", `/${other}${next.slice(locale.length + 1)}`);
+  return <SwitchLink query={params.toString()} />;
+}
+
+function SwitchLink({ query }: { query: string }) {
   const t = useTranslations("Common");
   const locale = useLocale();
   const pathname = usePathname();
@@ -12,7 +34,7 @@ export function LocaleSwitcher() {
 
   return (
     <Link
-      href={pathname}
+      href={query ? `${pathname}?${query}` : pathname}
       locale={other}
       hrefLang={other}
       lang={other}

@@ -140,3 +140,12 @@ test("the organization portal is gone", async ({ page }) => {
   const res = await page.goto("/en/org");
   expect(res?.status()).toBe(404);
 });
+
+test("switching language keeps what the address names", async ({ page }) => {
+  await page.goto("/ar/auth/login/?next=%2Far%2Fadmin");
+  await page.getByTestId("locale-switcher").click();
+  await expect(page).toHaveURL(/\/en\/auth\/login\/\?next=%2Fen%2Fadmin$/);
+  await page.goto("/ar/courses/view/?slug=any-course");
+  await page.getByTestId("locale-switcher").click();
+  await expect(page).toHaveURL(/\/en\/courses\/view\/\?slug=any-course$/);
+});
