@@ -83,7 +83,7 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
       <button type="button" onClick={exportRows} className={`${buttonStyles.secondary} self-start`}>
         {selected.length > 0 ? t("exportSelected", { count: selected.length }) : t("exportAll")}
       </button>
-      <div className="overflow-x-auto rounded-xl border border-line bg-white">
+      <div className="relative overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full text-sm">
           <thead className="bg-brand-light text-brand">
             <tr>
