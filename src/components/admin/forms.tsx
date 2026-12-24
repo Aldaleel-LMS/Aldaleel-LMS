@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { LocalizedField } from "@/components/ui/localized-field";
 import { ActionForm } from "@/components/ui/action-form";
-import { Checkbox, SelectInput, TextArea, TextInput } from "@/components/ui/form-fields";
+import { Checkbox, SelectInput, TextInput } from "@/components/ui/form-fields";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { COURSE_LOGO_BUCKET } from "@/lib/catalog/course-logos";
@@ -22,7 +23,6 @@ import {
 } from "@/lib/admin/actions";
 import { DELIVERY_MODES, LESSON_TYPES, LEVELS } from "@/lib/validation/catalog";
 import type { Tables } from "@/lib/supabase/database.types";
-import { RichTextArea } from "@/components/admin/rich-text-editor";
 
 type Option = { value: string; label: string };
 
@@ -50,11 +50,28 @@ export function CourseForm({ course, trainers }: { course?: Tables<"courses">; t
       <LocaleField />
       <input type="hidden" name="id" value={course?.id ?? ""} />
       <Pair>
-        <TextInput name="title_ar" label={t("titleAr")} dir="rtl" required defaultValue={course?.title_ar ?? ""} />
-        <TextInput name="title_en" label={t("titleEn")} dir="ltr" required defaultValue={course?.title_en ?? ""} />
+        <TextInput
+          name="title_ar"
+          label={t("titleAr")}
+          dir="rtl"
+          required
+          defaultValue={course?.title_ar ?? ""}
+        />
+        <TextInput
+          name="title_en"
+          label={t("titleEn")}
+          dir="ltr"
+          required
+          defaultValue={course?.title_en ?? ""}
+        />
       </Pair>
       <div className="grid gap-4 md:grid-cols-3">
-        <SelectInput name="status" label={t("status")} defaultValue={course?.status ?? "draft"} options={statuses} />
+        <SelectInput
+          name="status"
+          label={t("status")}
+          defaultValue={course?.status ?? "draft"}
+          options={statuses}
+        />
         <SelectInput
           name="trainer_id"
           label={t("trainer")}
@@ -84,80 +101,35 @@ export function CourseForm({ course, trainers }: { course?: Tables<"courses">; t
           defaultValue={course?.duration_hours ?? ""}
         />
       </div>
-      <Pair>
-        <TextArea
-          name="audience_ar"
-          label={t("audienceAr")}
-          dir="rtl"
-          defaultValue={course?.audience_ar ?? ""}
-          maxLength={2000}
-        />
-        <TextArea
-          name="audience_en"
-          label={t("audienceEn")}
-          dir="ltr"
-          defaultValue={course?.audience_en ?? ""}
-          maxLength={2000}
-        />
-      </Pair>
-      <Pair>
-        <TextArea
-          name="description_ar"
-          label={t("descriptionAr")}
-          hint={t("bodyHint")}
-          dir="rtl"
-          rows={5}
-          defaultValue={course?.description_ar ?? ""}
-        />
-        <TextArea
-          name="description_en"
-          label={t("descriptionEn")}
-          hint={t("bodyHint")}
-          dir="ltr"
-          rows={5}
-          defaultValue={course?.description_en ?? ""}
-        />
-      </Pair>
-      <Pair>
-        <TextArea
-          name="objectives_ar"
-          label={t("objectivesAr")}
-          hint={t("bodyHint")}
-          dir="rtl"
-          rows={5}
-          defaultValue={course?.objectives_ar ?? ""}
-          maxLength={8000}
-        />
-        <TextArea
-          name="objectives_en"
-          label={t("objectivesEn")}
-          hint={t("bodyHint")}
-          dir="ltr"
-          rows={5}
-          defaultValue={course?.objectives_en ?? ""}
-          maxLength={8000}
-        />
-      </Pair>
-      <Pair>
-        <TextArea
-          name="prerequisites_ar"
-          label={t("prerequisitesAr")}
-          hint={t("bodyHint")}
-          dir="rtl"
-          rows={5}
-          defaultValue={course?.prerequisites_ar ?? ""}
-          maxLength={4000}
-        />
-        <TextArea
-          name="prerequisites_en"
-          label={t("prerequisitesEn")}
-          hint={t("bodyHint")}
-          dir="ltr"
-          rows={5}
-          defaultValue={course?.prerequisites_en ?? ""}
-          maxLength={4000}
-        />
-      </Pair>
+      <LocalizedField
+        name="audience"
+        label={t("audience")}
+        values={{ ar: course?.audience_ar, en: course?.audience_en }}
+        maxLength={2000}
+      />
+      <LocalizedField
+        name="description"
+        label={t("description")}
+        values={{ ar: course?.description_ar, en: course?.description_en }}
+        hint={t("bodyHint")}
+        rows={5}
+      />
+      <LocalizedField
+        name="objectives"
+        label={t("objectives")}
+        values={{ ar: course?.objectives_ar, en: course?.objectives_en }}
+        hint={t("bodyHint")}
+        rows={5}
+        maxLength={8000}
+      />
+      <LocalizedField
+        name="prerequisites"
+        label={t("prerequisites")}
+        values={{ ar: course?.prerequisites_ar, en: course?.prerequisites_en }}
+        hint={t("bodyHint")}
+        rows={5}
+        maxLength={4000}
+      />
       <Button type="submit" className="self-start">
         {f("save")}
       </Button>
@@ -330,26 +302,15 @@ export function LessonForm({
           defaultValue={lesson?.sort_order ?? nextOrder}
         />
       </div>
-      <Pair>
-        <RichTextArea
-          name="body_ar"
-          id={`lesson-body_ar-${key}`}
-          label={t("bodyAr")}
-          hint={t("richHint")}
-          dir="rtl"
-          rows={lesson ? 14 : 5}
-          defaultValue={lesson?.body_ar ?? ""}
-        />
-        <RichTextArea
-          name="body_en"
-          id={`lesson-body_en-${key}`}
-          label={t("bodyEn")}
-          hint={t("richHint")}
-          dir="ltr"
-          rows={lesson ? 14 : 5}
-          defaultValue={lesson?.body_en ?? ""}
-        />
-      </Pair>
+      <LocalizedField
+        kind="rich"
+        name="body"
+        id={`lesson-body-${key}`}
+        label={t("body")}
+        hint={t("richHint")}
+        rows={lesson ? 14 : 5}
+        values={{ ar: lesson?.body_ar, en: lesson?.body_en }}
+      />
       <Checkbox name="is_free_preview" label={t("freePreview")} defaultChecked={lesson?.is_free_preview} />
       <Button type="submit" variant={lesson ? "primary" : "secondary"} className="self-start">
         {lesson ? f("save") : c("addLesson")}
@@ -437,7 +398,6 @@ export function DeleteButton({
   );
 }
 
-
 export function DeleteCourseForm({ id }: { id: string }) {
   const t = useTranslations("Admin.course");
   return (
@@ -467,7 +427,8 @@ export function CourseImageForm({ courseId, path }: { courseId: string; path: st
     const next = `${courseId}/logo-${Date.now()}.${ext}`;
     const bucket = supabase.storage.from(COURSE_LOGO_BUCKET);
     let failed = Boolean((await bucket.upload(next, file)).error);
-    if (!failed) failed = Boolean((await supabase.from("courses").update({ logo_path: next }).eq("id", courseId)).error);
+    if (!failed)
+      failed = Boolean((await supabase.from("courses").update({ logo_path: next }).eq("id", courseId)).error);
     if (!failed && path) await bucket.remove([path]);
     setBusy(false);
     setState(failed ? "failed" : "saved");
@@ -488,7 +449,9 @@ export function CourseImageForm({ courseId, path }: { courseId: string; path: st
           }}
         />
       </label>
-      {state ? <Alert tone={state === "saved" ? "success" : "error"}>{t(`imageState.${state}`)}</Alert> : null}
+      {state ? (
+        <Alert tone={state === "saved" ? "success" : "error"}>{t(`imageState.${state}`)}</Alert>
+      ) : null}
     </div>
   );
 }

@@ -17,8 +17,8 @@ const HELP: Record<string, Both> = {
   ),
 
   "/admin": h(
-    ["لوحة الإدارة: المستخدمون", "قائمة الحسابات، مع البحث والإضافة.", ["أضف مستخدماً من «إضافة مستخدم جديد».", "ابحث بالاسم أو البريد أو الهاتف.", "اضغط «تعديل» لفتح المستخدم."]],
-    ["Dashboard: users", "The list of accounts, with search and adding.", ["Use Add a new user to create an account.", "Search by name, email or phone.", "Press Edit to open a user."]],
+    ["لوحة الإدارة: المستخدمون", "قائمة الحسابات، مع البحث والإضافة.", ["أضف مستخدماً من «إضافة مستخدم جديد».", "ابحث بالاسم أو البريد أو الهاتف.", "اضغط «تعديل» لفتح المستخدم.", "حدّد مستخدماً أو أكثر ثم «تصدير المحدد» لملف Excel، أو «تصدير الكل»."]],
+    ["Dashboard: users", "The list of accounts, with search and adding.", ["Use Add a new user to create an account.", "Search by name, email or phone.", "Press Edit to open a user.", "Tick one or more users and press Export selected for an Excel file, or Export all."]],
   ),
   "/admin/courses": h(
     ["الدورات", "قائمة الدورات مع البحث والتصفية.", ["أضف دورة من «إضافة دورة جديدة».", "ابحث بالاسم أو اختر الحالة.", "اضغط اسم الدورة لفتحها."]],

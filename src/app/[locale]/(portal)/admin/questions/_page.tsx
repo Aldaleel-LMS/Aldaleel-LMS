@@ -163,8 +163,7 @@ export default async function QuestionsPage({
           defaultExam={forExam?.id}
           head={[
             "#",
-            t("fields.stemAr"),
-            t("fields.stemEn"),
+            t("fields.stem"),
             t("fields.course"),
             t("fields.answers"),
             t("explanationCol"),
@@ -178,23 +177,13 @@ export default async function QuestionsPage({
               <span key="n" className="font-latin text-muted">
                 {page * PAGE + i + 1}
               </span>,
-              ...(["ar", "en"] as const).map((lang) =>
-                r[`stem_${lang}`]?.trim() ? (
-                  <Link
-                    key={lang}
-                    href={`/admin/questions/edit?id=${r.id}`}
-                    lang={lang}
-                    dir={lang === "ar" ? "rtl" : "ltr"}
-                    className="line-clamp-3 min-w-48 max-w-xs"
-                  >
-                    {r[`stem_${lang}`]}
-                  </Link>
-                ) : (
-                  <span key={lang} className="text-muted">
-                    —
-                  </span>
-                ),
-              ),
+              <Link
+                key="s"
+                href={`/admin/questions/edit?id=${r.id}`}
+                className="line-clamp-3 min-w-48 max-w-md"
+              >
+                {pick(r, "stem", l) ?? "—"}
+              </Link>,
               <span key="c" className="text-muted">
                 {r.courses ? <CourseName title={pick(r.courses, "title", l)} /> : null}
                 {r.courses && r.domain ? " · " : null}

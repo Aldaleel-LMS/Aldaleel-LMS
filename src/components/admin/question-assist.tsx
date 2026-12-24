@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
+import { LocalizedField } from "@/components/ui/localized-field";
 import { TextArea } from "@/components/ui/form-fields";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
@@ -24,7 +25,9 @@ export function QuestionAssist({ questions, selected }: { questions: AssistItem[
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<"notEnabled" | "failed" | null>(null);
   const eligible = (mode: AssistMode) =>
-    questions.filter((q) => q[mode] && selected.includes(q.id) && !drafts.some((d) => d.key === `${mode}-${q.id}`));
+    questions.filter(
+      (q) => q[mode] && selected.includes(q.id) && !drafts.some((d) => d.key === `${mode}-${q.id}`),
+    );
 
   async function run(mode: AssistMode) {
     const items = eligible(mode);
@@ -95,26 +98,14 @@ export function QuestionAssist({ questions, selected }: { questions: AssistItem[
                 ))}
               </>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                <TextArea
-                  id={`${key}-ar`}
-                  name="explanation_ar"
-                  label={t("explanationAr")}
-                  dir="rtl"
-                  rows={5}
-                  maxLength={5000}
-                  defaultValue={draft.explanation_ar}
-                />
-                <TextArea
-                  id={`${key}-en`}
-                  name="explanation_en"
-                  label={t("explanationEn")}
-                  dir="ltr"
-                  rows={5}
-                  maxLength={5000}
-                  defaultValue={draft.explanation_en}
-                />
-              </div>
+              <LocalizedField
+                id={`${key}-explanation`}
+                name="explanation"
+                label={t("explanation")}
+                values={{ ar: draft.explanation_ar, en: draft.explanation_en }}
+                rows={5}
+                maxLength={5000}
+              />
             )}
             <Button type="submit" className="self-start">
               {t("save")}

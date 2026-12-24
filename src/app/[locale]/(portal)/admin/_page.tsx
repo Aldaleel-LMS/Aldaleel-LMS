@@ -2,13 +2,14 @@ import type { PageProps } from "@/lib/runtime/types";
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
-import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AddUserForm } from "@/components/admin/user-forms";
+import { UsersTable } from "@/components/admin/users-table";
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { userType } from "@/lib/admin/user-types";
 import { pick } from "@/lib/i18n/pick";
+import { isoToLibyaLocal } from "@/lib/validation/enrollment";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin">): Promise<Metadata> {
   const { locale } = await params;
@@ -22,9 +23,25 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
   setRequestLocale(locale as Locale);
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
-  const [t, tp, supabase] = await Promise.all([getTranslations("Users"), getTranslations("Portal"), createClient()]);
+  const [t, tp, supabase] = await Promise.all([
+    getTranslations("Users"),
+    getTranslations("Portal"),
+    createClient(),
+  ]);
   const { data } = await supabase.rpc("admin_list_users", { p_search: q || undefined, p_limit: 200 });
   const rows = data ?? [];
+  // The courses each listed user is registered in.
+  const { data: enrollments } = rows.length
+    ? await supabase
+        .from("enrollments")
+        .select("user_id, status, created_at, course_groups(courses(title_ar, title_en))")
+        .in(
+          "user_id",
+          rows.map((u) => u.id),
+        )
+        .order("created_at", { ascending: false })
+    : { data: [] };
+  const day = (iso: string) => isoToLibyaLocal(iso).slice(0, 10);
   return (
     <>
       <h1 className="sr-only">{tp("admin")}</h1>
@@ -33,7 +50,12 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
       <form role="search" className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-medium">
           {t("search")}
-          <input name="q" defaultValue={q} dir="auto" className="min-h-11 rounded-lg border border-line bg-white px-3 font-normal" />
+          <input
+            name="q"
+            defaultValue={q}
+            dir="auto"
+            className="min-h-11 rounded-lg border border-line bg-white px-3 font-normal"
+          />
         </label>
         <button type="submit" className={buttonStyles.secondary}>
           {t("searchButton")}
@@ -44,25 +66,26 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
       ) : (
         <>
           <p className="text-sm text-muted">{t("count", { count: rows[0].total })}</p>
-          <ul className="flex flex-col gap-2">
-            {rows.map((u) => (
-              <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white p-4">
-                <div className="flex flex-col">
-                  <span className="font-semibold text-brand">
-                    {pick(u, "full_name", locale as Locale) ?? "—"}
-                    {u.is_active ? null : <span className="ms-2 text-xs font-medium text-danger">{t("inactive")}</span>}
-                  </span>
-                  <span className="text-sm text-muted" dir="ltr">
-                    {[u.email, u.phone].filter(Boolean).join(" · ")}
-                  </span>
-                  <span className="text-xs text-muted">{t(`type.${userType(u.roles)}`)}</span>
-                </div>
-                <Link href={`/admin/users/edit?id=${u.id}`} className={buttonStyles.secondary}>
-                  {t("edit")}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <UsersTable
+            rows={rows.map((u) => ({
+              id: u.id,
+              name: pick(u, "full_name", locale as Locale) ?? "",
+              registered: day(u.created_at),
+              email: u.email,
+              phone: u.phone ?? "",
+              type: userType(u.roles),
+              active: u.is_active,
+              courses: (enrollments ?? [])
+                .filter((e) => e.user_id === u.id)
+                .map((e) => ({
+                  course:
+                    (e.course_groups?.courses && pick(e.course_groups.courses, "title", locale as Locale)) ||
+                    "—",
+                  status: e.status,
+                  date: day(e.created_at),
+                })),
+            }))}
+          />
         </>
       )}
     </>

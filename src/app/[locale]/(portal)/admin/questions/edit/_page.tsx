@@ -96,7 +96,7 @@ export default async function QuestionPage({
           </ol>
         )}
         {!locked && sorted.length < 6 ? (
-          <AnswerForm translate questionId={id} nextOrder={(sorted.at(-1)?.sort_order ?? 0) + 1} />
+          <AnswerForm questionId={id} nextOrder={(sorted.at(-1)?.sort_order ?? 0) + 1} />
         ) : null}
         <p className="text-xs text-muted">{t("approvalRule", { count: sorted.length, correct })}</p>
         <QuestionStatusButtons id={id} status={question.status} />

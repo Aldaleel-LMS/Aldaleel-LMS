@@ -263,7 +263,8 @@
     "deleted": "Deleted.",
     "delete": "Delete",
     "edit": "Edit",
-    "remove": "Remove"
+    "remove": "Remove",
+    "translationFailed": "Some fields could not be translated automatically. Write the other language yourself, or save again later."
   },
   "Catalog": {
     "programsTitle": "Training courses",
@@ -756,7 +757,23 @@
       "completed": "Ended",
       "cancelled": "Cancelled",
       "pending": "Awaiting confirmation"
-    }
+    },
+    "col": {
+      "name": "Name",
+      "registered": "Registered on",
+      "email": "Email",
+      "phone": "Phone",
+      "type": "User type",
+      "account": "Account",
+      "status": "Subscription status",
+      "enrolled": "Subscribed on",
+      "course": "Course"
+    },
+    "activeState": "Enabled",
+    "exportAll": "Export all (Excel)",
+    "exportSelected": "Export selected ({count})",
+    "selectAll": "Select all",
+    "selectUser": "Select {name}"
   },
   "TrainingFiles": {
     "tab": "Training files",
@@ -944,17 +961,11 @@
       "domain": "Domain",
       "topic": "Topic",
       "difficulty": "Difficulty",
-      "stemAr": "Question (Arabic)",
-      "stemEn": "Question (English)",
-      "explanationAr": "Explanation (Arabic)",
-      "explanationEn": "Explanation (English)",
       "explanationHint": "Why the right answer is right. Shown to trainees after they submit when “show answers and explanation” is on. Can be written or changed even after approval.",
       "source": "Source",
       "sourceHint": "Where the question comes from (for your team only).",
       "authorNote": "Internal note",
       "createAndAddAnswers": "Create and add answers",
-      "answerAr": "Answer (Arabic)",
-      "answerEn": "Answer (English)",
       "isCorrect": "Correct answer",
       "wrong": "Wrong answer",
       "addAnswer": "Add answer",
@@ -967,8 +978,6 @@
       "type": "Type",
       "titleAr": "Title (Arabic)",
       "titleEn": "Title (English)",
-      "instructionsAr": "Instructions (Arabic)",
-      "instructionsEn": "Instructions (English)",
       "questionCount": "Questions per attempt",
       "questionCountHint": "Leave empty to use all.",
       "duration": "Time limit (minutes)",
@@ -995,7 +1004,8 @@
       "courseBankHint": "The course whose Questions tab shows this question. Choose “Shared bank” for a question that isn't tied to one course.",
       "sharedBank": "Shared bank (no course)",
       "explanation": "Explanation",
-      "answer": "Answer"
+      "answer": "Answer",
+      "instructions": "Instructions"
     },
     "difficulty": {
       "easy": "Easy",
@@ -1138,8 +1148,6 @@
       "review": "Machine draft: check and correct it before saving. Only empty fields are written.",
       "stem": "Question translation",
       "answer": "Answer {n} translation",
-      "explanationAr": "Explanation (Arabic)",
-      "explanationEn": "Explanation (English)",
       "save": "Approve and save",
       "notEnabled": "Not enabled yet (the function is not deployed or the AI key is not set).",
       "failed": "Could not prepare the draft. Try again.",
@@ -1148,7 +1156,8 @@
       "pick": {
         "translate": "Select untranslated ({count})",
         "explain": "Select without explanation ({count})"
-      }
+      },
+      "explanation": "Explanation"
     }
   },
   "Ops": {
@@ -1239,16 +1248,6 @@
       "titleEn": "Course name in English",
       "nameAr": "Name in Arabic",
       "nameEn": "Name in English",
-      "audienceAr": "Audience in Arabic",
-      "audienceEn": "Audience in English",
-      "descriptionAr": "Description in Arabic",
-      "descriptionEn": "Description in English",
-      "objectivesAr": "Objectives in Arabic",
-      "objectivesEn": "Objectives in English",
-      "prerequisitesAr": "Prerequisites in Arabic",
-      "prerequisitesEn": "Prerequisites in English",
-      "bodyAr": "Text in Arabic",
-      "bodyEn": "Text in English",
       "bodyHint": "Plain text. Leave a blank line to start a new paragraph.",
       "none": "None",
       "level": "Level",
@@ -1271,7 +1270,12 @@
       "videoHint": "A YouTube, Vimeo or Bunny Stream link plays inside the lesson.",
       "richHint": "Use the toolbar for headings, lists and bold text. Leave a blank line to start a new paragraph, and press Preview to see the text as learners will.",
       "trainer": "Responsible trainer",
-      "accessDays": "Access period (days)"
+      "accessDays": "Access period (days)",
+      "audience": "Target audience",
+      "description": "Description",
+      "objectives": "Objectives",
+      "prerequisites": "Prerequisites",
+      "body": "Content"
     },
     "articleTypes": {
       "article": "Article",
