@@ -29,7 +29,7 @@ export default async function AttemptPage({ params }: Props) {
   // RLS: only the trainee's own attempt (or staff) comes back.
   const { data: attempt } = await supabase
     .from("exam_attempts")
-    .select("id, status, deadline_at, exams(title_ar, title_en, instructions_ar, instructions_en)")
+    .select("id, status, deadline_at, exams(title_ar, title_en, instructions_ar, instructions_en, duration_min)")
     .eq("id", attemptId)
     .maybeSingle();
   if (!attempt) notFound();
@@ -76,6 +76,7 @@ export default async function AttemptPage({ params }: Props) {
         questions={questions}
         deadline={attempt.deadline_at}
         serverNow={new Date().toISOString()}
+        minutes={exam?.duration_min ?? null}
       />
     </>
   );

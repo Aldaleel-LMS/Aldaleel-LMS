@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
+import { TraineeTabs } from "@/components/exams/trainee-tabs";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn">): Promise<Metadata> {
   const { locale } = await params;
@@ -44,6 +45,7 @@ export default async function TraineePage({ params }: PageProps<"/[locale]/learn
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{t("title")}</h1>
+      <TraineeTabs />
       {(courses ?? []).length === 0 ? (
         <EmptyState>{t("noCourses")}</EmptyState>
       ) : (

@@ -6,7 +6,8 @@ import { saveResponse, submitAttempt } from "@/lib/exams/actions";
 import { formatClock, remainingMs } from "@/lib/exams/timer";
 import { Button } from "@/components/ui/button";
 import { AnswerInput, isPairs } from "@/components/exams/answer-input";
-import { AnswerReview } from "@/components/exams/answer-review";
+import { Calculator } from "@/components/exams/calculator";
+import { Whiteboard } from "@/components/exams/whiteboard";
 import { ExamPicture } from "@/components/exams/exam-picture";
 
 export type PlayerQuestion = {
@@ -38,12 +39,14 @@ export function ExamPlayer({
   questions: initial,
   deadline,
   serverNow,
+  minutes,
 }: {
   attemptId: string;
   title: string;
   questions: PlayerQuestion[];
   deadline: string | null;
   serverNow: string;
+  minutes: number | null;
 }) {
   const t = useTranslations("ExamPlayer");
   const locale = useLocale();
@@ -55,7 +58,8 @@ export function ExamPlayer({
     ),
   );
   const [save, setSave] = useState<SaveState>("idle");
-  const [reviewing, setReviewing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [tool, setTool] = useState<"calculator" | "whiteboard" | null>(null);
   const [submitting, startSubmit] = useTransition();
   const [submitError, setSubmitError] = useState<string | null>(null);
   // Difference between the server clock and this device, so a wrong device clock
@@ -186,7 +190,10 @@ export function ExamPlayer({
     <div className="flex flex-col gap-4">
       {/* Header: title, timer, save status */}
       <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
-        <span className="font-semibold text-brand">{title}</span>
+        <span className="flex flex-col">
+          <span className="font-semibold text-brand">{title}</span>
+          <span className="text-xs text-muted">{minutes ? t("duration", { count: minutes }) : t("noDuration")}</span>
+        </span>
         <span className="flex items-center gap-3 text-sm">
           <span role="status" aria-live="polite" className={save === "error" ? "text-danger" : "text-muted"}>
             {saveLabel}
@@ -204,45 +211,33 @@ export function ExamPlayer({
           ) : null}
         </span>
       </div>
+      <div className="flex flex-wrap gap-2 text-sm">
+        {(["calculator", "whiteboard"] as const).map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-expanded={tool === name}
+            onClick={() => setTool(tool === name ? null : name)}
+            className={`min-h-11 rounded-lg border px-3 ${
+              tool === name ? "border-brand bg-brand-light text-brand-deep" : "border-line bg-white text-brand"
+            }`}
+          >
+            {name === "calculator" ? "🧮" : "📝"} {t(name)}
+          </button>
+        ))}
+      </div>
+      <div hidden={tool !== "calculator"} className="rounded-xl border border-line bg-white p-4">
+        <Calculator />
+      </div>
+      <div hidden={tool !== "whiteboard"} className="rounded-xl border border-line bg-white p-4">
+        <Whiteboard />
+      </div>
       {lowTime && left !== null && left > 0 ? (
         <p role="alert" className="text-sm text-danger">
           {t("lowTime")}
         </p>
       ) : null}
 
-      {reviewing ? (
-        <AnswerReview
-          questions={questions}
-          onEdit={(i) => {
-            setIndex(i);
-            setReviewing(false);
-          }}
-          footer={
-            <>
-              <p>{t("confirmBody", { unanswered: questions.length - answered, flagged })}</p>
-              {submitError ? (
-                <p role="alert" className="text-sm text-danger">
-                  {t("submitFailed")}
-                </p>
-              ) : null}
-              <div className="flex flex-wrap justify-end gap-2">
-                <Button variant="ghost" onClick={() => setReviewing(false)} disabled={submitting}>
-                  {t("keepGoing")}
-                </Button>
-                <Button
-                  onClick={async () => {
-                    await flush();
-                    doSubmit();
-                  }}
-                  disabled={submitting}
-                >
-                  {submitting ? t("submitting") : t("submit")}
-                </Button>
-              </div>
-            </>
-          }
-        />
-      ) : (
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
         {/* Question */}
         <section
@@ -282,7 +277,7 @@ export function ExamPlayer({
                 {t("next")}
               </Button>
             ) : (
-              <Button onClick={() => setReviewing(true)}>{t("finish")}</Button>
+              <Button onClick={() => setConfirming(true)}>{t("finish")}</Button>
             )}
           </div>
         </section>
@@ -316,12 +311,11 @@ export function ExamPlayer({
             ● {t("state.answered")} · ○ {t("state.empty")} · ⚑ {t("state.flagged")}
           </p>
           <p className="text-sm">{t("progress", { answered, total: questions.length })}</p>
-          <Button variant="secondary" onClick={() => setReviewing(true)}>
+          <Button variant="secondary" onClick={() => setConfirming(true)}>
             {t("finish")}
           </Button>
         </aside>
       </div>
-      )}
 
       {timeUp ? (
         <div
@@ -342,6 +336,40 @@ export function ExamPlayer({
         </div>
       ) : null}
 
+      {confirming && !timeUp ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-title"
+          className="fixed inset-0 z-20 flex items-center justify-center bg-black/40 p-4"
+        >
+          <div className="flex w-full max-w-md flex-col gap-4 rounded-xl bg-white p-6">
+            <h2 id="confirm-title" className="text-lg font-bold text-brand">
+              {t("confirmTitle")}
+            </h2>
+            <p>{t("confirmBody", { unanswered: questions.length - answered, flagged })}</p>
+            {submitError ? (
+              <p role="alert" className="text-sm text-danger">
+                {t("submitFailed")}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="ghost" onClick={() => setConfirming(false)} disabled={submitting}>
+                {t("keepGoing")}
+              </Button>
+              <Button
+                onClick={async () => {
+                  await flush();
+                  doSubmit();
+                }}
+                disabled={submitting}
+              >
+                {submitting ? t("submitting") : t("submit")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

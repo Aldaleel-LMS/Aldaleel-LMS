@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 import { uuid } from "@/lib/validation/common";
+import { TraineeTabs } from "@/components/exams/trainee-tabs";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/course">): Promise<Metadata> {
   const { locale } = await params;
@@ -43,9 +44,7 @@ export default async function CourseExamsPage({ params }: PageProps<"/[locale]/l
   return (
     <>
       <div className="flex flex-col gap-1">
-        <Link href="/learn" className="text-sm">
-          {td("title")}
-        </Link>
+        <TraineeTabs />
         <h1 className="text-2xl font-bold text-brand">{pick(course, "title", l)}</h1>
         <p className="text-sm text-muted">{td("courseExams")}</p>
       </div>

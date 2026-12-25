@@ -15,13 +15,17 @@ const HELP: Record<string, Both> = {
     ["لوحة المتدرب", "الدورات المشترك بها.", ["افتح الدورة لترى اختباراتها."]],
     ["Trainee dashboard", "The courses you are registered in.", ["Open a course to see its exams."]],
   ),
+  "/learn/results": h(
+    ["نتائجي", "محاولاتك التي سلّمتها.", ["افتح «عرض» لترى التقرير ومراجعة إجاباتك."]],
+    ["My results", "The attempts you have submitted.", ["Open View for the report and your answers."]],
+  ),
   "/learn/course": h(
     ["اختبارات الدورة", "اختبارات هذه الدورة.", ["اضغط «بدء الاختبار»، أو «متابعة المحاولة» لمحاولة مفتوحة."]],
     ["Course exams", "The exams of this course.", ["Press Start, or Resume for an open attempt."]],
   ),
   "/learn/exams/attempt": h(
-    ["الاختبار", "أجب عن الأسئلة، وتُحفظ إجاباتك فوراً.", ["في المطابقة اسحب العنصر إلى ما يطابقه، أو اضغط العنصر ثم الهدف.", "اضغط «مراجعة الإجابات» ثم «تسليم»."]],
-    ["Exam", "Answer the questions; each answer is saved at once.", ["For matching, drag an item to its match, or tap the item and then the target.", "Press Review answers, then Submit."]],
+    ["الاختبار", "أجب عن الأسئلة، وتُحفظ إجاباتك فوراً.", ["في المطابقة اسحب العنصر إلى ما يطابقه، أو اضغط العنصر ثم الهدف.", "استخدم الآلة الحاسبة والسبورة عند الحاجة.", "اضغط «إنهاء وتسليم»، وبعده تظهر مراجعة إجاباتك."]],
+    ["Exam", "Answer the questions; each answer is saved at once.", ["For matching, drag an item to its match, or tap the item and then the target.", "Use the calculator and whiteboard when you need them.", "Press Finish and submit; your answers can then be reviewed."]],
   ),
   "/learn/exams/result": h(
     ["النتيجة", "درجتك ومراجعة إجاباتك.", ["راجع كل سؤال مع شرحه إن كان الاختبار يسمح بذلك."]],
