@@ -22,7 +22,7 @@ type Question = AnswerableQuestion & {
  * Opens the questions as a trainee sees them, with the key and explanation
  * underneath. Nothing answered here is saved.
  */
-export function QuestionPreview({ ids, label }: { ids: string[]; label: string }) {
+export function QuestionPreview({ ids, label, title = label }: { ids: string[]; label: string; title?: string }) {
   const t = useTranslations("Exams.preview");
   const locale = useLocale() as Locale;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -80,12 +80,12 @@ export function QuestionPreview({ ids, label }: { ids: string[]; label: string }
       </button>
       <dialog
         ref={dialog}
-        aria-label={label}
+        aria-label={title}
         className="m-auto w-[min(48rem,calc(100vw-2rem))] rounded-xl bg-canvas p-4 text-start text-base backdrop:bg-black/40"
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-brand">{label}</h2>
+            <h2 className="text-lg font-bold text-brand">{title}</h2>
             <Button variant="ghost" onClick={() => dialog.current?.close()}>
               {t("close")}
             </Button>

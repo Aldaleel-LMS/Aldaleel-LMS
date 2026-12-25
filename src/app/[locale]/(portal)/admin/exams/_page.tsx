@@ -8,6 +8,7 @@ import { scopedCourse } from "@/lib/admin/course-scope";
 import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
+import { QuestionPreview } from "@/components/admin/question-preview";
 
 export default async function ExamsPage({ params, searchParams }: PageProps<"/[locale]/admin/exams">) {
   const { locale } = await params;
@@ -18,7 +19,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
   let query = supabase
     .from("exams")
     .select(
-      "id, title_ar, title_en, type, status, courses(title_ar, title_en), course_groups(code), exam_questions(count), exam_attempts(count)",
+      "id, title_ar, title_en, type, status, courses(title_ar, title_en), course_groups(code), exam_questions(question_id, sort_order), exam_attempts(count)",
     )
     .order("created_at", { ascending: false });
   if (courseId) query = query.eq("course_id", courseId);
@@ -44,6 +45,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
             t("fields.type"),
             t("fields.questions"),
             t("fields.attempts"),
+            t("preview.question"),
             t("fields.status"),
           ]}
         >
@@ -57,8 +59,19 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
                 {x.course_groups ? <span className="font-latin"> · {x.course_groups.code}</span> : null}
               </td>
               <td className="px-4 py-3">{t(`types.${x.type}` as "types.practice")}</td>
-              <td className="px-4 py-3 font-latin">{x.exam_questions[0]?.count ?? 0}</td>
+              <td className="px-4 py-3 font-latin">{x.exam_questions.length}</td>
               <td className="px-4 py-3 font-latin">{x.exam_attempts[0]?.count ?? 0}</td>
+              <td className="px-4 py-3">
+                {x.exam_questions.length > 0 ? (
+                  <QuestionPreview
+                    ids={[...x.exam_questions].sort((a, b) => a.sort_order - b.sort_order).map((q) => q.question_id)}
+                    label={t("preview.question")}
+                    title={pick(x, "title", l) ?? ""}
+                  />
+                ) : (
+                  "—"
+                )}
+              </td>
               <td className="px-4 py-3">
                 <StatusBadge status={x.status} />
               </td>
