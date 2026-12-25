@@ -8,9 +8,8 @@ insert into public.programs (id, slug, title_ar, title_en, status) values
   ('b3000000-3700-0000-0000-000000000001', 'es-prog', 'برنامج', 'Program', 'published');
 insert into public.courses (id, program_id, slug, title_ar, title_en, status) values
   ('b4000000-3700-0000-0000-000000000001', 'b3000000-3700-0000-0000-000000000001', 'es-course', 'دورة', 'Course', 'published');
-insert into public.course_groups (id, course_id, code, status, capacity, delivery_option_id)
-select 'b5000000-3700-0000-0000-000000000001', 'b4000000-3700-0000-0000-000000000001', 'ES-1', 'open', 5, id
-from public.delivery_options limit 1;
+insert into public.course_groups (id, course_id, code, capacity, status) values
+  ('b5000000-3700-0000-0000-000000000001', 'b4000000-3700-0000-0000-000000000001', 'ES-1', 5, 'open');
 insert into public.enrollments (id, user_id, group_id, status) values
   ('b6000000-3700-0000-0000-000000000001', 'b1111111-3700-1111-1111-111111111111', 'b5000000-3700-0000-0000-000000000001', 'pending');
 
