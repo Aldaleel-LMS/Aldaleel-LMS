@@ -11,13 +11,17 @@ const h = (ar: [string, string, string[]], en: [string, string, string[]]): Both
 });
 
 const HELP: Record<string, Both> = {
-  "/learn/exams": h(
-    ["اختباراتي", "الاختبارات المتاحة لك.", ["اضغط «بدء الاختبار»، أو «متابعة المحاولة» لمحاولة مفتوحة."]],
-    ["My exams", "The exams open to you.", ["Press Start, or Resume for an open attempt."]],
+  "/learn": h(
+    ["لوحة المتدرب", "الدورات المشترك بها.", ["افتح الدورة لترى اختباراتها."]],
+    ["Trainee dashboard", "The courses you are registered in.", ["Open a course to see its exams."]],
+  ),
+  "/learn/course": h(
+    ["اختبارات الدورة", "اختبارات هذه الدورة.", ["اضغط «بدء الاختبار»، أو «متابعة المحاولة» لمحاولة مفتوحة."]],
+    ["Course exams", "The exams of this course.", ["Press Start, or Resume for an open attempt."]],
   ),
   "/learn/exams/attempt": h(
-    ["الاختبار", "أجب عن الأسئلة، وتُحفظ إجاباتك فوراً.", ["في المطابقة اسحب العنصر إلى ما يطابقه، أو اضغط العنصر ثم الهدف.", "اضغط «إنهاء» للتسليم."]],
-    ["Exam", "Answer the questions; each answer is saved at once.", ["For matching, drag an item to its match, or tap the item and then the target.", "Press Finish to submit."]],
+    ["الاختبار", "أجب عن الأسئلة، وتُحفظ إجاباتك فوراً.", ["في المطابقة اسحب العنصر إلى ما يطابقه، أو اضغط العنصر ثم الهدف.", "اضغط «مراجعة الإجابات» ثم «تسليم»."]],
+    ["Exam", "Answer the questions; each answer is saved at once.", ["For matching, drag an item to its match, or tap the item and then the target.", "Press Review answers, then Submit."]],
   ),
   "/learn/exams/result": h(
     ["النتيجة", "درجتك ومراجعة إجاباتك.", ["راجع كل سؤال مع شرحه إن كان الاختبار يسمح بذلك."]],

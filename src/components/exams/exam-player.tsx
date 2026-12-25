@@ -6,6 +6,7 @@ import { saveResponse, submitAttempt } from "@/lib/exams/actions";
 import { formatClock, remainingMs } from "@/lib/exams/timer";
 import { Button } from "@/components/ui/button";
 import { AnswerInput, isPairs } from "@/components/exams/answer-input";
+import { AnswerReview } from "@/components/exams/answer-review";
 import { ExamPicture } from "@/components/exams/exam-picture";
 
 export type PlayerQuestion = {
@@ -54,7 +55,7 @@ export function ExamPlayer({
     ),
   );
   const [save, setSave] = useState<SaveState>("idle");
-  const [confirming, setConfirming] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const [submitting, startSubmit] = useTransition();
   const [submitError, setSubmitError] = useState<string | null>(null);
   // Difference between the server clock and this device, so a wrong device clock
@@ -209,6 +210,39 @@ export function ExamPlayer({
         </p>
       ) : null}
 
+      {reviewing ? (
+        <AnswerReview
+          questions={questions}
+          onEdit={(i) => {
+            setIndex(i);
+            setReviewing(false);
+          }}
+          footer={
+            <>
+              <p>{t("confirmBody", { unanswered: questions.length - answered, flagged })}</p>
+              {submitError ? (
+                <p role="alert" className="text-sm text-danger">
+                  {t("submitFailed")}
+                </p>
+              ) : null}
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button variant="ghost" onClick={() => setReviewing(false)} disabled={submitting}>
+                  {t("keepGoing")}
+                </Button>
+                <Button
+                  onClick={async () => {
+                    await flush();
+                    doSubmit();
+                  }}
+                  disabled={submitting}
+                >
+                  {submitting ? t("submitting") : t("submit")}
+                </Button>
+              </div>
+            </>
+          }
+        />
+      ) : (
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
         {/* Question */}
         <section
@@ -248,7 +282,7 @@ export function ExamPlayer({
                 {t("next")}
               </Button>
             ) : (
-              <Button onClick={() => setConfirming(true)}>{t("finish")}</Button>
+              <Button onClick={() => setReviewing(true)}>{t("finish")}</Button>
             )}
           </div>
         </section>
@@ -282,11 +316,12 @@ export function ExamPlayer({
             ● {t("state.answered")} · ○ {t("state.empty")} · ⚑ {t("state.flagged")}
           </p>
           <p className="text-sm">{t("progress", { answered, total: questions.length })}</p>
-          <Button variant="secondary" onClick={() => setConfirming(true)}>
+          <Button variant="secondary" onClick={() => setReviewing(true)}>
             {t("finish")}
           </Button>
         </aside>
       </div>
+      )}
 
       {timeUp ? (
         <div
@@ -307,40 +342,6 @@ export function ExamPlayer({
         </div>
       ) : null}
 
-      {confirming && !timeUp ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="confirm-title"
-          className="fixed inset-0 z-20 flex items-center justify-center bg-black/40 p-4"
-        >
-          <div className="flex w-full max-w-md flex-col gap-4 rounded-xl bg-white p-6">
-            <h2 id="confirm-title" className="text-lg font-bold text-brand">
-              {t("confirmTitle")}
-            </h2>
-            <p>{t("confirmBody", { unanswered: questions.length - answered, flagged })}</p>
-            {submitError ? (
-              <p role="alert" className="text-sm text-danger">
-                {t("submitFailed")}
-              </p>
-            ) : null}
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="ghost" onClick={() => setConfirming(false)} disabled={submitting}>
-                {t("keepGoing")}
-              </Button>
-              <Button
-                onClick={async () => {
-                  await flush();
-                  doSubmit();
-                }}
-                disabled={submitting}
-              >
-                {submitting ? t("submitting") : t("submit")}
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }

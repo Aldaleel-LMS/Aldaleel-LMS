@@ -1,5 +1,6 @@
 import type { PageProps } from "@/lib/runtime/types";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
@@ -11,36 +12,45 @@ import { StartExamButton } from "@/components/exams/start-exam-button";
 import { StatusBadge } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
-import { CourseName } from "@/components/content/course-logo";
+import { uuid } from "@/lib/validation/common";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/learn/exams">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/learn/course">): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Exams" });
-  return { title: t("myExams") };
+  const t = await getTranslations({ locale, namespace: "Trainee" });
+  return { title: t("courseExams") };
 }
 
-export default async function MyExamsPage({ params }: PageProps<"/[locale]/learn/exams">) {
-  const { locale } = await params;
+export default async function CourseExamsPage({ params }: PageProps<"/[locale]/learn/course">) {
+  const { locale, id } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
-  await requireUser(l, `/${locale}/learn/exams`);
-  const [t, format, supabase] = await Promise.all([getTranslations("Exams"), getFormatter(), createClient()]);
-  const { data } = await supabase.rpc("my_exams");
-  const exams = data ?? [];
-  const courseIds = [...new Set(exams.map((x) => x.course_id))];
-  const { data: courses } = courseIds.length
-    ? await supabase.from("courses").select("id, title_ar, title_en").in("id", courseIds)
-    : { data: [] };
-  const courseTitle = new Map((courses ?? []).map((c) => [c.id, pick(c, "title", l)]));
+  await requireUser(l, `/${locale}/learn/course?id=${id}`);
+  if (!uuid.safeParse(id).success) notFound();
+  const [t, td, format, supabase] = await Promise.all([
+    getTranslations("Exams"),
+    getTranslations("Trainee"),
+    getFormatter(),
+    createClient(),
+  ]);
+  const [{ data }, { data: course }] = await Promise.all([
+    supabase.rpc("my_exams"),
+    supabase.from("courses").select("id, title_ar, title_en").eq("id", id).maybeSingle(),
+  ]);
+  if (!course) notFound();
+  const exams = (data ?? []).filter((x) => x.course_id === id);
   const when = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
 
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold text-brand">{t("myExams")}</h1>
+        <Link href="/learn" className="text-sm">
+          {td("title")}
+        </Link>
+        <h1 className="text-2xl font-bold text-brand">{pick(course, "title", l)}</h1>
+        <p className="text-sm text-muted">{td("courseExams")}</p>
       </div>
       {exams.length === 0 ? (
-        <EmptyState>{t("noMyExams")}</EmptyState>
+        <EmptyState>{td("noExams")}</EmptyState>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {exams.map((x) => {
@@ -50,12 +60,7 @@ export default async function MyExamsPage({ params }: PageProps<"/[locale]/learn
             return (
               <li key={x.exam_id} className="flex flex-col gap-3 rounded-xl border border-line bg-white p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <span className="flex flex-col">
-                    <span className="font-semibold text-brand">{pick(x, "title", l)}</span>
-                    <span className="text-sm text-muted">
-                      <CourseName id={x.course_id} title={courseTitle.get(x.course_id)} />
-                    </span>
-                  </span>
+                  <span className="font-semibold text-brand">{pick(x, "title", l)}</span>
                   <span className="rounded-full bg-brand-light px-2 py-0.5 text-xs text-brand-deep">
                     {t(`types.${x.type}` as "types.practice")}
                   </span>

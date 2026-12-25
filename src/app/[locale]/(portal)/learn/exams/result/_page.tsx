@@ -46,11 +46,12 @@ export default async function ResultPage({ params }: Props) {
     : { data: null };
   const review = data as unknown as ReviewQuestion[] | null;
   const right = (review ?? []).filter((r) => r.is_correct).length;
+  const empty = (review ?? []).filter((r) => r.selected.length === 0 && Object.keys(r.matches).length === 0).length;
 
   return (
     <>
       <div className="flex flex-col gap-1">
-        <Link href="/learn/exams" className="text-sm">
+        <Link href="/learn" className="text-sm">
           {t("back")}
         </Link>
         <h1 className="text-2xl font-bold text-brand">{exam ? pick(exam, "title", l) : t("title")}</h1>
@@ -73,7 +74,13 @@ export default async function ResultPage({ params }: Props) {
             {t("passMark", { score: format.number(exam.pass_score) })}
           </span>
         ) : null}
-        {review ? <span className="text-sm">{t("rightOf", { right, total: review.length })}</span> : null}
+        {review ? (
+          <span className="flex flex-wrap gap-3 text-sm">
+            <span>{t("rightOf", { right, total: review.length })}</span>
+            <span className="text-danger">{t("wrongCount", { count: review.length - right - empty })}</span>
+            <span className="text-muted">{t("emptyCount", { count: empty })}</span>
+          </span>
+        ) : null}
         {a.auto_submitted ? <span className="text-sm text-gold-text">{t("autoSubmitted")}</span> : null}
         {a.submitted_at ? (
           <span className="text-xs text-muted">

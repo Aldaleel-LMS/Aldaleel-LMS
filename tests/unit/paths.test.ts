@@ -32,8 +32,8 @@ describe("safeNextPath", () => {
 describe("homePortal", () => {
   it("sends admins to the dashboard and everyone else to their account", () => {
     expect(homePortal(["student", "admin"])).toBe("/admin");
-    expect(homePortal(["student", "trainer"])).toBe("/account");
-    expect(homePortal(["student"])).toBe("/account");
-    expect(homePortal([])).toBe("/account");
+    expect(homePortal(["student", "trainer"])).toBe("/learn");
+    expect(homePortal(["student"])).toBe("/learn");
+    expect(homePortal([])).toBe("/learn");
   });
 });

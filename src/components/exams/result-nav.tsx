@@ -15,12 +15,12 @@ export function ResultNav() {
   function previous() {
     // A result opened from a bookmark has no page behind it, so fall back to the exam list.
     if (window.history.length > 1) router.back();
-    else router.push("/learn/exams");
+    else router.push("/learn");
   }
 
   return (
     <nav aria-label={t("label")} className="flex flex-wrap items-center gap-3">
-      <Link href="/learn/exams" className={buttonStyles.primary}>
+      <Link href="/learn" className={buttonStyles.primary}>
         {t("finish")}
       </Link>
       <Button variant="secondary" onClick={previous}>
