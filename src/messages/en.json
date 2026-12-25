@@ -1574,6 +1574,8 @@
     "myResults": "My results",
     "noResults": "No results yet.",
     "report": "Report",
-    "view": "View"
+    "view": "View",
+    "myCourses": "My courses",
+    "noAnyExams": "No exams are open to you yet."
   }
 }

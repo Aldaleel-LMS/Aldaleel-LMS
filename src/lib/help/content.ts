@@ -15,6 +15,10 @@ const HELP: Record<string, Both> = {
     ["لوحة المتدرب", "الدورات المشترك بها.", ["افتح الدورة لترى اختباراتها."]],
     ["Trainee dashboard", "The courses you are registered in.", ["Open a course to see its exams."]],
   ),
+  "/learn/exams": h(
+    ["اختباراتي", "كل الاختبارات المتاحة لك في دوراتك.", ["اضغط «بدء الاختبار» أو تابع محاولة لم تكتمل."]],
+    ["My exams", "Every exam open to you in your courses.", ["Start an exam, or resume an unfinished attempt."]],
+  ),
   "/learn/results": h(
     ["نتائجي", "محاولاتك التي سلّمتها.", ["افتح «عرض» لترى التقرير ومراجعة إجاباتك."]],
     ["My results", "The attempts you have submitted.", ["Open View for the report and your answers."]],
