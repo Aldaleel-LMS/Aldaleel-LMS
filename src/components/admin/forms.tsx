@@ -257,26 +257,15 @@ export function LessonForm({
     <ActionForm action={saveLesson} resetOnSuccess={!lesson}>
       <input type="hidden" name="module_id" value={moduleId} />
       {lesson ? <input type="hidden" name="id" value={lesson.id} /> : null}
-      <Pair>
-        <TextInput
-          name="title_ar"
-          id={`lesson-title_ar-${key}`}
-          label={t("lessonTitleAr")}
-          dir="rtl"
-          required
-          maxLength={200}
-          defaultValue={lesson?.title_ar}
-        />
-        <TextInput
-          name="title_en"
-          id={`lesson-title_en-${key}`}
-          label={t("lessonTitleEn")}
-          dir="ltr"
-          required
-          maxLength={200}
-          defaultValue={lesson?.title_en}
-        />
-      </Pair>
+      <TextInput
+        name="title_ar"
+        id={`lesson-title-${key}`}
+        label={t("lessonTitle")}
+        dir="auto"
+        required
+        maxLength={200}
+        defaultValue={lesson?.title_ar}
+      />
       <div className="grid gap-4 md:grid-cols-4">
         <SelectInput
           name="type"

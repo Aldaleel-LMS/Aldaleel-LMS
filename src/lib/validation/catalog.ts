@@ -72,15 +72,22 @@ export const moduleSchema = z.preprocess(
   }),
 );
 
-export const lessonSchema = z.object({
-  module_id: uuid,
-  title_ar: requiredText(200),
-  title_en: requiredText(200),
-  type: z.enum(LESSON_TYPES, { error: "invalid" }),
-  body_ar: optionalText(50000),
-  body_en: optionalText(50000),
-  video_ref: optionalText(500),
-  duration_min: optionalInt(1, 1000),
-  is_free_preview: checkbox,
-  sort_order: optionalInt(0, 1000).transform((v) => v ?? 0),
-});
+/** A lesson has one name, shown in both languages. */
+export const lessonSchema = z.preprocess(
+  (input) => {
+    const raw = { ...(input as Record<string, unknown>) };
+    return { ...raw, title_en: raw.title_ar };
+  },
+  z.object({
+    module_id: uuid,
+    title_ar: requiredText(200),
+    title_en: requiredText(200),
+    type: z.enum(LESSON_TYPES, { error: "invalid" }),
+    body_ar: optionalText(50000),
+    body_en: optionalText(50000),
+    video_ref: optionalText(500),
+    duration_min: optionalInt(1, 1000),
+    is_free_preview: checkbox,
+    sort_order: optionalInt(0, 1000).transform((v) => v ?? 0),
+  }),
+);

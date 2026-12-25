@@ -1367,8 +1367,7 @@
       "body": "Content",
       "unitTitleAr": "Unit name (Arabic)",
       "unitTitleEn": "Unit name (English)",
-      "lessonTitleAr": "Lesson name (Arabic)",
-      "lessonTitleEn": "Lesson name (English)"
+      "lessonTitle": "Lesson name"
     },
     "articleTypes": {
       "article": "Article",

@@ -1367,8 +1367,7 @@
       "body": "المحتوى",
       "unitTitleAr": "اسم الوحدة بالعربية",
       "unitTitleEn": "اسم الوحدة بالإنجليزية",
-      "lessonTitleAr": "اسم الدرس بالعربية",
-      "lessonTitleEn": "اسم الدرس بالإنجليزية"
+      "lessonTitle": "اسم الدرس"
     },
     "articleTypes": {
       "article": "مقال",
