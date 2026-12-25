@@ -53,8 +53,8 @@ const HELP: Record<string, Both> = {
     ["New course", "Enter the course details and save.", ["Write the name in Arabic and English.", "Save, then add the price, image and content."]],
   ),
   "/admin/courses/edit": h(
-    ["الدورة", "كل ما يخص الدورة في تبويبات.", ["«المجالات والدروس»: الدروس والفيديوهات التعليمية.", "«المواد التعليمية»: ملفات الدورة.", "«بنك الأسئلة» و«الاختبارات» و«الطلاب».", "«المجموعات التدريبية»: مواعيد كل مجموعة ومقاعدها وحالتها.", "«إعدادات الدورة»: الاسم والوصف والصورة والمدرب والحالة والسعر والحذف."]],
-    ["Course", "Everything about the course, in tabs.", ["Domains and lessons: the lessons and teaching videos.", "Materials: the course files.", "Question bank, Exams and Students.", "Training groups: each group's dates, seats and status.", "Course settings: name, description, image, trainer, status, price, delete."]],
+    ["الدورة", "كل ما يخص الدورة في تبويبات.", ["«المجالات والدروس»: الدروس والفيديوهات التعليمية.", "«المواد التعليمية»: ملفات الدورة.", "«بنك الأسئلة» و«الاختبارات» و«المتدربون».", "«المجموعات التدريبية»: مواعيد كل مجموعة ومقاعدها وحالتها.", "«إعدادات الدورة»: الاسم والوصف والصورة والمدرب والحالة والسعر والحذف."]],
+    ["Course", "Everything about the course, in tabs.", ["Domains and lessons: the lessons and teaching videos.", "Materials: the course files.", "Question bank, Exams and Trainees.", "Training groups: each group's dates, seats and status.", "Course settings: name, description, image, trainer, status, price, delete."]],
   ),
   "/admin/courses/lesson": h(
     ["الدرس", "محتوى الدرس والفيديو ومرفقاته.", ["عدّل الدرس ثم احفظ.", "أضف رابط مرفق إن لزم."]],

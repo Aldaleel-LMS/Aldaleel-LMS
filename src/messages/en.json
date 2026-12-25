@@ -144,7 +144,7 @@
     "adminRoles": "Roles",
     "rolesLabel": "Your roles",
     "role": {
-      "student": "Student",
+      "student": "Trainee",
       "trainer": "Trainer",
       "org_admin": "Organization manager",
       "admin": "System administrator",
@@ -257,7 +257,7 @@
       "dateOrder": "The end date must be after the start date.",
       "https": "Use a secure link starting with https://",
       "questionNotApproved": "Only approved questions can be added to an exam.",
-      "courseHasRecords": "This course has students or payments on record and cannot be deleted. Set it to Archived.",
+      "courseHasRecords": "This course has trainees or payments on record and cannot be deleted. Set it to Archived.",
       "question_incomplete": "The question is not complete for its type.",
       "too_many_answers": "This question has the most answers its type allows.",
       "pairIncomplete": "Fill in both sides of every pair.",
@@ -702,7 +702,7 @@
       },
       "adminHome": {
         "title": "Administration",
-        "keywords": "control panel, users, add user, courses, add course, prices, lessons, exams, question bank, students"
+        "keywords": "control panel, users, add user, courses, add course, prices, lessons, exams, question bank, trainees"
       }
     }
   },
@@ -721,11 +721,11 @@
     "passwordHint": "At least 8 characters with a letter and a number. The owner replaces it at first sign-in.",
     "userType": "User type",
     "type": {
-      "student": "Student",
+      "student": "Trainee",
       "trainer": "Trainer",
       "admin": "Admin",
       "registered": "Registered",
-      "alumni": "Former student"
+      "alumni": "Former trainee"
     },
     "create": "Create account",
     "created": "Account created.",
@@ -1309,7 +1309,7 @@
       "search": "Search by course name",
       "searchButton": "Search",
       "allStatuses": "All statuses",
-      "students": "Students"
+      "students": "Trainees"
     },
     "status": {
       "draft": "Draft",
@@ -1398,7 +1398,7 @@
       "tabsNav": "Course sections",
       "moduleTitleHint": "Type the module title in Arabic or English. One is enough; it is copied to the other.",
       "delete": "Delete course",
-      "deleteHint": "Deletes the course with its content and exams. A course with registered students cannot be deleted; archive it.",
+      "deleteHint": "Deletes the course with its content and exams. A course with registered trainees cannot be deleted; archive it.",
       "confirmDelete": "I confirm deleting this course permanently",
       "image": "Course image (PNG, JPG or WebP, up to 2 MB)",
       "imageState": {
@@ -1411,13 +1411,13 @@
         "files": "Materials",
         "questions": "Question bank",
         "exams": "Exams",
-        "students": "Students",
+        "students": "Trainees",
         "groups": "Training groups",
         "details": "Course settings"
       },
-      "noStudents": "No students are registered in this course.",
-      "studentCount": "Students: {count}",
-      "student": "Student",
+      "noStudents": "No trainees are registered in this course.",
+      "studentCount": "Trainees: {count}",
+      "student": "Trainee",
       "registration": "Registration",
       "progress": "Progress"
     },
