@@ -1364,7 +1364,11 @@
       "description": "الوصف",
       "objectives": "الأهداف",
       "prerequisites": "المتطلبات",
-      "body": "المحتوى"
+      "body": "المحتوى",
+      "unitTitleAr": "اسم الوحدة بالعربية",
+      "unitTitleEn": "اسم الوحدة بالإنجليزية",
+      "lessonTitleAr": "اسم الدرس بالعربية",
+      "lessonTitleEn": "اسم الدرس بالإنجليزية"
     },
     "articleTypes": {
       "article": "مقال",

@@ -227,8 +227,8 @@ export function ModuleForm({
       <input type="hidden" name="course_id" value={courseId} />
       {unit ? <input type="hidden" name="id" value={unit.id} /> : null}
       <div className="grid gap-4 md:grid-cols-[1fr_1fr_8rem]">
-        <TextInput name="title_ar" id={`unit-ar-${unit?.id ?? "new"}`} label={t("titleAr")} dir="rtl" maxLength={200} defaultValue={unit?.title_ar} />
-        <TextInput name="title_en" id={`unit-en-${unit?.id ?? "new"}`} label={t("titleEn")} dir="ltr" maxLength={200} defaultValue={unit?.title_en} />
+        <TextInput name="title_ar" id={`unit-ar-${unit?.id ?? "new"}`} label={t("unitTitleAr")} dir="rtl" maxLength={200} defaultValue={unit?.title_ar} />
+        <TextInput name="title_en" id={`unit-en-${unit?.id ?? "new"}`} label={t("unitTitleEn")} dir="ltr" maxLength={200} defaultValue={unit?.title_en} />
         <TextInput name="sort_order" id={`unit-sort-${unit?.id ?? "new"}`} type="number" min={0} label={t("sortOrder")} defaultValue={unit?.sort_order ?? nextOrder} />
       </div>
       <p className="text-sm text-muted">{c("moduleTitleHint")}</p>
@@ -261,7 +261,7 @@ export function LessonForm({
         <TextInput
           name="title_ar"
           id={`lesson-title_ar-${key}`}
-          label={t("titleAr")}
+          label={t("lessonTitleAr")}
           dir="rtl"
           required
           maxLength={200}
@@ -270,7 +270,7 @@ export function LessonForm({
         <TextInput
           name="title_en"
           id={`lesson-title_en-${key}`}
-          label={t("titleEn")}
+          label={t("lessonTitleEn")}
           dir="ltr"
           required
           maxLength={200}
