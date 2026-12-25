@@ -9,7 +9,7 @@ export async function CourseTabs({ courseId, active }: { courseId: string; activ
       {COURSE_TABS.map((tab) => (
         <Link
           key={tab}
-          href={`/admin/courses/edit?id=${courseId}${tab === "details" ? "" : `&tab=${tab}`}`}
+          href={`/admin/courses/edit?id=${courseId}${tab === "content" ? "" : `&tab=${tab}`}`}
           aria-current={tab === active ? "page" : undefined}
           className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold no-underline ${
             tab === active ? "border-brand text-brand" : "border-transparent text-muted hover:text-brand"

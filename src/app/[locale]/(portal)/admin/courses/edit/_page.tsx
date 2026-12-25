@@ -26,6 +26,7 @@ import { Card } from "@/components/ui/card";
 import { CourseFilesAdmin } from "@/components/training-files/admin-files";
 import { CourseLogo } from "@/components/content/course-logo";
 import { CourseStudents } from "@/components/admin/course-students";
+import { CourseGroups } from "@/components/admin/course-groups";
 import { trainerOptions } from "@/lib/admin/trainer-options";
 
 export default async function EditCoursePage({
@@ -37,7 +38,7 @@ export default async function EditCoursePage({
   if (!uuid.safeParse(id).success) notFound();
   const l = locale as Locale;
   const sp = await searchParams;
-  const tab: CourseTab = COURSE_TABS.find((x) => x === sp.tab) ?? "details";
+  const tab: CourseTab = COURSE_TABS.find((x) => x === sp.tab) ?? "content";
   if (tab !== "details" && tab !== "content")
     return <CourseSection id={id} locale={locale} tab={tab} sp={sp} />;
   const supabase = await createClient();
@@ -68,7 +69,7 @@ export default async function EditCoursePage({
     ...mod,
     lessons: [...mod.lessons].sort((a, b) => a.sort_order - b.sort_order),
   }));
-  const back = `/${locale}/admin/courses/edit?id=${c.id}&tab=content`;
+  const back = `/${locale}/admin/courses/edit?id=${c.id}`;
   const money = (n: number) => format.number(n, { style: "currency", currency: "LYD" });
   const day = (d: string | null) => (d ? format.dateTime(new Date(d), { dateStyle: "medium" }) : "—");
 
@@ -118,7 +119,7 @@ export default async function EditCoursePage({
                       <DeleteButton
                         table="course_pricing"
                         id={p.id}
-                        redirectTo={`/${locale}/admin/courses/edit?id=${c.id}`}
+                        redirectTo={`/${locale}/admin/courses/edit?id=${c.id}&tab=details`}
                       />
                     </div>
                   </li>
@@ -212,6 +213,15 @@ async function CourseSection({
         <AdminHeader title={pick(c, "title", l) ?? ""} logo={<CourseLogo id={c.id} size="md" />} />
         <CourseTabs courseId={c.id} active={tab} />
         <CourseFilesAdmin courseId={c.id} kind="document" />
+      </>
+    );
+  }
+  if (tab === "groups") {
+    return (
+      <>
+        <AdminHeader title={pick(c, "title", l) ?? ""} logo={<CourseLogo id={c.id} size="md" />} />
+        <CourseTabs courseId={c.id} active={tab} />
+        <CourseGroups courseId={c.id} />
       </>
     );
   }

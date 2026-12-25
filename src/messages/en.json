@@ -260,7 +260,9 @@
       "courseHasRecords": "This course has students or payments on record and cannot be deleted. Set it to Archived.",
       "question_incomplete": "The question is not complete for its type.",
       "too_many_answers": "This question has the most answers its type allows.",
-      "pairIncomplete": "Fill in both sides of every pair."
+      "pairIncomplete": "Fill in both sides of every pair.",
+      "groupCode": "Use English letters, numbers and hyphens, at least two.",
+      "endBeforeStart": "The end date is before the start date."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -1405,12 +1407,13 @@
         "failed": "The image could not be uploaded."
       },
       "tab": {
-        "details": "Details and price",
         "content": "Domains and lessons",
         "files": "Materials",
         "questions": "Question bank",
         "exams": "Exams",
-        "students": "Students"
+        "students": "Students",
+        "groups": "Training groups",
+        "details": "Course settings"
       },
       "noStudents": "No students are registered in this course.",
       "studentCount": "Students: {count}",
@@ -1434,7 +1437,26 @@
       "note": "Internal note",
       "participants": "Participants"
     },
-    "groups": "Groups",
+    "groups": {
+      "add": "Add group",
+      "save": "Save",
+      "edit": "Edit",
+      "empty": "No training groups yet.",
+      "code": "Group code",
+      "codeHint": "Letters and numbers, such as PMP-2027-1",
+      "startsOn": "Starts",
+      "endsOn": "Ends",
+      "capacity": "Seats",
+      "status": "Status",
+      "seats": "Enrolled: {taken} of {capacity}",
+      "state": {
+        "draft": "Draft",
+        "open": "Open for enrolment",
+        "closed": "Closed",
+        "completed": "Finished",
+        "cancelled": "Cancelled"
+      }
+    },
     "users": "Users",
     "questions": "Questions",
     "exams": "Exams",

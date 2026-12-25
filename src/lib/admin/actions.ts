@@ -13,6 +13,7 @@ import {
   resourceSchema,
 } from "@/lib/validation/catalog";
 import { courseSlug } from "@/lib/catalog/course-slug";
+import { groupSchema } from "@/lib/validation/group";
 import { uuid } from "@/lib/validation/common";
 
 // Every action re-checks the caller on the server; RLS checks the permission again.
@@ -48,6 +49,7 @@ export async function deleteRow(_prev: FormState, formData: FormData): Promise<F
     "question_bank",
     "question_answers",
     "exams",
+    "course_groups",
   ] as const;
   const table = tables.find((t) => t === raw.table);
   const id = uuid.safeParse(raw.id);
@@ -60,6 +62,22 @@ export async function deleteRow(_prev: FormState, formData: FormData): Promise<F
       ? raw.redirect
       : null;
   if (back) redirect(back);
+  return { ok: true };
+}
+
+// ------------------------------------------------------------------ training groups
+export async function saveGroup(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const parsed = groupSchema.safeParse(raw);
+  if (!parsed.success) return zodToState(parsed.error);
+  const { id, ...group } = parsed.data;
+  const { error } = id
+    ? await ctx.supabase.from("course_groups").update(group).eq("id", id)
+    : await ctx.supabase.from("course_groups").insert(group);
+  if (error) return { error: dbErrorKey(error) };
+  refreshPublic();
   return { ok: true };
 }
 
@@ -100,7 +118,7 @@ export async function saveCourse(_prev: FormState, formData: FormData): Promise<
   if (made.error?.code === "23505") made = await insert(`${slug}-${Date.now().toString(36)}`);
   if (made.error) return { error: dbErrorKey(made.error) };
   refreshPublic();
-  redirect(`/${localeFrom(raw)}/admin/courses/edit?id=${made.data.id}`);
+  redirect(`/${localeFrom(raw)}/admin/courses/edit?id=${made.data.id}&tab=details`);
 }
 
 /**
