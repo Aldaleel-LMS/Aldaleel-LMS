@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { saveResponse, submitAttempt } from "@/lib/exams/actions";
 import { formatClock, remainingMs } from "@/lib/exams/timer";
 import { Button } from "@/components/ui/button";
-import { MatchBoard } from "@/components/exams/match-board";
+import { AnswerInput, isPairs } from "@/components/exams/answer-input";
 import { ExamPicture } from "@/components/exams/exam-picture";
 
 export type PlayerQuestion = {
@@ -24,7 +24,6 @@ export type PlayerQuestion = {
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
-const isPairs = (q: PlayerQuestion) => q.type === "matching" || q.type === "enhanced_matching";
 const isAnswered = (q: PlayerQuestion) => q.selected.length > 0 || Object.keys(q.matches).length > 0;
 
 /**
@@ -173,17 +172,6 @@ export function ExamPlayer({
     return () => window.removeEventListener("beforeunload", onLeave);
   }, []);
 
-  const choose = (answerId: string) => {
-    if (!q) return;
-    const multi = q.choose > 1;
-    const selected = multi
-      ? q.selected.includes(answerId)
-        ? q.selected.filter((x) => x !== answerId)
-        : [...q.selected, answerId]
-      : [answerId];
-    update({ ...q, selected });
-  };
-
   const lowTime = left !== null && left <= 5 * 60 * 1000;
   const saveLabel = useMemo(
     () => ({ idle: "", saving: t("saving"), saved: t("saved"), error: t("notSaved") })[save],
@@ -250,65 +238,7 @@ export function ExamPlayer({
           {multi && !isPairs(q) ? (
             <p className="text-sm font-semibold text-brand">{t("chooseN", { count: q.choose })}</p>
           ) : null}
-          {isPairs(q) ? (
-            <MatchBoard
-              key={q.id}
-              items={q.answers}
-              targets={q.targets}
-              value={q.matches}
-              onChange={(matches) => update({ ...q, matches })}
-            />
-          ) : q.type === "point_click" && q.image ? (
-            <ExamPicture
-              path={q.image}
-              alt={t("picture")}
-              areas={q.answers.flatMap((a, i) =>
-                a.area
-                  ? [{ area: a.area, label: t("area", { n: i + 1 }), on: q.selected.includes(a.id), pick: () => choose(a.id) }]
-                  : [],
-              )}
-            />
-          ) : q.type === "pulldown" ? (
-            <select
-              aria-label={t("answers")}
-              value={q.selected[0] ?? ""}
-              onChange={(e) => update({ ...q, selected: e.target.value ? [e.target.value] : [] })}
-              className="min-h-12 rounded-lg border border-line bg-white px-3"
-            >
-              <option value="">{t("pickOne")}</option>
-              {q.answers.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.label}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <fieldset className="flex flex-col gap-2">
-              <legend className="sr-only">{t("answers")}</legend>
-              {q.answers.map((a, i) => {
-                const on = q.selected.includes(a.id);
-                return (
-                  <label
-                    key={a.id}
-                    className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border p-3 ${
-                      on ? "border-brand bg-brand-light" : "border-line hover:border-brand-2"
-                    }`}
-                  >
-                    <input
-                      type={multi ? "checkbox" : "radio"}
-                      name={`q-${q.id}`}
-                      checked={on}
-                      onChange={() => choose(a.id)}
-                      className="mt-1 size-4 accent-brand"
-                    />
-                    <span>
-                      <span className="font-latin text-muted">{String.fromCharCode(65 + i)}.</span> {a.label}
-                    </span>
-                  </label>
-                );
-              })}
-            </fieldset>
-          )}
+          <AnswerInput key={q.id} q={q} onChange={(change) => update({ ...q, ...change })} />
           <div className="flex flex-wrap justify-between gap-2 pt-2">
             <Button variant="ghost" disabled={index === 0} onClick={() => setIndex(index - 1)}>
               {t("prev")}

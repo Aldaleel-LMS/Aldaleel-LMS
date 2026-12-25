@@ -1240,7 +1240,16 @@
     "notOpenYet": "Not open yet",
     "noAttemptsLeft": "No attempts left",
     "notReady": "Not ready yet",
-    "lastResult": "Last result"
+    "lastResult": "Last result",
+    "preview": {
+      "exam": "Preview exam",
+      "question": "Preview",
+      "close": "Close",
+      "loading": "Loading…",
+      "failed": "The preview could not be loaded.",
+      "showAnswer": "Show the correct answer and explanation",
+      "noExplanation": "This question has no explanation."
+    }
   },
   "Ops": {
     "noCourses": "Add and save a course first.",

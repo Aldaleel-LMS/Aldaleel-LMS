@@ -1952,6 +1952,13 @@ export type Database = {
         };
         Relationships: [
           {
+            foreignKeyName: "question_bank_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "question_cases";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "question_bank_course_id_fkey";
             columns: ["course_id"];
             isOneToOne: false;

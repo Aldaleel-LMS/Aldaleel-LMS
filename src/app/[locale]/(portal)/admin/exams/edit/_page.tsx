@@ -12,6 +12,7 @@ import { DeleteButton } from "@/components/admin/forms";
 import { ExamForm, RemoveExamQuestion } from "@/components/admin/exam-forms";
 import { BankQuestionImporter } from "@/components/admin/exam-bank-importer";
 import { ExamQuestionList } from "@/components/admin/question-selection";
+import { QuestionPreview } from "@/components/admin/question-preview";
 import { libyaDay, type BankItem } from "@/lib/exams/bank-picker";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
@@ -122,6 +123,9 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
         <p className="text-sm">
           <Link href={`/admin/questions?exam=${id}`}>{t("openBankForExam")}</Link>
         </p>
+        {count > 0 ? (
+          <QuestionPreview ids={(inExam ?? []).map((q) => q.question_id)} label={t("preview.exam")} />
+        ) : null}
         {missingExpl > 0 ? (
           <p className="text-sm text-gold-text">
             {t("examMissingExplanations", { count: missingExpl })}{" "}
@@ -144,6 +148,7 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
                   {q.question_bank && !pick(q.question_bank, "explanation", l) ? (
                     <span className="text-xs text-gold-text">{t("missingExplanation")}</span>
                   ) : null}
+                  <QuestionPreview ids={[q.question_id]} label={t("preview.question")} />
                 </span>
               ),
               remove: <RemoveExamQuestion examId={id} questionId={q.question_id} />,
