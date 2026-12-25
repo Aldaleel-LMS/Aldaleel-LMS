@@ -1,30 +1,39 @@
-"use client";
+import { getTranslations } from "@/lib/runtime/intl-server";
+import { Link } from "@/i18n/navigation";
 
-import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+const tab = (active: boolean) =>
+  `-mb-px border-b-2 px-4 py-2 font-semibold no-underline ${
+    active ? "border-brand text-brand" : "border-transparent text-muted hover:text-brand"
+  }`;
 
-/** The three sections of the trainee dashboard. */
-export function TraineeTabs() {
-  const t = useTranslations("Trainee");
-  const path = usePathname();
-  const results = path.startsWith("/learn/results");
-  const exams = path.startsWith("/learn/exams");
+/** The trainee dashboard's tab: the courses they are registered in. */
+export async function TraineeTabs() {
+  const t = await getTranslations("Trainee");
+  return (
+    <div className="flex gap-2 border-b border-line">
+      <Link href="/learn" aria-current="page" className={tab(true)}>
+        {t("myCourses")}
+      </Link>
+    </div>
+  );
+}
+
+/** Inside one course: its exams and the trainee's results in it. */
+export async function CourseSectionTabs({ courseId, active }: { courseId: string; active: "exams" | "results" }) {
+  const t = await getTranslations("Trainee");
   return (
     <div className="flex gap-2 border-b border-line">
       {(
         [
-          ["/learn", "myCourses", !results && !exams],
-          ["/learn/exams", "myExams", exams],
-          ["/learn/results", "myResults", results],
+          ["exams", "myExams", ""],
+          ["results", "myResults", "&tab=results"],
         ] as const
-      ).map(([href, key, active]) => (
+      ).map(([name, key, query]) => (
         <Link
-          key={key}
-          href={href}
-          aria-current={active ? "page" : undefined}
-          className={`-mb-px border-b-2 px-4 py-2 font-semibold no-underline ${
-            active ? "border-brand text-brand" : "border-transparent text-muted hover:text-brand"
-          }`}
+          key={name}
+          href={`/learn/course?id=${courseId}${query}`}
+          aria-current={name === active ? "page" : undefined}
+          className={tab(name === active)}
         >
           {t(key)}
         </Link>

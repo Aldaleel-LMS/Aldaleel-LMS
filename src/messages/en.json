@@ -1566,7 +1566,7 @@
   "Trainee": {
     "title": "Trainee dashboard",
     "noCourses": "You are not registered in any course yet.",
-    "courseExams": "Course exams",
+    "courseExams": "Course",
     "noExams": "No exams are open for this course yet.",
     "examCount": "{count, plural, =0 {No exams} one {1 exam} other {# exams}}",
     "myExams": "My exams",
@@ -1574,8 +1574,7 @@
     "noResults": "No results yet.",
     "report": "Report",
     "view": "View",
-    "myCourses": "My courses",
-    "noAnyExams": "No exams are open to you yet."
+    "myCourses": "My courses"
   },
   "LessonAttachments": {
     "none": "No files or videos yet.",

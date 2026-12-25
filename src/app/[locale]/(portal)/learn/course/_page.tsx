@@ -9,7 +9,8 @@ import { pick } from "@/lib/i18n/pick";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ExamCards } from "@/components/exams/exam-cards";
 import { uuid } from "@/lib/validation/common";
-import { TraineeTabs } from "@/components/exams/trainee-tabs";
+import { CourseSectionTabs, TraineeTabs } from "@/components/exams/trainee-tabs";
+import { CourseResults } from "@/components/exams/course-results";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/course">): Promise<Metadata> {
   const { locale } = await params;
@@ -17,11 +18,13 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/learn/co
   return { title: t("courseExams") };
 }
 
-export default async function CourseExamsPage({ params }: PageProps<"/[locale]/learn/course">) {
+/** One registered course: its exams, and the trainee's results in it. */
+export default async function CoursePage({ params, searchParams }: PageProps<"/[locale]/learn/course">) {
   const { locale, id } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
-  await requireUser(l, `/${locale}/learn/course?id=${id}`);
+  const user = await requireUser(l, `/${locale}/learn/course?id=${id}`);
+  const tab = (await searchParams).tab === "results" ? "results" : "exams";
   if (!uuid.safeParse(id).success) notFound();
   const [td, supabase] = await Promise.all([getTranslations("Trainee"), createClient()]);
   const [{ data }, { data: course }] = await Promise.all([
@@ -36,9 +39,11 @@ export default async function CourseExamsPage({ params }: PageProps<"/[locale]/l
       <div className="flex flex-col gap-1">
         <TraineeTabs />
         <h1 className="text-2xl font-bold text-brand">{pick(course, "title", l)}</h1>
-        <p className="text-sm text-muted">{td("courseExams")}</p>
       </div>
-      {exams.length === 0 ? (
+      <CourseSectionTabs courseId={course.id} active={tab} />
+      {tab === "results" ? (
+        <CourseResults courseId={course.id} userId={user.id} />
+      ) : exams.length === 0 ? (
         <EmptyState>{td("noExams")}</EmptyState>
       ) : (
         <ExamCards exams={exams} />

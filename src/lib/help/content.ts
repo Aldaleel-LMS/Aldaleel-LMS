@@ -12,20 +12,12 @@ const h = (ar: [string, string, string[]], en: [string, string, string[]]): Both
 
 const HELP: Record<string, Both> = {
   "/learn": h(
-    ["لوحة المتدرب", "الدورات المشترك بها.", ["افتح الدورة لترى اختباراتها."]],
-    ["Trainee dashboard", "The courses you are registered in.", ["Open a course to see its exams."]],
-  ),
-  "/learn/exams": h(
-    ["اختباراتي", "كل الاختبارات المتاحة لك في دوراتك.", ["اضغط «بدء الاختبار» أو تابع محاولة لم تكتمل."]],
-    ["My exams", "Every exam open to you in your courses.", ["Start an exam, or resume an unfinished attempt."]],
-  ),
-  "/learn/results": h(
-    ["نتائجي", "محاولاتك التي سلّمتها.", ["افتح «عرض» لترى التقرير ومراجعة إجاباتك."]],
-    ["My results", "The attempts you have submitted.", ["Open View for the report and your answers."]],
+    ["لوحة المتدرب", "تبويبة «دوراتي»: الدورات المشترك بها.", ["افتح الدورة لترى «اختباراتي» و«نتائجي»."]],
+    ["Trainee dashboard", "My courses: the courses you are registered in.", ["Open a course for My exams and My results."]],
   ),
   "/learn/course": h(
-    ["اختبارات الدورة", "اختبارات هذه الدورة.", ["اضغط «بدء الاختبار»، أو «متابعة المحاولة» لمحاولة مفتوحة."]],
-    ["Course exams", "The exams of this course.", ["Press Start, or Resume for an open attempt."]],
+    ["الدورة", "اختباراتك ونتائجك في هذه الدورة.", ["«اختباراتي»: اضغط «بدء الاختبار»، أو «متابعة المحاولة» لمحاولة مفتوحة.", "«نتائجي»: افتح «عرض» لترى التقرير ومراجعة إجاباتك."]],
+    ["Course", "Your exams and results in this course.", ["My exams: press Start, or Resume for an open attempt.", "My results: open View for the report and your answers."]],
   ),
   "/learn/exams/attempt": h(
     ["الاختبار", "أجب عن الأسئلة، وتُحفظ إجاباتك فوراً.", ["في المطابقة اسحب العنصر إلى ما يطابقه، أو اضغط العنصر ثم الهدف.", "استخدم الآلة الحاسبة والسبورة عند الحاجة.", "اضغط «إنهاء وتسليم»، وبعده تظهر مراجعة إجاباتك."]],

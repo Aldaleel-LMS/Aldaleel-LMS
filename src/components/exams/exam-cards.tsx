@@ -11,7 +11,7 @@ import type { Database } from "@/lib/supabase/database.types";
 export type MyExam = Database["public"]["Functions"]["my_exams"]["Returns"][number];
 
 /** The trainee's exams, each with its rules and the button that starts or resumes it. */
-export async function ExamCards({ exams, courseNames }: { exams: MyExam[]; courseNames?: Record<string, string> }) {
+export async function ExamCards({ exams }: { exams: MyExam[] }) {
   const [t, format, locale] = await Promise.all([getTranslations("Exams"), getFormatter(), getLocale()]);
   const l = locale as Locale;
   const when = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
@@ -24,10 +24,7 @@ export async function ExamCards({ exams, courseNames }: { exams: MyExam[]; cours
             return (
               <li key={x.exam_id} className="flex flex-col gap-3 rounded-xl border border-line bg-white p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <span className="flex flex-col">
-                    <span className="font-semibold text-brand">{pick(x, "title", l)}</span>
-                    {courseNames?.[x.course_id] ? <span className="text-xs text-muted">{courseNames[x.course_id]}</span> : null}
-                  </span>
+                  <span className="font-semibold text-brand">{pick(x, "title", l)}</span>
                   <span className="rounded-full bg-brand-light px-2 py-0.5 text-xs text-brand-deep">
                     {t(`types.${x.type}` as "types.practice")}
                   </span>
