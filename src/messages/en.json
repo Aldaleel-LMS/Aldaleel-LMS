@@ -1356,7 +1356,6 @@
       "videoRef": "Video link or ID",
       "durationMin": "Duration (minutes)",
       "freePreview": "Free preview for visitors",
-      "resourceUrl": "Link (https)",
       "videoHint": "A YouTube, Vimeo or Bunny Stream link plays inside the lesson.",
       "richHint": "Use the toolbar for headings, lists and bold text. Leave a blank line to start a new paragraph, and press Preview to see the text as learners will.",
       "trainer": "Responsible trainer",
@@ -1383,16 +1382,14 @@
       "unpublished": "Not published",
       "publish": "Publish",
       "unpublish": "Unpublish",
-      "addModule": "Add module",
+      "addModule": "Add unit",
       "addLesson": "Add lesson",
       "noModules": "No modules yet.",
       "noLessons": "No lessons in this module.",
       "saveModes": "Save delivery modes",
       "viewPublic": "View public page",
       "editLesson": "Edit lesson",
-      "resources": "Lesson resources",
-      "noResources": "No resources yet.",
-      "addResource": "Add link",
+      "resources": "Lesson files and videos",
       "backToCourse": "Back to the course",
       "videoAsLink": "This video link isn't from YouTube, Vimeo or Bunny Stream, so trainees will see it as a link instead of a player.",
       "tabsNav": "Course sections",
@@ -1419,7 +1416,9 @@
       "studentCount": "Trainees: {count}",
       "student": "Trainee",
       "registration": "Registration",
-      "progress": "Progress"
+      "progress": "Progress",
+      "unit": "Unit {n}",
+      "editModule": "Edit unit name"
     },
     "requestKinds": {
       "contact": "Contact messages",
@@ -1577,5 +1576,25 @@
     "view": "View",
     "myCourses": "My courses",
     "noAnyExams": "No exams are open to you yet."
+  },
+  "LessonAttachments": {
+    "none": "No files or videos yet.",
+    "title": "Title (optional)",
+    "file": "Upload a PDF or video from your device",
+    "fileHint": "Up to 50 MB. For anything larger, use a link.",
+    "url": "Or a link to the file or video",
+    "add": "Add",
+    "uploading": "Uploading…",
+    "delete": "Delete",
+    "confirmDelete": "Delete this file?",
+    "uploaded": "Uploaded file",
+    "link": "Link",
+    "nothing": "Choose a file or paste a link.",
+    "oneOnly": "A file or a link, not both.",
+    "https": "The link must start with https://",
+    "type": "This file type is not accepted. PDF, MP4, WebM or MOV.",
+    "tooBig": "The file is larger than 50 MB.",
+    "empty": "The file is empty.",
+    "failed": "That did not work. Please try again."
   }
 }

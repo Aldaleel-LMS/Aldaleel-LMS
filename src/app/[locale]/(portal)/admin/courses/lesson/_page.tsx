@@ -8,7 +8,8 @@ import { pick } from "@/lib/i18n/pick";
 import { toEmbed } from "@/lib/learning/embed";
 import { uuid } from "@/lib/validation/common";
 import { AdminHeader } from "@/components/admin/ui";
-import { DeleteButton, LessonForm, ResourceForm } from "@/components/admin/forms";
+import { LessonForm } from "@/components/admin/forms";
+import { LessonAttachments } from "@/components/admin/lesson-attachments";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 
@@ -32,7 +33,6 @@ export default async function EditLessonPage({
   if (!lesson) notFound();
   const { course_modules: mod, lesson_resources: resources, ...row } = lesson;
   const sorted = [...resources].sort((a, b) => a.sort_order - b.sort_order);
-  const back = `/${locale}/admin/courses/lesson?id=${id}&lessonId=${lessonId}`;
   const videoNotEmbeddable = row.video_ref && !toEmbed(row.video_ref);
 
   return (
@@ -50,24 +50,7 @@ export default async function EditLessonPage({
       </Card>
       <Card className="flex flex-col gap-4">
         <h2 className="text-lg font-bold text-brand">{t("course.resources")}</h2>
-        {sorted.length === 0 ? (
-          <p className="text-sm text-muted">{t("course.noResources")}</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-line text-sm">
-            {sorted.map((r) => (
-              <li key={r.id} className="flex items-center justify-between gap-2 py-1.5">
-                <span className="flex flex-col">
-                  <span>{pick(r, "title", l)}</span>
-                  <span className="font-latin text-xs text-muted" dir="ltr">
-                    {r.url ?? r.storage_path}
-                  </span>
-                </span>
-                <DeleteButton table="lesson_resources" id={r.id} redirectTo={back} />
-              </li>
-            ))}
-          </ul>
-        )}
-        <ResourceForm lessonId={lessonId} nextOrder={(sorted.at(-1)?.sort_order ?? 0) + 1} />
+        <LessonAttachments courseId={id} lessonId={lessonId} resources={sorted} />
       </Card>
       <Link href={`/admin/courses/edit?id=${id}`} className="text-sm">
         {t("course.backToCourse")}

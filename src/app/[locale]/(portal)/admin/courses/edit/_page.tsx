@@ -145,10 +145,16 @@ export default async function EditCoursePage({
               <section key={mod.id} className="flex flex-col gap-3 rounded-lg border border-line p-4">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-semibold text-brand">
-                    {mod.sort_order}. {pick(mod, "title", l)}
+                    {t("course.unit", { n: mod.sort_order })}: {pick(mod, "title", l)}
                   </h3>
                   <DeleteButton table="course_modules" id={mod.id} redirectTo={back} />
                 </div>
+                <details>
+                  <summary className="cursor-pointer text-sm font-semibold text-brand">{t("course.editModule")}</summary>
+                  <div className="pt-3">
+                    <ModuleForm courseId={c.id} unit={mod} />
+                  </div>
+                </details>
                 {mod.lessons.length === 0 ? (
                   <p className="text-sm text-muted">{t("course.noLessons")}</p>
                 ) : (

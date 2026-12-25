@@ -11,8 +11,7 @@ import { COURSE_LOGO_BUCKET } from "@/lib/catalog/course-logos";
 import { revalidatePath } from "@/lib/runtime/cache";
 import { Alert } from "@/components/ui/alert";
 import {
-  addModule,
-  addResource,
+  saveModule,
   addPrice,
   deleteRow,
   deleteCourse,
@@ -211,20 +210,30 @@ export function PricePublishToggle({ id, published }: { id: string; published: b
   );
 }
 
-export function ModuleForm({ courseId, nextOrder }: { courseId: string; nextOrder: number }) {
+export function ModuleForm({
+  courseId,
+  nextOrder,
+  unit,
+}: {
+  courseId: string;
+  nextOrder?: number;
+  unit?: { id: string; title_ar: string; title_en: string; sort_order: number };
+}) {
   const t = useTranslations("Admin.fields");
   const c = useTranslations("Admin.course");
+  const f = useTranslations("Forms");
   return (
-    <ActionForm action={addModule} resetOnSuccess>
+    <ActionForm action={saveModule} resetOnSuccess={!unit}>
       <input type="hidden" name="course_id" value={courseId} />
+      {unit ? <input type="hidden" name="id" value={unit.id} /> : null}
       <div className="grid gap-4 md:grid-cols-[1fr_1fr_8rem]">
-        <TextInput name="title_ar" label={t("titleAr")} dir="rtl" maxLength={200} />
-        <TextInput name="title_en" label={t("titleEn")} dir="ltr" maxLength={200} />
-        <TextInput name="sort_order" type="number" min={0} label={t("sortOrder")} defaultValue={nextOrder} />
+        <TextInput name="title_ar" id={`unit-ar-${unit?.id ?? "new"}`} label={t("titleAr")} dir="rtl" maxLength={200} defaultValue={unit?.title_ar} />
+        <TextInput name="title_en" id={`unit-en-${unit?.id ?? "new"}`} label={t("titleEn")} dir="ltr" maxLength={200} defaultValue={unit?.title_en} />
+        <TextInput name="sort_order" id={`unit-sort-${unit?.id ?? "new"}`} type="number" min={0} label={t("sortOrder")} defaultValue={unit?.sort_order ?? nextOrder} />
       </div>
       <p className="text-sm text-muted">{c("moduleTitleHint")}</p>
       <Button type="submit" variant="secondary" className="self-start">
-        {c("addModule")}
+        {unit ? f("save") : c("addModule")}
       </Button>
     </ActionForm>
   );
@@ -314,56 +323,6 @@ export function LessonForm({
       <Checkbox name="is_free_preview" label={t("freePreview")} defaultChecked={lesson?.is_free_preview} />
       <Button type="submit" variant={lesson ? "primary" : "secondary"} className="self-start">
         {lesson ? f("save") : c("addLesson")}
-      </Button>
-    </ActionForm>
-  );
-}
-
-export function ResourceForm({ lessonId, nextOrder }: { lessonId: string; nextOrder: number }) {
-  const t = useTranslations("Admin.fields");
-  const c = useTranslations("Admin.course");
-  return (
-    <ActionForm action={addResource} resetOnSuccess>
-      <input type="hidden" name="lesson_id" value={lessonId} />
-      <Pair>
-        <TextInput
-          name="title_ar"
-          id="res-title_ar"
-          label={t("titleAr")}
-          dir="rtl"
-          required
-          maxLength={200}
-        />
-        <TextInput
-          name="title_en"
-          id="res-title_en"
-          label={t("titleEn")}
-          dir="ltr"
-          required
-          maxLength={200}
-        />
-      </Pair>
-      <div className="grid gap-4 md:grid-cols-[1fr_8rem]">
-        <TextInput
-          name="url"
-          id="res-url"
-          type="url"
-          label={t("resourceUrl")}
-          dir="ltr"
-          required
-          maxLength={1000}
-        />
-        <TextInput
-          name="sort_order"
-          id="res-sort"
-          type="number"
-          min={0}
-          label={t("sortOrder")}
-          defaultValue={nextOrder}
-        />
-      </div>
-      <Button type="submit" variant="secondary" className="self-start">
-        {c("addResource")}
       </Button>
     </ActionForm>
   );
