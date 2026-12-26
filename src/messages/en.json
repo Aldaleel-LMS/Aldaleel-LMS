@@ -1521,7 +1521,8 @@
   },
   "AdminTabs": {
     "users": "Users",
-    "courses": "Courses"
+    "courses": "Courses",
+    "settings": "Platform settings"
   },
   "ExamPlayer": {
     "title": "Exam",
@@ -1689,5 +1690,42 @@
     "receiptNo": "Receipt number",
     "totalReceived": "Total amount received",
     "footer": "Issued by the registration and collection system"
+  },
+  "Settings": {
+    "title": "Platform settings",
+    "intro": "A field left empty is not shown on the site, or the built-in text is used.",
+    "save": "Save",
+    "saved": "Saved.",
+    "arabic": "Arabic",
+    "english": "English",
+    "group": {
+      "contact": "Contact details",
+      "social": "Social accounts",
+      "pages": "Site pages",
+      "free": "Free content"
+    },
+    "key": {
+      "contact_email": "Email",
+      "contact_phone": "Phone",
+      "contact_whatsapp": "WhatsApp",
+      "contact_address": "Address",
+      "social_facebook": "Facebook link",
+      "social_linkedin": "LinkedIn link",
+      "social_youtube": "YouTube link",
+      "social_instagram": "Instagram link",
+      "social_x": "X link",
+      "page_about": "About us",
+      "page_consulting": "Consulting",
+      "page_corporate": "Corporate training",
+      "page_faq": "Questions and answers",
+      "page_terms": "Terms",
+      "page_privacy": "Privacy policy",
+      "page_refund": "Refund policy",
+      "page_free_lesson": "Free lesson",
+      "page_free_video": "Free video link",
+      "page_free_content": "More free content",
+      "page_free_quiz": "Free quiz",
+      "page_free_samples": "Free samples"
+    }
   }
 }

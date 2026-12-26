@@ -1521,7 +1521,8 @@
   },
   "AdminTabs": {
     "users": "المستخدمون",
-    "courses": "الدورات"
+    "courses": "الدورات",
+    "settings": "إعدادات المنصة"
   },
   "ExamPlayer": {
     "title": "الاختبار",
@@ -1689,5 +1690,42 @@
     "receiptNo": "رقم الإيصال",
     "totalReceived": "إجمالي المبلغ المستلم",
     "footer": "إيصال صادر عن نظام إدارة التسجيل والتحصيل"
+  },
+  "Settings": {
+    "title": "إعدادات المنصة",
+    "intro": "ما تتركه فارغاً لا يظهر في الموقع، أو يظهر بدله النص الأصلي.",
+    "save": "حفظ",
+    "saved": "تم الحفظ.",
+    "arabic": "العربية",
+    "english": "الإنجليزية",
+    "group": {
+      "contact": "بيانات التواصل",
+      "social": "حسابات التواصل الاجتماعي",
+      "pages": "صفحات الموقع",
+      "free": "المحتوى المجاني"
+    },
+    "key": {
+      "contact_email": "البريد الإلكتروني",
+      "contact_phone": "الهاتف",
+      "contact_whatsapp": "واتساب",
+      "contact_address": "العنوان",
+      "social_facebook": "رابط فيسبوك",
+      "social_linkedin": "رابط لينكدإن",
+      "social_youtube": "رابط يوتيوب",
+      "social_instagram": "رابط إنستغرام",
+      "social_x": "رابط منصة X",
+      "page_about": "من نحن",
+      "page_consulting": "الاستشارات",
+      "page_corporate": "تدريب المؤسسات",
+      "page_faq": "الأسئلة الشائعة",
+      "page_terms": "الشروط والأحكام",
+      "page_privacy": "سياسة الخصوصية",
+      "page_refund": "سياسة الاسترجاع",
+      "page_free_lesson": "الدرس المجاني",
+      "page_free_video": "رابط الفيديو المجاني",
+      "page_free_content": "محتوى مجاني إضافي",
+      "page_free_quiz": "الاختبار المجاني",
+      "page_free_samples": "نماذج مجانية"
+    }
   }
 }
