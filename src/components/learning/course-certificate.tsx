@@ -15,7 +15,7 @@ export async function CourseCertificate({ courseId, userId, locale }: { courseId
     supabase
       .from("issued_certificates")
       .select(
-        "id, type, verification_code, holder_name_ar, holder_name_en, course_title_ar, course_title_en, issued_at, enrollments!inner(user_id, trainee_code, course_groups!inner(course_id))",
+        "id, type, verification_code, holder_name_ar, holder_name_en, course_title_ar, course_title_en, issued_at, enrollments!inner(user_id, course_groups!inner(course_id))",
       )
       .is("revoked_at", null)
       .eq("enrollments.user_id", userId)
@@ -30,9 +30,6 @@ export async function CourseCertificate({ courseId, userId, locale }: { courseId
           <p className="text-sm text-muted">{t(c.type === "attendance" ? "attendanceCertificate" : "completionCertificate")}</p>
           <h2 className="my-2 text-2xl font-bold text-brand">{pick(c, "holder_name", locale)}</h2>
           <p className="font-semibold">{pick(c, "course_title", locale)}</p>
-          <p className="text-sm">
-            {t("traineeId")}: <bdi dir="ltr">{c.enrollments.trainee_code}</bdi>
-          </p>
           <p className="mt-2 text-sm text-muted">{format.dateTime(new Date(c.issued_at), { dateStyle: "long" })}</p>
           <p className="mt-2 text-sm">
             <bdi dir="ltr">{formatCode(c.verification_code)}</bdi>

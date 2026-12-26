@@ -5,6 +5,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/i
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { CollectForm } from "@/components/admin/collect-form";
+import { participantId } from "@/lib/admin/participant-id";
 import { EmptyState } from "@/components/ui/empty-state";
 import { paymentState } from "@/lib/registration/state";
 import { pick } from "@/lib/i18n/pick";
@@ -50,7 +51,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
             const paid = Number(r.paid);
             const state = paymentState(fee, paid);
             const facts: [string, string][] = [
-              [t("traineeId"), r.trainee_code ?? "—"],
+              [t("participantNo"), participantId(r.trainee_no)],
               [t("course"), (l === "en" ? r.course_en : r.course_ar) ?? "—"],
               [t("trainer"), r.trainer ?? "—"],
               [t("date"), r.subscribed_on],

@@ -57,7 +57,7 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
     supabase
       .from("exam_attempts")
       .select(
-        "id, user_id, attempt_no, status, score, passed, submitted_at, auto_submitted, profiles(full_name_ar, full_name_en)",
+        "id, attempt_no, status, score, passed, submitted_at, auto_submitted, profiles(full_name_ar, full_name_en)",
       )
       .eq("exam_id", id)
       .order("started_at", { ascending: false })
@@ -65,14 +65,6 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
     supabase.from("exams").select("id, title_ar, title_en").neq("id", id).order("created_at"),
     supabase.from("exam_questions").select("exam_id, question_id").neq("exam_id", id).limit(5000),
   ]);
-  // Each sitter's trainee number in this exam's course.
-  const { data: registered } = await supabase
-    .from("enrollments")
-    .select("user_id, trainee_code, course_groups!inner(courses!inner(exams!inner(id)))")
-    .eq("course_groups.courses.exams.id", id)
-    .limit(1000);
-  const codes = new Map((registered ?? []).map((e) => [e.user_id, e.trainee_code]));
-
   const usedBy = new Map<string, string[]>();
   for (const link of otherLinks ?? []) {
     usedBy.set(link.question_id, [...(usedBy.get(link.question_id) ?? []), link.exam_id]);
@@ -187,7 +179,6 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
         ) : (
           <Table
             head={[
-              t("fields.traineeId"),
               t("fields.trainee"),
               t("fields.attempt"),
               t("fields.score"),
@@ -197,9 +188,6 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
           >
             {(attempts ?? []).map((a) => (
               <tr key={a.id}>
-                <td className="whitespace-nowrap px-4 py-3 font-semibold" dir="ltr">
-                  {codes.get(a.user_id) ?? "—"}
-                </td>
                 <td className="px-4 py-3">{personName(a.profiles, l) ?? "—"}</td>
                 <td className="px-4 py-3 font-latin">{a.attempt_no}</td>
                 <td className="px-4 py-3 font-latin">

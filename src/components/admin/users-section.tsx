@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AddUserForm } from "@/components/admin/user-forms";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { UsersTable } from "@/components/admin/users-table";
-import { userCode } from "@/lib/admin/user-code";
+import { participantId } from "@/lib/admin/participant-id";
 import { listedType } from "@/lib/admin/user-types";
 import { pick } from "@/lib/i18n/pick";
 import { isoToLibyaLocal } from "@/lib/validation/enrollment";
@@ -41,7 +41,7 @@ export async function UsersSection({
       (from) =>
         supabase
           .from("enrollments")
-          .select("user_id, trainee_code, status, created_at, expires_at, course_groups(course_id, courses(title_ar, title_en))")
+          .select("user_id, status, created_at, expires_at, course_groups(course_id, courses(title_ar, title_en))")
           .order("created_at", { ascending: false })
           .order("id")
           .range(from, from + 999),
@@ -51,11 +51,11 @@ export async function UsersSection({
     registering ? supabase.rpc("registration_trainers") : null,
     registering ? supabase.rpc("registration_self_registered") : null,
     registering ? supabase.rpc("registration_course_prices") : null,
-    all((from) => supabase.from("profiles").select("id, user_no").order("user_no").range(from, from + 999), 1000),
+    all((from) => supabase.from("profiles").select("id, participant_no").order("participant_no").range(from, from + 999), 1000),
   ]);
   const own = new Set((self?.data ?? []).map((u) => u.id));
   const now = new Date().toISOString();
-  const numberOf = new Map(numbers.map((p) => [p.id, p.user_no]));
+  const numberOf = new Map(numbers.map((p) => [p.id, p.participant_no]));
   const day = (iso: string) => isoToLibyaLocal(iso).slice(0, 10);
   const mine = new Map<string, typeof enrollments>();
   for (const e of enrollments) mine.set(e.user_id, [...(mine.get(e.user_id) ?? []), e]);
@@ -90,7 +90,7 @@ export async function UsersSection({
             id: u.id,
             name: pick(u, "full_name", locale) ?? "",
             number: numberOf.get(u.id),
-            search: [userCode(numberOf.get(u.id)), ...theirs.map((e) => e.trainee_code), u.full_name_ar, u.full_name_en, u.email, u.phone].filter(Boolean).join(" "),
+            search: [participantId(numberOf.get(u.id)), u.full_name_ar, u.full_name_en, u.email, u.phone].filter(Boolean).join(" "),
             self: own.has(u.id),
             registered: day(u.created_at),
             email: u.email,
@@ -99,7 +99,6 @@ export async function UsersSection({
             active: u.is_active,
             courses: theirs.map((e) => ({
               courseId: e.course_groups?.course_id ?? "",
-              code: e.trainee_code ?? "",
               course: (e.course_groups?.courses && pick(e.course_groups.courses, "title", locale)) || "—",
               status: e.status === "confirmed" && e.expires_at && e.expires_at < now ? "expired" : e.status,
               date: day(e.created_at),

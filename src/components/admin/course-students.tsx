@@ -7,6 +7,7 @@ import { StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 
 /** Who is registered in the course, and how many of its lessons each has finished. */
+import { participantId } from "@/lib/admin/participant-id";
 
 export async function CourseStudents({ courseId, locale }: { courseId: string; locale: Locale }) {
   const [t, u, format, supabase] = await Promise.all([
@@ -19,7 +20,7 @@ export async function CourseStudents({ courseId, locale }: { courseId: string; l
     supabase
       .from("enrollments")
       .select(
-        "id, status, user_id, trainee_code, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en), course_groups!inner(course_id)",
+        "id, status, user_id, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en, participant_no), course_groups!inner(course_id)",
       )
       .eq("course_groups.course_id", courseId)
       .neq("status", "cancelled")
@@ -44,13 +45,13 @@ export async function CourseStudents({ courseId, locale }: { courseId: string; l
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted">{t("studentCount", { count: rows.length })}</p>
-      <Table head={[t("traineeId"), t("student"), t("registration"), t("progress")]}>
+      <Table head={[t("participantNo"), t("student"), t("registration"), t("progress")]}>
         {rows.map((r) => {
           const n = finished.get(r.user_id) ?? 0;
           return (
             <tr key={r.id}>
               <td className="whitespace-nowrap px-4 py-3 font-semibold" dir="ltr">
-                {r.trainee_code}
+                {participantId(r.profiles?.participant_no)}
               </td>
               <td className="px-4 py-3">
                 <Link href={`/admin/users/edit?id=${r.user_id}`}>

@@ -1,5 +1,5 @@
 import type { UserRow } from "@/components/admin/users-table";
-import { userCode } from "@/lib/admin/user-code";
+import { participantId } from "@/lib/admin/participant-id";
 
 /** The columns of the users list, in the order they are shown. */
 export const USER_COLUMNS = [
@@ -22,7 +22,7 @@ export type UserSort = { column: UserColumn; descending: boolean };
 /** A user's text in one column; the course columns go by the newest registration. */
 function text(u: UserRow, column: UserColumn, label: (column: UserColumn, value: string) => string) {
   const latest = u.courses[0];
-  if (column === "number") return userCode(u.number);
+  if (column === "number") return participantId(u.number);
   if (column === "type") return label(column, u.type);
   if (column === "status") return latest ? label(column, latest.status) : "";
   if (column === "enrolled") return latest?.date ?? "";

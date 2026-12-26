@@ -54,13 +54,6 @@ export function CourseForm({ course, trainers }: { course?: Tables<"courses">; t
         values={{ ar: course?.title_ar, en: course?.title_en }}
       />
       <div className="grid gap-4 md:grid-cols-3">
-        <TextInput
-          name="code"
-          label={t("courseCode")}
-          dir="ltr"
-          maxLength={6}
-          defaultValue={course?.code ?? ""}
-        />
         <SelectInput
           name="status"
           label={t("status")}

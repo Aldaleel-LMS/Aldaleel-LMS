@@ -8,7 +8,6 @@ import { EditUserForms, EnrollmentSection } from "@/components/admin/user-forms"
 import { userType } from "@/lib/admin/user-types";
 import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
-import { userCode } from "@/lib/admin/user-code";
 
 /** One user's details and courses. */
 export async function EditUserSection({
@@ -31,7 +30,7 @@ export async function EditUserSection({
     supabase.from("courses").select("id, title_ar, title_en").order("sort_order"),
     supabase
       .from("enrollments")
-      .select("id, status, trainee_code, course_groups(courses(title_ar, title_en))")
+      .select("id, status, course_groups(courses(title_ar, title_en))")
       .eq("user_id", id.data)
       .order("created_at", { ascending: false }),
   ]);
@@ -42,9 +41,6 @@ export async function EditUserSection({
     <>
       <Link href={base}>{t("back")}</Link>
       <h1 className="text-2xl font-bold text-brand">{pick(p, "full_name", l) ?? email.data ?? "—"}</h1>
-      <p className="text-sm text-muted">
-        {t("col.number")}: <bdi dir="ltr">{userCode(p.user_no)}</bdi>
-      </p>
       <EditUserForms
         isSelf={me?.id === p.id}
         limited={limited}
@@ -65,7 +61,7 @@ export async function EditUserSection({
         enrollments={(enrollments.data ?? []).map((e) => ({
           id: e.id,
           status: e.status,
-          course: [e.trainee_code, e.course_groups?.courses && pick(e.course_groups.courses, "title", l)].filter(Boolean).join(" · ") || "—",
+          course: (e.course_groups?.courses && pick(e.course_groups.courses, "title", l)) ?? "—",
         }))}
       />
     </>
