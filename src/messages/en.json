@@ -163,7 +163,8 @@
       "questions": "Questions",
       "account": "My account",
       "enrollments": "Enrollments"
-    }
+    },
+    "registration": "Registration and collection"
   },
   "Account": {
     "title": "My account",
@@ -268,7 +269,10 @@
     "delete": "Delete",
     "edit": "Edit",
     "remove": "Remove",
-    "translationFailed": "Some fields could not be translated automatically. Write the other language yourself, or save again later."
+    "translationFailed": "Some fields could not be translated automatically. Write the other language yourself, or save again later.",
+    "options": "Options",
+    "confirmDelete": "Delete this item?",
+    "close": "Close"
   },
   "Catalog": {
     "programsTitle": "Training courses",
@@ -725,7 +729,8 @@
       "trainer": "Trainer",
       "admin": "Admin",
       "registered": "Registered",
-      "alumni": "Former trainee"
+      "alumni": "Former trainee",
+      "registrar": "Registration manager"
     },
     "create": "Create account",
     "created": "Account created.",
@@ -786,15 +791,14 @@
     "tab": "Training files",
     "documents": "Course files (PDF)",
     "videos": "Videos",
-    "addDocument": "Add a file",
-    "addVideo": "Add a video",
-    "title": "Title",
+    "addDocument": "New file",
+    "addVideo": "New video",
+    "title": "File name",
     "titleAr": "Title (Arabic)",
     "titleEn": "Title (English)",
     "file": "File",
     "documentHint": "PDF only, up to 50 MB. At least one title, or the file name is used.",
     "videoHint": "MP4, WebM or MOV, up to 50 MB. Trainees can only watch it on the site (no download button). A browser can never fully stop a determined person from saving a video it plays.",
-    "upload": "Upload",
     "uploading": "Uploading…",
     "none": "Nothing uploaded yet.",
     "delete": "Delete",
@@ -802,12 +806,14 @@
     "added": "The file was added.",
     "deleted": "The file was deleted.",
     "errors": {
-      "noFile": "Choose a file first.",
+      "noFile": "Choose a file or enter a link.",
       "type": "This file type is not allowed here.",
       "tooBig": "The file is larger than 50 MB.",
       "empty": "The file is empty.",
       "failed": "The operation failed. Try again.",
-      "load": "The files could not be loaded."
+      "load": "The files could not be loaded.",
+      "oneOnly": "Use a file or a link, not both.",
+      "https": "The link must start with https://"
     },
     "watch": "Watch",
     "stamp": {
@@ -820,7 +826,15 @@
       "summary": "Trainee file"
     },
     "documentIntro": "The course files, as PDF. Each download is stamped with the trainee's name, the date and the course.",
-    "videoIntro": "The course's teaching videos. A trainee watches them once registration and payment are confirmed."
+    "videoIntro": "The course's teaching videos. A trainee watches them once registration and payment are confirmed.",
+    "rename": "Rename the file",
+    "changeLink": "Change the file link",
+    "changeFile": "Change the file",
+    "url": "File link",
+    "orUrl": "Or a file link",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Saved."
   },
   "Bilingual": {
     "sourceLanguage": "Input language",
@@ -1391,7 +1405,7 @@
       "noLessons": "No lessons in this module.",
       "saveModes": "Save delivery modes",
       "viewPublic": "View public page",
-      "editLesson": "Edit lesson",
+      "editLesson": "Edit the lesson",
       "resources": "Lesson files and videos",
       "backToCourse": "Back to the course",
       "videoAsLink": "This video link isn't from YouTube, Vimeo or Bunny Stream, so trainees will see it as a link instead of a player.",
@@ -1407,8 +1421,8 @@
         "failed": "The image could not be uploaded."
       },
       "tab": {
-        "content": "Domains and lessons",
-        "files": "Materials",
+        "content": "Training videos",
+        "files": "Training files",
         "questions": "Question bank",
         "exams": "Exams",
         "students": "Trainees",
@@ -1421,7 +1435,15 @@
       "registration": "Registration",
       "progress": "Progress",
       "unit": "Unit {n}",
-      "editModule": "Edit unit name"
+      "editModule": "Edit unit name",
+      "menuVideo": "Add a video",
+      "menuVideoLink": "Add a video link",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "moveFailed": "Could not change the order.",
+      "hideLesson": "Hide the lesson",
+      "showLesson": "Publish the lesson",
+      "hidden": "Hidden"
     },
     "requestKinds": {
       "contact": "Contact messages",
@@ -1599,6 +1621,12 @@
     "type": "This file type is not accepted. PDF, MP4, WebM or MOV.",
     "tooBig": "The file is larger than 50 MB.",
     "empty": "The file is empty.",
-    "failed": "That did not work. Please try again."
+    "failed": "That did not work. Please try again.",
+    "videoName": "Video name",
+    "videoFile": "Video file",
+    "videoUrl": "Video link",
+    "addVideo": "Add video",
+    "rename": "Rename",
+    "videoAdded": "Video added."
   }
 }

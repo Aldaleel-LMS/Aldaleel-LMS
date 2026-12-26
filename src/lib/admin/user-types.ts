@@ -1,5 +1,5 @@
-/** The three kinds of user, highest first: an account with several roles is shown as the first. */
-export const USER_TYPES = ["admin", "trainer", "student"] as const;
+/** The kinds of user, highest first: an account with several roles is shown as the first. */
+export const USER_TYPES = ["admin", "registrar", "trainer", "student"] as const;
 export type UserType = (typeof USER_TYPES)[number];
 
 export const userType = (roles: readonly string[]): UserType =>

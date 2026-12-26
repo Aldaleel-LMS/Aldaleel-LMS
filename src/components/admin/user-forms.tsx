@@ -22,7 +22,8 @@ function useTypeOptions() {
   return USER_TYPES.map((value) => ({ value, label: t(value) }));
 }
 
-export function AddUserForm() {
+/** `limited`: the registration manager adds trainee accounts only, so no type is offered. */
+export function AddUserForm({ limited = false }: { limited?: boolean }) {
   const t = useTranslations("Users");
   const types = useTypeOptions();
   const locale = useLocale();
@@ -31,11 +32,12 @@ export function AddUserForm() {
       <summary className="cursor-pointer font-semibold text-brand">{t("add")}</summary>
       <ActionForm action={createUser} resetOnSuccess successMessage={t("created")} className="mt-4">
         <input type="hidden" name="locale" value={locale} />
+        {limited ? <input type="hidden" name="role" value="student" /> : null}
         <div className="grid gap-4 md:grid-cols-2">
           <TextInput name="fullName" label={t("fullName")} dir="auto" required autoComplete="off" />
           <TextInput name="email" type="email" label={t("email")} dir="ltr" required autoComplete="off" />
           <TextInput name="password" label={t("tempPassword")} hint={t("passwordHint")} dir="ltr" required autoComplete="off" />
-          <SelectInput name="role" label={t("userType")} defaultValue="student" options={types} />
+          {limited ? null : <SelectInput name="role" label={t("userType")} defaultValue="student" options={types} />}
         </div>
         <div>
           <Button type="submit">{t("create")}</Button>
@@ -55,7 +57,7 @@ type UserData = {
   type: UserType;
 };
 
-export function EditUserForms({ user, isSelf }: { user: UserData; isSelf: boolean }) {
+export function EditUserForms({ user, isSelf, limited = false }: { user: UserData; isSelf: boolean; limited?: boolean }) {
   const t = useTranslations("Users");
   const types = useTypeOptions();
   const locale = useLocale();
@@ -70,14 +72,14 @@ export function EditUserForms({ user, isSelf }: { user: UserData; isSelf: boolea
             <TextInput name="full_name_ar" label={t("nameAr")} defaultValue={user.full_name_ar ?? ""} dir="rtl" />
             <TextInput name="full_name_en" label={t("nameEn")} defaultValue={user.full_name_en ?? ""} dir="ltr" />
             <TextInput name="phone" label={t("phone")} defaultValue={user.phone ?? ""} dir="ltr" />
-            {isSelf ? null : <SelectInput name="role" label={t("userType")} defaultValue={user.type} options={types} />}
+            {isSelf || limited ? null : <SelectInput name="role" label={t("userType")} defaultValue={user.type} options={types} />}
           </div>
           <div>
             <Button type="submit">{t("save")}</Button>
           </div>
         </ActionForm>
       </Card>
-      {isSelf ? (
+      {limited ? null : isSelf ? (
         <p className="text-sm text-muted">{t("selfNote")}</p>
       ) : (
         <Card className="flex flex-col gap-6">

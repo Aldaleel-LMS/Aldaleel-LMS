@@ -1,7 +1,7 @@
 import { getFormatter, getTranslations } from "@/lib/runtime/intl-server";
 import { createClient } from "@/lib/supabase/server";
 import { StatusBadge } from "@/components/admin/ui";
-import { DeleteButton } from "@/components/admin/forms";
+import { GroupCard } from "@/components/admin/group-card";
 import { GroupForm } from "@/components/admin/group-form";
 import { Card } from "@/components/ui/card";
 import { GROUP_STATUSES } from "@/lib/validation/group";
@@ -31,29 +31,21 @@ export async function CourseGroups({ courseId }: { courseId: string }) {
         const taken = g.enrollments.filter((e) => e.status !== "cancelled").length;
         const status = GROUP_STATUSES.find((s) => s === g.status) ?? "draft";
         return (
-          <Card key={g.id} className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold text-brand" dir="ltr">
-                {g.code}
-              </h3>
-              <StatusBadge status={g.status} label={t(`state.${status}`)} />
-            </div>
-            <p className="text-sm text-muted">
-              {t("startsOn")}: {day(g.starts_on)} · {t("endsOn")}: {day(g.ends_on)} ·{" "}
-              {t("seats", { taken, capacity: g.capacity })}
-            </p>
-            <details>
-              <summary className="cursor-pointer text-sm font-semibold text-brand">{t("edit")}</summary>
-              <div className="pt-3">
-                <GroupForm courseId={courseId} group={g} />
+          <GroupCard
+            key={g.id}
+            courseId={courseId}
+            group={g}
+            deletable={g.enrollments.length === 0}
+            details={`${t("startsOn")}: ${day(g.starts_on)} · ${t("endsOn")}: ${day(g.ends_on)} · ${t("seats", { taken, capacity: g.capacity })}`}
+            heading={
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-semibold text-brand" dir="ltr">
+                  {g.code}
+                </h3>
+                <StatusBadge status={g.status} label={t(`state.${status}`)} />
               </div>
-            </details>
-            {g.enrollments.length === 0 ? (
-              <div className="self-end">
-                <DeleteButton table="course_groups" id={g.id} />
-              </div>
-            ) : null}
-          </Card>
+            }
+          />
         );
       })}
     </>

@@ -3,7 +3,8 @@ export type Role = (typeof ROLES)[number];
 
 /** Where each role lands after sign-in, in priority order. */
 export function homePortal(roles: readonly Role[]): string {
-  return roles.includes("admin") ? "/admin" : "/learn";
+  if (roles.includes("admin")) return "/admin";
+  return roles.includes("registrar") ? "/registration" : "/learn";
 }
 
 export function isRole(value: string): value is Role {

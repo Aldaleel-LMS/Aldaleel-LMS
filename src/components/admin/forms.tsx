@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { ItemMenu, type MenuItem } from "@/components/admin/item-menu";
+import { useState, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { LocalizedField } from "@/components/ui/localized-field";
 import { ActionForm } from "@/components/ui/action-form";
@@ -197,16 +198,24 @@ export function PriceForm({ courseId, modes }: { courseId: string; modes: { id: 
   );
 }
 
-export function PricePublishToggle({ id, published }: { id: string; published: boolean }) {
+/** A price row's options: publish or withdraw it, or delete it. */
+export function PriceMenu({ id, published, redirectTo }: { id: string; published: boolean; redirectTo: string }) {
   const t = useTranslations("Admin.course");
+  const submit = useRef<HTMLButtonElement>(null);
   return (
-    <ActionForm action={setPricePublished}>
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="publish" value={published ? "0" : "1"} />
-      <Button type="submit" variant="ghost" className="min-h-9 px-3 text-sm">
-        {published ? t("unpublish") : t("publish")}
-      </Button>
-    </ActionForm>
+    <>
+      <ActionForm action={setPricePublished}>
+        <input type="hidden" name="id" value={id} />
+        <input type="hidden" name="publish" value={published ? "0" : "1"} />
+        <button ref={submit} type="submit" className="hidden" tabIndex={-1} aria-hidden />
+      </ActionForm>
+      <DeleteButton
+        table="course_pricing"
+        id={id}
+        redirectTo={redirectTo}
+        items={[{ label: published ? t("unpublish") : t("publish"), onSelect: () => submit.current?.click() }]}
+      />
+    </>
   );
 }
 
@@ -318,31 +327,41 @@ export function LessonForm({
 }
 
 // ------------------------------------------------------------------ shared
+/** An item's three-dots menu: its options, then delete (asked before it happens). */
 export function DeleteButton({
   table,
   id,
   redirectTo,
-  label,
+  items = [],
+  noDelete = false,
 }: {
   table: string;
   id: string;
   redirectTo?: string;
-  label?: string;
+  items?: MenuItem[];
+  noDelete?: boolean;
 }) {
   const f = useTranslations("Forms");
+  const submit = useRef<HTMLButtonElement>(null);
+  const remove: MenuItem = {
+    label: f("delete"),
+    danger: true,
+    onSelect: () => {
+      if (window.confirm(f("confirmDelete"))) submit.current?.click();
+    },
+  };
   return (
-    <ActionForm action={deleteRow}>
-      <input type="hidden" name="table" value={table} />
-      <input type="hidden" name="id" value={id} />
-      {redirectTo ? <input type="hidden" name="redirect" value={redirectTo} /> : null}
-      <Button
-        type="submit"
-        variant="ghost"
-        className="min-h-9 px-3 text-sm text-danger hover:bg-danger-light"
-      >
-        {label ?? f("delete")}
-      </Button>
-    </ActionForm>
+    <div className="flex flex-col items-end gap-1">
+      <ItemMenu items={noDelete ? items : [...items, remove]} />
+      {noDelete ? null : (
+        <ActionForm action={deleteRow}>
+          <input type="hidden" name="table" value={table} />
+          <input type="hidden" name="id" value={id} />
+          {redirectTo ? <input type="hidden" name="redirect" value={redirectTo} /> : null}
+          <button ref={submit} type="submit" className="hidden" tabIndex={-1} aria-hidden />
+        </ActionForm>
+      )}
+    </div>
   );
 }
 
