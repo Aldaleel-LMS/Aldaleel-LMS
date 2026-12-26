@@ -4,7 +4,7 @@
 // The service key stays here (Supabase provides it to every function) and is used only to create
 // the account. The staff role is granted with the caller's own session, so the database applies
 // the same rules as the Users page (the service role has no grant on user_roles).
-// Only active admins may call it, and the password is neither stored nor logged by this function.
+// Active admins may call it, and the registration manager for trainee accounts only; and the password is neither stored nor logged by this function.
 //
 // Secrets: ALLOWED_ORIGIN.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
@@ -45,12 +45,13 @@ Deno.serve(async (request) => {
   const { data: who } = await caller.auth.getUser();
   if (!who.user) return json(request, 401, "signIn");
 
-  // Same rule as private.has_role('admin'): the role, on an active profile.
-  const [{ data: role }, { data: me }] = await Promise.all([
-    caller.from("user_roles").select("role_code").eq("user_id", who.user.id).eq("role_code", "admin").maybeSingle(),
+  // Same rule as private.has_role(): the role, on an active profile.
+  const [{ data: roles }, { data: me }] = await Promise.all([
+    caller.from("user_roles").select("role_code").eq("user_id", who.user.id).in("role_code", ["admin", "registrar"]),
     caller.from("profiles").select("is_active").eq("id", who.user.id).maybeSingle(),
   ]);
-  if (!role || !me?.is_active) return json(request, 403, "notAllowed");
+  if (!roles?.length || !me?.is_active) return json(request, 403, "notAllowed");
+  const isAdmin = roles.some((r) => r.role_code === "admin");
 
   let raw: unknown;
   try {
@@ -61,6 +62,8 @@ Deno.serve(async (request) => {
   const parsed = parseBody(raw);
   if (!parsed) return json(request, 400, "invalid");
   if ("error" in parsed) return json(request, 400, parsed.error as string);
+  // The registration manager creates trainee accounts only.
+  if (!isAdmin && parsed.role !== "student") return json(request, 403, "notAllowed");
 
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const arabic = /\p{Script=Arabic}/u.test(parsed.name);

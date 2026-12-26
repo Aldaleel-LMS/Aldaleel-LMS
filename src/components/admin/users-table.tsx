@@ -23,7 +23,7 @@ export type UserRow = {
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 /** The users as a table; the ticked ones (or all listed) can be exported to Excel or PDF. */
-export function UsersTable({ rows }: { rows: UserRow[] }) {
+export function UsersTable({ rows, base = "/admin" }: { base?: string; rows: UserRow[] }) {
   const t = useTranslations("Users");
   const locale = useLocale();
   const [picked, setPicked] = useState<string[]>([]);
@@ -205,7 +205,7 @@ export function UsersTable({ rows }: { rows: UserRow[] }) {
                 <td className="p-3">{lines(u, (c) => c.date)}</td>
                 <td className="p-3">{lines(u, (c) => c.course)}</td>
                 <td className="p-3">
-                  <Link href={`/admin/users/edit?id=${u.id}`} className={buttonStyles.secondary}>
+                  <Link href={`${base}/users/edit?id=${u.id}`} className={buttonStyles.secondary}>
                     {t("edit")}
                   </Link>
                 </td>

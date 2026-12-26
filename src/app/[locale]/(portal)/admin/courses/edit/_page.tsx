@@ -14,15 +14,13 @@ import ExamsList from "../../exams/_page";
 import {
   CourseForm,
   CourseImageForm,
-  DeleteButton,
   DeleteCourseForm,
   DeliveryModesForm,
-  LessonForm,
   ModuleForm,
   PriceForm,
-  PricePublishToggle,
+  PriceMenu,
 } from "@/components/admin/forms";
-import { UnitVideoForm } from "@/components/admin/lesson-attachments";
+import { UnitSection } from "@/components/admin/course-content";
 import { Card } from "@/components/ui/card";
 import { CourseFilesAdmin } from "@/components/training-files/admin-files";
 import { CourseLogo } from "@/components/content/course-logo";
@@ -53,7 +51,7 @@ export default async function EditCoursePage({
     supabase
       .from("course_modules")
       .select(
-        "id, title_ar, title_en, sort_order, lessons(id, title_ar, title_en, type, sort_order, is_free_preview)",
+        "id, title_ar, title_en, sort_order, lessons(id, title_ar, title_en, sort_order, is_hidden, lesson_resources(id))",
       )
       .eq("course_id", id)
       .order("sort_order"),
@@ -115,14 +113,11 @@ export default async function EditCoursePage({
                         {p.is_published ? t("course.published") : t("course.unpublished")}
                       </span>
                     </div>
-                    <div className="flex gap-1">
-                      <PricePublishToggle id={p.id} published={p.is_published} />
-                      <DeleteButton
-                        table="course_pricing"
-                        id={p.id}
-                        redirectTo={`/${locale}/admin/courses/edit?id=${c.id}&tab=details`}
-                      />
-                    </div>
+                    <PriceMenu
+                      id={p.id}
+                      published={p.is_published}
+                      redirectTo={`/${locale}/admin/courses/edit?id=${c.id}&tab=details`}
+                    />
                   </li>
                 ))}
               </ul>
@@ -142,49 +137,23 @@ export default async function EditCoursePage({
           <Card className="flex flex-col gap-4">
             <h2 className="text-lg font-bold text-brand">{t("course.content")}</h2>
             {mods.length === 0 ? <p className="text-sm text-muted">{t("course.noModules")}</p> : null}
-            {mods.map((mod) => (
-              <section key={mod.id} className="flex flex-col gap-3 rounded-lg border border-line p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-semibold text-brand">
-                    {t("course.unit", { n: mod.sort_order })}: {pick(mod, "title", l)}
-                  </h3>
-                  <DeleteButton table="course_modules" id={mod.id} redirectTo={back} />
-                </div>
-                <details>
-                  <summary className="cursor-pointer text-sm font-semibold text-brand">{t("course.editModule")}</summary>
-                  <div className="pt-3">
-                    <ModuleForm courseId={c.id} unit={mod} />
-                  </div>
-                </details>
-                {mod.lessons.length === 0 ? (
-                  <p className="text-sm text-muted">{t("course.noLessons")}</p>
-                ) : (
-                  <ul className="flex flex-col divide-y divide-line text-sm">
-                    {mod.lessons.map((lesson) => (
-                      <li key={lesson.id} className="flex items-center justify-between gap-2 py-1.5">
-                        <Link href={`/admin/courses/lesson?id=${c.id}&lessonId=${lesson.id}`}>
-                          {lesson.sort_order}. {pick(lesson, "title", l)}
-                        </Link>
-                        <DeleteButton table="lessons" id={lesson.id} redirectTo={back} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <details>
-                  <summary className="cursor-pointer text-sm font-semibold text-brand">{t("course.addVideo")}</summary>
-                  <div className="pt-3">
-                    <UnitVideoForm courseId={c.id} moduleId={mod.id} nextOrder={(mod.lessons.at(-1)?.sort_order ?? 0) + 1} />
-                  </div>
-                </details>
-                <details>
-                  <summary className="cursor-pointer text-sm font-semibold text-brand">
-                    {t("course.addLesson")}
-                  </summary>
-                  <div className="pt-3">
-                    <LessonForm moduleId={mod.id} nextOrder={(mod.lessons.at(-1)?.sort_order ?? 0) + 1} />
-                  </div>
-                </details>
-              </section>
+            {mods.map((mod, i) => (
+              <UnitSection
+                key={mod.id}
+                courseId={c.id}
+                unit={mod}
+                title={pick(mod, "title", l) ?? ""}
+                previous={mods[i - 1]}
+                next={mods[i + 1]}
+                back={back}
+                lessons={mod.lessons.map((x) => ({
+                  id: x.id,
+                  sort_order: x.sort_order,
+                  is_hidden: x.is_hidden,
+                  title: pick(x, "title", l) ?? "",
+                  videos: x.lesson_resources.length,
+                }))}
+              />
             ))}
             <ModuleForm courseId={c.id} nextOrder={(mods.at(-1)?.sort_order ?? 0) + 1} />
           </Card>

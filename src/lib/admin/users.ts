@@ -13,15 +13,21 @@ import { ENROLLMENT_STATUSES, USER_TYPES } from "./user-types";
 
 type Context = Awaited<ReturnType<typeof requireRoleForAction>>;
 
-/** Runs one form of the users screens: admin only, validated, then reload what is shown. */
+const isAdmin = (ctx: Context) => ctx.user.roles.includes("admin");
+
+/**
+ * Runs one form of the users screens: validated, then reload what is shown. Admin only, unless
+ * the registration manager is let in; the database then limits them to trainee accounts.
+ */
 function adminAction<S extends z.ZodType>(
   schema: S,
   run: (ctx: Context, data: z.output<S>) => Promise<FormState | void>,
+  registrarToo = false,
 ) {
   return async (_prev: FormState, formData: FormData): Promise<FormState> => {
     let ctx: Context;
     try {
-      ctx = await requireRoleForAction(["admin"]);
+      ctx = await requireRoleForAction(registrarToo ? ["admin", "registrar"] : ["admin"]);
     } catch (e) {
       if (e instanceof NotAllowedError) return { error: "notAllowed" };
       throw e;
@@ -80,7 +86,11 @@ const fullName = z.string().trim().min(2, "nameShort").max(120, "nameLong");
 
 export const createUser = adminAction(
   z.object({ fullName, email, password, role: userType, locale: z.enum(["ar", "en"]).catch("ar") }),
-  (ctx, { fullName: name, ...rest }) => callFunction(ctx, "create-user", { name, ...rest }),
+  async (ctx, { fullName: name, ...rest }) => {
+    if (!isAdmin(ctx) && rest.role !== "student") return { error: "notAllowed" };
+    return callFunction(ctx, "create-user", { name, ...rest });
+  },
+  true,
 );
 
 export const updateUser = adminAction(
@@ -92,6 +102,16 @@ export const updateUser = adminAction(
     role: userType.optional(),
   }),
   async (ctx, { id, role, ...profile }) => {
+    if (!isAdmin(ctx)) {
+      // Name and phone of a trainee only; the type cannot be changed.
+      const { error } = await ctx.supabase.rpc("registrar_update_trainee", {
+        p_user: id,
+        p_full_name_ar: profile.full_name_ar ?? "",
+        p_full_name_en: profile.full_name_en ?? "",
+        p_phone: profile.phone ?? "",
+      });
+      return error ? failure(error) : undefined;
+    }
     const saved = await ctx.supabase.from("profiles").update(profile).eq("id", id);
     if (saved.error) return failure(saved.error);
     // An admin cannot change their own type, so the field is not sent for their own account.
@@ -102,6 +122,7 @@ export const updateUser = adminAction(
     const removed = await ctx.supabase.from("user_roles").delete().eq("user_id", id).neq("role_code", role);
     if (removed.error) return failure(removed.error);
   },
+  true,
 );
 
 export const setUserActive = adminAction(
@@ -135,6 +156,11 @@ export const deleteUser = adminAction(
  * the trainee joins its open group, or a general (unlisted) group made on first use.
  */
 export const enrollUser = adminAction(z.object({ id: uuid, course_id: uuid }), async (ctx, { id, course_id }) => {
+  if (!isAdmin(ctx)) {
+    const { error } = await ctx.supabase.rpc("registrar_enroll_course", { p_user: id, p_course: course_id });
+    if (error?.hint === "already_enrolled") return { error: "alreadyEnrolled" };
+    return error ? failure(error) : undefined;
+  }
   const groups = await ctx.supabase
     .from("course_groups")
     .select("id, code, status, courses!inner(slug)")
@@ -169,12 +195,15 @@ export const enrollUser = adminAction(z.object({ id: uuid, course_id: uuid }), a
     ? await ctx.supabase.from("enrollments").update({ status: "confirmed" }).eq("id", earlier.id)
     : await ctx.supabase.from("enrollments").insert({ user_id: id, group_id: groupId, status: "confirmed" });
   if (error) return failure(error);
-});
+}, true);
 
 export const setEnrollmentStatus = adminAction(
   z.object({ enrollment_id: uuid, status: z.enum(ENROLLMENT_STATUSES, { error: "invalid" }) }),
   async (ctx, { enrollment_id, status }) => {
-    const { error } = await ctx.supabase.from("enrollments").update({ status }).eq("id", enrollment_id);
+    const { error } = isAdmin(ctx)
+      ? await ctx.supabase.from("enrollments").update({ status }).eq("id", enrollment_id)
+      : await ctx.supabase.rpc("registrar_set_enrollment", { p_enrollment: enrollment_id, p_status: status });
     if (error) return failure(error);
   },
+  true,
 );

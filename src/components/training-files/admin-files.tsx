@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { BilingualField, BilingualScope } from "@/components/ui/bilingual-field";
+import { ItemMenu } from "@/components/admin/item-menu";
 import { createClient } from "@/lib/supabase/client";
 import {
   COURSE_FILE_ACCEPT,
@@ -18,8 +18,9 @@ import {
 import { fileTitle, FILE_COLUMNS, type CourseFileRow } from "./shared";
 
 /**
- * Upload, list and delete a course's files of one kind: videos sit with the lessons,
- * documents under the course's materials.
+ * A course's files of one kind: the list, a "new" button above it, and each item's options.
+ * An item is an uploaded file or a link. Videos sit with the lessons, documents under the
+ * course's training files.
  */
 export function CourseFilesAdmin({ courseId, kind }: { courseId: string; kind: CourseFileKind }) {
   const t = useTranslations("TrainingFiles");
@@ -28,6 +29,8 @@ export function CourseFilesAdmin({ courseId, kind }: { courseId: string; kind: C
   const [files, setFiles] = useState<CourseFileRow[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; mode: "file" | "link" } | null>(null);
 
   const load = useCallback(async () => {
     const { data, error } = await createClient()
@@ -47,15 +50,42 @@ export function CourseFilesAdmin({ courseId, kind }: { courseId: string; kind: C
     void load();
   }, [load]);
 
+  async function done(message: string) {
+    setAdding(false);
+    setEditing(null);
+    setNotice(message);
+    await load();
+  }
+
+  async function open(f: CourseFileRow) {
+    // Opened before the request, so the browser does not block it as a pop-up.
+    const tab = window.open("", "_blank");
+    const url = f.url ?? (await createClient().storage.from(COURSE_FILE_BUCKET).createSignedUrl(f.storage_path!, 3600)).data?.signedUrl;
+    if (!tab) return;
+    if (!url) {
+      tab.close();
+      return setNotice(t("errors.failed"));
+    }
+    tab.opener = null;
+    tab.location.href = url;
+  }
+
+  async function rename(f: CourseFileRow) {
+    const title = window.prompt(t("title"), fileTitle(f, locale))?.trim().slice(0, 200);
+    if (!title) return;
+    const { error } = await createClient().from("course_files").update({ title_ar: title, title_en: title }).eq("id", f.id);
+    if (error) return setNotice(t("errors.failed"));
+    await done(t("saved"));
+  }
+
   async function remove(f: CourseFileRow) {
     if (!window.confirm(t("confirmDelete"))) return;
     const supabase = createClient();
     const { error } = await supabase.from("course_files").delete().eq("id", f.id);
     if (error) return setNotice(t("errors.failed"));
     // The row is gone, so no trainee can reach the object any more; remove it too.
-    await supabase.storage.from(COURSE_FILE_BUCKET).remove([f.storage_path]);
-    setNotice(t("deleted"));
-    await load();
+    if (f.storage_path) await supabase.storage.from(COURSE_FILE_BUCKET).remove([f.storage_path]);
+    await done(t("deleted"));
   }
 
   return (
@@ -63,171 +93,211 @@ export function CourseFilesAdmin({ courseId, kind }: { courseId: string; kind: C
       {notice ? <Alert tone="success">{notice}</Alert> : null}
       {loadError ? <Alert tone="error">{t("errors.load")}</Alert> : null}
       <Card className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-brand">{t(kind === "document" ? "documents" : "videos")}</h2>
-        <p className="max-w-3xl text-sm text-muted">
-          {t(kind === "document" ? "documentIntro" : "videoIntro")}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-brand">{t(kind === "document" ? "documents" : "videos")}</h2>
+          <Button
+            onClick={() => {
+              setNotice(null);
+              setEditing(null);
+              setAdding(true);
+            }}
+          >
+            {t(kind === "document" ? "addDocument" : "addVideo")}
+          </Button>
+        </div>
+        <p className="max-w-3xl text-sm text-muted">{t(kind === "document" ? "documentIntro" : "videoIntro")}</p>
+        {adding ? (
+          <FileForm courseId={courseId} kind={kind} onCancel={() => setAdding(false)} onDone={() => done(t("added"))} />
+        ) : null}
         {files && files.length === 0 ? <p className="text-sm text-muted">{t("none")}</p> : null}
         {files && files.length > 0 ? (
           <ul className="flex flex-col divide-y divide-line text-sm">
             {files.map((f) => (
-              <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <div className="flex min-w-0 flex-col">
-                  <span className="font-semibold">{fileTitle(f, locale)}</span>
-                  <span className="text-muted">
-                    <bdi dir="ltr">{f.file_name}</bdi> · <bdi dir="ltr">{formatBytes(f.size_bytes)}</bdi> ·{" "}
-                    {format.dateTime(new Date(f.created_at), { dateStyle: "medium" })}
-                  </span>
+              <li key={f.id} className="flex flex-col gap-2 py-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-col">
+                    <button type="button" onClick={() => void open(f)} className="text-start font-semibold text-brand underline">
+                      {fileTitle(f, locale)}
+                    </button>
+                    <span className="break-all text-muted">
+                      {f.url ? (
+                        <bdi dir="ltr">{f.url}</bdi>
+                      ) : (
+                        <>
+                          <bdi dir="ltr">{f.file_name}</bdi> · <bdi dir="ltr">{formatBytes(f.size_bytes ?? 0)}</bdi>
+                        </>
+                      )}{" "}
+                      · {format.dateTime(new Date(f.created_at), { dateStyle: "medium" })}
+                    </span>
+                  </div>
+                  <ItemMenu
+                    items={[
+                      { label: t("rename"), onSelect: () => void rename(f) },
+                      { label: t("changeLink"), onSelect: () => setEditing({ id: f.id, mode: "link" }) },
+                      { label: t("changeFile"), onSelect: () => setEditing({ id: f.id, mode: "file" }) },
+                      { label: t("delete"), danger: true, onSelect: () => void remove(f) },
+                    ]}
+                  />
                 </div>
-                <Button
-                  variant="ghost"
-                  className="min-h-9 px-3 text-sm text-danger hover:bg-danger-light"
-                  onClick={() => void remove(f)}
-                >
-                  {t("delete")}
-                </Button>
+                {editing?.id === f.id ? (
+                  <FileForm
+                    key={editing.mode}
+                    courseId={courseId}
+                    kind={kind}
+                    existing={f}
+                    mode={editing.mode}
+                    onCancel={() => setEditing(null)}
+                    onDone={() => done(t("saved"))}
+                  />
+                ) : null}
               </li>
             ))}
           </ul>
         ) : null}
-        <UploadForm
-          courseId={courseId}
-          kind={kind}
-          onDone={async () => {
-            setNotice(t("added"));
-            await load();
-          }}
-        />
       </Card>
     </div>
   );
 }
 
-function UploadForm({
+const FIELD = "min-h-11 w-full rounded-lg border border-line bg-white px-3";
+
+/** A new item (name, then a file or a link), or a new file or link for an existing one. */
+function FileForm({
   courseId,
   kind,
+  existing,
+  mode,
+  onCancel,
   onDone,
 }: {
   courseId: string;
   kind: CourseFileKind;
+  existing?: CourseFileRow;
+  mode?: "file" | "link";
+  onCancel: () => void;
   onDone: () => Promise<void>;
 }) {
   const t = useTranslations("TrainingFiles");
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [formKey, setFormKey] = useState(0);
-  // The title made from the chosen file's name, in the language it is written in.
-  const [seed, setSeed] = useState<{ lang: "ar" | "en"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  /** Choosing a file fills the title from its name (unless a title is already typed) and translates it. */
-  function pickFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file || !e.target.form) return;
-    const typed = new FormData(e.target.form);
-    if (String(typed.get("title_ar") ?? "").trim() || String(typed.get("title_en") ?? "").trim()) return;
-    const text = file.name
-      .replace(/\.[^.]+$/, "")
-      .replace(/_+/g, " ")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 200);
-    if (!text) return;
-    setSeed({ lang: /[؀-ۿ]/.test(text) ? "ar" : "en", text });
-    setFormKey((k) => k + 1);
-  }
+  const id = (field: string) => `${kind}-${existing?.id ?? "new"}-${field}`;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    const file = fileRef.current?.files?.[0];
-    if (!file) return setError(t("errors.noFile"));
-    const problem = courseFileProblem(kind, file);
-    if (problem) return setError(t(`errors.${problem}`));
-    const id = crypto.randomUUID();
-    const path = courseFilePath(courseId, id, file.type);
-    if (!path) return setError(t("errors.type"));
-    const base = file.name.replace(/\.[^.]+$/, "").slice(0, 200);
-    const titles = new FormData(e.currentTarget);
-    const ar = String(titles.get("title_ar") ?? "")
-      .trim()
-      .slice(0, 200);
-    const en = String(titles.get("title_en") ?? "")
-      .trim()
-      .slice(0, 200);
+    const form = new FormData(e.currentTarget);
+    const picked = form.get("file") as File | null;
+    const file = picked && picked.name ? picked : null;
+    const url = String(form.get("url") ?? "").trim();
+    if (!file && !url) return setError(t("errors.noFile"));
+    if (file && url) return setError(t("errors.oneOnly"));
+    if (url && !/^https:\/\/\S+$/.test(url)) return setError(t("errors.https"));
+    const rowId = existing?.id ?? crypto.randomUUID();
+    let path: string | null = null;
+    if (file) {
+      const problem = courseFileProblem(kind, file);
+      if (problem) return setError(t(`errors.${problem}`));
+      path = courseFilePath(courseId, rowId, file.type);
+      if (!path) return setError(t("errors.type"));
+    }
 
     setBusy(true);
     const supabase = createClient();
-    const { error: upErr } = await supabase.storage
-      .from(COURSE_FILE_BUCKET)
-      .upload(path, file, { contentType: file.type, cacheControl: "3600", upsert: false });
-    if (upErr) {
+    const bucket = supabase.storage.from(COURSE_FILE_BUCKET);
+    const fail = () => {
       setBusy(false);
-      return setError(t("errors.failed"));
+      setError(t("errors.failed"));
+    };
+    if (file && path) {
+      const { error: upErr } = await bucket.upload(path, file, {
+        contentType: file.type,
+        cacheControl: "0",
+        upsert: path === existing?.storage_path,
+      });
+      if (upErr) return fail();
     }
-    const { data: auth } = await supabase.auth.getUser();
-    const { error: dbErr } = await supabase.from("course_files").insert({
-      id,
-      course_id: courseId,
-      kind,
-      title_ar: ar || (en ? null : base),
-      title_en: en || null,
+    const content = {
       storage_path: path,
-      file_name: file.name.slice(0, 200),
-      mime_type: file.type,
-      size_bytes: file.size,
-      created_by: auth.user?.id ?? null,
-    });
-    if (dbErr) {
-      // Do not leave an object nobody lists.
-      await supabase.storage.from(COURSE_FILE_BUCKET).remove([path]);
-      setBusy(false);
-      return setError(t("errors.failed"));
+      url: path ? null : url,
+      file_name: file ? file.name.slice(0, 200) : null,
+      mime_type: file ? file.type : null,
+      size_bytes: file ? file.size : null,
+    };
+    let dbError;
+    if (existing) {
+      dbError = (await supabase.from("course_files").update(content).eq("id", existing.id)).error;
+    } else {
+      const fallback = file ? file.name.replace(/\.[^.]+$/, "") : url;
+      const title = (String(form.get("title") ?? "").trim() || fallback).slice(0, 200);
+      const { data: auth } = await supabase.auth.getUser();
+      dbError = (
+        await supabase.from("course_files").insert({
+          id: rowId,
+          course_id: courseId,
+          kind,
+          title_ar: title,
+          title_en: title,
+          created_by: auth.user?.id ?? null,
+          ...content,
+        })
+      ).error;
     }
-    setBusy(false);
-    setSeed(null);
-    setFormKey((k) => k + 1); // remounts the title fields, emptying them
-    if (fileRef.current) fileRef.current.value = "";
+    if (dbError) {
+      // Do not leave an object nobody lists.
+      if (path && path !== existing?.storage_path) await bucket.remove([path]);
+      return fail();
+    }
+    // The file that was replaced is no longer listed anywhere.
+    if (existing?.storage_path && existing.storage_path !== path) await bucket.remove([existing.storage_path]);
     await onDone();
   }
 
   return (
-    <form
-      onSubmit={(e) => void submit(e)}
-      className="flex flex-col gap-3 border-t border-line pt-3"
-      noValidate
-    >
-      <h3 className="font-semibold text-brand">{t(kind === "document" ? "addDocument" : "addVideo")}</h3>
-      {/* Type the title in one language; the other is translated and can be corrected. */}
-      <BilingualScope key={formKey} defaultSource={seed?.lang ?? "ar"}>
-        <BilingualField
-          name="title"
-          label={t("title")}
-          idPrefix={`${kind}-file`}
-          maxLength={200}
-          defaultValues={seed ? { [seed.lang]: seed.text } : undefined}
-          autoTranslate={seed !== null}
-        />
-      </BilingualScope>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${kind}-file`} className="text-sm font-medium">
-          {t("file")}
-        </label>
-        <input
-          id={`${kind}-file`}
-          ref={fileRef}
-          onChange={pickFile}
-          type="file"
-          accept={COURSE_FILE_ACCEPT[kind]}
-          disabled={busy}
-          className="min-h-11 text-sm"
-        />
-        <p className="text-xs text-muted">{t(kind === "document" ? "documentHint" : "videoHint")}</p>
-      </div>
+    <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-3 rounded-lg border border-line p-3" noValidate>
+      {existing ? null : (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={id("title")} className="text-sm font-medium">
+            {t("title")}
+          </label>
+          <input id={id("title")} name="title" dir="auto" maxLength={200} disabled={busy} className={FIELD} />
+        </div>
+      )}
+      {mode !== "link" ? (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={id("file")} className="text-sm font-medium">
+            {t("file")}
+          </label>
+          <input id={id("file")} name="file" type="file" accept={COURSE_FILE_ACCEPT[kind]} disabled={busy} className="min-h-11 text-sm" />
+          <p className="text-xs text-muted">{t(kind === "document" ? "documentHint" : "videoHint")}</p>
+        </div>
+      ) : null}
+      {mode !== "file" ? (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={id("url")} className="text-sm font-medium">
+            {t(mode ? "url" : "orUrl")}
+          </label>
+          <input
+            id={id("url")}
+            name="url"
+            type="url"
+            dir="ltr"
+            maxLength={1000}
+            placeholder="https://"
+            defaultValue={existing?.url ?? ""}
+            disabled={busy}
+            className={FIELD}
+          />
+        </div>
+      ) : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
-      <Button type="submit" disabled={busy} className="self-start">
-        {busy ? t("uploading") : t("upload")}
-      </Button>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={busy}>
+          {busy ? t("uploading") : t("save")}
+        </Button>
+        <Button variant="ghost" disabled={busy} onClick={onCancel}>
+          {t("cancel")}
+        </Button>
+      </div>
     </form>
   );
 }

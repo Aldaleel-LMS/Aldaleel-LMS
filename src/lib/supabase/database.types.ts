@@ -271,10 +271,11 @@ export type Database = {
           kind: string;
           title_ar: string | null;
           title_en: string | null;
-          storage_path: string;
-          file_name: string;
-          mime_type: string;
-          size_bytes: number;
+          url: string | null;
+          storage_path: string | null;
+          file_name: string | null;
+          mime_type: string | null;
+          size_bytes: number | null;
           sort_order: number;
           created_by: string | null;
           created_at: string;
@@ -285,10 +286,11 @@ export type Database = {
           kind: string;
           title_ar?: string | null;
           title_en?: string | null;
-          storage_path: string;
-          file_name: string;
-          mime_type: string;
-          size_bytes: number;
+          url?: string | null;
+          storage_path?: string | null;
+          file_name?: string | null;
+          mime_type?: string | null;
+          size_bytes?: number | null;
           sort_order?: number;
           created_by?: string | null;
           created_at?: string;
@@ -299,10 +301,11 @@ export type Database = {
           kind?: string;
           title_ar?: string | null;
           title_en?: string | null;
-          storage_path?: string;
-          file_name?: string;
-          mime_type?: string;
-          size_bytes?: number;
+          url?: string | null;
+          storage_path?: string | null;
+          file_name?: string | null;
+          mime_type?: string | null;
+          size_bytes?: number | null;
           sort_order?: number;
           created_by?: string | null;
           created_at?: string;
@@ -1436,7 +1439,8 @@ export type Database = {
           body_en: string | null;
           video_ref: string | null;
           duration_min: number | null;
-          is_free_preview: boolean;
+          is_free_preview: boolean
+          is_hidden: boolean;
           sort_order: number;
           created_at: string;
           updated_at: string;
@@ -1451,7 +1455,8 @@ export type Database = {
           body_en?: string | null;
           video_ref?: string | null;
           duration_min?: number | null;
-          is_free_preview?: boolean;
+          is_free_preview?: boolean
+          is_hidden?: boolean;
           sort_order?: number;
           created_at?: string;
           updated_at?: string;
@@ -1466,7 +1471,8 @@ export type Database = {
           body_en?: string | null;
           video_ref?: string | null;
           duration_min?: number | null;
-          is_free_preview?: boolean;
+          is_free_preview?: boolean
+          is_hidden?: boolean;
           sort_order?: number;
           created_at?: string;
           updated_at?: string;
@@ -2524,6 +2530,14 @@ export type Database = {
       };
       registrar_update_trainee: {
         Args: { p_user: string; p_full_name_ar: string; p_full_name_en: string; p_phone: string };
+        Returns: undefined;
+      };
+      registrar_enroll_course: {
+        Args: { p_user: string; p_course: string };
+        Returns: undefined;
+      };
+      registrar_set_enrollment: {
+        Args: { p_enrollment: string; p_status: string };
         Returns: undefined;
       };
       registrar_enroll: {
