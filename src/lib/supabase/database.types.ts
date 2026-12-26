@@ -1285,6 +1285,36 @@ export type Database = {
           },
         ];
       };
+      certificate_designs: {
+        Row: {
+          course_id: string;
+          enabled: boolean;
+          auto_issue: boolean;
+          require_domain_exams: boolean;
+          show_verification: boolean;
+          design: Json;
+          updated_at: string;
+        };
+        Insert: {
+          course_id: string;
+          enabled?: boolean;
+          auto_issue?: boolean;
+          require_domain_exams?: boolean;
+          show_verification?: boolean;
+          design?: Json;
+          updated_at?: string;
+        };
+        Update: {
+          course_id?: string;
+          enabled?: boolean;
+          auto_issue?: boolean;
+          require_domain_exams?: boolean;
+          show_verification?: boolean;
+          design?: Json;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       issued_certificates: {
         Row: {
           id: string;
@@ -2493,6 +2523,10 @@ export type Database = {
           cert_no: string | null;
           replaced_by: string | null;
         }[];
+      };
+      certificate_eligible: {
+        Args: Record<PropertyKey, never>;
+        Returns: { enrollment_id: string; name_en: string | null; course_ar: string; course_en: string; reg_no: string | null }[];
       };
       replace_certificate: {
         Args: { p_certificate_id: string; p_reason: string; p_holder_name: string };

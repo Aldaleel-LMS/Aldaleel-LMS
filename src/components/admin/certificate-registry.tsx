@@ -86,6 +86,7 @@ export function CertificateRegistry({ records }: { records: CertificateRecord[] 
                     {h}
                   </th>
                 ))}
+                <th className="p-3 text-start">{t("view")}</th>
               </tr>
             </thead>
             <tbody>
@@ -102,6 +103,9 @@ export function CertificateRegistry({ records }: { records: CertificateRecord[] 
                       )}
                     </td>
                   ))}
+                  <td className="whitespace-nowrap p-3">
+                    {r.status === "issued" ? <Link href={`/learn/certificate?id=${r.id}`}>{t("view")}</Link> : "—"}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -284,7 +284,9 @@
       "trainerRequired": "Choose the trainer.",
       "trainerCode": "This trainer has no code. The system manager sets it on the trainer's page.",
       "trainerCodeFormat": "The trainer code is 1 to 3 English letters.",
-      "trainerCodeTaken": "Another trainer uses this code."
+      "trainerCodeTaken": "Another trainer uses this code.",
+      "requirementsUnmet": "The trainee has not met the completion requirements.",
+      "certificateDisabled": "Certificates are turned off for this course."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -1653,7 +1655,8 @@
     "until": "Subscribed until {date}",
     "ended": "Subscription ended on {date}",
     "userId": "User ID",
-    "regNo": "Trainee ID"
+    "regNo": "Trainee ID",
+    "viewCertificate": "View and print the certificate"
   },
   "LessonAttachments": {
     "none": "No files or videos yet.",
@@ -1803,7 +1806,16 @@
       "issued": "Issued",
       "revoked": "Revoked",
       "replaced": "Replaced"
-    }
+    },
+    "tabs": {
+      "eligible": "Eligible",
+      "issued": "Issued certificates",
+      "issue": "Issue",
+      "settings": "Certificate settings"
+    },
+    "print": "Print / save PDF",
+    "view": "View",
+    "noneEligible": "No trainee is waiting for a certificate."
   },
   "Player": {
     "contents": "Course contents",
@@ -1862,5 +1874,43 @@
       "replaced": "Replaced"
     },
     "byProgram": "By programme"
+  },
+  "CertificateSettings": {
+    "course": "Choose the course",
+    "rules": "Rules",
+    "enabled": "Certificate turned on for this course",
+    "autoIssue": "Issue on its own when the trainee completes the course",
+    "requireDomains": "Require passing the domain exams",
+    "showVerification": "Show the verification link at the bottom",
+    "colors": "Colours",
+    "outer": "Outer frame",
+    "inner": "Inner frame",
+    "nameColor": "Trainee name",
+    "texts": "Texts",
+    "variables": "Variables: {hours}, {course}. Leave a field empty to use the default.",
+    "title": "Certificate title",
+    "intro": "Introduction",
+    "body": "Completion sentence",
+    "courseName": "Course name on the certificate",
+    "font": "Font",
+    "defaultFont": "Default font",
+    "nameFont": "Trainee name font",
+    "dateFont": "Date font",
+    "numberFont": "Certificate number font",
+    "images": "Logo, stamp and signatures",
+    "logo": "Logo (top left)",
+    "stamp": "Stamp (middle)",
+    "first": "First signatory (left)",
+    "second": "Second signatory (right)",
+    "signatoryName": "Name",
+    "signatoryRole": "Title",
+    "signature": "Signature",
+    "ownTrainer": "The trainee's trainer",
+    "everyCourse": "Give the logo, stamp and first signatory to every course",
+    "save": "Save settings",
+    "restore": "Restore this course's default",
+    "saved": "Saved.",
+    "failed": "Could not save.",
+    "preview": "Live preview"
   }
 }

@@ -4,6 +4,10 @@ import type { Locale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { CertificateSettings } from "@/components/admin/certificate-settings";
+import { CertificateTabs } from "@/components/admin/certificate-tabs";
+import { EligibleList } from "@/components/admin/eligible-list";
+import type { Design } from "@/lib/certificates/design";
 import { CertificateRegistry } from "@/components/admin/certificate-registry";
 import { userCode } from "@/lib/admin/user-code";
 import { IssueForm, ReplaceForm, RevokeForm } from "@/components/admin/certificate-forms";
@@ -54,6 +58,27 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
     status: replaced.has(c.id) ? ("replaced" as const) : c.revoked_at ? ("revoked" as const) : ("issued" as const),
     code: c.verification_code,
   }));
+  const [eligible, courses, designs] = await Promise.all([
+    supabase.rpc("certificate_eligible"),
+    supabase.from("courses").select("id, code, title_ar, title_en, duration_hours").order("sort_order"),
+    supabase.from("certificate_designs").select("course_id, enabled, auto_issue, require_domain_exams, show_verification, design"),
+  ]);
+  const settings = (courses.data ?? []).map((c) => {
+    const d = designs.data?.find((x) => x.course_id === c.id);
+    return {
+      id: c.id,
+      code: c.code ?? "",
+      nameAr: c.title_ar,
+      nameEn: c.title_en,
+      hours: c.duration_hours,
+      enabled: d?.enabled ?? true,
+      autoIssue: d?.auto_issue ?? false,
+      requireDomains: d?.require_domain_exams ?? false,
+      showVerification: d?.show_verification ?? true,
+      design: (d?.design ?? {}) as Partial<Design>,
+    };
+  });
+  const tab = sp.tab === "issue" || q ? "issue" : "eligible";
   const rows = (data ?? []).filter((e) =>
     `${e.reg_no ?? e.trainee_code ?? ""} ${e.profiles?.full_name_ar ?? ""} ${e.profiles?.full_name_en ?? ""}`.toLowerCase().includes(q),
   );
@@ -61,7 +86,27 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
   return (
     <>
       <h1 className="text-xl font-bold text-brand">{t("title")}</h1>
+      <CertificateTabs
+        initial={tab}
+        tabs={[
+          {
+            id: "eligible",
+            label: `${t("tabs.eligible")} (${eligible.data?.length ?? 0})`,
+            content: <EligibleList rows={(eligible.data ?? []).map((e) => ({
+              id: e.enrollment_id,
+              name: e.name_en ?? "",
+              course: (l === "ar" ? e.course_ar : e.course_en) ?? "",
+              reg: e.reg_no ?? "",
+            }))} />,
+          },
+          { id: "issued", label: t("tabs.issued"), content: <CertificateRegistry records={records} /> },
+          {
+            id: "issue",
+            label: t("tabs.issue"),
+            content: (
+              <>
       <form role="search" className="flex flex-wrap items-end gap-3">
+        <input type="hidden" name="tab" value="issue" />
         <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-medium">
           {t("search")}
           <input name="q" defaultValue={q} dir="auto" className="min-h-11 rounded-lg border border-line bg-white px-3 font-normal" />
@@ -108,7 +153,12 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
           })}
         </ul>
       )}
-      <CertificateRegistry records={records} />
+              </>
+            ),
+          },
+          { id: "settings", label: t("tabs.settings"), content: <CertificateSettings courses={settings} /> },
+        ]}
+      />
     </>
   );
 }

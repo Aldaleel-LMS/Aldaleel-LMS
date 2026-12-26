@@ -40,6 +40,8 @@ export async function CourseCertificate({ courseId, userId, locale }: { courseId
           <p className="mt-2 text-sm">
             <bdi dir="ltr">{formatCode(c.verification_code)}</bdi>
           </p>
+          <Link href={`/learn/certificate?id=${c.id}`}>{t("viewCertificate")}</Link>
+          {" · "}
           <Link href={`/verify/result?code=${c.verification_code}`}>{t("verifyCertificate")}</Link>
         </article>
       ))}
