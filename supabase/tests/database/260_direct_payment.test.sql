@@ -132,12 +132,12 @@ select pg_temp.as_user('d2222222-2222-2222-2222-222222222222');
 select lives_ok($$ select public.registrar_direct_payment('d5555555-5555-5555-5555-555555555555',
   'd0000000-0000-0000-0000-0000000000f1', 'partial', 100, current_date, 'CHQ-1', null, 'cheque') $$,
   'a bank cheque is accepted');
-select lives_ok($$ select public.registrar_record_payment(
+select throws_ok($$ select public.registrar_record_payment(
   (select id from public.enrollments where user_id = 'd5555555-5555-5555-5555-555555555555'), 100, 'card', current_date) $$,
-  'a bank card payment is accepted');
+  'P0001', 'The second payment is the whole balance', 'there is no third payment');
 select lives_ok($$ select public.registrar_record_payment(
-  (select id from public.enrollments where user_id = 'd5555555-5555-5555-5555-555555555555'), 100, 'mobile', current_date) $$,
-  'a mobile payment is accepted');
+  (select id from public.enrollments where user_id = 'd5555555-5555-5555-5555-555555555555'), 900, 'card', current_date) $$,
+  'the balance is paid by bank card');
 select throws_ok($$ select public.registrar_record_payment(
   (select id from public.enrollments where user_id = 'd5555555-5555-5555-5555-555555555555'), 100, 'online', current_date) $$,
   '22023', 'Invalid method', 'the officer cannot record an online payment by hand');

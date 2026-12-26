@@ -270,7 +270,8 @@
       "feeNotSet": "No fee is set for this subscription.",
       "holderName": "Enter the holder's name.",
       "certificateExists": "A certificate of this type is already issued.",
-      "notEligible": "Only a confirmed or completed registration can receive a certificate."
+      "notEligible": "Only a confirmed or completed registration can receive a certificate.",
+      "secondPayment": "The second payment must be the whole balance."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -1691,7 +1692,11 @@
     "receiptTitle": "Payment receipt",
     "receiptNo": "Receipt number",
     "totalReceived": "Total amount received",
-    "footer": "Issued by the registration and collection system"
+    "footer": "Issued by the registration and collection system",
+    "officerSignature": "Registration and collection officer",
+    "companyStamp": "Company stamp",
+    "secondPart": "Second payment (the balance)",
+    "twoParts": "The fee may be paid in two parts: enter the first; the second is the balance."
   },
   "Settings": {
     "title": "Platform settings",

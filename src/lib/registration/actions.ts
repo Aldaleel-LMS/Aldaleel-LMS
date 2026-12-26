@@ -58,6 +58,7 @@ export const addToCourse = action(
 
 const PAY_HINTS: Record<string, string> = {
   over_balance: "overBalance",
+  second_payment: "secondPayment",
   invalid_date: "invalidDate",
   fee_not_set: "feeNotSet",
 };

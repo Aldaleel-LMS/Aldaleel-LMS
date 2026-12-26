@@ -1,5 +1,6 @@
 import type { PageProps } from "@/lib/runtime/types";
 import type { Metadata } from "next";
+import Image from "next/image";
 import type { Locale } from "@/i18n/routing";
 import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
@@ -20,7 +21,7 @@ const PRINT_CSS = `@media print {
   @page { size: A5; margin: 10mm; }
   body * { visibility: hidden !important; }
   #receipt, #receipt * { visibility: visible !important; }
-  #receipt { position: absolute; inset: 0 0 auto 0; border: 0 !important; }
+  #receipt { position: absolute; inset: 0 0 auto 0; border: 0 !important; zoom: 0.85; }
 }`;
 
 /** The official receipt, as issued: names and amounts never change afterwards. */
@@ -29,7 +30,12 @@ export default async function ReceiptPage({ params, searchParams }: PageProps<"/
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const id = uuid.safeParse((await searchParams).id);
-  const [t, format, supabase] = await Promise.all([getTranslations("Registration"), getFormatter(), createClient()]);
+  const [t, meta, format, supabase] = await Promise.all([
+    getTranslations("Registration"),
+    getTranslations("Meta"),
+    getFormatter(),
+    createClient(),
+  ]);
   const { data: r } = id.success
     ? await supabase.from("payment_receipts").select("*").eq("id", id.data).maybeSingle()
     : { data: null };
@@ -54,14 +60,21 @@ export default async function ReceiptPage({ params, searchParams }: PageProps<"/
         <PrintReceipt fileName={r.receipt_no} />
       </div>
       <article id="receipt" className="mx-auto w-full max-w-xl rounded-xl border border-line bg-white p-6">
-        <header className="flex items-start justify-between gap-3 border-b-2 border-brand pb-3">
-          <p className="font-bold text-brand">
-            الدليل الرقمي
-            <span className="block font-latin text-sm" dir="ltr">Aldaleel LMS</span>
-          </p>
-          <span className={`rounded-full border-2 px-3 py-1 text-sm font-bold ${r.status === "valid" ? "border-brand text-brand" : "border-danger text-danger"}`}>
+        <p className="text-center">
+          <span className={`inline-block rounded-full border-2 px-4 py-1 text-sm font-bold ${r.status === "valid" ? "border-brand text-brand" : "border-danger text-danger"}`}>
             {r.status === "valid" ? t("collectedStamp") : t("voided")}
           </span>
+        </p>
+        <header className="mt-3 flex items-center justify-between gap-4 border-b-2 border-brand pb-3">
+          <p className="font-bold text-brand">{meta("companyName")}</p>
+          <Image
+            src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/logo-mark.png`}
+            alt=""
+            width={88}
+            height={60}
+            priority
+            className="h-14 w-auto shrink-0"
+          />
         </header>
         <h1 className="mt-4 text-center text-xl font-bold text-brand">
           {t("receiptTitle")}
@@ -85,6 +98,16 @@ export default async function ReceiptPage({ params, searchParams }: PageProps<"/
             <bdi>{amount}</bdi>
           </p>
           <p className="text-sm">{t("totalReceived")}</p>
+        </div>
+        <div className="mt-6 flex items-end justify-between gap-6 text-center text-sm">
+          <div className="flex-1">
+            <div className="h-14 border-b border-ink" />
+            <p className="mt-1">{t("officerSignature")}</p>
+          </div>
+          <div>
+            <div className="mx-auto size-24 rounded-full border-2 border-dashed border-line" />
+            <p className="mt-1">{t("companyStamp")}</p>
+          </div>
         </div>
         <p className="mt-4 text-center text-xs text-muted">{t("footer")}</p>
       </article>
