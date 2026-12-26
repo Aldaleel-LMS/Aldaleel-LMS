@@ -775,7 +775,8 @@
       "confirmed": "Active",
       "completed": "Ended",
       "cancelled": "Cancelled",
-      "pending": "Pending payment"
+      "pending": "Pending payment",
+      "expired": "Subscription ended"
     },
     "col": {
       "name": "Name",
@@ -802,7 +803,8 @@
     "nextPage": "Next",
     "pageOf": "Page {page} of {pages}",
     "confirmDeactivate": "Deactivate {name}? They will not be able to sign in.",
-    "dangerZone": "Delete the account"
+    "dangerZone": "Delete the account",
+    "until": "until"
   },
   "TrainingFiles": {
     "tab": "Training files",
@@ -1365,7 +1367,7 @@
       "videoHint": "A YouTube, Vimeo or Bunny Stream link plays inside the lesson.",
       "richHint": "Use the toolbar for headings, lists and bold text. Leave a blank line to start a new paragraph, and press Preview to see the text as learners will.",
       "trainer": "Responsible trainer",
-      "accessDays": "Access period (days)",
+      "accessDays": "Subscription length in days (empty = 6 months)",
       "audience": "Target audience",
       "description": "Description",
       "objectives": "Objectives",
@@ -1604,7 +1606,9 @@
     "openFailed": "The file could not be opened.",
     "attendanceCertificate": "Certificate of attendance",
     "completionCertificate": "Certificate of completion",
-    "verifyCertificate": "Verify the certificate"
+    "verifyCertificate": "Verify the certificate",
+    "until": "Subscribed until {date}",
+    "ended": "Subscription ended on {date}"
   },
   "LessonAttachments": {
     "none": "No files or videos yet.",
@@ -1678,7 +1682,8 @@
     "officerSignature": "Registration and collection officer",
     "companyStamp": "Company stamp",
     "secondPart": "Second payment (the balance)",
-    "twoParts": "The fee may be paid in two parts: enter the first; the second is the balance."
+    "twoParts": "The fee may be paid in two parts: enter the first; the second is the balance.",
+    "period": "A registration lasts 6 months from its activation, unless the course settings give another length."
   },
   "Settings": {
     "title": "Platform settings",

@@ -833,6 +833,7 @@ export type Database = {
           organization_id: string | null;
           confirmed_at: string | null;
           cancelled_at: string | null;
+          expires_at: string | null;
           created_by: string | null;
           created_at: string;
           updated_at: string;
@@ -851,6 +852,7 @@ export type Database = {
           organization_id?: string | null;
           confirmed_at?: string | null;
           cancelled_at?: string | null;
+          expires_at?: string | null;
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -869,6 +871,7 @@ export type Database = {
           organization_id?: string | null;
           confirmed_at?: string | null;
           cancelled_at?: string | null;
+          expires_at?: string | null;
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;

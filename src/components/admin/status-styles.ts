@@ -10,6 +10,7 @@ export const STATUS_STYLES: Record<string, string> = {
   pending: "bg-gold-light text-gold-text",
   closed: "bg-canvas text-muted",
   cancelled: "bg-danger-light text-danger",
+  expired: "bg-danger-light text-danger",
   rejected: "bg-danger-light text-danger",
   review: "bg-brand-light text-brand",
   in_progress: "bg-gold-light text-gold-text",
