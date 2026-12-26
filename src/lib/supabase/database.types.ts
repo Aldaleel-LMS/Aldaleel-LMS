@@ -750,6 +750,7 @@ export type Database = {
           sort_order: number;
           published_at: string | null;
           created_by: string | null;
+          code: string;
           created_at: string;
           updated_at: string;
           access_days: number | null
@@ -777,6 +778,7 @@ export type Database = {
           sort_order?: number;
           published_at?: string | null;
           created_by?: string | null;
+          code?: string;
           created_at?: string;
           updated_at?: string;
           access_days?: number | null
@@ -804,6 +806,7 @@ export type Database = {
           sort_order?: number;
           published_at?: string | null;
           created_by?: string | null;
+          code?: string;
           created_at?: string;
           updated_at?: string;
           access_days?: number | null
@@ -838,6 +841,7 @@ export type Database = {
           cancelled_at: string | null;
           expires_at: string | null;
           created_by: string | null;
+          trainee_code: string | null;
           created_at: string;
           updated_at: string;
           learning_path: string;
@@ -857,6 +861,7 @@ export type Database = {
           cancelled_at?: string | null;
           expires_at?: string | null;
           created_by?: string | null;
+          trainee_code?: string | null;
           created_at?: string;
           updated_at?: string;
           learning_path?: string;
@@ -876,6 +881,7 @@ export type Database = {
           cancelled_at?: string | null;
           expires_at?: string | null;
           created_by?: string | null;
+          trainee_code?: string | null;
           created_at?: string;
           updated_at?: string;
           learning_path?: string;
@@ -1737,7 +1743,7 @@ export type Database = {
           id: string;
           is_active: boolean;
           locale: string;
-          participant_no: number;
+          user_no: number;
           phone: string | null;
           updated_at: string;
         };
@@ -2565,7 +2571,7 @@ export type Database = {
           receipt_id: string | null;
           receipt_no: string | null;
           first_part: number | null;
-          trainee_no: number;
+          trainee_code: string | null;
         }[];
       };
       registration_course_prices: {

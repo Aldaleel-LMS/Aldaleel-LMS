@@ -279,7 +279,8 @@
       "nameLatin": "Write the name in English letters.",
       "noPrice": "This course has no price. The system manager sets it in the course settings.",
       "fullOnly": "This course is paid in full.",
-      "firstPart": "The first payment must equal the share set for the course."
+      "firstPart": "The first payment must equal the share set for the course.",
+      "courseCode": "The course code is 2 to 6 English letters."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -793,7 +794,7 @@
       "status": "Subscription status",
       "enrolled": "Subscribed on",
       "course": "Course",
-      "number": "Participant ID"
+      "number": "User ID"
     },
     "activeState": "Enabled",
     "export": "Export ({format})",
@@ -811,7 +812,8 @@
     "confirmDeactivate": "Deactivate {name}? They will not be able to sign in.",
     "dangerZone": "Delete the account",
     "until": "until",
-    "nameHint": "Write the name as in the passport: it appears this way on the certificate."
+    "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
+    "traineeId": "Trainee ID"
   },
   "TrainingFiles": {
     "tab": "Training files",
@@ -1055,7 +1057,8 @@
       "options": "Options",
       "option": "Option",
       "addOption": "Add option",
-      "moreDetails": "More details (optional)"
+      "moreDetails": "More details (optional)",
+      "traineeId": "Trainee ID"
     },
     "difficulty": {
       "easy": "Easy",
@@ -1385,7 +1388,8 @@
       "unitTitle": "Unit title",
       "firstPercent": "First payment % (empty = full payment)",
       "twoPayments": "Full payment, or two payments: {first}% then {second}%.",
-      "fullPaymentOnly": "Full payment only."
+      "fullPaymentOnly": "Full payment only.",
+      "courseCode": "Course code (starts the trainee ID)"
     },
     "articleTypes": {
       "article": "Article",
@@ -1447,7 +1451,7 @@
       "hideLesson": "Hide the lesson",
       "showLesson": "Publish the lesson",
       "hidden": "Hidden",
-      "participantNo": "Participant ID"
+      "traineeId": "Trainee ID"
     },
     "requestKinds": {
       "contact": "Contact messages",
@@ -1620,7 +1624,8 @@
     "verifyCertificate": "Verify the certificate",
     "until": "Subscribed until {date}",
     "ended": "Subscription ended on {date}",
-    "participantNo": "Participant ID"
+    "userId": "User ID",
+    "traineeId": "Trainee ID"
   },
   "LessonAttachments": {
     "none": "No files or videos yet.",
@@ -1701,7 +1706,7 @@
     "fullAmount": "Full amount",
     "firstPartOption": "First payment",
     "findPerson": "Search by name or ID",
-    "participantNo": "Participant ID"
+    "traineeId": "Trainee ID"
   },
   "Settings": {
     "title": "Platform settings",
@@ -1752,7 +1757,7 @@
     "reason": "Reason",
     "holder": "Name as on the certificate (in English)",
     "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
-    "participantNo": "Participant ID"
+    "traineeId": "Trainee ID"
   },
   "Player": {
     "contents": "Course contents",
