@@ -417,24 +417,13 @@ export function ExamForm({
           options={EXAM_STATUSES.map((x) => ({ value: x, label: s(x) }))}
         />
       </div>
-      <Pair>
-        <TextInput
-          name="title_ar"
-          label={t("titleAr")}
-          dir="rtl"
-          required
-          maxLength={200}
-          defaultValue={exam?.title_ar}
-        />
-        <TextInput
-          name="title_en"
-          label={t("titleEn")}
-          dir="ltr"
-          required
-          maxLength={200}
-          defaultValue={exam?.title_en}
-        />
-      </Pair>
+      <LocalizedField
+        kind="input"
+        name="title"
+        label={t("title")}
+        maxLength={200}
+        values={{ ar: exam?.title_ar, en: exam?.title_en }}
+      />
       <LocalizedField
         name="instructions"
         label={t("instructions")}

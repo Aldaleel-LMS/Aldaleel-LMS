@@ -9,8 +9,7 @@ export type ProfileState = { ok?: boolean; error?: string; fieldErrors?: FieldEr
 export async function updateProfile(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
   const get = (k: string) => (typeof formData.get(k) === "string" ? (formData.get(k) as string) : "");
   const parsed = profileSchema.safeParse({
-    full_name_ar: get("full_name_ar"),
-    full_name_en: get("full_name_en"),
+    full_name: get("full_name"),
     phone: get("phone"),
     locale: get("locale"),
   });
@@ -22,7 +21,12 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   if (!userId) return { error: "generic" };
 
   // Only the columns granted to "authenticated" are sent; RLS limits the row to the caller.
-  const { error } = await supabase.from("profiles").update(parsed.data).eq("id", userId);
+  // One name, stored for both languages.
+  const { full_name, ...rest } = parsed.data;
+  const { error } = await supabase
+    .from("profiles")
+    .update({ ...rest, full_name_ar: full_name, full_name_en: full_name })
+    .eq("id", userId);
   if (error) return { error: "generic" };
 
   invalidateCurrentUser();

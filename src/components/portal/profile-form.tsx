@@ -22,20 +22,12 @@ export function ProfileForm({ profile }: { profile: Tables<"profiles"> }) {
       {state.error ? <Alert tone="error">{err(state.error)}</Alert> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          name="full_name_ar"
-          label={t("fullNameAr")}
-          dir="rtl"
-          maxLength={120}
-          defaultValue={profile.full_name_ar ?? ""}
-          error={err(state.fieldErrors?.full_name_ar)}
-        />
-        <Field
-          name="full_name_en"
-          label={t("fullNameEn")}
+          name="full_name"
+          label={t("fullName")}
           dir="ltr"
           maxLength={120}
           defaultValue={profile.full_name_en ?? ""}
-          error={err(state.fieldErrors?.full_name_en)}
+          error={err(state.fieldErrors?.full_name)}
         />
         <Field
           name="phone"

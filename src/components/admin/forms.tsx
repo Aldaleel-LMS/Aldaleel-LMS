@@ -31,10 +31,6 @@ function useStatusOptions(): Option[] {
   return (["draft", "published", "archived"] as const).map((s) => ({ value: s, label: t(s) }));
 }
 
-function Pair({ children }: { children: React.ReactNode }) {
-  return <div className="grid gap-4 md:grid-cols-2">{children}</div>;
-}
-
 function LocaleField() {
   return <input type="hidden" name="locale" value={useLocale()} />;
 }
@@ -49,22 +45,13 @@ export function CourseForm({ course, trainers }: { course?: Tables<"courses">; t
     <ActionForm action={saveCourse}>
       <LocaleField />
       <input type="hidden" name="id" value={course?.id ?? ""} />
-      <Pair>
-        <TextInput
-          name="title_ar"
-          label={t("titleAr")}
-          dir="rtl"
-          required
-          defaultValue={course?.title_ar ?? ""}
-        />
-        <TextInput
-          name="title_en"
-          label={t("titleEn")}
-          dir="ltr"
-          required
-          defaultValue={course?.title_en ?? ""}
-        />
-      </Pair>
+      <LocalizedField
+        kind="input"
+        name="title"
+        label={t("title")}
+        maxLength={200}
+        values={{ ar: course?.title_ar, en: course?.title_en }}
+      />
       <div className="grid gap-4 md:grid-cols-3">
         <SelectInput
           name="status"
@@ -235,12 +222,17 @@ export function ModuleForm({
     <ActionForm action={saveModule} resetOnSuccess={!unit}>
       <input type="hidden" name="course_id" value={courseId} />
       {unit ? <input type="hidden" name="id" value={unit.id} /> : null}
-      <div className="grid gap-4 md:grid-cols-[1fr_1fr_8rem]">
-        <TextInput name="title_ar" id={`unit-ar-${unit?.id ?? "new"}`} label={t("unitTitleAr")} dir="rtl" maxLength={200} defaultValue={unit?.title_ar} />
-        <TextInput name="title_en" id={`unit-en-${unit?.id ?? "new"}`} label={t("unitTitleEn")} dir="ltr" maxLength={200} defaultValue={unit?.title_en} />
+      <div className="grid gap-4 md:grid-cols-[1fr_8rem]">
+        <LocalizedField
+          kind="input"
+          name="title"
+          id={`unit-title-${unit?.id ?? "new"}`}
+          label={t("unitTitle")}
+          maxLength={200}
+          values={{ ar: unit?.title_ar, en: unit?.title_en }}
+        />
         <TextInput name="sort_order" id={`unit-sort-${unit?.id ?? "new"}`} type="number" min={0} label={t("sortOrder")} defaultValue={unit?.sort_order ?? nextOrder} />
       </div>
-      <p className="text-sm text-muted">{c("moduleTitleHint")}</p>
       <Button type="submit" variant="secondary" className="self-start">
         {unit ? f("save") : c("addModule")}
       </Button>

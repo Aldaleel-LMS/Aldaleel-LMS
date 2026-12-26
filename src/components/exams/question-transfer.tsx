@@ -19,7 +19,7 @@ import {
   questionTemplateCsv,
   questionTemplateXlsx,
   SINGLE_LANGUAGE,
-  TABLE_COLUMNS,
+  templateColumns,
   type Format,
   type ParseResult,
 } from "@/lib/exams/transfer";
@@ -155,7 +155,8 @@ export function QuestionTransfer({ base, course }: Props) {
   }
 
   async function templateXlsx() {
-    const rows = TABLE_COLUMNS.map((column) => {
+    const lang = locale === "ar" ? "ar" : "en";
+    const rows = templateColumns(lang).map((column) => {
       const key = column.replace(/^answer_\d_/, "answer_");
       return { column, text: t(`columns.${key}`, { n: column.match(/\d/)?.[0] ?? "" }) };
     });
@@ -163,6 +164,7 @@ export function QuestionTransfer({ base, course }: Props) {
       rows,
       [t("templateColumn"), t("templateExplanation")],
       locale === "ar",
+      lang,
     );
     download(
       data as BlobPart,
@@ -361,7 +363,7 @@ export function QuestionTransfer({ base, course }: Props) {
           </button>
           <button
             type="button"
-            onClick={() => download(questionTemplateCsv(), "text/csv;charset=utf-8", "question-template.csv")}
+            onClick={() => download(questionTemplateCsv(locale === "ar" ? "ar" : "en"), "text/csv;charset=utf-8", "question-template.csv")}
             className={buttonStyles.secondary}
           >
             {t("templateCsv")}
@@ -377,15 +379,15 @@ export function QuestionTransfer({ base, course }: Props) {
                   "domain",
                   "topic",
                   "difficulty",
-                  "stem_ar",
+                  `stem_${locale}`,
                   "answer",
                   "correct",
-                  "explanation_ar",
+                  `explanation_${locale}`,
                   "source",
                 ].map((c) => (
                   <li key={c}>
                     <code className="font-latin">
-                      {c === "answer" ? "answer_1_ar … answer_6_en" : c.replace(/_ar$/, "_ar / _en")}
+                      {c === "answer" ? `answer_1_${locale} … answer_6_${locale}` : c}
                     </code>
                     {": "}
                     {t(`columns.${c}`, { n: "1–6" })}
@@ -394,7 +396,8 @@ export function QuestionTransfer({ base, course }: Props) {
               </ul>
             ) : (
               <pre dir="ltr" className="mt-2 overflow-x-auto rounded bg-canvas p-3 font-latin text-xs">
-                {SAMPLES[f]}
+                {/* The sample shows this page's language only. */}
+                {SAMPLES[f].replace(locale === "ar" ? /^.*"(stem|explanation)_en".*\n|, "label_en": "…"/gm : /^.*"(stem|explanation)_ar".*\n|"label_ar": "…", /gm, "")}
               </pre>
             )}
           </details>

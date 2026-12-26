@@ -1,14 +1,13 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
 import { SelectInput, TextInput } from "@/components/ui/form-fields";
 import { issueCertificate, revokeCertificate } from "@/lib/certificates/actions";
 
-export function IssueForm({ enrollmentId, nameAr, nameEn }: { enrollmentId: string; nameAr: string; nameEn: string }) {
+export function IssueForm({ enrollmentId, holder }: { enrollmentId: string; holder: string }) {
   const t = useTranslations("Certificates");
-  const ar = useLocale() === "ar";
   return (
     <details className="mt-2">
       <summary className="cursor-pointer font-semibold text-brand">{t("issue")}</summary>
@@ -23,7 +22,7 @@ export function IssueForm({ enrollmentId, nameAr, nameEn }: { enrollmentId: stri
               { value: "attendance", label: t("attendance") },
             ]}
           />
-          <TextInput name={ar ? "name_ar" : "name_en"} label={t("holder")} defaultValue={ar ? nameAr : nameEn} dir={ar ? "rtl" : "ltr"} />
+          <TextInput name="holder" label={t("holder")} defaultValue={holder} dir="ltr" required />
         </div>
         <div>
           <Button type="submit">{t("issue")}</Button>

@@ -2,7 +2,8 @@ import { z } from "zod";
 import { requireRoleForAction, NotAllowedError } from "@/lib/auth/guard";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
 import { revalidatePath } from "@/lib/runtime/cache";
-import { optionalText, uuid } from "@/lib/validation/common";
+import { englishName } from "@/lib/validation/auth";
+import { uuid } from "@/lib/validation/common";
 
 // Issuing and revoking certificates. The database checks the permission and the rules.
 
@@ -37,15 +38,14 @@ export const issueCertificate = action(
   z.object({
     enrollment_id: uuid,
     type: z.enum(["completion", "attendance"], { error: "invalid" }),
-    name_ar: optionalText(120).optional(),
-    name_en: optionalText(120).optional(),
+    holder: englishName,
   }),
   (ctx, d) =>
     ctx.supabase.rpc("issue_certificate", {
       p_enrollment_id: d.enrollment_id,
       p_type: d.type,
-      p_holder_name_ar: d.name_ar ?? undefined,
-      p_holder_name_en: d.name_en ?? undefined,
+      p_holder_name_ar: d.holder,
+      p_holder_name_en: d.holder,
     }),
 );
 

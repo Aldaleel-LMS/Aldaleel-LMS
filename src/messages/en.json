@@ -70,7 +70,7 @@
     "resetSubtitle": "Choose a new password for your account.",
     "checkEmailTitle": "Check your email",
     "checkEmailBody": "If the address is correct, a message will arrive within a few minutes. Open the link in it to finish.",
-    "fullName": "Full name",
+    "fullName": "Full name (in English)",
     "email": "Email",
     "password": "Password",
     "passwordHint": "At least 8 characters, including a letter and a number.",
@@ -108,7 +108,8 @@
       "server": "The server couldn't complete the request (for example, sending the confirmation email). Try again later or contact us.",
       "generic": "Something went wrong. Please try again.",
       "passwordSame": "Choose a password different from the temporary one.",
-      "mfaWrong": "The code is not correct. Try the current one."
+      "mfaWrong": "The code is not correct. Try the current one.",
+      "nameLatin": "Write the name in English letters."
     },
     "confirmingTitle": "Confirming your link",
     "confirmingBody": "Confirming your link, one moment…",
@@ -169,8 +170,6 @@
   "Account": {
     "title": "My account",
     "profile": "Personal details",
-    "fullNameAr": "Name in Arabic",
-    "fullNameEn": "Name in English",
     "phone": "Phone number",
     "phoneHint": "Example: +218 91 234 5678",
     "preferredLanguage": "Preferred interface language",
@@ -179,7 +178,8 @@
     "errors": {
       "phone": "Enter a valid phone number.",
       "nameLong": "Name is too long.",
-      "generic": "Couldn't save. Please try again."
+      "generic": "Couldn't save. Please try again.",
+      "nameLatin": "Write the name in English letters."
     },
     "password": {
       "title": "Password",
@@ -210,7 +210,8 @@
         "mfaStartFailed": "Couldn't start the setup. Try again.",
         "mfaDisableFailed": "Couldn't turn it off. Try again."
       }
-    }
+    },
+    "fullName": "Full name (in English)"
   },
   "NotFound": {
     "title": "Page not found",
@@ -272,7 +273,8 @@
       "certificateExists": "A certificate of this type is already issued.",
       "notEligible": "Only a confirmed or completed registration can receive a certificate.",
       "secondPayment": "The second payment must be the whole balance.",
-      "phoneNotSaved": "The account was created, but the phone number was not saved. Add it under Edit."
+      "phoneNotSaved": "The account was created, but the phone number was not saved. Add it under Edit.",
+      "nameLatin": "Write the name in English letters."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -728,7 +730,7 @@
   "Users": {
     "title": "Users",
     "add": "New user",
-    "fullName": "Full name",
+    "fullName": "Full name (in English)",
     "email": "Email",
     "tempPassword": "Temporary password",
     "passwordHint": "At least 8 characters with a letter and a number. The owner replaces it at first sign-in.",
@@ -750,8 +752,6 @@
     "edit": "Edit",
     "back": "Back to users",
     "details": "User details",
-    "nameAr": "Name in Arabic",
-    "nameEn": "Name in English",
     "phone": "Phone",
     "save": "Save",
     "account": "Account",
@@ -811,8 +811,6 @@
     "addDocument": "New file",
     "addVideo": "New video",
     "title": "File name",
-    "titleAr": "Title (Arabic)",
-    "titleEn": "Title (English)",
     "file": "File",
     "documentHint": "PDF only, up to 50 MB. At least one title, or the file name is used.",
     "videoHint": "MP4, WebM or MOV, up to 50 MB. Trainees can only watch it on the site (no download button). A browser can never fully stop a determined person from saving a video it plays.",
@@ -852,21 +850,6 @@
     "save": "Save",
     "cancel": "Cancel",
     "saved": "Saved."
-  },
-  "Bilingual": {
-    "sourceLanguage": "Input language",
-    "lang": {
-      "ar": "العربية",
-      "en": "English"
-    },
-    "howItWorks": "Type in one language and the fields are translated into the other automatically. Review and correct the translation before saving.",
-    "translation": "automatic translation",
-    "translating": "Translating…",
-    "review": "Machine translation: review and correct it if needed.",
-    "failed": "Translation failed. Type it yourself or try again.",
-    "typeByHand": "Type the translation yourself.",
-    "translateNow": "Translate now",
-    "notEnabled": "Automatic translation is not enabled yet. Type the second language yourself."
   },
   "QuestionTransfer": {
     "title": "Import and export questions",
@@ -950,12 +933,12 @@
       "domain": "the exam domain (optional).",
       "topic": "the topic (optional).",
       "difficulty": "easy, medium or hard (optional).",
-      "stem_ar": "the question text in Arabic. At least one of stem_ar and stem_en is required.",
-      "stem_en": "the question text in English.",
-      "answer": "answer {n} in Arabic (_ar) and English (_en). Fill 2 to 6 answers.",
+      "stem_ar": "the question text.",
+      "stem_en": "the question text.",
+      "answer": "answer {n}. Fill 2 to 6 answers.",
       "correct": "the number of the right answer, such as 2. For several right answers: 1,3. Letters (A, B or أ, ب) also work.",
-      "explanation_ar": "the explanation shown after the exam, in Arabic (optional).",
-      "explanation_en": "the explanation in English (optional).",
+      "explanation_ar": "the explanation shown after the exam (optional).",
+      "explanation_en": "the explanation shown after the exam (optional).",
       "source": "where the question comes from, for your team only (optional)."
     },
     "templateExplanation": "Explanation",
@@ -1014,8 +997,6 @@
       "status": "Status",
       "course": "Course",
       "type": "Type",
-      "titleAr": "Title (Arabic)",
-      "titleEn": "Title (English)",
       "questionCount": "Questions per attempt",
       "questionCountHint": "Leave empty to use all.",
       "duration": "Time limit (minutes)",
@@ -1298,8 +1279,6 @@
       "status": "Status",
       "mode": "Delivery mode",
       "libyaTime": "Libya time",
-      "titleAr": "Title in Arabic",
-      "titleEn": "Title in English",
       "trainer": "Trainer",
       "amount": "Amount (LYD)",
       "trainee": "Trainee"
@@ -1365,10 +1344,6 @@
     },
     "fields": {
       "slug": "URL identifier",
-      "titleAr": "Course name in Arabic",
-      "titleEn": "Course name in English",
-      "nameAr": "Name in Arabic",
-      "nameEn": "Name in English",
       "bodyHint": "Plain text. Leave a blank line to start a new paragraph.",
       "none": "None",
       "level": "Level",
@@ -1396,9 +1371,9 @@
       "objectives": "Objectives",
       "prerequisites": "Prerequisites",
       "body": "Content",
-      "unitTitleAr": "Unit name (Arabic)",
-      "unitTitleEn": "Unit name (English)",
-      "lessonTitle": "Lesson name"
+      "lessonTitle": "Lesson name",
+      "title": "Title",
+      "unitTitle": "Unit title"
     },
     "articleTypes": {
       "article": "Article",
@@ -1427,7 +1402,6 @@
       "backToCourse": "Back to the course",
       "videoAsLink": "This video link isn't from YouTube, Vimeo or Bunny Stream, so trainees will see it as a link instead of a player.",
       "tabsNav": "Course sections",
-      "moduleTitleHint": "Type the module title in Arabic or English. One is enough; it is copied to the other.",
       "delete": "Delete course",
       "deleteHint": "Deletes the course with its content and exams. A course with registered trainees cannot be deleted; archive it.",
       "confirmDelete": "I confirm deleting this course permanently",
@@ -1753,7 +1727,7 @@
     "attendance": "Certificate of attendance",
     "revoke": "Revoke the certificate",
     "reason": "Reason",
-    "holder": "Name as on the certificate"
+    "holder": "Name as on the certificate (in English)"
   },
   "Player": {
     "contents": "Course contents",

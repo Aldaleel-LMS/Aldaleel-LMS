@@ -12,7 +12,6 @@ import {
   loginSchema,
   registerSchema,
   resetSchema,
-  splitName,
   type FieldErrors,
 } from "@/lib/validation/auth";
 
@@ -119,7 +118,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
       password: parsed.data.password,
       options: {
         // The database trigger validates and stores these; role is always "student".
-        data: { ...splitName(parsed.data.fullName), locale },
+        data: { full_name_en: parsed.data.fullName, locale },
         emailRedirectTo: confirmUrl(`/${locale}/account`),
       },
     }));

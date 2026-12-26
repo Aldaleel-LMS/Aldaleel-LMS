@@ -65,6 +65,7 @@ export function RegisterForm() {
       <Field
         name="fullName"
         label={t("fullName")}
+        dir="ltr"
         autoComplete="name"
         required
         maxLength={120}

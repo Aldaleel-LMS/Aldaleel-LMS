@@ -1,14 +1,8 @@
 import { z } from "zod";
-
-const optionalName = z
-  .string()
-  .trim()
-  .max(120, "nameLong")
-  .transform((v) => (v === "" ? null : v));
+import { englishName } from "./auth";
 
 export const profileSchema = z.object({
-  full_name_ar: optionalName,
-  full_name_en: optionalName,
+  full_name: englishName,
   phone: z
     .string()
     .trim()

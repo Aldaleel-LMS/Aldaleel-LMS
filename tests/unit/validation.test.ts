@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { fieldErrors, loginSchema, registerSchema, resetSchema, splitName } from "@/lib/validation/auth";
+import { fieldErrors, loginSchema, registerSchema, resetSchema } from "@/lib/validation/auth";
 import { profileSchema } from "@/lib/validation/profile";
 
 describe("registerSchema", () => {
   it("accepts a valid sign-up and normalises the email", () => {
-    const r = registerSchema.parse({ fullName: " أحمد علي ", email: " A@B.LY ", password: "abcd1234" });
-    expect(r).toEqual({ fullName: "أحمد علي", email: "a@b.ly", password: "abcd1234" });
+    const r = registerSchema.parse({ fullName: " Ahmed Ali ", email: " A@B.LY ", password: "abcd1234" });
+    expect(r).toEqual({ fullName: "Ahmed Ali", email: "a@b.ly", password: "abcd1234" });
   });
   it("returns translation keys per field", () => {
     const r = registerSchema.safeParse({ fullName: "a", email: "x", password: "short" });
@@ -42,10 +42,12 @@ describe("loginSchema and resetSchema", () => {
   });
 });
 
-describe("splitName", () => {
-  it("routes Arabic names to full_name_ar and Latin names to full_name_en", () => {
-    expect(splitName("محمد")).toEqual({ full_name_ar: "محمد" });
-    expect(splitName("Mohamed")).toEqual({ full_name_en: "Mohamed" });
+describe("englishName", () => {
+  it("takes English letters only", () => {
+    const name = (fullName: string) => registerSchema.safeParse({ fullName, email: "a@b.ly", password: "abcd1234" }).success;
+    expect(name("Ali O'Neil-Zain")).toBe(true);
+    expect(name("محمد")).toBe(false);
+    expect(name("Ali 2")).toBe(false);
   });
 });
 
@@ -53,24 +55,22 @@ describe("profileSchema", () => {
   it("turns empty strings into null and strips phone punctuation", () => {
     expect(
       profileSchema.parse({
-        full_name_ar: "",
-        full_name_en: " Ali ",
+        full_name: " Ali ",
         phone: "+218 (91) 234-5678",
         locale: "en",
       }),
     ).toEqual({
-      full_name_ar: null,
-      full_name_en: "Ali",
+      full_name: "Ali",
       phone: "+218 91 2345678",
       locale: "en",
     });
   });
   it("rejects bad phones and locales", () => {
     expect(
-      profileSchema.safeParse({ full_name_ar: "", full_name_en: "", phone: "abc", locale: "ar" }).success,
+      profileSchema.safeParse({ full_name: "Ali", phone: "abc", locale: "ar" }).success,
     ).toBe(false);
     expect(
-      profileSchema.safeParse({ full_name_ar: "", full_name_en: "", phone: "", locale: "fr" }).success,
+      profileSchema.safeParse({ full_name: "Ali", phone: "", locale: "fr" }).success,
     ).toBe(false);
   });
 });

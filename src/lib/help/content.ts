@@ -45,8 +45,8 @@ const HELP: Record<string, Both> = {
     ["Courses", "The list of courses, with search and filtering.", ["Use Add a new course.", "Search by name or pick a status.", "Press a course name to open it."]],
   ),
   "/admin/courses/new": h(
-    ["دورة جديدة", "أدخل بيانات الدورة واحفظها.", ["اكتب الاسم بالعربية والإنجليزية.", "احفظ، ثم أضف السعر والصورة والمحتوى."]],
-    ["New course", "Enter the course details and save.", ["Write the name in Arabic and English.", "Save, then add the price, image and content."]],
+    ["دورة جديدة", "أدخل بيانات الدورة واحفظها.", ["اكتب اسم الدورة.", "احفظ، ثم أضف السعر والصورة والمحتوى."]],
+    ["New course", "Enter the course details and save.", ["Write the course name.", "Save, then add the price, image and content."]],
   ),
   "/admin/courses/edit": h(
     ["الدورة", "كل ما يخص الدورة في تبويبات.", ["«الفيديوهات التعليمية»: الوحدات ودروسها.", "«الملفات التعليمية»: ملفات الدورة.", "«بنك الأسئلة» و«الاختبارات» و«المتدربون».", "«المجموعات التدريبية»: مواعيد كل مجموعة ومقاعدها وحالتها.", "«إعدادات الدورة»: الاسم والوصف والصورة والمدرب والحالة والسعر والحذف."]],

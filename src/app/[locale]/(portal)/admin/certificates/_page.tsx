@@ -72,8 +72,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
                   <IssueForm
                     key={valid.length}
                     enrollmentId={e.id}
-                    nameAr={e.profiles?.full_name_ar ?? ""}
-                    nameEn={e.profiles?.full_name_en ?? ""}
+                    holder={e.profiles?.full_name_en ?? ""}
                   />
                 ) : null}
               </li>

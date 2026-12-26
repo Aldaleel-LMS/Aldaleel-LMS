@@ -22,7 +22,15 @@ const optionalLevel = z
   .transform((v) => (v ? v : null))
   .refine((v) => v === null || (LEVELS as readonly string[]).includes(v), "invalid");
 
-export const courseSchema = z.object({
+/** One title is enough: the other language takes the same text until someone translates it. */
+export function sameTitle(input: unknown) {
+  const raw = (input ?? {}) as Record<string, unknown>;
+  const ar = typeof raw.title_ar === "string" ? raw.title_ar.trim() : "";
+  const en = typeof raw.title_en === "string" ? raw.title_en.trim() : "";
+  return { ...raw, title_ar: ar || en, title_en: en || ar };
+}
+
+export const courseSchema = z.preprocess(sameTitle, z.object({
   trainer_id: optionalUuid,
   access_days: optionalInt(1, 3650),
   level: optionalLevel,
@@ -38,7 +46,7 @@ export const courseSchema = z.object({
   prerequisites_en: optionalText(4000),
   duration_hours: optionalNumber(0.5, 2000),
   status,
-});
+}));
 
 export const deliveryModesSchema = z.object({
   modes: z.array(z.enum(DELIVERY_MODES)).default([]),
@@ -57,15 +65,7 @@ export const priceSchema = z
     path: ["valid_to"],
   });
 
-/** One title is enough: the other language takes the same text until someone translates it. */
-export const moduleSchema = z.preprocess(
-  (input) => {
-    const raw = { ...(input as Record<string, unknown>) };
-    const ar = typeof raw.title_ar === "string" ? raw.title_ar.trim() : "";
-    const en = typeof raw.title_en === "string" ? raw.title_en.trim() : "";
-    return { ...raw, title_ar: ar || en, title_en: en || ar };
-  },
-  z.object({
+export const moduleSchema = z.preprocess(sameTitle, z.object({
     title_ar: requiredText(200),
     title_en: requiredText(200),
     sort_order: optionalInt(0, 1000).transform((v) => v ?? 0),

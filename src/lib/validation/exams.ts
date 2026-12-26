@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sameTitle } from "./catalog";
 import {
   checkbox,
   optionalInt,
@@ -100,7 +101,7 @@ const optionalDateTime = z
   .refine((v) => v === null || !Number.isNaN(Date.parse(libyaLocalToIso(v))), "invalid")
   .transform((v) => (v ? libyaLocalToIso(v) : null));
 
-export const examSchema = z
+export const examSchema = z.preprocess(sameTitle, z
   .object({
     course_id: uuid,
     group_id: optionalUuid,
@@ -123,7 +124,7 @@ export const examSchema = z
   .refine((v) => !v.opens_at || !v.closes_at || v.closes_at > v.opens_at, {
     path: ["closes_at"],
     message: "dateOrder",
-  });
+  }));
 
 export const examQuestionsSchema = z.object({
   exam_id: uuid,

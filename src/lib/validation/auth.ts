@@ -3,6 +3,14 @@ import { z } from "zod";
 // Messages are translation keys under "Auth.errors"; the UI translates them.
 const email = z.string().trim().toLowerCase().min(1, "required").max(254, "email").email("email");
 
+/** A person's name is written in English letters only, on every screen that asks for it. */
+export const englishName = z
+  .string()
+  .trim()
+  .min(2, "nameShort")
+  .max(120, "nameLong")
+  .regex(/^[\p{Script=Latin}\p{M}\s.'’-]+$/u, "nameLatin");
+
 const newPassword = z
   .string()
   .min(8, "passwordShort")
@@ -15,7 +23,7 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  fullName: z.string().trim().min(2, "nameShort").max(120, "nameLong"),
+  fullName: englishName,
   email,
   password: newPassword,
 });
@@ -36,9 +44,4 @@ export function fieldErrors(error: z.ZodError): FieldErrors {
     if (!out[key]) out[key] = issue.message;
   }
   return out;
-}
-
-/** Arabic-script names go to full_name_ar, everything else to full_name_en. */
-export function splitName(fullName: string): { full_name_ar?: string; full_name_en?: string } {
-  return /[؀-ۿ]/.test(fullName) ? { full_name_ar: fullName } : { full_name_en: fullName };
 }

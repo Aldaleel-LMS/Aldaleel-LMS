@@ -4,7 +4,8 @@ import { requireRoleForAction, NotAllowedError } from "@/lib/auth/guard";
 import { publicEnv } from "@/lib/env";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
 import { revalidatePath } from "@/lib/runtime/cache";
-import { email, optionalPhone, optionalText, uuid } from "@/lib/validation/common";
+import { englishName } from "@/lib/validation/auth";
+import { email, optionalPhone, uuid } from "@/lib/validation/common";
 import { ENROLLMENT_STATUSES, USER_TYPES } from "./user-types";
 
 // Admin → Users. Profile, type and enrolments are written with the admin's own session, so the
@@ -82,7 +83,7 @@ const password = z
   .refine((v) => /\p{L}/u.test(v) && /\d/.test(v), "passwordWeak");
 
 const userType = z.enum(USER_TYPES, { error: "invalid" });
-const fullName = z.string().trim().min(2, "nameShort").max(120, "nameLong");
+const fullName = englishName;
 
 export const createUser = adminAction(
   z.object({ fullName, email, password, phone: optionalPhone, role: userType, locale: z.enum(["ar", "en"]).catch("ar") }),
@@ -114,19 +115,20 @@ export const createUser = adminAction(
 export const updateUser = adminAction(
   z.object({
     id: uuid,
-    full_name_ar: optionalText(120),
-    full_name_en: optionalText(120),
+    fullName,
     phone: optionalPhone,
     role: userType.optional(),
   }),
-  async (ctx, { id, role, ...profile }) => {
+  async (ctx, { id, role, fullName: name, phone }) => {
+    // One name, stored for both languages.
+    const profile = { full_name_ar: name, full_name_en: name, phone };
     if (!isAdmin(ctx)) {
       // Name and phone of a trainee only; the type cannot be changed.
       const { error } = await ctx.supabase.rpc("registrar_update_trainee", {
         p_user: id,
-        p_full_name_ar: profile.full_name_ar ?? "",
-        p_full_name_en: profile.full_name_en ?? "",
-        p_phone: profile.phone ?? "",
+        p_full_name_ar: name,
+        p_full_name_en: name,
+        p_phone: phone ?? "",
       });
       return error ? failure(error) : undefined;
     }

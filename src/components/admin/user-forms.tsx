@@ -49,7 +49,7 @@ export function AddUserForm({ limited = false }: { limited?: boolean }) {
         <input type="hidden" name="locale" value={locale} />
         {limited ? <input type="hidden" name="role" value="student" /> : null}
         <div className="grid gap-4 md:grid-cols-2">
-          <TextInput name="fullName" label={t("fullName")} dir="auto" required autoComplete="off" />
+          <TextInput name="fullName" label={t("fullName")} dir="ltr" required autoComplete="off" />
           <TextInput name="email" type="email" label={t("email")} dir="ltr" required autoComplete="off" />
           <TextInput name="phone" type="tel" label={t("phone")} dir="ltr" autoComplete="off" />
           <div className="flex flex-col gap-2">
@@ -101,8 +101,7 @@ export function EditUserForms({ user, isSelf, limited = false }: { user: UserDat
         <ActionForm action={updateUser}>
           {id}
           <div className="grid gap-4 md:grid-cols-2">
-            <TextInput name="full_name_ar" label={t("nameAr")} defaultValue={user.full_name_ar ?? ""} dir="rtl" />
-            <TextInput name="full_name_en" label={t("nameEn")} defaultValue={user.full_name_en ?? ""} dir="ltr" />
+            <TextInput name="fullName" label={t("fullName")} defaultValue={user.full_name_en ?? ""} dir="ltr" required />
             <TextInput name="phone" label={t("phone")} defaultValue={user.phone ?? ""} dir="ltr" />
             {isSelf || limited ? null : <SelectInput name="role" label={t("userType")} defaultValue={user.type} options={types} />}
           </div>

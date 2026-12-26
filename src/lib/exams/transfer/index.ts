@@ -101,19 +101,22 @@ export async function exportQuestions(
 
 /**
  * The Excel template: an empty "Questions" sheet with the column names, and an
- * "Instructions" sheet that explains each column (in the page's language).
+ * "Instructions" sheet that explains each column. Both are in the page's language only:
+ * the columns of the other language are left out.
  */
 export async function questionTemplateXlsx(
   instructions: { column: string; text: string }[],
   headings: [string, string],
   rightToLeft: boolean,
+  lang: "ar" | "en",
 ): Promise<Uint8Array> {
+  const columns = templateColumns(lang);
   return writeXlsx([
     {
       name: "Questions",
-      rows: [Array.from(TABLE_COLUMNS)],
+      rows: [columns],
       rightToLeft,
-      widths: TABLE_COLUMNS.map(() => 22),
+      widths: columns.map(() => 22),
     },
     {
       name: "Instructions",
@@ -124,6 +127,11 @@ export async function questionTemplateXlsx(
   ]);
 }
 
-export function questionTemplateCsv(): string {
-  return toQuestionsCsv([]);
+export const templateColumns = (lang: "ar" | "en") =>
+  TABLE_COLUMNS.filter((c) => !c.endsWith(lang === "ar" ? "_en" : "_ar"));
+
+export function questionTemplateCsv(lang: "ar" | "en"): string {
+  // The same file an export writes (mark and line ends), with this language's columns only.
+  const full = toQuestionsCsv([]);
+  return full.replace(TABLE_COLUMNS.join(","), templateColumns(lang).join(","));
 }
