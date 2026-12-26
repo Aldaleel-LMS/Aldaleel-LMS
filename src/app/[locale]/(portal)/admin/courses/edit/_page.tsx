@@ -22,6 +22,7 @@ import {
   PriceForm,
   PricePublishToggle,
 } from "@/components/admin/forms";
+import { UnitVideoForm } from "@/components/admin/lesson-attachments";
 import { Card } from "@/components/ui/card";
 import { CourseFilesAdmin } from "@/components/training-files/admin-files";
 import { CourseLogo } from "@/components/content/course-logo";
@@ -169,6 +170,12 @@ export default async function EditCoursePage({
                     ))}
                   </ul>
                 )}
+                <details>
+                  <summary className="cursor-pointer text-sm font-semibold text-brand">{t("course.addVideo")}</summary>
+                  <div className="pt-3">
+                    <UnitVideoForm courseId={c.id} moduleId={mod.id} nextOrder={(mod.lessons.at(-1)?.sort_order ?? 0) + 1} />
+                  </div>
+                </details>
                 <details>
                   <summary className="cursor-pointer text-sm font-semibold text-brand">
                     {t("course.addLesson")}

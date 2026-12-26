@@ -1421,7 +1421,8 @@
       "registration": "Registration",
       "progress": "Progress",
       "unit": "Unit {n}",
-      "editModule": "Edit unit name"
+      "editModule": "Edit unit name",
+      "addVideo": "Add a video"
     },
     "requestKinds": {
       "contact": "Contact messages",
@@ -1599,6 +1600,10 @@
     "type": "This file type is not accepted. PDF, MP4, WebM or MOV.",
     "tooBig": "The file is larger than 50 MB.",
     "empty": "The file is empty.",
-    "failed": "That did not work. Please try again."
+    "failed": "That did not work. Please try again.",
+    "videoName": "Video name",
+    "videoFile": "Video file",
+    "videoUrl": "Or a video link",
+    "addVideo": "Add video"
   }
 }
