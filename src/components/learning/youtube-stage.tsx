@@ -56,7 +56,7 @@ export function YouTubeStage({
       if (!heard) {
         heard = true;
         setReady(true);
-        run("addEventListener", "onError");
+        send({ event: "command", func: "addEventListener", args: ["onError"] });
       }
       if (data.event === "onError") setFailed(true);
       const info = data.info as { currentTime?: number; duration?: number; playerState?: number } | null;
