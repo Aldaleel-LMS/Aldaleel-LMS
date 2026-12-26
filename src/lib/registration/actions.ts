@@ -1,23 +1,21 @@
 import { z } from "zod";
 import { requireRoleForAction, NotAllowedError } from "@/lib/auth/guard";
-import type { Role } from "@/lib/auth/roles";
 import { dbErrorKey, formToObject, zodToState, type FormState } from "@/lib/forms";
 import { revalidatePath } from "@/lib/runtime/cache";
 import { uuid } from "@/lib/validation/common";
 
-// The two jobs of Registration and collection. The database checks the permission again.
+// Registering and collecting. The database checks the permission again.
 
 type Context = Awaited<ReturnType<typeof requireRoleForAction>>;
 
 function action<S extends z.ZodType>(
-  role: Role,
   schema: S,
   run: (ctx: Context, data: z.output<S>) => Promise<FormState>,
 ) {
   return async (_prev: FormState, formData: FormData): Promise<FormState> => {
     let ctx: Context;
     try {
-      ctx = await requireRoleForAction(["admin", role]);
+      ctx = await requireRoleForAction(["admin", "registrar"]);
     } catch (e) {
       if (e instanceof NotAllowedError) return { error: "notAllowed" };
       throw e;
@@ -35,7 +33,6 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "invalid");
 
 /** Adds the ticked users to a course; each then waits for payment. */
 export const addToCourse = action(
-  "registrar",
   z.object({
     users: z
       .string()
@@ -67,7 +64,6 @@ const PAY_HINTS: Record<string, string> = {
 
 /** Confirms money received; the database issues the receipt. */
 export const collectPayment = action(
-  "collector",
   z.object({
     enrollment_id: uuid,
     amount: money,

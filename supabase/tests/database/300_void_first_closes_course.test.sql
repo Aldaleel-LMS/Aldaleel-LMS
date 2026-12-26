@@ -1,8 +1,6 @@
 -- Voiding the first installment's receipt closes the course; a later installment's only reopens that installment.
 begin;
 select plan(7);
--- These flows were written for one officer doing both jobs: give both here.
-insert into public.role_permissions (role_code, permission_code) values ('registrar', 'payments.record');
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('f6000000-0000-0000-0000-000000000001', 'v-officer@test.local', '{"full_name_ar":"موظف"}'),

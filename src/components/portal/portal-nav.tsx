@@ -10,7 +10,7 @@ const ITEMS: {
   roles: Role[] | "all";
 }[] = [
   { href: "/admin", label: "admin", roles: ["admin"] },
-  { href: "/registration", label: "registration", roles: ["admin", "registrar", "collector"] },
+  { href: "/registration", label: "registration", roles: ["admin", "registrar"] },
   { href: "/learn", label: "student", roles: "all" },
   { href: "/account", label: "account", roles: "all" },
 ];

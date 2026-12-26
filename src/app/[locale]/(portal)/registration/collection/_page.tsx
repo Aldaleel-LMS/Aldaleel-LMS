@@ -4,7 +4,6 @@ import type { Locale } from "@/i18n/routing";
 import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getCurrentUser } from "@/lib/auth/dal";
 import { CollectForm } from "@/components/admin/collect-form";
 import { EmptyState } from "@/components/ui/empty-state";
 import { paymentState } from "@/lib/registration/state";
@@ -22,15 +21,13 @@ export default async function CollectionPage({ params, searchParams }: PageProps
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const waiting = (await searchParams).show === "waiting";
-  const [t, format, supabase, me] = await Promise.all([
+  const [t, format, supabase] = await Promise.all([
     getTranslations("Registration"),
     getFormatter(),
     createClient(),
-    getCurrentUser(),
   ]);
   const { data } = await supabase.rpc("collection_list");
   const rows = (data ?? []).filter((r) => !waiting || Number(r.paid) < Number(r.fee));
-  const canCollect = me?.roles.some((r) => r === "admin" || r === "collector") ?? false;
   const money = (n: number) => format.number(n, { style: "currency", currency: "LYD" });
 
   return (
@@ -86,7 +83,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
                     </Link>
                   </p>
                 ) : null}
-                {canCollect && state !== "paid" ? (
+                {state !== "paid" ? (
                   <CollectForm key={paid} enrollmentId={r.enrollment_id} balance={fee - paid} />
                 ) : null}
               </li>

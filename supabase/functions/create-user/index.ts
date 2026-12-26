@@ -1,5 +1,5 @@
 // Admin → Users → "Add user": creates a confirmed account with a temporary password and an
-// optional staff role (trainer, registrar, collector or admin). The signup trigger adds the profile and
+// optional staff role (trainer, registrar or admin). The signup trigger adds the profile and
 // the "student" role; this function adds the staff role on top.
 // The service key stays here (Supabase provides it to every function) and is used only to create
 // the account. The staff role is granted with the caller's own session, so the database applies
@@ -10,7 +10,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { corsHeaders, json, ok, originAllowed } from "../_shared/cors.ts";
 
-const ROLES = ["student", "trainer", "registrar", "collector", "admin"] as const;
+const ROLES = ["student", "trainer", "registrar", "admin"] as const;
 type Role = (typeof ROLES)[number];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

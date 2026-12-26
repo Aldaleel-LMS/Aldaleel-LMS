@@ -7,10 +7,10 @@ import { RegistrationTabs } from "@/components/admin/registration-tabs";
 export default async function RegistrationLayout({ children, params }: LayoutProps<"/[locale]/registration">) {
   const { locale } = await params;
   const user = await requireUser(locale as Locale, `/${locale}/registration`);
-  if (!user.roles.some((r) => r === "admin" || r === "registrar" || r === "collector")) return <NoAccess roles={user.roles} />;
+  if (!user.roles.includes("admin") && !user.roles.includes("registrar")) return <NoAccess roles={user.roles} />;
   return (
     <>
-      <RegistrationTabs canRegister={user.roles.includes("admin") || user.roles.includes("registrar")} />
+      <RegistrationTabs />
       {children}
     </>
   );

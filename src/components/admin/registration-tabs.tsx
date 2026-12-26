@@ -4,12 +4,12 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
 /** The two halves of Registration and collection. */
-export function RegistrationTabs({ canRegister }: { canRegister: boolean }) {
+export function RegistrationTabs() {
   const t = useTranslations("Registration");
   const path = usePathname();
   const onCollection = /\/registration\/(collection|receipt)/.test(path);
   const tabs = [
-    ...(canRegister ? [{ href: "/registration", label: t("tab.register"), active: !onCollection }] : []),
+    { href: "/registration", label: t("tab.register"), active: !onCollection },
     { href: "/registration/collection", label: t("tab.collect"), active: onCollection },
   ];
   return (

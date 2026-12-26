@@ -2,8 +2,6 @@
 -- groups by state, lists and search, dashboard totals, receipts and corrections.
 begin;
 select plan(38);
--- These flows were written for one officer doing both jobs: give both here.
-insert into public.role_permissions (role_code, permission_code) values ('registrar', 'payments.record');
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('f1111111-1111-1111-1111-111111111111', 'f-admin@test.local', '{"full_name_ar":"المدير"}'),

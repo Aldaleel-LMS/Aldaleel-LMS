@@ -148,8 +148,7 @@
       "trainer": "Trainer",
       "org_admin": "Organization manager",
       "admin": "System administrator",
-      "registrar": "Registration manager",
-      "collector": "Collection manager"
+      "registrar": "Registration and collection manager"
     },
     "logout": "Sign out",
     "staff": {
@@ -735,8 +734,7 @@
       "admin": "Admin",
       "registered": "Registered",
       "alumni": "Former trainee",
-      "registrar": "Registration manager",
-      "collector": "Collection manager"
+      "registrar": "Registration and collection manager"
     },
     "create": "Create account",
     "created": "Account created.",
