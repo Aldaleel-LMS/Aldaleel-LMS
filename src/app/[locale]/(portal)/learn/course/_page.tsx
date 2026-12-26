@@ -9,7 +9,9 @@ import { pick } from "@/lib/i18n/pick";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ExamCards } from "@/components/exams/exam-cards";
 import { uuid } from "@/lib/validation/common";
-import { CourseSectionTabs, TraineeTabs } from "@/components/exams/trainee-tabs";
+import { COURSE_SECTIONS, CourseSectionTabs, TraineeTabs } from "@/components/exams/trainee-tabs";
+import { CourseDocuments, CourseVideos } from "@/components/learning/course-material";
+import { CourseCertificate } from "@/components/learning/course-certificate";
 import { CourseResults } from "@/components/exams/course-results";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/course">): Promise<Metadata> {
@@ -18,13 +20,14 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/learn/co
   return { title: t("courseExams") };
 }
 
-/** One registered course: its exams, and the trainee's results in it. */
+/** One registered course: material, exams, results and certificate. */
 export default async function CoursePage({ params, searchParams }: PageProps<"/[locale]/learn/course">) {
   const { locale, id } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const user = await requireUser(l, `/${locale}/learn/course?id=${id}`);
-  const tab = (await searchParams).tab === "results" ? "results" : "exams";
+  const asked = (await searchParams).tab;
+  const tab = COURSE_SECTIONS.find((s) => s === asked) ?? "videos";
   if (!uuid.safeParse(id).success) notFound();
   const [td, supabase] = await Promise.all([getTranslations("Trainee"), createClient()]);
   const [{ data }, { data: course }] = await Promise.all([
@@ -41,8 +44,14 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/[
         <h1 className="text-2xl font-bold text-brand">{pick(course, "title", l)}</h1>
       </div>
       <CourseSectionTabs courseId={course.id} active={tab} />
-      {tab === "results" ? (
+      {tab === "videos" ? (
+        <CourseVideos courseId={course.id} locale={l} />
+      ) : tab === "files" ? (
+        <CourseDocuments courseId={course.id} locale={l} />
+      ) : tab === "results" ? (
         <CourseResults courseId={course.id} userId={user.id} />
+      ) : tab === "certificate" ? (
+        <CourseCertificate courseId={course.id} userId={user.id} locale={l} />
       ) : exams.length === 0 ? (
         <EmptyState>{td("noExams")}</EmptyState>
       ) : (

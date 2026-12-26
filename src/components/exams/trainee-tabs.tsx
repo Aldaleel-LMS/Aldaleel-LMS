@@ -18,24 +18,29 @@ export async function TraineeTabs() {
   );
 }
 
-/** Inside one course: its exams and the trainee's results in it. */
-export async function CourseSectionTabs({ courseId, active }: { courseId: string; active: "exams" | "results" }) {
+export const COURSE_SECTIONS = ["videos", "files", "exams", "results", "certificate"] as const;
+export type CourseSection = (typeof COURSE_SECTIONS)[number];
+const LABELS = {
+  videos: "videos",
+  files: "files",
+  exams: "myExams",
+  results: "myResults",
+  certificate: "myCertificate",
+} as const;
+
+/** Inside one course: its material, the trainee's exams and results, and the certificate. */
+export async function CourseSectionTabs({ courseId, active }: { courseId: string; active: CourseSection }) {
   const t = await getTranslations("Trainee");
   return (
-    <div className="flex gap-2 border-b border-line">
-      {(
-        [
-          ["exams", "myExams", ""],
-          ["results", "myResults", "&tab=results"],
-        ] as const
-      ).map(([name, key, query]) => (
+    <div className="flex flex-wrap gap-2 border-b border-line">
+      {COURSE_SECTIONS.map((name) => (
         <Link
           key={name}
-          href={`/learn/course?id=${courseId}${query}`}
+          href={`/learn/course?id=${courseId}&tab=${name}`}
           aria-current={name === active ? "page" : undefined}
           className={tab(name === active)}
         >
-          {t(key)}
+          {t(LABELS[name])}
         </Link>
       ))}
     </div>

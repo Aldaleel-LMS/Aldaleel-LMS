@@ -1607,7 +1607,17 @@
     "noResults": "لا توجد نتائج بعد.",
     "report": "التقرير",
     "view": "عرض",
-    "myCourses": "دوراتي"
+    "myCourses": "دوراتي",
+    "videos": "الفيديوهات التعليمية",
+    "files": "الملفات التعليمية",
+    "myCertificate": "شهادتي",
+    "noVideos": "لا توجد فيديوهات بعد.",
+    "noFiles": "لا توجد ملفات بعد.",
+    "noCertificate": "لم تصدر شهادتك لهذه الدورة بعد.",
+    "openFailed": "تعذّر فتح الملف.",
+    "attendanceCertificate": "شهادة حضور",
+    "completionCertificate": "شهادة إتمام",
+    "verifyCertificate": "التحقق من الشهادة"
   },
   "LessonAttachments": {
     "none": "لا توجد ملفات أو فيديوهات بعد.",

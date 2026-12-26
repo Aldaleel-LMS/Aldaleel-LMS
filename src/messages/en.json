@@ -1607,7 +1607,17 @@
     "noResults": "No results yet.",
     "report": "Report",
     "view": "View",
-    "myCourses": "My courses"
+    "myCourses": "My courses",
+    "videos": "Training videos",
+    "files": "Training files",
+    "myCertificate": "My certificate",
+    "noVideos": "No videos yet.",
+    "noFiles": "No files yet.",
+    "noCertificate": "Your certificate for this course has not been issued yet.",
+    "openFailed": "The file could not be opened.",
+    "attendanceCertificate": "Certificate of attendance",
+    "completionCertificate": "Certificate of completion",
+    "verifyCertificate": "Verify the certificate"
   },
   "LessonAttachments": {
     "none": "No files or videos yet.",
