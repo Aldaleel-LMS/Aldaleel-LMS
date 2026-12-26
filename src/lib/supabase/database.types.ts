@@ -1737,6 +1737,7 @@ export type Database = {
           id: string;
           is_active: boolean;
           locale: string;
+          participant_no: number;
           phone: string | null;
           updated_at: string;
         };
@@ -2564,6 +2565,7 @@ export type Database = {
           receipt_id: string | null;
           receipt_no: string | null;
           first_part: number | null;
+          trainee_no: number;
         }[];
       };
       registration_course_prices: {

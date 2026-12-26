@@ -41,9 +41,12 @@ export default async function ReceiptPage({ params, searchParams }: PageProps<"/
     : { data: null };
   if (!r) return <EmptyState>{t("none")}</EmptyState>;
 
+  const { data: trainee } = await supabase.from("profiles").select("participant_no").eq("id", r.trainee_id).maybeSingle();
+
   const amount = format.number(Number(r.amount_paid_lyd), { style: "currency", currency: "LYD" });
   const method = r.method === "cash" ? t("methods.cash") : r.method === "bank_transfer" ? t("methods.bank_transfer") : r.method;
   const rows: [string, string][] = [
+    [t("participantNo"), trainee ? String(trainee.participant_no) : "—"],
     [t("trainee"), pick(r, "trainee_name", l) ?? "—"],
     [t("course"), pick(r, "course_title", l) ?? "—"],
     [t("trainer"), r.trainer_name ?? "—"],

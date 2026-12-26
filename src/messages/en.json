@@ -810,7 +810,8 @@
     "confirmDeactivate": "Deactivate {name}? They will not be able to sign in.",
     "dangerZone": "Delete the account",
     "until": "until",
-    "nameHint": "Write the name as in the passport: it appears this way on the certificate."
+    "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
+    "number": "Participant ID"
   },
   "TrainingFiles": {
     "tab": "Training files",
@@ -1617,7 +1618,8 @@
     "completionCertificate": "Certificate of completion",
     "verifyCertificate": "Verify the certificate",
     "until": "Subscribed until {date}",
-    "ended": "Subscription ended on {date}"
+    "ended": "Subscription ended on {date}",
+    "participantNo": "Participant ID"
   },
   "LessonAttachments": {
     "none": "No files or videos yet.",
@@ -1652,7 +1654,7 @@
     },
     "addToCourse": "Add to course",
     "chosen": "Chosen: {count}",
-    "choose": "Tick one or more users in the list below.",
+    "choose": "Choose participants from the list",
     "course": "Course",
     "trainer": "Trainer",
     "noTrainer": "No trainer",
@@ -1696,7 +1698,9 @@
     "paidInFull": "Full payment only.",
     "noPrice": "The system manager has not set a price for this course yet.",
     "fullAmount": "Full amount",
-    "firstPartOption": "First payment"
+    "firstPartOption": "First payment",
+    "findPerson": "Search by name or ID",
+    "participantNo": "Participant ID"
   },
   "Settings": {
     "title": "Platform settings",

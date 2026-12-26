@@ -34,7 +34,7 @@ export async function UsersSection({
   const limited = !me?.roles.includes("admin");
   const [t, supabase] = await Promise.all([getTranslations("Users"), createClient()]);
   const registering = base === "/registration";
-  const [users, enrollments, courses, trainers, self, prices] = await Promise.all([
+  const [users, enrollments, courses, trainers, self, prices, numbers] = await Promise.all([
     all((from) => supabase.rpc("admin_list_users", { p_limit: 200, p_offset: from }), 200),
     all(
       (from) =>
@@ -50,9 +50,11 @@ export async function UsersSection({
     registering ? supabase.rpc("registration_trainers") : null,
     registering ? supabase.rpc("registration_self_registered") : null,
     registering ? supabase.rpc("registration_course_prices") : null,
+    all((from) => supabase.from("profiles").select("id, participant_no").order("participant_no").range(from, from + 999), 1000),
   ]);
   const own = new Set((self?.data ?? []).map((u) => u.id));
   const now = new Date().toISOString();
+  const numberOf = new Map(numbers.map((p) => [p.id, p.participant_no]));
   const day = (iso: string) => isoToLibyaLocal(iso).slice(0, 10);
   const mine = new Map<string, typeof enrollments>();
   for (const e of enrollments) mine.set(e.user_id, [...(mine.get(e.user_id) ?? []), e]);
@@ -86,7 +88,8 @@ export async function UsersSection({
           return {
             id: u.id,
             name: pick(u, "full_name", locale) ?? "",
-            search: [u.full_name_ar, u.full_name_en, u.email, u.phone].filter(Boolean).join(" "),
+            number: numberOf.get(u.id),
+            search: [numberOf.get(u.id), u.full_name_ar, u.full_name_en, u.email, u.phone].filter(Boolean).join(" "),
             self: own.has(u.id),
             registered: day(u.created_at),
             email: u.email,

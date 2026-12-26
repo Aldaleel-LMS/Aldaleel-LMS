@@ -57,6 +57,11 @@ export default async function TraineePage({ params }: PageProps<"/[locale]/learn
     <>
       <h1 className="text-2xl font-bold text-brand">{t("title")}</h1>
       <p className="text-lg">{name ? t("welcome", { name }) : t("welcomeNoName")}</p>
+      {user.profile ? (
+        <p className="text-sm text-muted">
+          {t("participantNo")}: <bdi>{user.profile.participant_no}</bdi>
+        </p>
+      ) : null}
       <TraineeTabs />
       {(courses ?? []).length === 0 ? (
         <EmptyState>{t("noCourses")}</EmptyState>

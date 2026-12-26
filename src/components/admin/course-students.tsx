@@ -18,7 +18,7 @@ export async function CourseStudents({ courseId, locale }: { courseId: string; l
     supabase
       .from("enrollments")
       .select(
-        "id, status, user_id, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en), course_groups!inner(course_id)",
+        "id, status, user_id, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en, participant_no), course_groups!inner(course_id)",
       )
       .eq("course_groups.course_id", courseId)
       .neq("status", "cancelled")
@@ -50,6 +50,7 @@ export async function CourseStudents({ courseId, locale }: { courseId: string; l
             <tr key={r.id}>
               <td className="px-4 py-3">
                 <Link href={`/admin/users/edit?id=${r.user_id}`}>
+                  <bdi className="me-2 text-sm font-medium text-muted">{r.profiles?.participant_no}</bdi>
                   {(r.profiles && pick(r.profiles, "full_name", locale)) ?? "—"}
                 </Link>
               </td>

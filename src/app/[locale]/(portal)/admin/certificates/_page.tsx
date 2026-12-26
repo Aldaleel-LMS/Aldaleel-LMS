@@ -27,13 +27,13 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
   const { data } = await supabase
     .from("enrollments")
     .select(
-      "id, status, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en), course_groups(courses(title_ar, title_en)), issued_certificates(id, type, verification_code, revoked_at)",
+      "id, status, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en, participant_no), course_groups(courses(title_ar, title_en)), issued_certificates(id, type, verification_code, revoked_at)",
     )
     .in("status", ["confirmed", "completed"])
     .order("created_at", { ascending: false })
     .limit(500);
   const rows = (data ?? []).filter((e) =>
-    `${e.profiles?.full_name_ar ?? ""} ${e.profiles?.full_name_en ?? ""}`.toLowerCase().includes(q),
+    `${e.profiles?.participant_no ?? ""} ${e.profiles?.full_name_ar ?? ""} ${e.profiles?.full_name_en ?? ""}`.toLowerCase().includes(q),
   );
 
   return (
@@ -57,7 +57,10 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
             const valid = e.issued_certificates.filter((c) => !c.revoked_at);
             return (
               <li key={e.id} className="rounded-xl border border-line bg-white p-4">
-                <p className="font-bold text-brand">{(e.profiles && pick(e.profiles, "full_name", l)) ?? "—"}</p>
+                <p className="font-bold text-brand">
+                  <bdi className="me-2 text-sm font-medium text-muted">{e.profiles?.participant_no}</bdi>
+                  {(e.profiles && pick(e.profiles, "full_name", l)) ?? "—"}
+                </p>
                 <p className="text-sm text-muted">{(course && pick(course, "title", l)) ?? "—"}</p>
                 {valid.map((c) => (
                   <div key={c.id} className="mt-2 flex flex-wrap items-center gap-3 text-sm">

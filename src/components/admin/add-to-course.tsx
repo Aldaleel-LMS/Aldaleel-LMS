@@ -11,14 +11,21 @@ export type Choice = { value: string; label: string };
 /** What the system manager set for a course. */
 export type CoursePrice = { price: number | null; firstPercent: number | null };
 
-/** Course, trainer and date for the users ticked in the table; the fee is the course's price. */
+/** A trainee who can be picked here. */
+export type Person = { id: string; label: string; search?: string };
+
+/** Participants (picked here or ticked in the table), course, trainer and date; the fee is the course's price. */
 export function AddToCourse({
   users,
+  people,
+  onToggle,
   courses,
   trainers,
   prices,
 }: {
   users: string[];
+  people: Person[];
+  onToggle: (id: string) => void;
   courses: Choice[];
   trainers: Choice[];
   prices: Record<string, CoursePrice>;
@@ -28,11 +35,39 @@ export function AddToCourse({
   const today = new Date().toISOString().slice(0, 10);
   const [course, setCourse] = useState(courses[0]?.value ?? "");
   const chosen = prices[course];
+  const [find, setFind] = useState("");
+  const word = find.trim().toLowerCase();
+  const listed = people.filter((p) => !word || `${p.label} ${p.search ?? ""}`.toLowerCase().includes(word));
   const money = (n: number) => format.number(n, { style: "currency", currency: "LYD" });
   return (
     <div className="rounded-xl border border-line bg-white p-4">
       <h3 className="mb-2 font-bold text-brand">{t("addToCourse")}</h3>
-      <p className="mb-3 text-sm text-muted">{users.length ? t("chosen", { count: users.length }) : t("choose")}</p>
+      <details className="mb-3 rounded-lg border border-line">
+        <summary className="flex min-h-11 cursor-pointer items-center px-3 font-medium">
+          {users.length ? t("chosen", { count: users.length }) : t("choose")}
+        </summary>
+        <div className="border-t border-line p-3">
+          <input
+            type="search"
+            dir="auto"
+            value={find}
+            onChange={(e) => setFind(e.target.value)}
+            aria-label={t("findPerson")}
+            placeholder={t("findPerson")}
+            className="min-h-11 w-full rounded-lg border border-line bg-white px-3"
+          />
+          <ul className="mt-2 max-h-64 overflow-y-auto">
+            {listed.map((p) => (
+              <li key={p.id}>
+                <label className="flex min-h-9 items-center gap-2 text-sm">
+                  <input type="checkbox" className="size-4" checked={users.includes(p.id)} onChange={() => onToggle(p.id)} />
+                  <bdi>{p.label}</bdi>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
       {users.length ? (
         <ActionForm action={addToCourse} successMessage={t("added")}>
           <input type="hidden" name="users" value={users.join(",")} />
