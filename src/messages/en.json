@@ -1407,8 +1407,8 @@
         "failed": "The image could not be uploaded."
       },
       "tab": {
-        "content": "Domains and lessons",
-        "files": "Materials",
+        "content": "Training videos",
+        "files": "Training files",
         "questions": "Question bank",
         "exams": "Exams",
         "students": "Trainees",
