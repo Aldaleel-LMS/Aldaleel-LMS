@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ItemMenu, type MenuItem } from "@/components/admin/item-menu";
 import { userCode } from "@/lib/admin/user-code";
+import { UserCard } from "@/components/admin/user-card";
 import { STATUS_STYLES } from "@/components/admin/status-styles";
 import { filterUsers, inGroup, NO_FILTER, type UserFilter } from "@/lib/admin/filter-users";
 import { setUserActive } from "@/lib/admin/users";
@@ -72,6 +73,8 @@ export function UsersTable({
   const [filter, setFilter] = useState<UserFilter>({ ...NO_FILTER, selfOnly: startSelfOnly });
   const [page, setPage] = useState(0);
   const [failed, setFailed] = useState("");
+  /** Whose card is open: it opens from the name, by pointer or keyboard. */
+  const [card, setCard] = useState<string | null>(null);
   const narrow = (part: Partial<UserFilter>) => {
     setFilter((f) => ({ ...f, ...part }));
     setPage(0);
@@ -209,7 +212,14 @@ export function UsersTable({
   );
   const who = (u: UserRow) => (
     <>
-      <span className="font-semibold text-brand">{u.name || "—"}</span>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className="text-start font-semibold text-brand underline-offset-4 hover:underline"
+        onClick={() => setCard(u.id)}
+      >
+        {u.name || "—"}
+      </button>
       {u.active ? null : <span className="ms-2 text-xs font-medium text-danger">{t("inactive")}</span>}
       <span className="block text-xs text-muted">
         <bdi dir="ltr">{u.email}</bdi>
@@ -419,6 +429,11 @@ export function UsersTable({
           </button>
         </div>
       ) : null}
+      {rows
+        .filter((u) => u.id === card)
+        .map((u) => (
+          <UserCard key={u.id} user={u} typeName={typeName} statusName={statusName} onClose={() => setCard(null)} />
+        ))}
     </div>
   );
 }

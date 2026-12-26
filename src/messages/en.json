@@ -813,7 +813,23 @@
     "dangerZone": "Delete the account",
     "until": "until",
     "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
-    "traineeId": "Trainee ID"
+    "traineeId": "Trainee ID",
+    "card": {
+      "loading": "Loading…",
+      "courses": "Courses",
+      "confirmed": "Activated",
+      "ends": "Ends on",
+      "fee": "Fee",
+      "paid": "Paid",
+      "balance": "Balance",
+      "receipts": "Receipts",
+      "exams": "Exams",
+      "passed": "Passed",
+      "failed": "Failed",
+      "certificates": "Certificates",
+      "print": "Print",
+      "close": "Close"
+    }
   },
   "TrainingFiles": {
     "tab": "Training files",
