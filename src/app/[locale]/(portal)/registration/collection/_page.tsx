@@ -5,6 +5,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/i
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { CollectForm } from "@/components/admin/collect-form";
+import { participantId } from "@/lib/admin/participant-id";
 import { EmptyState } from "@/components/ui/empty-state";
 import { paymentState } from "@/lib/registration/state";
 import { pick } from "@/lib/i18n/pick";
@@ -50,6 +51,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
             const paid = Number(r.paid);
             const state = paymentState(fee, paid);
             const facts: [string, string][] = [
+              [t("participantNo"), participantId(r.trainee_no)],
               [t("course"), (l === "en" ? r.course_en : r.course_ar) ?? "—"],
               [t("trainer"), r.trainer ?? "—"],
               [t("date"), r.subscribed_on],
@@ -60,7 +62,6 @@ export default async function CollectionPage({ params, searchParams }: PageProps
               <li key={r.enrollment_id} className="rounded-xl border border-line bg-white p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold text-brand">
-                    <bdi className="me-2 text-sm font-medium text-muted">{r.trainee_no}</bdi>
                     {pick({ name_ar: r.trainee_ar, name_en: r.trainee_en }, "name", l) ?? "—"}
                   </span>
                   <span className="rounded-full bg-brand-light px-3 py-1 text-sm font-semibold text-brand">

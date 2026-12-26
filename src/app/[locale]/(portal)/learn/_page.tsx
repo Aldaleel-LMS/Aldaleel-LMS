@@ -10,6 +10,7 @@ import { isoToLibyaLocal } from "@/lib/validation/enrollment";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
 import { TraineeTabs } from "@/components/exams/trainee-tabs";
+import { participantId } from "@/lib/admin/participant-id";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn">): Promise<Metadata> {
   const { locale } = await params;
@@ -59,7 +60,7 @@ export default async function TraineePage({ params }: PageProps<"/[locale]/learn
       <p className="text-lg">{name ? t("welcome", { name }) : t("welcomeNoName")}</p>
       {user.profile ? (
         <p className="text-sm text-muted">
-          {t("participantNo")}: <bdi>{user.profile.participant_no}</bdi>
+          {t("participantNo")}: <bdi dir="ltr">{participantId(user.profile.participant_no)}</bdi>
         </p>
       ) : null}
       <TraineeTabs />

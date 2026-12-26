@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AddUserForm } from "@/components/admin/user-forms";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { UsersTable } from "@/components/admin/users-table";
+import { participantId } from "@/lib/admin/participant-id";
 import { listedType } from "@/lib/admin/user-types";
 import { pick } from "@/lib/i18n/pick";
 import { isoToLibyaLocal } from "@/lib/validation/enrollment";
@@ -89,7 +90,7 @@ export async function UsersSection({
             id: u.id,
             name: pick(u, "full_name", locale) ?? "",
             number: numberOf.get(u.id),
-            search: [numberOf.get(u.id), u.full_name_ar, u.full_name_en, u.email, u.phone].filter(Boolean).join(" "),
+            search: [participantId(numberOf.get(u.id)), u.full_name_ar, u.full_name_en, u.email, u.phone].filter(Boolean).join(" "),
             self: own.has(u.id),
             registered: day(u.created_at),
             email: u.email,

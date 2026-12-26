@@ -7,6 +7,8 @@ import { StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 
 /** Who is registered in the course, and how many of its lessons each has finished. */
+import { participantId } from "@/lib/admin/participant-id";
+
 export async function CourseStudents({ courseId, locale }: { courseId: string; locale: Locale }) {
   const [t, u, format, supabase] = await Promise.all([
     getTranslations("Admin.course"),
@@ -43,14 +45,16 @@ export async function CourseStudents({ courseId, locale }: { courseId: string; l
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted">{t("studentCount", { count: rows.length })}</p>
-      <Table head={[t("student"), t("registration"), t("progress")]}>
+      <Table head={[t("participantNo"), t("student"), t("registration"), t("progress")]}>
         {rows.map((r) => {
           const n = finished.get(r.user_id) ?? 0;
           return (
             <tr key={r.id}>
+              <td className="whitespace-nowrap px-4 py-3 font-semibold" dir="ltr">
+                {participantId(r.profiles?.participant_no)}
+              </td>
               <td className="px-4 py-3">
                 <Link href={`/admin/users/edit?id=${r.user_id}`}>
-                  <bdi className="me-2 text-sm font-medium text-muted">{r.profiles?.participant_no}</bdi>
                   {(r.profiles && pick(r.profiles, "full_name", locale)) ?? "—"}
                 </Link>
               </td>

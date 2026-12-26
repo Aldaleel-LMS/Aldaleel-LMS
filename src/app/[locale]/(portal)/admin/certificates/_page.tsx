@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 import { formatCode } from "@/lib/certificates/code";
 import { pick } from "@/lib/i18n/pick";
+import { participantId } from "@/lib/admin/participant-id";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin/certificates">): Promise<Metadata> {
   const { locale } = await params;
@@ -33,7 +34,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
     .order("created_at", { ascending: false })
     .limit(500);
   const rows = (data ?? []).filter((e) =>
-    `${e.profiles?.participant_no ?? ""} ${e.profiles?.full_name_ar ?? ""} ${e.profiles?.full_name_en ?? ""}`.toLowerCase().includes(q),
+    `${participantId(e.profiles?.participant_no)} ${e.profiles?.full_name_ar ?? ""} ${e.profiles?.full_name_en ?? ""}`.toLowerCase().includes(q),
   );
 
   return (
@@ -57,8 +58,10 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
             const valid = e.issued_certificates.filter((c) => !c.revoked_at);
             return (
               <li key={e.id} className="rounded-xl border border-line bg-white p-4">
+                <p className="text-sm text-muted">
+                  {t("participantNo")}: <bdi dir="ltr">{participantId(e.profiles?.participant_no)}</bdi>
+                </p>
                 <p className="font-bold text-brand">
-                  <bdi className="me-2 text-sm font-medium text-muted">{e.profiles?.participant_no}</bdi>
                   {(e.profiles && pick(e.profiles, "full_name", l)) ?? "—"}
                 </p>
                 <p className="text-sm text-muted">{(course && pick(course, "title", l)) ?? "—"}</p>

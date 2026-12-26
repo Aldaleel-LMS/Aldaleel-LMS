@@ -7,6 +7,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ItemMenu, type MenuItem } from "@/components/admin/item-menu";
+import { participantId } from "@/lib/admin/participant-id";
 import { STATUS_STYLES } from "@/components/admin/status-styles";
 import { filterUsers, inGroup, NO_FILTER, type UserFilter } from "@/lib/admin/filter-users";
 import { setUserActive } from "@/lib/admin/users";
@@ -91,15 +92,14 @@ export function UsersTable({
 
   // Excel and PDF carry the same columns, one line per registration so it can be filtered by course.
   const sheetHead = () => [
-    t("number"),
-    ...USER_COLUMNS.slice(0, 5).map((c) => t(`col.${c}`)),
+    ...USER_COLUMNS.slice(0, 6).map((c) => t(`col.${c}`)),
     t("col.account"),
-    ...USER_COLUMNS.slice(5).map((c) => t(`col.${c}`)),
+    ...USER_COLUMNS.slice(6).map((c) => t(`col.${c}`)),
   ];
   const sheetRows = () =>
     exported.flatMap((u) =>
       (u.courses.length > 0 ? u.courses : [null]).map((c) => [
-        u.number ? String(u.number) : "",
+        participantId(u.number),
         u.name,
         typeName(u.type),
         u.registered,
@@ -206,7 +206,6 @@ export function UsersTable({
   );
   const who = (u: UserRow) => (
     <>
-      {u.number ? <bdi className="me-2 text-xs font-medium text-muted">{u.number}</bdi> : null}
       <span className="font-semibold text-brand">{u.name || "—"}</span>
       {u.active ? null : <span className="ms-2 text-xs font-medium text-danger">{t("inactive")}</span>}
       <span className="block text-xs text-muted">
@@ -307,7 +306,7 @@ export function UsersTable({
             users={selected.map((u) => u.id)}
             people={rows
               .filter((u) => u.type === "student" || u.type === "registered" || u.type === "alumni")
-              .map((u) => ({ id: u.id, label: [u.number, u.name || u.email].filter(Boolean).join(" · "), search: u.search }))}
+              .map((u) => ({ id: u.id, label: [participantId(u.number), u.name || u.email].filter(Boolean).join(" · "), search: u.search }))}
             onToggle={(id) => {
               // A tick made here must stay visible: the table's filters are cleared.
               setFilter(NO_FILTER);
@@ -349,6 +348,7 @@ export function UsersTable({
               <thead className="bg-brand-light text-brand">
                 <tr>
                   <th className="p-3 text-start">{selectAll}</th>
+                  {sortHead("number")}
                   {sortHead("name")}
                   {sortHead("type")}
                   {sortHead("course")}
@@ -362,6 +362,9 @@ export function UsersTable({
                 {onPage.map((u) => (
                   <tr key={u.id} className="border-t border-line align-top">
                     <td className="p-3">{tick(u)}</td>
+                    <td className="whitespace-nowrap p-3 font-semibold" dir="ltr">
+                      {participantId(u.number)}
+                    </td>
                     <td className="p-3">{who(u)}</td>
                     <td className="whitespace-nowrap p-3">{typeName(u.type)}</td>
                     <td className="p-3">{theirCourses(u)}</td>
@@ -386,6 +389,9 @@ export function UsersTable({
               <div key={u.id} className="flex gap-3 rounded-xl border border-line bg-white p-3 text-sm">
                 {tick(u)}
                 <div className="flex min-w-0 flex-1 flex-col gap-1 break-words">
+                  <p className="font-semibold">
+                    <bdi dir="ltr">{participantId(u.number)}</bdi>
+                  </p>
                   <div>{who(u)}</div>
                   <p className="text-xs text-muted">
                     {typeName(u.type)} · <bdi dir="ltr">{u.registered}</bdi>

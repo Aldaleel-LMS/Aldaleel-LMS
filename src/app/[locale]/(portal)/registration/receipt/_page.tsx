@@ -6,6 +6,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/i
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PrintReceipt } from "@/components/admin/print-receipt";
+import { participantId } from "@/lib/admin/participant-id";
 import { EmptyState } from "@/components/ui/empty-state";
 import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
@@ -46,7 +47,7 @@ export default async function ReceiptPage({ params, searchParams }: PageProps<"/
   const amount = format.number(Number(r.amount_paid_lyd), { style: "currency", currency: "LYD" });
   const method = r.method === "cash" ? t("methods.cash") : r.method === "bank_transfer" ? t("methods.bank_transfer") : r.method;
   const rows: [string, string][] = [
-    [t("participantNo"), trainee ? String(trainee.participant_no) : "—"],
+    [t("participantNo"), participantId(trainee?.participant_no) || "—"],
     [t("trainee"), pick(r, "trainee_name", l) ?? "—"],
     [t("course"), pick(r, "course_title", l) ?? "—"],
     [t("trainer"), r.trainer_name ?? "—"],

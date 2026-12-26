@@ -792,7 +792,8 @@
       "account": "Account",
       "status": "Subscription status",
       "enrolled": "Subscribed on",
-      "course": "Course"
+      "course": "Course",
+      "number": "Participant ID"
     },
     "activeState": "Enabled",
     "export": "Export ({format})",
@@ -810,8 +811,7 @@
     "confirmDeactivate": "Deactivate {name}? They will not be able to sign in.",
     "dangerZone": "Delete the account",
     "until": "until",
-    "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
-    "number": "Participant ID"
+    "nameHint": "Write the name as in the passport: it appears this way on the certificate."
   },
   "TrainingFiles": {
     "tab": "Training files",
@@ -1446,7 +1446,8 @@
       "moveFailed": "Could not change the order.",
       "hideLesson": "Hide the lesson",
       "showLesson": "Publish the lesson",
-      "hidden": "Hidden"
+      "hidden": "Hidden",
+      "participantNo": "Participant ID"
     },
     "requestKinds": {
       "contact": "Contact messages",
@@ -1750,7 +1751,8 @@
     "revoke": "Revoke the certificate",
     "reason": "Reason",
     "holder": "Name as on the certificate (in English)",
-    "nameHint": "Write the name as in the passport: it appears this way on the certificate."
+    "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
+    "participantNo": "Participant ID"
   },
   "Player": {
     "contents": "Course contents",
