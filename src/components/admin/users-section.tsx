@@ -41,7 +41,7 @@ export async function UsersSection({
       (from) =>
         supabase
           .from("enrollments")
-          .select("user_id, trainee_code, status, created_at, expires_at, course_groups(course_id, courses(title_ar, title_en))")
+          .select("user_id, trainee_code, reg_no, status, created_at, expires_at, course_groups(course_id, courses(title_ar, title_en))")
           .order("created_at", { ascending: false })
           .order("id")
           .range(from, from + 999),
@@ -90,7 +90,7 @@ export async function UsersSection({
             id: u.id,
             name: pick(u, "full_name", locale) ?? "",
             number: numberOf.get(u.id),
-            search: [userCode(numberOf.get(u.id)), ...theirs.map((e) => e.trainee_code), u.full_name_ar, u.full_name_en, u.email, u.phone].filter(Boolean).join(" "),
+            search: [userCode(numberOf.get(u.id)), ...theirs.map((e) => e.reg_no ?? e.trainee_code), u.full_name_ar, u.full_name_en, u.email, u.phone].filter(Boolean).join(" "),
             self: own.has(u.id),
             registered: day(u.created_at),
             email: u.email,
@@ -99,7 +99,7 @@ export async function UsersSection({
             active: u.is_active,
             courses: theirs.map((e) => ({
               courseId: e.course_groups?.course_id ?? "",
-              code: e.trainee_code ?? "",
+              code: e.reg_no ?? e.trainee_code ?? "",
               course: (e.course_groups?.courses && pick(e.course_groups.courses, "title", locale)) || "—",
               status: e.status === "confirmed" && e.expires_at && e.expires_at < now ? "expired" : e.status,
               date: day(e.created_at),

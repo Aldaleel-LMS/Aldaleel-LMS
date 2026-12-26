@@ -212,6 +212,23 @@ export const enrollUser = adminAction(z.object({ id: uuid, course_id: uuid }), a
   if (error) return failure(error);
 });
 
+export const setTrainerCode = adminAction(
+  z.object({ id: uuid, code: z.string().trim().toUpperCase().regex(/^[A-Z]{0,3}$/, "trainerCodeFormat") }),
+  async (ctx, { id, code }) => {
+    const { error } = await ctx.supabase.rpc("admin_set_trainer_code", { p_user: id, p_code: code });
+    if (error) return error.code === "23505" ? { error: "trainerCodeTaken" } : failure(error);
+  },
+);
+
+export const setEnrollmentTrainer = adminAction(
+  z.object({ enrollment_id: uuid, trainer_id: uuid }),
+  async (ctx, { enrollment_id, trainer_id }) => {
+    const { error } = await ctx.supabase.rpc("set_enrollment_trainer", { p_enrollment: enrollment_id, p_trainer: trainer_id });
+    if (error) return error.hint === "trainer_code_missing" ? { error: "trainerCode" } : failure(error);
+  },
+  true,
+);
+
 export const setEnrollmentStatus = adminAction(
   z.object({ enrollment_id: uuid, status: z.enum(ENROLLMENT_STATUSES, { error: "invalid" }) }),
   async (ctx, { enrollment_id, status }) => {

@@ -13,11 +13,14 @@ insert into public.courses (id, program_id, slug, title_ar, title_en, status) va
   ('c4000000-4200-0000-0000-000000000001', 'c3000000-4200-0000-0000-000000000001', 'rc-course', 'دورة', 'Course', 'published');
 insert into public.course_pricing (course_id, amount_lyd, is_published) values
   ('c4000000-4200-0000-0000-000000000001', 3000, true);
+insert into auth.users (id, email) values ('c5555555-4200-5555-5555-555555555555', 'trainer-420@test.local');
+insert into public.user_roles (user_id, role_code) values ('c5555555-4200-5555-5555-555555555555', 'trainer');
+update public.profiles set trainer_code = 'TB' where id = 'c5555555-4200-5555-5555-555555555555';
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"c1111111-4200-1111-1111-111111111111","role":"authenticated"}';
 select is(public.registration_enroll(array['c2222222-4200-2222-2222-222222222222']::uuid[],
-  'c4000000-4200-0000-0000-000000000001', null, date '2026-12-26'), 1, 'the trainee is added to the course');
+  'c4000000-4200-0000-0000-000000000001', 'c5555555-4200-5555-5555-555555555555', date '2026-12-26'), 1, 'the trainee is added to the course');
 select is((select status from public.collection_list() where course_en = 'Course'), 'pending',
   'the registration waits for payment');
 select throws_ok($$select public.registrar_record_payment(

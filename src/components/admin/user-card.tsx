@@ -27,7 +27,7 @@ async function load(id: string) {
   const [enrollments, receipts, attempts, certificates] = await Promise.all([
     supabase
       .from("enrollments")
-      .select("id, trainee_code, status, subscribed_on, confirmed_at, expires_at, amount_due_lyd, course_groups(courses(title_ar, title_en))")
+      .select("id, trainee_code, reg_no, status, subscribed_on, confirmed_at, expires_at, amount_due_lyd, course_groups(courses(title_ar, title_en))")
       .eq("user_id", id)
       .order("created_at", { ascending: false }),
     supabase
@@ -147,7 +147,7 @@ export function UserCard({
                 <div key={e.id} className="mb-3 last:mb-0">
                   <p className="font-semibold">{(e.course_groups?.courses && pick(e.course_groups.courses, "title", locale)) || "—"}</p>
                   {facts([
-                    [t("traineeId"), e.trainee_code ?? ""],
+                    [t("regNo"), e.reg_no ?? e.trainee_code ?? ""],
                     [t("col.status"), statusName(expired ? "expired" : e.status)],
                     [t("col.enrolled"), e.subscribed_on ?? ""],
                     [t("card.confirmed"), day(e.confirmed_at)],

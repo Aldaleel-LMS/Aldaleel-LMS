@@ -28,7 +28,7 @@ export default async function TraineePage({ params }: PageProps<"/[locale]/learn
   const [{ data: enrollments }, { data: exams }] = await Promise.all([
     supabase
       .from("enrollments")
-      .select("expires_at, trainee_code, course_groups(course_id)")
+      .select("expires_at, trainee_code, reg_no, course_groups(course_id)")
       .eq("user_id", user.id)
       .in("status", ["confirmed", "completed"]),
     supabase.rpc("my_exams"),
@@ -47,7 +47,7 @@ export default async function TraineePage({ params }: PageProps<"/[locale]/learn
   // The latest end date among the registrations of each course.
   const until = new Map<string, string>();
   const codes = new Map(
-    (enrollments ?? []).flatMap((e) => (e.course_groups && e.trainee_code ? [[e.course_groups.course_id, e.trainee_code]] : [])),
+    (enrollments ?? []).flatMap((e) => (e.course_groups ? [[e.course_groups.course_id, e.reg_no ?? e.trainee_code] as const] : [])),
   );
   for (const e of enrollments ?? []) {
     const id = e.course_groups?.course_id;
@@ -82,7 +82,7 @@ export default async function TraineePage({ params }: PageProps<"/[locale]/learn
                 </span>
                 {codes.has(c.id) ? (
                   <span className="text-sm font-semibold">
-                    {t("traineeId")}: <bdi dir="ltr">{codes.get(c.id)}</bdi>
+                    {t("regNo")}: <bdi dir="ltr">{codes.get(c.id)}</bdi>
                   </span>
                 ) : null}
                 <span className="text-sm text-muted">

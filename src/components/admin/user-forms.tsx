@@ -16,6 +16,8 @@ import {
   setPassword,
   setUserActive,
   updateUser,
+  setEnrollmentTrainer,
+  setTrainerCode,
 } from "@/lib/admin/users";
 
 function useTypeOptions() {
@@ -157,17 +159,35 @@ export function EditUserForms({ user, isSelf, limited = false }: { user: UserDat
   );
 }
 
+/** The letter that goes into this trainer's registration numbers. */
+export function TrainerCodeForm({ userId, code }: { userId: string; code: string }) {
+  const t = useTranslations("Users");
+  return (
+    <Card>
+      <ActionForm action={setTrainerCode} className="md:max-w-md">
+        <input type="hidden" name="id" value={userId} />
+        <TextInput key={code} name="code" label={t("trainerCode")} defaultValue={code} dir="ltr" maxLength={3} />
+        <div>
+          <Button type="submit" variant="secondary">{t("saveTrainer")}</Button>
+        </div>
+      </ActionForm>
+    </Card>
+  );
+}
+
 export function EnrollmentSection({
   userId,
   courses,
   enrollments,
+  trainers,
   limited = false,
 }: {
   /** The registration manager cancels only; registering is done in the Registration tab. */
   limited?: boolean;
   userId: string;
   courses: { value: string; label: string }[];
-  enrollments: { id: string; course: string; status: string }[];
+  enrollments: { id: string; course: string; status: string; trainerId: string }[];
+  trainers: { value: string; label: string }[];
 }) {
   const t = useTranslations("Users");
   const statuses = ENROLLMENT_STATUSES.map((value) => ({ value, label: t(`status.${value}`) }));
@@ -185,6 +205,22 @@ export function EnrollmentSection({
           {enrollments.map((e) => (
             <li key={e.id} className="flex flex-col gap-2 py-3">
               <span className="font-semibold">{e.course}</span>
+              {e.status === "cancelled" ? null : (
+                <ActionForm action={setEnrollmentTrainer} className="md:max-w-md">
+                  <input type="hidden" name="enrollment_id" value={e.id} />
+                  <SelectInput
+                    key={e.trainerId}
+                    name="trainer_id"
+                    label={t("trainer")}
+                    defaultValue={e.trainerId}
+                    options={[{ value: "", label: t("chooseTrainer") }, ...trainers]}
+                    required
+                  />
+                  <div>
+                    <Button type="submit" variant="secondary">{t("saveTrainer")}</Button>
+                  </div>
+                </ActionForm>
+              )}
               {limited ? (
                 <span className="text-sm text-muted">{t(`status.${e.status}` as "status.confirmed")}</span>
               ) : (

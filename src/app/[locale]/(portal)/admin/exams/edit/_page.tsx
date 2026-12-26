@@ -68,10 +68,10 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
   // Each sitter's trainee number in this exam's course.
   const { data: registered } = await supabase
     .from("enrollments")
-    .select("user_id, trainee_code, course_groups!inner(courses!inner(exams!inner(id)))")
+    .select("user_id, trainee_code, reg_no, course_groups!inner(courses!inner(exams!inner(id)))")
     .eq("course_groups.courses.exams.id", id)
     .limit(1000);
-  const codes = new Map((registered ?? []).map((e) => [e.user_id, e.trainee_code]));
+  const codes = new Map((registered ?? []).map((e) => [e.user_id, e.reg_no ?? e.trainee_code]));
 
   const usedBy = new Map<string, string[]>();
   for (const link of otherLinks ?? []) {
@@ -187,7 +187,7 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
         ) : (
           <Table
             head={[
-              t("fields.traineeId"),
+              t("fields.regNo"),
               t("fields.trainee"),
               t("fields.attempt"),
               t("fields.score"),

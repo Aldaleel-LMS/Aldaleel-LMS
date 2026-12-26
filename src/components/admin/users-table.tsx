@@ -96,7 +96,7 @@ export function UsersTable({
   // Excel and PDF carry the same columns, one line per registration so it can be filtered by course.
   const sheetHead = () => [
     t("col.number"),
-    t("traineeId"),
+    t("regNo"),
     ...USER_COLUMNS.slice(1, 6).map((c) => t(`col.${c}`)),
     t("col.account"),
     ...USER_COLUMNS.slice(6).map((c) => t(`col.${c}`)),
@@ -360,7 +360,7 @@ export function UsersTable({
                 <tr>
                   <th className="p-3 text-start">{selectAll}</th>
                   {sortHead("number")}
-                  <th scope="col" className="whitespace-nowrap p-3 text-start font-semibold">{t("traineeId")}</th>
+                  <th scope="col" className="whitespace-nowrap p-3 text-start font-semibold">{t("regNo")}</th>
                   {sortHead("name")}
                   {sortHead("type")}
                   {sortHead("course")}

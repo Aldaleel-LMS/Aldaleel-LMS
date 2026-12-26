@@ -280,7 +280,11 @@
       "noPrice": "This course has no price. The system manager sets it in the course settings.",
       "fullOnly": "This course is paid in full.",
       "firstPart": "The first payment must equal the share set for the course.",
-      "courseCode": "The course code is 2 to 6 English letters."
+      "courseCode": "The course code is 2 to 6 English letters.",
+      "trainerRequired": "Choose the trainer.",
+      "trainerCode": "This trainer has no code. The system manager sets it on the trainer's page.",
+      "trainerCodeFormat": "The trainer code is 1 to 3 English letters.",
+      "trainerCodeTaken": "Another trainer uses this code."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -813,7 +817,7 @@
     "dangerZone": "Delete the account",
     "until": "until",
     "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
-    "traineeId": "Trainee ID",
+    "regNo": "Trainee ID",
     "card": {
       "loading": "Loading…",
       "courses": "Courses",
@@ -829,7 +833,11 @@
       "certificates": "Certificates",
       "print": "Print",
       "close": "Close"
-    }
+    },
+    "trainer": "Trainer",
+    "chooseTrainer": "Choose the trainer",
+    "saveTrainer": "Save",
+    "trainerCode": "Trainer code (part of the registration ID)"
   },
   "TrainingFiles": {
     "tab": "Training files",
@@ -1074,7 +1082,7 @@
       "option": "Option",
       "addOption": "Add option",
       "moreDetails": "More details (optional)",
-      "traineeId": "Trainee ID"
+      "regNo": "Trainee ID"
     },
     "difficulty": {
       "easy": "Easy",
@@ -1467,7 +1475,7 @@
       "hideLesson": "Hide the lesson",
       "showLesson": "Publish the lesson",
       "hidden": "Hidden",
-      "traineeId": "Trainee ID"
+      "regNo": "Trainee ID"
     },
     "requestKinds": {
       "contact": "Contact messages",
@@ -1641,7 +1649,7 @@
     "until": "Subscribed until {date}",
     "ended": "Subscription ended on {date}",
     "userId": "User ID",
-    "traineeId": "Trainee ID"
+    "regNo": "Trainee ID"
   },
   "LessonAttachments": {
     "none": "No files or videos yet.",
@@ -1678,7 +1686,6 @@
     "chosen": "Chosen: {count}",
     "course": "Course",
     "trainer": "Trainer",
-    "noTrainer": "No trainer",
     "fee": "Course fee (LYD)",
     "date": "Subscription date",
     "added": "Added. The subscription now waits for payment.",
@@ -1720,7 +1727,8 @@
     "noPrice": "The system manager has not set a price for this course yet.",
     "fullAmount": "Full amount",
     "firstPartOption": "First payment",
-    "traineeId": "Trainee ID"
+    "regNo": "Trainee ID",
+    "chooseTrainer": "Choose the trainer"
   },
   "Settings": {
     "title": "Platform settings",
@@ -1771,7 +1779,7 @@
     "reason": "Reason",
     "holder": "Name as on the certificate (in English)",
     "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
-    "traineeId": "Trainee ID"
+    "regNo": "Trainee ID"
   },
   "Player": {
     "contents": "Course contents",

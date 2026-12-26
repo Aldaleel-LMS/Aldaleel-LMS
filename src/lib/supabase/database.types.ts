@@ -842,6 +842,7 @@ export type Database = {
           expires_at: string | null;
           created_by: string | null;
           trainee_code: string | null;
+          reg_no: string | null;
           created_at: string;
           updated_at: string;
           learning_path: string;
@@ -862,6 +863,7 @@ export type Database = {
           expires_at?: string | null;
           created_by?: string | null;
           trainee_code?: string | null;
+          reg_no?: string | null;
           created_at?: string;
           updated_at?: string;
           learning_path?: string;
@@ -882,6 +884,7 @@ export type Database = {
           expires_at?: string | null;
           created_by?: string | null;
           trainee_code?: string | null;
+          reg_no?: string | null;
           created_at?: string;
           updated_at?: string;
           learning_path?: string;
@@ -1737,6 +1740,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_path: string | null;
+          trainer_code: string | null;
           created_at: string;
           full_name_ar: string | null;
           full_name_en: string | null;
@@ -1749,6 +1753,7 @@ export type Database = {
         };
         Insert: {
           avatar_path?: string | null;
+          trainer_code?: string | null;
           created_at?: string;
           full_name_ar?: string | null;
           full_name_en?: string | null;
@@ -1760,6 +1765,7 @@ export type Database = {
         };
         Update: {
           avatar_path?: string | null;
+          trainer_code?: string | null;
           created_at?: string;
           full_name_ar?: string | null;
           full_name_en?: string | null;
@@ -2573,6 +2579,14 @@ export type Database = {
           first_part: number | null;
           trainee_code: string | null;
         }[];
+      };
+      admin_set_trainer_code: {
+        Args: { p_user: string; p_code: string };
+        Returns: undefined;
+      };
+      set_enrollment_trainer: {
+        Args: { p_enrollment: string; p_trainer: string };
+        Returns: undefined;
       };
       registration_course_prices: {
         Args: Record<PropertyKey, never>;

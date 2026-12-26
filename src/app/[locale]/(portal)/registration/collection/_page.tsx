@@ -50,7 +50,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
             const paid = Number(r.paid);
             const state = paymentState(fee, paid);
             const facts: [string, string][] = [
-              [t("traineeId"), r.trainee_code ?? "—"],
+              [t("regNo"), r.trainee_code ?? "—"],
               [t("course"), (l === "en" ? r.course_en : r.course_ar) ?? "—"],
               [t("trainer"), r.trainer ?? "—"],
               [t("date"), r.subscribed_on],

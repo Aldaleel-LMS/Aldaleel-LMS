@@ -4,7 +4,7 @@ import { getTranslations } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { EditUserForms, EnrollmentSection } from "@/components/admin/user-forms";
+import { EditUserForms, EnrollmentSection, TrainerCodeForm } from "@/components/admin/user-forms";
 import { userType } from "@/lib/admin/user-types";
 import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
@@ -24,16 +24,17 @@ export async function EditUserSection({
   const id = uuid.safeParse(sp.id);
   if (!id.success) notFound();
   const [t, supabase, me] = await Promise.all([getTranslations("Users"), createClient(), getCurrentUser()]);
-  const [profile, roles, email, courses, enrollments] = await Promise.all([
+  const [profile, roles, email, courses, enrollments, trainers] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", id.data).maybeSingle(),
     supabase.from("user_roles").select("role_code").eq("user_id", id.data),
     supabase.rpc("admin_user_email", { p_user: id.data }),
     supabase.from("courses").select("id, title_ar, title_en").order("sort_order"),
     supabase
       .from("enrollments")
-      .select("id, status, trainee_code, course_groups(courses(title_ar, title_en))")
+      .select("id, status, trainee_code, reg_no, trainer_id, course_groups(courses(title_ar, title_en))")
       .eq("user_id", id.data)
       .order("created_at", { ascending: false }),
+    supabase.rpc("registration_trainers"),
   ]);
   const p = profile.data;
   if (!p) notFound();
@@ -58,14 +59,19 @@ export async function EditUserSection({
           type: userType((roles.data ?? []).map((r) => r.role_code)),
         }}
       />
+      {!limited && (roles.data ?? []).some((r) => r.role_code === "trainer") ? (
+        <TrainerCodeForm userId={p.id} code={p.trainer_code ?? ""} />
+      ) : null}
       <EnrollmentSection
         userId={p.id}
         limited={limited}
+        trainers={(trainers.data ?? []).map((x) => ({ value: x.id, label: pick(x, "name", l) ?? "" }))}
         courses={(courses.data ?? []).map((c) => ({ value: c.id, label: pick(c, "title", l) ?? "" }))}
         enrollments={(enrollments.data ?? []).map((e) => ({
           id: e.id,
           status: e.status,
-          course: [e.trainee_code, e.course_groups?.courses && pick(e.course_groups.courses, "title", l)].filter(Boolean).join(" · ") || "—",
+          trainerId: e.trainer_id ?? "",
+          course: [e.reg_no ?? e.trainee_code, e.course_groups?.courses && pick(e.course_groups.courses, "title", l)].filter(Boolean).join(" · ") || "—",
         }))}
       />
     </>

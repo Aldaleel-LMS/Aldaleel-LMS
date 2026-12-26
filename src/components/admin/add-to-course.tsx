@@ -43,7 +43,7 @@ export function AddToCourse({
             value={course}
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCourse(e.target.value)}
           />
-          <SelectInput name="trainer_id" label={t("trainer")} options={[{ value: "", label: t("noTrainer") }, ...trainers]} />
+          <SelectInput name="trainer_id" label={t("trainer")} options={[{ value: "", label: t("chooseTrainer") }, ...trainers]} required />
           <TextInput name="date" type="date" label={t("date")} defaultValue={today} dir="ltr" required />
         </div>
         {chosen?.price ? (

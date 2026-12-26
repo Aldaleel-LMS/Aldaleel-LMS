@@ -27,13 +27,13 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
   const { data } = await supabase
     .from("enrollments")
     .select(
-      "id, status, trainee_code, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en), course_groups(courses(title_ar, title_en)), issued_certificates(id, type, verification_code, revoked_at)",
+      "id, status, trainee_code, reg_no, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en), course_groups(courses(title_ar, title_en)), issued_certificates(id, type, verification_code, revoked_at)",
     )
     .in("status", ["confirmed", "completed"])
     .order("created_at", { ascending: false })
     .limit(500);
   const rows = (data ?? []).filter((e) =>
-    `${e.trainee_code ?? ""} ${e.profiles?.full_name_ar ?? ""} ${e.profiles?.full_name_en ?? ""}`.toLowerCase().includes(q),
+    `${e.reg_no ?? e.trainee_code ?? ""} ${e.profiles?.full_name_ar ?? ""} ${e.profiles?.full_name_en ?? ""}`.toLowerCase().includes(q),
   );
 
   return (
@@ -58,7 +58,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
             return (
               <li key={e.id} className="rounded-xl border border-line bg-white p-4">
                 <p className="text-sm text-muted">
-                  {t("traineeId")}: <bdi dir="ltr">{e.trainee_code}</bdi>
+                  {t("regNo")}: <bdi dir="ltr">{e.reg_no ?? e.trainee_code}</bdi>
                 </p>
                 <p className="font-bold text-brand">
                   {(e.profiles && pick(e.profiles, "full_name", l)) ?? "—"}

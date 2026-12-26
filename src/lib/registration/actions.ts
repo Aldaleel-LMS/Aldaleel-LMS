@@ -32,6 +32,12 @@ const money = z.coerce.number({ error: "invalid" }).positive("invalid").max(1_00
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "invalid");
 
 /** Adds the ticked users to a course; each then waits for payment. */
+const ENROL_HINTS: Record<string, string> = {
+  no_price: "noPrice",
+  trainer_required: "trainerRequired",
+  trainer_code_missing: "trainerCode",
+};
+
 export const addToCourse = action(
   z.object({
     users: z
@@ -49,7 +55,7 @@ export const addToCourse = action(
       p_trainer: d.trainer_id || null,
       p_date: d.date,
     });
-    if (error) return { error: error.hint === "no_price" ? "noPrice" : dbErrorKey(error) };
+    if (error) return { error: ENROL_HINTS[error.hint ?? ""] ?? dbErrorKey(error) };
     return data ? { ok: true, counts: { added: data } } : { error: "noneAdded" };
   },
 );
