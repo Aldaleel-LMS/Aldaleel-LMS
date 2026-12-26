@@ -1551,7 +1551,9 @@
     "users": "Users",
     "courses": "Courses",
     "settings": "Platform settings",
-    "certificates": "Certificates"
+    "certificates": "Certificates",
+    "instructors": "Instructor statistics",
+    "statistics": "Company statistics"
   },
   "ExamPlayer": {
     "title": "Exam",
@@ -1823,5 +1825,42 @@
     "openLink": "Open the video",
     "loading": "Loading…",
     "failed": "The video could not be played. Refresh the page and try again."
+  },
+  "Statistics": {
+    "instructorsTitle": "Instructor statistics",
+    "companyTitle": "Company statistics",
+    "trainer": "Trainer",
+    "program": "Programme",
+    "status": "Registration status",
+    "from": "From",
+    "to": "To",
+    "all": "All",
+    "none": "No data.",
+    "noTrainer": "No trainer",
+    "code": "Code",
+    "total": "Total registrations",
+    "name": "Trainee name",
+    "userNo": "User ID",
+    "reg": "Registration ID",
+    "date": "Registration date",
+    "statuses": {
+      "pending": "Waiting for payment",
+      "active": "Active",
+      "completed": "Completed",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "users": "Total users",
+    "trainees": "Total trainees",
+    "trainers": "Total trainers",
+    "registrations": "Total registrations",
+    "certificates": "Certificates",
+    "certificateStatus": "Certificate status",
+    "certificateStatuses": {
+      "issued": "Issued",
+      "revoked": "Revoked",
+      "replaced": "Replaced"
+    },
+    "byProgram": "By programme"
   }
 }

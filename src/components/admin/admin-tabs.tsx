@@ -10,13 +10,17 @@ export function AdminTabs() {
   const users = path === "/admin" || path.startsWith("/admin/users");
   const settings = path.startsWith("/admin/settings");
   const certificates = path.startsWith("/admin/certificates");
+  const instructors = path.startsWith("/admin/instructors");
+  const statistics = path.startsWith("/admin/statistics");
   return (
-    <div className="flex gap-2 border-b border-line">
+    <div className="flex flex-wrap gap-2 border-b border-line">
       {(
         [
           ["/admin", "users", users],
-          ["/admin/courses", "courses", !users && !settings && !certificates],
+          ["/admin/courses", "courses", !users && !settings && !certificates && !instructors && !statistics],
           ["/admin/certificates", "certificates", certificates],
+          ["/admin/instructors", "instructors", instructors],
+          ["/admin/statistics", "statistics", statistics],
           ["/admin/settings", "settings", settings],
         ] as const
       ).map(([href, key, active]) => (

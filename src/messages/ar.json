@@ -1551,7 +1551,9 @@
     "users": "المستخدمون",
     "courses": "الدورات",
     "settings": "إعدادات المنصة",
-    "certificates": "الشهادات"
+    "certificates": "الشهادات",
+    "instructors": "إحصائيات المدربين",
+    "statistics": "إحصائيات الشركة"
   },
   "ExamPlayer": {
     "title": "الاختبار",
@@ -1823,5 +1825,42 @@
     "openLink": "فتح الفيديو",
     "loading": "جارٍ التحميل…",
     "failed": "تعذّر تشغيل الفيديو. حدّث الصفحة وحاول مرة أخرى."
+  },
+  "Statistics": {
+    "instructorsTitle": "إحصائيات المدربين",
+    "companyTitle": "إحصائيات الشركة",
+    "trainer": "المدرب",
+    "program": "البرنامج التدريبي",
+    "status": "حالة التسجيل",
+    "from": "من تاريخ",
+    "to": "إلى تاريخ",
+    "all": "الكل",
+    "none": "لا توجد بيانات.",
+    "noTrainer": "بدون مدرب",
+    "code": "الرمز",
+    "total": "إجمالي التسجيلات",
+    "name": "اسم المتدرب",
+    "userNo": "رقم المستخدم",
+    "reg": "رقم التسجيل",
+    "date": "تاريخ التسجيل",
+    "statuses": {
+      "pending": "بانتظار الدفع",
+      "active": "نشطة",
+      "completed": "مكتملة",
+      "expired": "منتهية",
+      "cancelled": "ملغاة"
+    },
+    "users": "إجمالي المستخدمين",
+    "trainees": "إجمالي المتدربين",
+    "trainers": "إجمالي المدربين",
+    "registrations": "إجمالي التسجيلات",
+    "certificates": "الشهادات",
+    "certificateStatus": "حالة الشهادة",
+    "certificateStatuses": {
+      "issued": "صادرة",
+      "revoked": "ملغاة",
+      "replaced": "مستبدلة"
+    },
+    "byProgram": "حسب البرنامج التدريبي"
   }
 }
