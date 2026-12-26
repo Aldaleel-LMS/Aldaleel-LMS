@@ -1741,5 +1741,26 @@
     "revoke": "Revoke the certificate",
     "reason": "Reason",
     "holder": "Name as on the certificate"
+  },
+  "Player": {
+    "contents": "Course contents",
+    "play": "Play",
+    "pause": "Pause",
+    "back10": "Back 10 seconds",
+    "progress": "Playback position",
+    "previous": "Previous",
+    "next": "Next",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "settings": "Settings",
+    "speed": "Playback speed",
+    "volume": "Volume",
+    "quality": "Quality",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fullScreen": "Full screen",
+    "openLink": "Open the video",
+    "loading": "Loading…",
+    "failed": "The video could not be played. Refresh the page and try again."
   }
 }

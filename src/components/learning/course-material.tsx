@@ -2,7 +2,8 @@ import type { Locale } from "@/i18n/routing";
 import { getTranslations } from "@/lib/runtime/intl-server";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
-import { toEmbed } from "@/lib/learning/embed";
+import { courseItem, lessonItems } from "@/lib/learning/playlist";
+import { VideoPlayer } from "@/components/learning/video-player";
 import { fileTitle, FILE_COLUMNS } from "@/components/training-files/shared";
 import { OpenFile } from "@/components/learning/open-file";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -30,7 +31,7 @@ function FileList({ files, locale }: { files: Awaited<ReturnType<typeof courseFi
   );
 }
 
-/** The units with their lessons, videos and attachments, then the course's own videos. */
+/** The course's videos in one player: the units with their lessons, then the course's own videos. */
 export async function CourseVideos({ courseId, locale }: { courseId: string; locale: Locale }) {
   const supabase = await createClient();
   const [t, { data }, videos] = await Promise.all([
@@ -38,57 +39,38 @@ export async function CourseVideos({ courseId, locale }: { courseId: string; loc
     supabase
       .from("course_modules")
       .select(
-        "id, title_ar, title_en, sort_order, lessons(id, title_ar, title_en, video_ref, sort_order, lesson_resources(id, title_ar, title_en, url, storage_path, sort_order))",
+        "id, title_ar, title_en, sort_order, lessons(id, title_ar, title_en, video_ref, duration_min, sort_order, lesson_resources(id, title_ar, title_en, url, storage_path, sort_order))",
       )
       .eq("course_id", courseId)
       .order("sort_order"),
     courseFiles(courseId, "video"),
   ]);
-  const units = (data ?? []).filter((m) => m.lessons.length > 0);
-  if (units.length === 0 && videos.length === 0) return <EmptyState>{t("noVideos")}</EmptyState>;
-
-  return (
-    <>
-      {units.map((m) => (
-        <section key={m.id} className="rounded-xl border border-line bg-white p-4">
-          <h2 className="mb-2 text-lg font-bold text-brand">{pick(m, "title", locale)}</h2>
-          <ul className="flex flex-col divide-y divide-line">
-            {[...m.lessons]
-              .sort((a, b) => a.sort_order - b.sort_order)
-              .map((lesson) => {
-                const title = pick(lesson, "title", locale) ?? "—";
-                const embed = toEmbed(lesson.video_ref);
-                const attached = [...lesson.lesson_resources].sort((a, b) => a.sort_order - b.sort_order);
-                return (
-                  <li key={lesson.id} className="flex flex-col gap-2 py-3">
-                    <span className="font-semibold">
-                      {!embed && lesson.video_ref ? <OpenFile title={title} url={lesson.video_ref} path={null} /> : title}
-                    </span>
-                    {embed ? (
-                      <div className="aspect-video w-full max-w-2xl overflow-hidden rounded-xl bg-black">
-                        <iframe
-                          src={embed.src}
-                          title={title}
-                          className="size-full"
-                          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                          allowFullScreen
-                          loading="lazy"
-                          referrerPolicy="strict-origin-when-cross-origin"
-                        />
-                      </div>
-                    ) : null}
-                    {attached.map((r) => (
-                      <OpenFile key={r.id} title={pick(r, "title", locale) ?? "—"} url={r.url} path={r.storage_path} />
-                    ))}
-                  </li>
-                );
-              })}
-          </ul>
-        </section>
-      ))}
-      {videos.length > 0 ? <FileList files={videos} locale={locale} /> : null}
-    </>
-  );
+  const groups = (data ?? []).map((m) => ({
+    id: m.id,
+    title: pick(m, "title", locale) ?? "—",
+    items: [...m.lessons]
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .flatMap((lesson) =>
+        lessonItems({
+          id: lesson.id,
+          title: pick(lesson, "title", locale) ?? "—",
+          videoRef: lesson.video_ref,
+          minutes: lesson.duration_min,
+          resources: [...lesson.lesson_resources]
+            .sort((a, b) => a.sort_order - b.sort_order)
+            .map((r) => ({ id: r.id, title: pick(r, "title", locale) ?? "", url: r.url, path: r.storage_path })),
+        }),
+      ),
+  }));
+  groups.push({
+    id: "course",
+    title: t("videos"),
+    items: videos.map((f) =>
+      courseItem({ id: f.id, title: fileTitle(f, locale) || "—", url: f.url, path: f.storage_path }),
+    ),
+  });
+  const shown = groups.filter((g) => g.items.length > 0);
+  return shown.length === 0 ? <EmptyState>{t("noVideos")}</EmptyState> : <VideoPlayer groups={shown} />;
 }
 
 export async function CourseDocuments({ courseId, locale }: { courseId: string; locale: Locale }) {
