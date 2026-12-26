@@ -28,14 +28,14 @@ export type UserRow = {
   /** Signed up on their own, not added by staff. */
   self?: boolean;
   /** Course registrations, newest first. */
-  courses: { courseId?: string; course: string; status: string; date: string }[];
+  courses: { courseId?: string; course: string; status: string; date: string; until?: string }[];
 };
 
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 const PAGE = 25;
 const GROUPS = ["student", "registered", "alumni", "trainer", "registrar", "admin", "inactive"] as const;
-const STATUSES = ["confirmed", "pending", "completed", "cancelled"] as const;
+const STATUSES = ["confirmed", "pending", "completed", "expired", "cancelled"] as const;
 const field = "min-h-11 rounded-lg border border-line bg-white px-3 font-normal";
 
 /** The users, filtered as you type; the ticked ones (or all shown) can be exported to Excel or PDF. */
@@ -223,6 +223,11 @@ export function UsersTable({
             <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[c.status] ?? "bg-canvas"}`}>
               {statusName(c.status)}
             </span>
+            {c.until && (c.status === "confirmed" || c.status === "expired") ? (
+              <span className="text-xs text-muted">
+                {t("until")} <bdi dir="ltr">{c.until}</bdi>
+              </span>
+            ) : null}
           </span>
         ));
   const allTicked = shown.length > 0 && selected.length === shown.length;

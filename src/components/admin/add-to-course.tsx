@@ -25,6 +25,7 @@ export function AddToCourse({ users, courses, trainers }: { users: string[]; cou
             <TextInput name="fee" type="number" min="1" step="0.01" label={t("fee")} dir="ltr" required />
             <TextInput name="date" type="date" label={t("date")} defaultValue={today} dir="ltr" required />
           </div>
+          <p className="text-sm text-muted">{t("period")}</p>
           <div>
             <Button type="submit">{t("addToCourse")}</Button>
           </div>
