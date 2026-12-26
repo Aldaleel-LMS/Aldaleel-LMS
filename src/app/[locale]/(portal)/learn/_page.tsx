@@ -42,9 +42,12 @@ export default async function TraineePage({ params }: PageProps<"/[locale]/learn
     ? await supabase.from("courses").select("id, title_ar, title_en").in("id", ids).order("sort_order")
     : { data: [] };
 
+  const name = user.profile ? pick(user.profile, "full_name", l) : null;
+
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{t("title")}</h1>
+      <p className="text-lg">{name ? t("welcome", { name }) : t("welcomeNoName")}</p>
       <TraineeTabs />
       {(courses ?? []).length === 0 ? (
         <EmptyState>{t("noCourses")}</EmptyState>

@@ -1568,6 +1568,8 @@
   },
   "Trainee": {
     "title": "Trainee dashboard",
+    "welcome": "Welcome, {name}",
+    "welcomeNoName": "Welcome",
     "noCourses": "You are not registered in any course yet.",
     "courseExams": "Course",
     "noExams": "No exams are open for this course yet.",
