@@ -15,17 +15,14 @@ export const isSingle = (key: string) =>
 
 export const isLong = (key: string) => key === "contact.address" || (key.startsWith("page.") && key !== "page.free_video");
 
-/** What is stored for one setting; an emptied field stores nothing, so the built-in text returns. */
-export function settingRow(key: string, form: Record<string, unknown>) {
-  const read = (name: string) => {
-    const value = form[name];
-    return typeof value === "string" && value.trim() ? value.trim() : null;
-  };
-  const single = isSingle(key);
-  return {
-    key,
-    value_ar: read(single ? key : `${key}:ar`),
-    value_en: read(single ? key : `${key}:en`),
-    is_public: true,
-  };
+/**
+ * What is stored for one setting. A text is written in the page's language only, so the other
+ * language is left as it is. An emptied field stores nothing, and the built-in text returns.
+ */
+export function settingRow(key: string, form: Record<string, unknown>, locale: "ar" | "en") {
+  const raw = form[key];
+  const value = typeof raw === "string" && raw.trim() ? raw.trim() : null;
+  const row = { key, is_public: true };
+  if (isSingle(key)) return { ...row, value_ar: value, value_en: value };
+  return locale === "en" ? { ...row, value_en: value } : { ...row, value_ar: value };
 }

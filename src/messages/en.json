@@ -267,7 +267,10 @@
       "noneAdded": "No one was added: they are already in this course or are staff accounts.",
       "overBalance": "The amount is more than the balance.",
       "invalidDate": "The date is not valid.",
-      "feeNotSet": "No fee is set for this subscription."
+      "feeNotSet": "No fee is set for this subscription.",
+      "holderName": "Enter the holder's name.",
+      "certificateExists": "A certificate of this type is already issued.",
+      "notEligible": "Only a confirmed or completed registration can receive a certificate."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -1520,7 +1523,8 @@
   "AdminTabs": {
     "users": "Users",
     "courses": "Courses",
-    "settings": "Platform settings"
+    "settings": "Platform settings",
+    "certificates": "Certificates"
   },
   "ExamPlayer": {
     "title": "Exam",
@@ -1691,11 +1695,9 @@
   },
   "Settings": {
     "title": "Platform settings",
-    "intro": "A field left empty is not shown on the site, or the built-in text is used.",
+    "intro": "You write in the language of this page; switch the site language for the other one. A field left empty is not shown, or the built-in text is used.",
     "save": "Save",
     "saved": "Saved.",
-    "arabic": "Arabic",
-    "english": "English",
     "group": {
       "contact": "Contact details",
       "social": "Social accounts",
@@ -1725,5 +1727,19 @@
       "page_free_quiz": "Free quiz",
       "page_free_samples": "Free samples"
     }
+  },
+  "Certificates": {
+    "title": "Certificates",
+    "search": "Search by trainee name",
+    "searchButton": "Search",
+    "none": "No trainee has an open or completed course.",
+    "issue": "Issue certificate",
+    "issued": "The certificate is issued.",
+    "type": "Certificate type",
+    "completion": "Certificate of completion",
+    "attendance": "Certificate of attendance",
+    "revoke": "Revoke the certificate",
+    "reason": "Reason",
+    "holder": "Name as on the certificate"
   }
 }
