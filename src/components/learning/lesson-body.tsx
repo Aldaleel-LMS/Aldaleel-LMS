@@ -5,6 +5,7 @@ import { safeHttpsUrl, toEmbed } from "@/lib/learning/embed";
 import type { getLesson } from "@/lib/learning/queries";
 import { RichText } from "@/components/content/rich-text";
 import { buttonStyles } from "@/components/ui/button";
+import { VIDEO_SANDBOX, YouTubeStage } from "./youtube-stage";
 
 type Lesson = NonNullable<Awaited<ReturnType<typeof getLesson>>>;
 
@@ -13,19 +14,23 @@ export async function LessonBody({ lesson, locale }: { lesson: Lesson; locale: L
   const t = await getTranslations("Learning");
   const title = pick(lesson, "title", locale) ?? "";
   const embed = toEmbed(lesson.video_ref);
-  const link = embed ? null : safeHttpsUrl(lesson.video_ref);
+  // A YouTube address that cannot be played here is not offered as a way out either.
+  const link = embed || /youtu\.?be/i.test(lesson.video_ref ?? "") ? null : safeHttpsUrl(lesson.video_ref);
   const body = pick(lesson, "body", locale);
   const resources = [...(lesson.lesson_resources ?? [])].sort((a, b) => a.sort_order - b.sort_order);
   const empty = !embed && !link && !body && resources.length === 0;
 
   return (
     <div className="flex flex-col gap-6">
-      {embed ? (
+      {embed?.provider === "youtube" ? (
+        <YouTubeStage src={embed.src} title={title} />
+      ) : embed ? (
         <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
           <iframe
             src={embed.src}
             title={title}
             className="size-full"
+            sandbox={VIDEO_SANDBOX}
             allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen
             loading="lazy"

@@ -8,6 +8,7 @@ import type { PlaylistGroup, PlaylistItem } from "@/lib/learning/playlist";
 import { OpenFile } from "./open-file";
 import { PlayerIcon } from "./player-icons";
 import { VideoStage } from "./video-stage";
+import { VIDEO_SANDBOX, YouTubeStage } from "./youtube-stage";
 
 async function signed(path: string) {
   const { data } = await createClient().storage.from(COURSE_FILE_BUCKET).createSignedUrl(path, 3 * 3600);
@@ -176,6 +177,9 @@ function Stage({
       <VideoStage src={src} title={item.title} autoPlay={autoPlay} onPrev={onPrev} onNext={onNext} onError={() => setFailed(true)} />
     );
 
+  if (video.kind === "embed" && video.src.startsWith("https://www.youtube-nocookie.com/"))
+    return <YouTubeStage src={video.src} title={item.title} autoPlay={autoPlay} onPrev={onPrev} onNext={onNext} />;
+
   const nav = "rounded-lg border border-line bg-white px-4 py-1.5 font-semibold text-brand disabled:opacity-40";
   return (
     <>
@@ -185,6 +189,7 @@ function Stage({
             src={video.src}
             title={item.title}
             className="size-full"
+            sandbox={VIDEO_SANDBOX}
             allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"

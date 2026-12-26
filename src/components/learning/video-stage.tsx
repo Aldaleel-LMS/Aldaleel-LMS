@@ -6,7 +6,7 @@ import { PlayerIcon } from "./player-icons";
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
-function clock(seconds: number) {
+export function clock(seconds: number) {
   if (!Number.isFinite(seconds)) return "00:00";
   const s = Math.floor(seconds);
   const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
@@ -67,7 +67,12 @@ export function VideoStage({
   };
 
   return (
-    <div ref={box} className="relative flex flex-col overflow-hidden rounded-xl bg-black text-white">
+    <div
+      ref={box}
+      className="relative flex flex-col overflow-hidden rounded-xl bg-black text-white"
+      // No "save video as" from the right-click menu.
+      onContextMenu={(e) => e.preventDefault()}
+    >
       <div className="relative flex aspect-video min-h-0 flex-1 items-center justify-center overflow-hidden">
         <video
           ref={video}
@@ -75,6 +80,8 @@ export function VideoStage({
           title={title}
           autoPlay={autoPlay}
           playsInline
+          controlsList="nodownload"
+          disablePictureInPicture
           preload="metadata"
           className="size-full transition-transform"
           style={{ transform: `scale(${zoom})` }}
