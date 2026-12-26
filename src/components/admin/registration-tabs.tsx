@@ -1,16 +1,29 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 
-/** The sections inside Registration and collection. */
-export function RegistrationTabs() {
-  const t = useTranslations("AdminTabs");
+/** The two halves of Registration and collection. */
+export function RegistrationTabs({ canRegister }: { canRegister: boolean }) {
+  const t = useTranslations("Registration");
+  const path = usePathname();
+  const onCollection = /\/registration\/(collection|receipt)/.test(path);
+  const tabs = [
+    ...(canRegister ? [{ href: "/registration", label: t("tab.register"), active: !onCollection }] : []),
+    { href: "/registration/collection", label: t("tab.collect"), active: onCollection },
+  ];
   return (
-    <div className="flex gap-2 border-b border-line">
-      <Link href="/registration" aria-current="page" className="-mb-px border-b-2 border-brand px-4 py-2 font-semibold text-brand no-underline">
-        {t("users")}
-      </Link>
+    <div className="flex gap-2 border-b border-line print:hidden">
+      {tabs.map((tab) => (
+        <Link
+          key={tab.href}
+          href={tab.href}
+          aria-current={tab.active ? "page" : undefined}
+          className={`-mb-px border-b-2 px-4 py-2 font-semibold no-underline ${tab.active ? "border-brand text-brand" : "border-transparent text-muted"}`}
+        >
+          {tab.label}
+        </Link>
+      ))}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { writeXlsx } from "@/lib/exams/transfer/xlsx";
+import { AddToCourse, type Choice } from "@/components/admin/add-to-course";
 import { writePdfReport } from "@/lib/admin/pdf-report";
 import { sortUsers, UNSORTED_COLUMNS, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
 
@@ -23,7 +24,16 @@ export type UserRow = {
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 /** The users as a table; the ticked ones (or all listed) can be exported to Excel or PDF. */
-export function UsersTable({ rows, base = "/admin" }: { base?: string; rows: UserRow[] }) {
+export function UsersTable({
+  rows,
+  base = "/admin",
+  enrol,
+}: {
+  base?: string;
+  rows: UserRow[];
+  /** Given in Registration: what the ticked users can be added to. */
+  enrol?: { courses: Choice[]; trainers: Choice[] };
+}) {
   const t = useTranslations("Users");
   const locale = useLocale();
   const [picked, setPicked] = useState<string[]>([]);
@@ -110,6 +120,7 @@ export function UsersTable({ rows, base = "/admin" }: { base?: string; rows: Use
 
   return (
     <div className="flex flex-col gap-2">
+      {enrol ? <AddToCourse users={selected.map((u) => u.id)} {...enrol} /> : null}
       <div className="flex flex-wrap gap-2">
         {(["Excel", "PDF"] as const).map((format) => (
           <button

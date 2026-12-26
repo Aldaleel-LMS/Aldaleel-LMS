@@ -2,6 +2,8 @@ import type { PageProps } from "@/lib/runtime/types";
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/dal";
 import { UsersSection } from "@/components/admin/users-section";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/registration">): Promise<Metadata> {
@@ -14,7 +16,9 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/registra
 export default async function RegistrationPage({ params, searchParams }: PageProps<"/[locale]/registration">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
-  const [sp, t] = await Promise.all([searchParams, getTranslations("Portal")]);
+  const [sp, t, me] = await Promise.all([searchParams, getTranslations("Portal"), getCurrentUser()]);
+  // The collection manager has no registering to do.
+  if (me && !me.roles.includes("admin") && !me.roles.includes("registrar")) redirect(`/${locale}/registration/collection/`);
   return (
     <>
       <h1 className="sr-only">{t("registration")}</h1>

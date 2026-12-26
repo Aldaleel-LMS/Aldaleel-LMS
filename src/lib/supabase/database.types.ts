@@ -537,6 +537,7 @@ export type Database = {
       };
       payment_receipts: {
         Row: {
+          trainer_name: string | null;
           id: string;
           receipt_no: string;
           payment_id: string;
@@ -569,6 +570,7 @@ export type Database = {
           verification_code: string;
         };
         Insert: {
+          trainer_name?: string | null;
           id?: string;
           receipt_no: string;
           payment_id: string;
@@ -601,6 +603,7 @@ export type Database = {
           verification_code?: string;
         };
         Update: {
+          trainer_name?: string | null;
           id?: string;
           receipt_no?: string;
           payment_id?: string;
@@ -819,6 +822,8 @@ export type Database = {
       };
       enrollments: {
         Row: {
+          subscribed_on: string;
+          trainer_id: string | null;
           id: string;
           user_id: string;
           group_id: string;
@@ -835,6 +840,8 @@ export type Database = {
           start_unit: number;
         };
         Insert: {
+          subscribed_on?: string;
+          trainer_id?: string | null;
           id?: string;
           user_id: string;
           group_id: string;
@@ -851,6 +858,8 @@ export type Database = {
           start_unit?: number;
         };
         Update: {
+          subscribed_on?: string;
+          trainer_id?: string | null;
           id?: string;
           user_id?: string;
           group_id?: string;
@@ -2532,9 +2541,35 @@ export type Database = {
         Args: { p_user: string; p_full_name_ar: string; p_full_name_en: string; p_phone: string };
         Returns: undefined;
       };
-      registrar_enroll_course: {
-        Args: { p_user: string; p_course: string };
-        Returns: undefined;
+      collection_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          enrollment_id: string;
+          subscribed_on: string;
+          status: string;
+          trainee_ar: string | null;
+          trainee_en: string | null;
+          phone: string | null;
+          course_ar: string;
+          course_en: string;
+          trainer: string | null;
+          fee: number;
+          paid: number;
+          receipt_id: string | null;
+          receipt_no: string | null;
+        }[];
+      };
+      registration_enroll: {
+        Args: { p_users: string[]; p_course: string; p_trainer: string | null; p_fee: number; p_date: string };
+        Returns: number;
+      };
+      registration_self_registered: {
+        Args: Record<PropertyKey, never>;
+        Returns: { id: string }[];
+      };
+      registration_trainers: {
+        Args: Record<PropertyKey, never>;
+        Returns: { id: string; name_ar: string; name_en: string }[];
       };
       registrar_set_enrollment: {
         Args: { p_enrollment: string; p_status: string };

@@ -8,6 +8,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { listedType } from "@/lib/admin/user-types";
 import { pick } from "@/lib/i18n/pick";
+import { Link } from "@/i18n/navigation";
 import { isoToLibyaLocal } from "@/lib/validation/enrollment";
 
 /** The list of users with everything done on it: add, search, sort, edit and export. */
@@ -24,9 +25,17 @@ export async function UsersSection({
   // The registration manager sees trainee accounts only and cannot make staff.
   const limited = !me?.roles.includes("admin");
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
-  const [t, supabase] = await Promise.all([getTranslations("Users"), createClient()]);
-  const { data } = await supabase.rpc("admin_list_users", { p_search: q || undefined, p_limit: 200 });
-  const rows = data ?? [];
+  const [t, tr, supabase] = await Promise.all([getTranslations("Users"), getTranslations("Registration"), createClient()]);
+  const registering = base === "/registration";
+  const selfOnly = registering && sp.self === "1";
+  const [{ data }, courses, trainers, self] = await Promise.all([
+    supabase.rpc("admin_list_users", { p_search: q || undefined, p_limit: 200 }),
+    registering ? supabase.from("courses").select("id, title_ar, title_en").order("sort_order") : null,
+    registering ? supabase.rpc("registration_trainers") : null,
+    selfOnly ? supabase.rpc("registration_self_registered") : null,
+  ]);
+  const own = new Set((self?.data ?? []).map((u) => u.id));
+  const rows = (data ?? []).filter((u) => !selfOnly || own.has(u.id));
   // The courses each listed user is registered in.
   const { data: enrollments } = rows.length
     ? await supabase
@@ -57,13 +66,26 @@ export async function UsersSection({
           {t("searchButton")}
         </button>
       </form>
+      {registering ? (
+        <Link href={selfOnly ? "/registration" : "/registration?self=1"} className="self-start text-sm">
+          {selfOnly ? tr("allUsers") : tr("selfRegistered")}
+        </Link>
+      ) : null}
       {rows.length === 0 ? (
         <EmptyState>{t("none")}</EmptyState>
       ) : (
         <>
-          <p className="text-sm text-muted">{t("count", { count: rows[0].total })}</p>
+          <p className="text-sm text-muted">{t("count", { count: selfOnly ? rows.length : rows[0].total })}</p>
           <UsersTable
             base={base}
+            enrol={
+              registering
+                ? {
+                    courses: (courses?.data ?? []).map((c) => ({ value: c.id, label: pick(c, "title", locale) ?? "" })),
+                    trainers: (trainers?.data ?? []).map((p) => ({ value: p.id, label: pick(p, "name", locale) ?? "" })),
+                  }
+                : undefined
+            }
             rows={rows.map((u) => {
               const mine = (enrollments ?? []).filter((e) => e.user_id === u.id);
               return {

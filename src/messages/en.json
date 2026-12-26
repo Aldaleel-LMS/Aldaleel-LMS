@@ -148,7 +148,8 @@
       "trainer": "Trainer",
       "org_admin": "Organization manager",
       "admin": "System administrator",
-      "registrar": "Registration & Payment Officer"
+      "registrar": "Registration manager",
+      "collector": "Collection manager"
     },
     "logout": "Sign out",
     "staff": {
@@ -263,7 +264,11 @@
       "too_many_answers": "This question has the most answers its type allows.",
       "pairIncomplete": "Fill in both sides of every pair.",
       "groupCode": "Use English letters, numbers and hyphens, at least two.",
-      "endBeforeStart": "The end date is before the start date."
+      "endBeforeStart": "The end date is before the start date.",
+      "noneAdded": "No one was added: they are already in this course or are staff accounts.",
+      "overBalance": "The amount is more than the balance.",
+      "invalidDate": "The date is not valid.",
+      "feeNotSet": "No fee is set for this subscription."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -730,7 +735,8 @@
       "admin": "Admin",
       "registered": "Registered",
       "alumni": "Former trainee",
-      "registrar": "Registration manager"
+      "registrar": "Registration manager",
+      "collector": "Collection manager"
     },
     "create": "Create account",
     "created": "Account created.",
@@ -767,7 +773,7 @@
       "confirmed": "Active",
       "completed": "Ended",
       "cancelled": "Cancelled",
-      "pending": "Awaiting confirmation"
+      "pending": "Pending payment"
     },
     "col": {
       "name": "Name",
@@ -1628,5 +1634,50 @@
     "addVideo": "Add video",
     "rename": "Rename",
     "videoAdded": "Video added."
+  },
+  "Registration": {
+    "tab": {
+      "register": "Registration",
+      "collect": "Collection"
+    },
+    "addToCourse": "Add to course",
+    "chosen": "Chosen: {count}",
+    "choose": "Tick one or more users in the list below.",
+    "course": "Course",
+    "trainer": "Trainer",
+    "noTrainer": "No trainer",
+    "fee": "Course fee (LYD)",
+    "date": "Subscription date",
+    "added": "Added. The subscription now waits for payment.",
+    "selfRegistered": "Show those who opened their own accounts",
+    "allUsers": "Show all users",
+    "all": "All subscriptions",
+    "waiting": "Waiting for payment",
+    "none": "No records.",
+    "state": {
+      "waiting": "Pending payment",
+      "partly": "Partly paid",
+      "paid": "Paid"
+    },
+    "paid": "Paid",
+    "receipt": "Receipt",
+    "confirmPayment": "Confirm money received",
+    "collected": "Confirmed, and the receipt is issued.",
+    "amount": "Amount received",
+    "method": "Payment method",
+    "methods": {
+      "cash": "Cash",
+      "bank_transfer": "Bank transfer"
+    },
+    "paidOn": "Collection date",
+    "trainee": "Trainee",
+    "back": "Back to collection",
+    "print": "Print or save as PDF",
+    "collectedStamp": "Collected",
+    "voided": "Voided",
+    "receiptTitle": "Payment receipt",
+    "receiptNo": "Receipt number",
+    "totalReceived": "Total amount received",
+    "footer": "Issued by the registration and collection system"
   }
 }

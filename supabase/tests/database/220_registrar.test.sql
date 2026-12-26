@@ -25,12 +25,14 @@ end $$;
 grant execute on all functions in schema pg_temp to anon, authenticated;
 
 -- ---------------------------------------------------------------- role and matrix
-select is((select name_en from public.roles where code = 'registrar'), 'Registration & Payment Officer',
+select is((select name_en from public.roles where code = 'registrar'), 'Registration manager',
   'the registrar role exists');
 select results_eq(
   $$ select permission_code from public.role_permissions where role_code = 'registrar' order by 1 $$,
-  array['payments.record', 'profile.update_own', 'registrations.manage'],
-  'the officer holds only the three permissions of the role');
+  array['profile.update_own', 'registrations.manage'],
+  'the registration manager no longer records money');
+-- These flows were written for one officer doing both jobs: give both here.
+insert into public.role_permissions (role_code, permission_code) values ('registrar', 'payments.record');
 select is((select count(*)::int from public.role_permissions where role_code = 'admin')
           , (select count(*)::int from public.permissions), 'the admin still holds every permission');
 

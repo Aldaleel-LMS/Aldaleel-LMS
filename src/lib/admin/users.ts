@@ -156,11 +156,6 @@ export const deleteUser = adminAction(
  * the trainee joins its open group, or a general (unlisted) group made on first use.
  */
 export const enrollUser = adminAction(z.object({ id: uuid, course_id: uuid }), async (ctx, { id, course_id }) => {
-  if (!isAdmin(ctx)) {
-    const { error } = await ctx.supabase.rpc("registrar_enroll_course", { p_user: id, p_course: course_id });
-    if (error?.hint === "already_enrolled") return { error: "alreadyEnrolled" };
-    return error ? failure(error) : undefined;
-  }
   const groups = await ctx.supabase
     .from("course_groups")
     .select("id, code, status, courses!inner(slug)")
@@ -195,7 +190,7 @@ export const enrollUser = adminAction(z.object({ id: uuid, course_id: uuid }), a
     ? await ctx.supabase.from("enrollments").update({ status: "confirmed" }).eq("id", earlier.id)
     : await ctx.supabase.from("enrollments").insert({ user_id: id, group_id: groupId, status: "confirmed" });
   if (error) return failure(error);
-}, true);
+});
 
 export const setEnrollmentStatus = adminAction(
   z.object({ enrollment_id: uuid, status: z.enum(ENROLLMENT_STATUSES, { error: "invalid" }) }),

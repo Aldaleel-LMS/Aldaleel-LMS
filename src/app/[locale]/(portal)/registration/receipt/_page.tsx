@@ -1,0 +1,93 @@
+import type { PageProps } from "@/lib/runtime/types";
+import type { Metadata } from "next";
+import type { Locale } from "@/i18n/routing";
+import { getFormatter, getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
+import { Link } from "@/i18n/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { PrintReceipt } from "@/components/admin/print-receipt";
+import { EmptyState } from "@/components/ui/empty-state";
+import { pick } from "@/lib/i18n/pick";
+import { uuid } from "@/lib/validation/common";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/registration/receipt">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Registration" });
+  return { title: t("receipt") };
+}
+
+// Only the receipt is printed, without the portal's header and menus.
+const PRINT_CSS = `@media print {
+  @page { size: A5; margin: 10mm; }
+  body * { visibility: hidden !important; }
+  #receipt, #receipt * { visibility: visible !important; }
+  #receipt { position: absolute; inset: 0 0 auto 0; border: 0 !important; }
+}`;
+
+/** The official receipt, as issued: names and amounts never change afterwards. */
+export default async function ReceiptPage({ params, searchParams }: PageProps<"/[locale]/registration/receipt">) {
+  const { locale } = await params;
+  setRequestLocale(locale as Locale);
+  const l = locale as Locale;
+  const id = uuid.safeParse((await searchParams).id);
+  const [t, format, supabase] = await Promise.all([getTranslations("Registration"), getFormatter(), createClient()]);
+  const { data: r } = id.success
+    ? await supabase.from("payment_receipts").select("*").eq("id", id.data).maybeSingle()
+    : { data: null };
+  if (!r) return <EmptyState>{t("none")}</EmptyState>;
+
+  const amount = format.number(Number(r.amount_paid_lyd), { style: "currency", currency: "LYD" });
+  const method = r.method === "cash" ? t("methods.cash") : r.method === "bank_transfer" ? t("methods.bank_transfer") : r.method;
+  const rows: [string, string][] = [
+    [t("trainee"), pick(r, "trainee_name", l) ?? "—"],
+    [t("course"), pick(r, "course_title", l) ?? "—"],
+    [t("trainer"), r.trainer_name ?? "—"],
+    [t("paidOn"), r.paid_on ?? "—"],
+    [t("amount"), amount],
+    [t("method"), method],
+  ];
+
+  return (
+    <>
+      <style>{PRINT_CSS}</style>
+      <div className="flex items-center justify-between gap-3 print:hidden">
+        <Link href="/registration/collection">{t("back")}</Link>
+        <PrintReceipt fileName={r.receipt_no} />
+      </div>
+      <article id="receipt" className="mx-auto w-full max-w-xl rounded-xl border border-line bg-white p-6">
+        <header className="flex items-start justify-between gap-3 border-b-2 border-brand pb-3">
+          <p className="font-bold text-brand">
+            الدليل الرقمي
+            <span className="block font-latin text-sm" dir="ltr">Aldaleel LMS</span>
+          </p>
+          <span className={`rounded-full border-2 px-3 py-1 text-sm font-bold ${r.status === "valid" ? "border-brand text-brand" : "border-danger text-danger"}`}>
+            {r.status === "valid" ? t("collectedStamp") : t("voided")}
+          </span>
+        </header>
+        <h1 className="mt-4 text-center text-xl font-bold text-brand">
+          {t("receiptTitle")}
+          <span className="block font-latin text-sm tracking-widest" dir="ltr">RECEIPT</span>
+        </h1>
+        <p className="mt-2 text-center text-sm">
+          {t("receiptNo")}: <bdi dir="ltr" className="font-bold">{r.receipt_no}</bdi>
+        </p>
+        <dl className="mt-4 divide-y divide-line">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-4 py-2">
+              <dt className="text-muted">{label}</dt>
+              <dd className="font-semibold">
+                <bdi>{value}</bdi>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-4 rounded-lg bg-brand-light p-4 text-center">
+          <p className="text-2xl font-bold text-brand">
+            <bdi>{amount}</bdi>
+          </p>
+          <p className="text-sm">{t("totalReceived")}</p>
+        </div>
+        <p className="mt-4 text-center text-xs text-muted">{t("footer")}</p>
+      </article>
+    </>
+  );
+}

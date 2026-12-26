@@ -56,6 +56,7 @@ export async function EditUserSection({
       />
       <EnrollmentSection
         userId={p.id}
+        limited={limited}
         courses={(courses.data ?? []).map((c) => ({ value: c.id, label: pick(c, "title", l) ?? "" }))}
         enrollments={(enrollments.data ?? []).map((e) => ({
           id: e.id,

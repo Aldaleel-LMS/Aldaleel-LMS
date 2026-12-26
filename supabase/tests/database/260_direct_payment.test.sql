@@ -1,6 +1,8 @@
 -- Direct / cash payment and receipt verification (migration 20261214232216).
 begin;
 select plan(30);
+-- These flows were written for one officer doing both jobs: give both here.
+insert into public.role_permissions (role_code, permission_code) values ('registrar', 'payments.record');
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('d1111111-1111-1111-1111-111111111111', 'd-admin@test.local', '{}'),

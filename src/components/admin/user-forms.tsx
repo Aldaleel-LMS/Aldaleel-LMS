@@ -125,7 +125,10 @@ export function EnrollmentSection({
   userId,
   courses,
   enrollments,
+  limited = false,
 }: {
+  /** The registration manager cancels only; registering is done in the Registration tab. */
+  limited?: boolean;
   userId: string;
   courses: { value: string; label: string }[];
   enrollments: { id: string; course: string; status: string }[];
@@ -142,6 +145,9 @@ export function EnrollmentSection({
           {enrollments.map((e) => (
             <li key={e.id} className="flex flex-col gap-2 py-3">
               <span className="font-semibold">{e.course}</span>
+              {limited ? (
+                <span className="text-sm text-muted">{t(`status.${e.status}` as "status.confirmed")}</span>
+              ) : (
               <ActionForm action={setEnrollmentStatus} className="md:max-w-md">
                 <input type="hidden" name="enrollment_id" value={e.id} />
                 <SelectInput
@@ -155,6 +161,7 @@ export function EnrollmentSection({
                   <Button type="submit" variant="secondary">{t("saveStatus")}</Button>
                 </div>
               </ActionForm>
+              )}
               {e.status === "cancelled" ? null : (
                 <ActionForm action={setEnrollmentStatus}>
                   <input type="hidden" name="enrollment_id" value={e.id} />
@@ -168,6 +175,7 @@ export function EnrollmentSection({
           ))}
         </ul>
       )}
+      {limited ? null : (
       <ActionForm action={enrollUser} successMessage={t("enrolled")} className="md:max-w-md">
         <input type="hidden" name="id" value={userId} />
         <SelectInput name="course_id" label={t("course")} options={courses} />
@@ -175,6 +183,7 @@ export function EnrollmentSection({
           <Button type="submit">{t("enroll")}</Button>
         </div>
       </ActionForm>
+      )}
     </Card>
   );
 }
