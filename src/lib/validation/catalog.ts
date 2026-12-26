@@ -46,6 +46,14 @@ export const courseSchema = z.preprocess(sameTitle, z.object({
   prerequisites_en: optionalText(4000),
   duration_hours: optionalNumber(0.5, 2000),
   status,
+  /** The prefix of trainee numbers. Left out when empty: the database derives one. */
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^([A-Z]{2,6})?$/, "courseCode")
+    .optional()
+    .transform((v) => v || undefined),
 }));
 
 export const deliveryModesSchema = z.object({

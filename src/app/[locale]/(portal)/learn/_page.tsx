@@ -10,7 +10,7 @@ import { isoToLibyaLocal } from "@/lib/validation/enrollment";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
 import { TraineeTabs } from "@/components/exams/trainee-tabs";
-import { participantId } from "@/lib/admin/participant-id";
+import { userCode } from "@/lib/admin/user-code";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn">): Promise<Metadata> {
   const { locale } = await params;
@@ -28,7 +28,7 @@ export default async function TraineePage({ params }: PageProps<"/[locale]/learn
   const [{ data: enrollments }, { data: exams }] = await Promise.all([
     supabase
       .from("enrollments")
-      .select("expires_at, course_groups(course_id)")
+      .select("expires_at, trainee_code, course_groups(course_id)")
       .eq("user_id", user.id)
       .in("status", ["confirmed", "completed"]),
     supabase.rpc("my_exams"),
@@ -46,6 +46,9 @@ export default async function TraineePage({ params }: PageProps<"/[locale]/learn
 
   // The latest end date among the registrations of each course.
   const until = new Map<string, string>();
+  const codes = new Map(
+    (enrollments ?? []).flatMap((e) => (e.course_groups && e.trainee_code ? [[e.course_groups.course_id, e.trainee_code]] : [])),
+  );
   for (const e of enrollments ?? []) {
     const id = e.course_groups?.course_id;
     if (id && e.expires_at && e.expires_at > (until.get(id) ?? "")) until.set(id, e.expires_at);
@@ -60,7 +63,7 @@ export default async function TraineePage({ params }: PageProps<"/[locale]/learn
       <p className="text-lg">{name ? t("welcome", { name }) : t("welcomeNoName")}</p>
       {user.profile ? (
         <p className="text-sm text-muted">
-          {t("participantNo")}: <bdi dir="ltr">{participantId(user.profile.participant_no)}</bdi>
+          {t("userId")}: <bdi dir="ltr">{userCode(user.profile.user_no)}</bdi>
         </p>
       ) : null}
       <TraineeTabs />
@@ -77,6 +80,11 @@ export default async function TraineePage({ params }: PageProps<"/[locale]/learn
                 <span className="font-semibold text-brand">
                   <CourseName id={c.id} title={pick(c, "title", l) ?? ""} />
                 </span>
+                {codes.has(c.id) ? (
+                  <span className="text-sm font-semibold">
+                    {t("traineeId")}: <bdi dir="ltr">{codes.get(c.id)}</bdi>
+                  </span>
+                ) : null}
                 <span className="text-sm text-muted">
                   {t("examCount", { count: (exams ?? []).filter((x) => x.course_id === c.id).length })}
                 </span>

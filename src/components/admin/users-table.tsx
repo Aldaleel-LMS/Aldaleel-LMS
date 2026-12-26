@@ -7,7 +7,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ItemMenu, type MenuItem } from "@/components/admin/item-menu";
-import { participantId } from "@/lib/admin/participant-id";
+import { userCode } from "@/lib/admin/user-code";
 import { STATUS_STYLES } from "@/components/admin/status-styles";
 import { filterUsers, inGroup, NO_FILTER, type UserFilter } from "@/lib/admin/filter-users";
 import { setUserActive } from "@/lib/admin/users";
@@ -31,7 +31,7 @@ export type UserRow = {
   /** Signed up on their own, not added by staff. */
   self?: boolean;
   /** Course registrations, newest first. */
-  courses: { courseId?: string; course: string; status: string; date: string; until?: string }[];
+  courses: { courseId?: string; course: string; code?: string; status: string; date: string; until?: string }[];
 };
 
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -92,14 +92,17 @@ export function UsersTable({
 
   // Excel and PDF carry the same columns, one line per registration so it can be filtered by course.
   const sheetHead = () => [
-    ...USER_COLUMNS.slice(0, 6).map((c) => t(`col.${c}`)),
+    t("col.number"),
+    t("traineeId"),
+    ...USER_COLUMNS.slice(1, 6).map((c) => t(`col.${c}`)),
     t("col.account"),
     ...USER_COLUMNS.slice(6).map((c) => t(`col.${c}`)),
   ];
   const sheetRows = () =>
     exported.flatMap((u) =>
       (u.courses.length > 0 ? u.courses : [null]).map((c) => [
-        participantId(u.number),
+        userCode(u.number),
+        c?.code ?? "",
         u.name,
         typeName(u.type),
         u.registered,
@@ -140,7 +143,7 @@ export function UsersTable({
         name: t("title"),
         title: reportTitle(),
         rows: [sheetHead(), ...sheetRows()],
-        widths: [10, 30, 14, 16, 32, 18, 12, 16, 16, 40],
+        widths: [12, 14, 30, 14, 16, 32, 18, 12, 16, 16, 40],
         rightToLeft: locale === "ar",
       },
     ]);
@@ -218,6 +221,15 @@ export function UsersTable({
       ) : null}
     </>
   );
+  // One trainee number per course registration, in the order of the courses column.
+  const traineeCodes = (u: UserRow) =>
+    u.courses.length === 0
+      ? "—"
+      : u.courses.map((c, i) => (
+          <bdi key={i} dir="ltr" className="mb-1 block last:mb-0">
+            {c.code || "—"}
+          </bdi>
+        ));
   const theirCourses = (u: UserRow) =>
     u.courses.length === 0
       ? "—"
@@ -306,7 +318,7 @@ export function UsersTable({
             users={selected.map((u) => u.id)}
             people={rows
               .filter((u) => u.type === "student" || u.type === "registered" || u.type === "alumni")
-              .map((u) => ({ id: u.id, label: [participantId(u.number), u.name || u.email].filter(Boolean).join(" · "), search: u.search }))}
+              .map((u) => ({ id: u.id, label: [userCode(u.number), u.name || u.email].filter(Boolean).join(" · "), search: u.search }))}
             onToggle={(id) => {
               // A tick made here must stay visible: the table's filters are cleared.
               setFilter(NO_FILTER);
@@ -349,6 +361,7 @@ export function UsersTable({
                 <tr>
                   <th className="p-3 text-start">{selectAll}</th>
                   {sortHead("number")}
+                  <th scope="col" className="whitespace-nowrap p-3 text-start font-semibold">{t("traineeId")}</th>
                   {sortHead("name")}
                   {sortHead("type")}
                   {sortHead("course")}
@@ -363,8 +376,9 @@ export function UsersTable({
                   <tr key={u.id} className="border-t border-line align-top">
                     <td className="p-3">{tick(u)}</td>
                     <td className="whitespace-nowrap p-3 font-semibold" dir="ltr">
-                      {participantId(u.number)}
+                      {userCode(u.number)}
                     </td>
+                    <td className="whitespace-nowrap p-3 font-semibold">{traineeCodes(u)}</td>
                     <td className="p-3">{who(u)}</td>
                     <td className="whitespace-nowrap p-3">{typeName(u.type)}</td>
                     <td className="p-3">{theirCourses(u)}</td>
@@ -390,8 +404,9 @@ export function UsersTable({
                 {tick(u)}
                 <div className="flex min-w-0 flex-1 flex-col gap-1 break-words">
                   <p className="font-semibold">
-                    <bdi dir="ltr">{participantId(u.number)}</bdi>
+                    <bdi dir="ltr">{userCode(u.number)}</bdi>
                   </p>
+                  <div className="text-xs font-semibold">{traineeCodes(u)}</div>
                   <div>{who(u)}</div>
                   <p className="text-xs text-muted">
                     {typeName(u.type)} · <bdi dir="ltr">{u.registered}</bdi>
