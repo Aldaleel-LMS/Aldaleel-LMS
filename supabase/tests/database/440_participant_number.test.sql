@@ -14,7 +14,7 @@ select is((select count(distinct participant_no)::int from public.profiles
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"a1111111-4400-1111-1111-111111111111","role":"authenticated"}';
-select throws_ok($$update public.profiles set participant_no = 1$$, '42501', null, 'the number cannot be changed');
+select throws_ok($$update public.profiles set participant_no = 1$$, '428C9', null, 'the number cannot be changed');
 reset role;
 
 select * from finish();
