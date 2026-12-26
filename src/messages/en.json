@@ -1660,7 +1660,6 @@
     },
     "addToCourse": "Add to course",
     "chosen": "Chosen: {count}",
-    "choose": "Choose participants from the list",
     "course": "Course",
     "trainer": "Trainer",
     "noTrainer": "No trainer",
@@ -1705,7 +1704,6 @@
     "noPrice": "The system manager has not set a price for this course yet.",
     "fullAmount": "Full amount",
     "firstPartOption": "First payment",
-    "findPerson": "Search by name or ID",
     "traineeId": "Trainee ID"
   },
   "Settings": {

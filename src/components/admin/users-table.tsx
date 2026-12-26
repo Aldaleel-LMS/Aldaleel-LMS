@@ -170,7 +170,7 @@ export function UsersTable({
         label: tr("addToCourse"),
         onSelect: () => {
           setPicked([u.id]);
-          document.getElementById("add-to-course")?.scrollIntoView({ behavior: "smooth" });
+          requestAnimationFrame(() => document.getElementById("add-to-course")?.scrollIntoView({ behavior: "smooth" }));
         },
       });
     } else if (!limited) items.push({ label: tr("addToCourse"), onSelect: () => open("#courses") });
@@ -313,19 +313,8 @@ export function UsersTable({
         ) : null}
       </div>
       {enrol ? (
-        <div id="add-to-course">
-          <AddToCourse
-            users={selected.map((u) => u.id)}
-            people={rows
-              .filter((u) => u.type === "student" || u.type === "registered" || u.type === "alumni")
-              .map((u) => ({ id: u.id, label: [userCode(u.number), u.name || u.email].filter(Boolean).join(" · "), search: u.search }))}
-            onToggle={(id) => {
-              // A tick made here must stay visible: the table's filters are cleared.
-              setFilter(NO_FILTER);
-              toggle(id);
-            }}
-            {...enrol}
-          />
+        <div id="add-to-course" hidden={selected.length === 0}>
+          <AddToCourse users={selected.map((u) => u.id)} {...enrol} />
         </div>
       ) : null}
       {failed ? <Alert tone="error">{te.has(failed) ? te(failed as "generic") : te("generic")}</Alert> : null}
