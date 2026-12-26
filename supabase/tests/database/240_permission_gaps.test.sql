@@ -124,6 +124,8 @@ select ok(not exists (
 
 -- ---------------------------------------------------------------- 5. admin_list_users
 insert into public.role_permissions (role_code, permission_code) values ('registrar', 'payments.review');
+-- Without its own registration permission, which does open the list of trainees.
+delete from public.role_permissions where role_code = 'registrar' and permission_code = 'registrations.manage';
 select pg_temp.as_user('b1000000-0000-0000-0000-000000000007');
 select throws_ok($$ select * from public.admin_list_users() $$, '42501', null,
   'payments.review alone no longer opens the user list');

@@ -163,8 +163,8 @@ select throws_ok($$ insert into public.site_settings (key, value_ar) values ('x.
   'the officer cannot write site settings');
 select throws_ok($$ insert into public.user_roles (user_id, role_code) values ('e2222222-2222-2222-2222-222222222222', 'admin') $$,
   '42501', null, 'the officer cannot grant roles');
-select throws_ok($$ select * from public.admin_list_users() $$, '42501', null,
-  'the officer cannot list all users');
+select is((select count(*)::int from public.admin_list_users(null, 200) where roles <> array['student']), 0,
+  'the officer lists trainee accounts only, never staff');
 select is_empty($$ select 1 from public.audit_logs $$, 'the officer cannot read the audit log');
 
 -- ---------------------------------------------------------------- admin voids with a documented reason
