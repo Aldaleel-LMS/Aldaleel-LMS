@@ -753,6 +753,7 @@ export type Database = {
           created_at: string;
           updated_at: string;
           access_days: number | null
+          first_payment_percent: number | null
           audience_ar: string | null;
           audience_en: string | null;
           level: string | null;
@@ -779,6 +780,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           access_days?: number | null
+          first_payment_percent?: number | null
           audience_ar?: string | null;
           audience_en?: string | null;
           level?: string | null;
@@ -805,6 +807,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           access_days?: number | null
+          first_payment_percent?: number | null
           audience_ar?: string | null;
           audience_en?: string | null;
           level?: string | null;
@@ -2560,10 +2563,15 @@ export type Database = {
           paid: number;
           receipt_id: string | null;
           receipt_no: string | null;
+          first_part: number | null;
         }[];
       };
+      registration_course_prices: {
+        Args: Record<PropertyKey, never>;
+        Returns: { course_id: string; price: number | null; first_percent: number | null }[];
+      };
       registration_enroll: {
-        Args: { p_users: string[]; p_course: string; p_trainer: string | null; p_fee: number; p_date: string };
+        Args: { p_users: string[]; p_course: string; p_trainer: string | null; p_date: string };
         Returns: number;
       };
       registration_self_registered: {

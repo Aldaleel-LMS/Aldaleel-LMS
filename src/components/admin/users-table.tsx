@@ -11,7 +11,7 @@ import { STATUS_STYLES } from "@/components/admin/status-styles";
 import { filterUsers, inGroup, NO_FILTER, type UserFilter } from "@/lib/admin/filter-users";
 import { setUserActive } from "@/lib/admin/users";
 import { writeXlsx } from "@/lib/exams/transfer/xlsx";
-import { AddToCourse, type Choice } from "@/components/admin/add-to-course";
+import { AddToCourse, type Choice, type CoursePrice } from "@/components/admin/add-to-course";
 import { writePdfReport } from "@/lib/admin/pdf-report";
 import { sortUsers, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
 
@@ -57,7 +57,7 @@ export function UsersTable({
   limited: boolean;
   startSelfOnly?: boolean;
   /** Given in Registration: what the ticked users can be added to. */
-  enrol?: { courses: Choice[]; trainers: Choice[] };
+  enrol?: { courses: Choice[]; trainers: Choice[]; prices: Record<string, CoursePrice> };
 }) {
   const t = useTranslations("Users");
   const tr = useTranslations("Registration");

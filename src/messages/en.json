@@ -274,7 +274,10 @@
       "notEligible": "Only a confirmed or completed registration can receive a certificate.",
       "secondPayment": "The second payment must be the whole balance.",
       "phoneNotSaved": "The account was created, but the phone number was not saved. Add it under Edit.",
-      "nameLatin": "Write the name in English letters."
+      "nameLatin": "Write the name in English letters.",
+      "noPrice": "This course has no price. The system manager sets it in the course settings.",
+      "fullOnly": "This course is paid in full.",
+      "firstPart": "The first payment must equal the share set for the course."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -1375,7 +1378,10 @@
       "body": "Content",
       "lessonTitle": "Lesson name",
       "title": "Title",
-      "unitTitle": "Unit title"
+      "unitTitle": "Unit title",
+      "firstPercent": "First payment % (empty = full payment)",
+      "twoPayments": "Full payment, or two payments: {first}% then {second}%.",
+      "fullPaymentOnly": "Full payment only."
     },
     "articleTypes": {
       "article": "Article",
@@ -1682,8 +1688,12 @@
     "officerSignature": "Registration and collection officer",
     "companyStamp": "Company stamp",
     "secondPart": "Second payment (the balance)",
-    "twoParts": "The fee may be paid in two parts: enter the first; the second is the balance.",
-    "period": "A registration lasts 6 months from its activation, unless the course settings give another length."
+    "period": "A registration lasts 6 months from its activation, unless the course settings give another length.",
+    "mayPayTwice": "Full payment, or two payments: {first}% then {second}%.",
+    "paidInFull": "Full payment only.",
+    "noPrice": "The system manager has not set a price for this course yet.",
+    "fullAmount": "Full amount",
+    "firstPartOption": "First payment"
   },
   "Settings": {
     "title": "Platform settings",

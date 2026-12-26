@@ -17,6 +17,7 @@ import {
   DeleteCourseForm,
   DeliveryModesForm,
   ModuleForm,
+  PaymentSplitForm,
   PriceForm,
   PriceMenu,
 } from "@/components/admin/forms";
@@ -125,6 +126,7 @@ export default async function EditCoursePage({
               <p className="text-sm text-muted">{t("course.noPrices")}</p>
             )}
             <PriceForm courseId={c.id} modes={modeRows} />
+            <PaymentSplitForm courseId={c.id} percent={c.first_payment_percent} />
           </Card>
 
           <Card className="flex flex-col gap-3">

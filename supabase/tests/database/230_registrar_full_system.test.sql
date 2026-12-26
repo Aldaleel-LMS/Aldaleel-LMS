@@ -34,6 +34,7 @@ insert into public.programs (id, slug, title_ar, title_en, status) values
   ('f0000000-0000-0000-0000-000000000001', 'f-prog', 'برنامج', 'Program', 'published');
 insert into public.courses (id, program_id, slug, title_ar, title_en, status) values
   ('f0000000-0000-0000-0000-0000000000c1', 'f0000000-0000-0000-0000-000000000001', 'f-course', 'إدارة المشاريع الاحترافية', 'Professional PM', 'published');
+update public.courses set first_payment_percent = 25 where id = 'f0000000-0000-0000-0000-0000000000c1';
 insert into public.course_pricing (course_id, delivery_option_id, amount_lyd, is_published) values
   ('f0000000-0000-0000-0000-0000000000c1', null, 2000, true);
 insert into public.course_groups (id, course_id, code, capacity, status) values

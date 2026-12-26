@@ -34,7 +34,7 @@ export async function UsersSection({
   const limited = !me?.roles.includes("admin");
   const [t, supabase] = await Promise.all([getTranslations("Users"), createClient()]);
   const registering = base === "/registration";
-  const [users, enrollments, courses, trainers, self] = await Promise.all([
+  const [users, enrollments, courses, trainers, self, prices] = await Promise.all([
     all((from) => supabase.rpc("admin_list_users", { p_limit: 200, p_offset: from }), 200),
     all(
       (from) =>
@@ -49,6 +49,7 @@ export async function UsersSection({
     supabase.from("courses").select("id, title_ar, title_en").order("sort_order"),
     registering ? supabase.rpc("registration_trainers") : null,
     registering ? supabase.rpc("registration_self_registered") : null,
+    registering ? supabase.rpc("registration_course_prices") : null,
   ]);
   const own = new Set((self?.data ?? []).map((u) => u.id));
   const now = new Date().toISOString();
@@ -70,6 +71,12 @@ export async function UsersSection({
           registering
             ? {
                 courses: courseChoices,
+                prices: Object.fromEntries(
+                  (prices?.data ?? []).map((p) => [
+                    p.course_id,
+                    { price: p.price === null ? null : Number(p.price), firstPercent: p.first_percent },
+                  ]),
+                ),
                 trainers: (trainers?.data ?? []).map((p) => ({ value: p.id, label: pick(p, "name", locale) ?? "" })),
               }
             : undefined

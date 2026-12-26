@@ -15,6 +15,7 @@ insert into public.programs (id, slug, title_ar, title_en, status) values
   ('f7000000-0000-0000-0000-000000000001', 'v-prog', 'برنامج', 'Program', 'published');
 insert into public.courses (id, program_id, slug, title_ar, title_en, status) values
   ('f8000000-0000-0000-0000-0000000000c1', 'f7000000-0000-0000-0000-000000000001', 'v-course', 'دورة', 'Course', 'published');
+update public.courses set first_payment_percent = 40 where id = 'f8000000-0000-0000-0000-0000000000c1';
 insert into public.course_groups (id, course_id, code, capacity, status) values
   ('f9000000-0000-0000-0000-0000000000f1', 'f8000000-0000-0000-0000-0000000000c1', 'V-G1', 10, 'open');
 insert into public.enrollments (id, user_id, group_id, status, amount_due_lyd) values

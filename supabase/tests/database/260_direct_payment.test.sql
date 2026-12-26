@@ -34,6 +34,7 @@ insert into public.programs (id, slug, title_ar, title_en, status) values
   ('d0000000-0000-0000-0000-000000000001', 'd-prog', 'برنامج', 'Program', 'published');
 insert into public.courses (id, program_id, slug, title_ar, title_en, status) values
   ('d0000000-0000-0000-0000-0000000000c1', 'd0000000-0000-0000-0000-000000000001', 'd-course', 'دورة الدفع المباشر', 'Direct course', 'published');
+update public.courses set first_payment_percent = 30 where id = 'd0000000-0000-0000-0000-0000000000c1';
 insert into public.course_pricing (course_id, delivery_option_id, amount_lyd, is_published) values
   ('d0000000-0000-0000-0000-0000000000c1', null, 1000, true);
 insert into public.course_groups (id, course_id, code, capacity, status) values
@@ -128,6 +129,9 @@ select results_eq(
   $$ values ('voided', false) $$, 'the link now says voided and no longer admits');
 
 -- ---------------------------------------------------------------- payment methods
+select pg_temp.as_user('d2222222-2222-2222-2222-222222222222');
+select pg_temp.reset_role();
+update public.courses set first_payment_percent = 10 where id = 'd0000000-0000-0000-0000-0000000000c1';
 select pg_temp.as_user('d2222222-2222-2222-2222-222222222222');
 select lives_ok($$ select public.registrar_direct_payment('d5555555-5555-5555-5555-555555555555',
   'd0000000-0000-0000-0000-0000000000f1', 'partial', 100, current_date, 'CHQ-1', null, 'cheque') $$,

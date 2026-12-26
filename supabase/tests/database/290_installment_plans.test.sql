@@ -13,6 +13,7 @@ insert into public.programs (id, slug, title_ar, title_en, status) values
   ('f2000000-0000-0000-0000-000000000001', 'i-prog', 'برنامج', 'Program', 'published');
 insert into public.courses (id, program_id, slug, title_ar, title_en, status) values
   ('f3000000-0000-0000-0000-0000000000c1', 'f2000000-0000-0000-0000-000000000001', 'i-course', 'دورة الأقساط', 'Installments', 'published');
+update public.courses set first_payment_percent = 40 where id = 'f3000000-0000-0000-0000-0000000000c1';
 insert into public.course_groups (id, course_id, code, capacity, status) values
   ('f4000000-0000-0000-0000-0000000000f1', 'f3000000-0000-0000-0000-0000000000c1', 'I-G1', 10, 'open');
 insert into public.enrollments (id, user_id, group_id, status, amount_due_lyd) values

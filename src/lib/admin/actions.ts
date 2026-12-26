@@ -188,6 +188,22 @@ export async function addPrice(_prev: FormState, formData: FormData): Promise<Fo
   return { ok: true };
 }
 
+/** Whether a course may be paid in two parts, and the first part's share. */
+export async function savePaymentSplit(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const id = uuid.safeParse(raw.course_id);
+  const text = String(raw.percent ?? "").trim();
+  const percent = text === "" ? null : Number(text);
+  if (!id.success || (percent !== null && !(Number.isInteger(percent) && percent >= 1 && percent <= 99)))
+    return { error: "invalid" };
+  const { error } = await ctx.supabase.from("courses").update({ first_payment_percent: percent }).eq("id", id.data);
+  if (error) return { error: dbErrorKey(error) };
+  refreshPublic();
+  return { ok: true };
+}
+
 export async function setPricePublished(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await guard();
   if (!ctx) return { error: "notAllowed" };

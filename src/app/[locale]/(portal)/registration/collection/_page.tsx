@@ -84,7 +84,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
                   </p>
                 ) : null}
                 {state !== "paid" ? (
-                  <CollectForm key={paid} enrollmentId={r.enrollment_id} balance={fee - paid} second={paid > 0} />
+                  <CollectForm key={paid} enrollmentId={r.enrollment_id} balance={fee - paid} second={paid > 0} firstPart={r.first_part === null ? null : Number(r.first_part)} />
                 ) : null}
               </li>
             );

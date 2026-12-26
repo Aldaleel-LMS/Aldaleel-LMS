@@ -19,6 +19,7 @@ import {
   saveCourse,
   saveDeliveryModes,
   saveLesson,
+  savePaymentSplit,
   setPricePublished,
 } from "@/lib/admin/actions";
 import { DELIVERY_MODES, LESSON_TYPES, LEVELS } from "@/lib/validation/catalog";
@@ -180,6 +181,38 @@ export function PriceForm({ courseId, modes }: { courseId: string; modes: { id: 
       <Checkbox name="is_published" label={t("publishPrice")} />
       <Button type="submit" variant="secondary" className="self-start">
         {c("addPrice")}
+      </Button>
+    </ActionForm>
+  );
+}
+
+/** Full payment only, or two payments with the first one's share. */
+export function PaymentSplitForm({ courseId, percent }: { courseId: string; percent: number | null }) {
+  const t = useTranslations("Admin.fields");
+  const f = useTranslations("Forms");
+  const [first, setFirst] = useState(percent === null ? "" : String(percent));
+  const n = Number(first);
+  return (
+    <ActionForm action={savePaymentSplit}>
+      <input type="hidden" name="course_id" value={courseId} />
+      <div className="grid gap-4 md:grid-cols-4">
+        <TextInput
+          name="percent"
+          type="number"
+          min={1}
+          max={99}
+          step={1}
+          label={t("firstPercent")}
+          dir="ltr"
+          value={first}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFirst(e.target.value)}
+        />
+      </div>
+      <p className="text-sm text-muted">
+        {n >= 1 && n <= 99 ? t("twoPayments", { first: n, second: 100 - n }) : t("fullPaymentOnly")}
+      </p>
+      <Button type="submit" variant="secondary" className="self-start">
+        {f("save")}
       </Button>
     </ActionForm>
   );

@@ -40,7 +40,6 @@ export const addToCourse = action(
       .pipe(z.array(uuid).min(1, "required").max(200, "invalid")),
     course_id: uuid,
     trainer_id: uuid.or(z.literal("")),
-    fee: money,
     date: day,
   }),
   async (ctx, d) => {
@@ -48,10 +47,9 @@ export const addToCourse = action(
       p_users: d.users,
       p_course: d.course_id,
       p_trainer: d.trainer_id || null,
-      p_fee: d.fee,
       p_date: d.date,
     });
-    if (error) return { error: dbErrorKey(error) };
+    if (error) return { error: error.hint === "no_price" ? "noPrice" : dbErrorKey(error) };
     return data ? { ok: true, counts: { added: data } } : { error: "noneAdded" };
   },
 );
@@ -59,6 +57,8 @@ export const addToCourse = action(
 const PAY_HINTS: Record<string, string> = {
   over_balance: "overBalance",
   second_payment: "secondPayment",
+  full_only: "fullOnly",
+  first_part: "firstPart",
   invalid_date: "invalidDate",
   fee_not_set: "feeNotSet",
 };
