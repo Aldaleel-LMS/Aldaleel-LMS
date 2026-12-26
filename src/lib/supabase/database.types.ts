@@ -1300,6 +1300,11 @@ export type Database = {
           issued_by: string | null;
           revoked_at: string | null;
           revoked_by: string | null;
+          cert_no: string | null;
+          reg_no: string | null;
+          trainer_id: string | null;
+          trainer_name: string | null;
+          replaces_id: string | null;
           revoke_reason: string | null;
         };
         Insert: {
@@ -1316,6 +1321,11 @@ export type Database = {
           issued_by?: string | null;
           revoked_at?: string | null;
           revoked_by?: string | null;
+          cert_no?: string | null;
+          reg_no?: string | null;
+          trainer_id?: string | null;
+          trainer_name?: string | null;
+          replaces_id?: string | null;
           revoke_reason?: string | null;
         };
         Update: {
@@ -1332,6 +1342,11 @@ export type Database = {
           issued_by?: string | null;
           revoked_at?: string | null;
           revoked_by?: string | null;
+          cert_no?: string | null;
+          reg_no?: string | null;
+          trainer_id?: string | null;
+          trainer_name?: string | null;
+          replaces_id?: string | null;
           revoke_reason?: string | null;
         };
         Relationships: [
@@ -2475,7 +2490,13 @@ export type Database = {
           type: string;
           issued_at: string;
           revoked_at: string | null;
+          cert_no: string | null;
+          replaced_by: string | null;
         }[];
+      };
+      replace_certificate: {
+        Args: { p_certificate_id: string; p_reason: string; p_holder_name: string };
+        Returns: string;
       };
       ai_usage_today: {
         Args: Record<PropertyKey, never>;

@@ -7,10 +7,16 @@ export function normalizeCode(input: string): string {
   return input.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
 }
 
+/** The company serial, DR-PMP-000001, without its dashes. */
+const SERIAL = /^DR([A-Z]{2,6})(\d{6,})$/;
+
 export function isCodeShape(input: string): boolean {
-  return SHAPE.test(normalizeCode(input));
+  const code = normalizeCode(input);
+  return SHAPE.test(code) || SERIAL.test(code);
 }
 
 export function formatCode(code: string): string {
-  return normalizeCode(code).replace(/(.{4})(?=.)/g, "$1-");
+  const clean = normalizeCode(code);
+  if (SERIAL.test(clean)) return clean.replace(SERIAL, "DR-$1-$2");
+  return clean.replace(/(.{4})(?=.)/g, "$1-");
 }

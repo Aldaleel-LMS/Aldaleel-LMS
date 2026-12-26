@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
 import { SelectInput, TextInput } from "@/components/ui/form-fields";
-import { issueCertificate, revokeCertificate } from "@/lib/certificates/actions";
+import { issueCertificate, replaceCertificate, revokeCertificate } from "@/lib/certificates/actions";
 
 export function IssueForm({ enrollmentId, holder }: { enrollmentId: string; holder: string }) {
   const t = useTranslations("Certificates");
@@ -42,6 +42,24 @@ export function RevokeForm({ certificateId }: { certificateId: string }) {
         <TextInput name="reason" label={t("reason")} dir="auto" required />
         <div>
           <Button type="submit" variant="secondary" className="text-danger">{t("revoke")}</Button>
+        </div>
+      </ActionForm>
+    </details>
+  );
+}
+
+/** Revokes this certificate and issues a new one, with a new number, linked to it. */
+export function ReplaceForm({ certificateId, holder }: { certificateId: string; holder: string }) {
+  const t = useTranslations("Certificates");
+  return (
+    <details>
+      <summary className="cursor-pointer text-sm text-brand">{t("replace")}</summary>
+      <ActionForm action={replaceCertificate} className="mt-2 md:max-w-md">
+        <input type="hidden" name="certificate_id" value={certificateId} />
+        <TextInput name="holder" label={t("holder")} hint={t("nameHint")} defaultValue={holder} dir="ltr" required />
+        <TextInput name="reason" label={t("reason")} dir="auto" required />
+        <div>
+          <Button type="submit" variant="secondary">{t("replace")}</Button>
         </div>
       </ActionForm>
     </details>

@@ -425,7 +425,7 @@
   "Verify": {
     "title": "Verify a certificate",
     "intro": "Enter the code printed on an Aldaleel Raqamee certificate, or scan its QR code, to check that it is genuine.",
-    "codeLabel": "Verification code",
+    "codeLabel": "Verification code or certificate number",
     "check": "Check",
     "badShape": "That doesn't look like a verification code. It has 16 letters and numbers, for example ABCD-EFGH-JKLM-NPQR.",
     "privacy": "The check shows only the holder's name, the course, the type of certificate, the issue date and whether it is still valid.",
@@ -443,7 +443,9 @@
     },
     "issued": "Issued on",
     "issuer": "Issued by Aldaleel Raqamee for Information Technology and GIS. This is not a PMI certification.",
-    "another": "Check another code"
+    "another": "Check another code",
+    "serial": "Certificate number",
+    "replacedBy": "Replaced by certificate"
   },
   "Dashboard": {
     "from": "From",
@@ -1779,7 +1781,27 @@
     "reason": "Reason",
     "holder": "Name as on the certificate (in English)",
     "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
-    "regNo": "Trainee ID"
+    "regNo": "Trainee ID",
+    "replace": "Replace",
+    "registry": "Certificate registry",
+    "registrySearch": "Search by certificate number, name or registration ID",
+    "noRecords": "No certificates.",
+    "columns": {
+      "number": "Certificate number",
+      "name": "Trainee name",
+      "user": "User ID",
+      "course": "Programme",
+      "trainer": "Trainer",
+      "reg": "Registration ID",
+      "issued": "Issue date",
+      "status": "Status"
+    },
+    "statuses": {
+      "all": "All statuses",
+      "issued": "Issued",
+      "revoked": "Revoked",
+      "replaced": "Replaced"
+    }
   },
   "Player": {
     "contents": "Course contents",

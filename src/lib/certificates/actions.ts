@@ -53,3 +53,17 @@ export const revokeCertificate = action(
   z.object({ certificate_id: uuid, reason: z.string().trim().min(1, "required").max(500, "invalid") }),
   (ctx, d) => ctx.supabase.rpc("revoke_certificate", { p_certificate_id: d.certificate_id, p_reason: d.reason }),
 );
+
+export const replaceCertificate = action(
+  z.object({
+    certificate_id: uuid,
+    reason: z.string().trim().min(1, "required").max(500, "invalid"),
+    holder: englishName,
+  }),
+  (ctx, d) =>
+    ctx.supabase.rpc("replace_certificate", {
+      p_certificate_id: d.certificate_id,
+      p_reason: d.reason,
+      p_holder_name: d.holder,
+    }),
+);

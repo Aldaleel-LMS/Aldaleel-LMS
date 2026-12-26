@@ -63,7 +63,14 @@ export default async function Page({ params }: PageProps<"/[locale]/verify/[code
               {cert.revoked_at ? t("revoked", { date: when(cert.revoked_at) }) : t("valid")}
             </h2>
           </div>
+          {cert.replaced_by ? (
+            <p className="text-sm font-semibold">
+              {t("replacedBy")}: <bdi dir="ltr">{cert.replaced_by}</bdi>
+            </p>
+          ) : null}
           <dl className="grid gap-3 text-sm sm:grid-cols-[10rem_1fr]">
+            <dt className="text-muted">{t("serial")}</dt>
+            <dd className="font-semibold"><bdi dir="ltr">{cert.cert_no}</bdi></dd>
             <dt className="text-muted">{t("holder")}</dt>
             <dd className="font-semibold">{pick(cert, "holder_name", l)}</dd>
             <dt className="text-muted">{t("course")}</dt>

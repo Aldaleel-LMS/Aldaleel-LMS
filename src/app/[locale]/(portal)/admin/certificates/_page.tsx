@@ -4,7 +4,9 @@ import type { Locale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { IssueForm, RevokeForm } from "@/components/admin/certificate-forms";
+import { CertificateRegistry } from "@/components/admin/certificate-registry";
+import { userCode } from "@/lib/admin/user-code";
+import { IssueForm, ReplaceForm, RevokeForm } from "@/components/admin/certificate-forms";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 import { formatCode } from "@/lib/certificates/code";
@@ -27,11 +29,31 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
   const { data } = await supabase
     .from("enrollments")
     .select(
-      "id, status, trainee_code, reg_no, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en), course_groups(courses(title_ar, title_en)), issued_certificates(id, type, verification_code, revoked_at)",
+      "id, status, trainee_code, reg_no, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en), course_groups(courses(title_ar, title_en)), issued_certificates(id, type, cert_no, verification_code, holder_name_en, revoked_at)",
     )
     .in("status", ["confirmed", "completed"])
     .order("created_at", { ascending: false })
     .limit(500);
+  const registry = await supabase
+    .from("issued_certificates")
+    .select(
+      "id, cert_no, reg_no, trainer_name, verification_code, holder_name_en, course_title_ar, course_title_en, issued_at, revoked_at, replaces_id, enrollments(profiles!enrollments_user_id_fkey(user_no))",
+    )
+    .order("issued_at", { ascending: false })
+    .limit(1000);
+  const replaced = new Set((registry.data ?? []).map((c) => c.replaces_id));
+  const records = (registry.data ?? []).map((c) => ({
+    id: c.id,
+    number: c.cert_no ?? "",
+    name: c.holder_name_en ?? "",
+    user: userCode(c.enrollments?.profiles?.user_no),
+    course: pick(c, "course_title", l) ?? "",
+    trainer: c.trainer_name ?? "",
+    reg: c.reg_no ?? "",
+    issued: c.issued_at.slice(0, 10),
+    status: replaced.has(c.id) ? ("replaced" as const) : c.revoked_at ? ("revoked" as const) : ("issued" as const),
+    code: c.verification_code,
+  }));
   const rows = (data ?? []).filter((e) =>
     `${e.reg_no ?? e.trainee_code ?? ""} ${e.profiles?.full_name_ar ?? ""} ${e.profiles?.full_name_en ?? ""}`.toLowerCase().includes(q),
   );
@@ -68,8 +90,9 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
                   <div key={c.id} className="mt-2 flex flex-wrap items-center gap-3 text-sm">
                     <span className="font-semibold">{t(c.type === "attendance" ? "attendance" : "completion")}</span>
                     <Link href={`/verify/result?code=${c.verification_code}`}>
-                      <bdi dir="ltr">{formatCode(c.verification_code)}</bdi>
+                      <bdi dir="ltr">{c.cert_no ?? formatCode(c.verification_code)}</bdi>
                     </Link>
+                    <ReplaceForm certificateId={c.id} holder={c.holder_name_en ?? ""} />
                     <RevokeForm certificateId={c.id} />
                   </div>
                 ))}
@@ -85,6 +108,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
           })}
         </ul>
       )}
+      <CertificateRegistry records={records} />
     </>
   );
 }
