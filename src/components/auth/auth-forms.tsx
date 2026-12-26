@@ -65,6 +65,7 @@ export function RegisterForm() {
       <Field
         name="fullName"
         label={t("fullName")}
+        hint={t("nameHint")}
         dir="ltr"
         autoComplete="name"
         required

@@ -24,6 +24,7 @@ export function ProfileForm({ profile }: { profile: Tables<"profiles"> }) {
         <Field
           name="full_name"
           label={t("fullName")}
+          hint={t("nameHint")}
           dir="ltr"
           maxLength={120}
           defaultValue={profile.full_name_en ?? ""}

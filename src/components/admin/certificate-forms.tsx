@@ -22,7 +22,7 @@ export function IssueForm({ enrollmentId, holder }: { enrollmentId: string; hold
               { value: "attendance", label: t("attendance") },
             ]}
           />
-          <TextInput name="holder" label={t("holder")} defaultValue={holder} dir="ltr" required />
+          <TextInput name="holder" label={t("holder")} hint={t("nameHint")} defaultValue={holder} dir="ltr" required />
         </div>
         <div>
           <Button type="submit">{t("issue")}</Button>

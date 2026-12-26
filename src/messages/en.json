@@ -120,7 +120,8 @@
     "mfaCode": "Verification code",
     "mfaHint": "The code changes every 30 seconds.",
     "mfaSubmit": "Confirm",
-    "mfaCancel": "Sign out"
+    "mfaCancel": "Sign out",
+    "nameHint": "Write the name as in the passport: it appears this way on the certificate."
   },
   "Portal": {
     "systemAdmin": "System admin",
@@ -211,7 +212,8 @@
         "mfaDisableFailed": "Couldn't turn it off. Try again."
       }
     },
-    "fullName": "Full name (in English)"
+    "fullName": "Full name (in English)",
+    "nameHint": "Write the name as in the passport: it appears this way on the certificate."
   },
   "NotFound": {
     "title": "Page not found",
@@ -807,7 +809,8 @@
     "pageOf": "Page {page} of {pages}",
     "confirmDeactivate": "Deactivate {name}? They will not be able to sign in.",
     "dangerZone": "Delete the account",
-    "until": "until"
+    "until": "until",
+    "nameHint": "Write the name as in the passport: it appears this way on the certificate."
   },
   "TrainingFiles": {
     "tab": "Training files",
@@ -1742,7 +1745,8 @@
     "attendance": "Certificate of attendance",
     "revoke": "Revoke the certificate",
     "reason": "Reason",
-    "holder": "Name as on the certificate (in English)"
+    "holder": "Name as on the certificate (in English)",
+    "nameHint": "Write the name as in the passport: it appears this way on the certificate."
   },
   "Player": {
     "contents": "Course contents",
