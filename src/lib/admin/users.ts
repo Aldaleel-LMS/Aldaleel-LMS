@@ -85,10 +85,28 @@ const userType = z.enum(USER_TYPES, { error: "invalid" });
 const fullName = z.string().trim().min(2, "nameShort").max(120, "nameLong");
 
 export const createUser = adminAction(
-  z.object({ fullName, email, password, role: userType, locale: z.enum(["ar", "en"]).catch("ar") }),
-  async (ctx, { fullName: name, ...rest }) => {
+  z.object({ fullName, email, password, phone: optionalPhone, role: userType, locale: z.enum(["ar", "en"]).catch("ar") }),
+  async (ctx, { fullName: name, phone, ...rest }) => {
     if (!isAdmin(ctx) && rest.role !== "student") return { error: "notAllowed" };
-    return callFunction(ctx, "create-user", { name, ...rest });
+    const failed = await callFunction(ctx, "create-user", { name, ...rest });
+    if (failed || !phone) return failed;
+    // The account exists now; its phone is saved as a second step.
+    const found = await ctx.supabase.rpc("admin_list_users", { p_search: rest.email });
+    const made = found.data?.find((u) => u.email.toLowerCase() === rest.email.toLowerCase());
+    const saved = !made
+      ? null
+      : isAdmin(ctx)
+        ? await ctx.supabase.from("profiles").update({ phone }).eq("id", made.id)
+        : await ctx.supabase.rpc("registrar_update_trainee", {
+            p_user: made.id,
+            p_full_name_ar: made.full_name_ar ?? "",
+            p_full_name_en: made.full_name_en ?? "",
+            p_phone: phone,
+          });
+    if (!saved || saved.error) {
+      revalidatePath("/", "layout");
+      return { error: "phoneNotSaved" };
+    }
   },
   true,
 );

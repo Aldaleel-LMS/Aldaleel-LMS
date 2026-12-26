@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
@@ -22,21 +23,48 @@ function useTypeOptions() {
   return USER_TYPES.map((value) => ({ value, label: t(value) }));
 }
 
+/** Ten characters without look-alikes, always with a letter and a digit. */
+function temporaryPassword() {
+  const letters = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ";
+  const digits = "23456789";
+  const random = crypto.getRandomValues(new Uint32Array(10));
+  return Array.from(random, (n, i) => {
+    const set = i < 7 ? letters : digits;
+    return set[n % set.length];
+  }).join("");
+}
+
 /** `limited`: the registration manager adds trainee accounts only, so no type is offered. */
 export function AddUserForm({ limited = false }: { limited?: boolean }) {
   const t = useTranslations("Users");
   const types = useTypeOptions();
   const locale = useLocale();
   return (
-    <details className="rounded-xl border border-line bg-white p-4">
-      <summary className="cursor-pointer font-semibold text-brand">{t("add")}</summary>
-      <ActionForm action={createUser} resetOnSuccess successMessage={t("created")} className="mt-4">
+    <details className="group">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg bg-brand px-5 font-semibold text-white">
+        <span aria-hidden="true">+</span>
+        {t("add")}
+      </summary>
+      <ActionForm action={createUser} resetOnSuccess successMessage={t("created")} className="mt-3 rounded-xl border border-line bg-white p-4">
         <input type="hidden" name="locale" value={locale} />
         {limited ? <input type="hidden" name="role" value="student" /> : null}
         <div className="grid gap-4 md:grid-cols-2">
           <TextInput name="fullName" label={t("fullName")} dir="auto" required autoComplete="off" />
           <TextInput name="email" type="email" label={t("email")} dir="ltr" required autoComplete="off" />
-          <TextInput name="password" label={t("tempPassword")} hint={t("passwordHint")} dir="ltr" required autoComplete="off" />
+          <TextInput name="phone" type="tel" label={t("phone")} dir="ltr" autoComplete="off" />
+          <div className="flex flex-col gap-2">
+            <TextInput name="password" label={t("tempPassword")} hint={t("passwordHint")} dir="ltr" required autoComplete="off" />
+            <button
+              type="button"
+              className="self-start text-sm font-semibold text-brand underline"
+              onClick={(e) => {
+                const input = e.currentTarget.form?.elements.namedItem("password");
+                if (input instanceof HTMLInputElement) input.value = temporaryPassword();
+              }}
+            >
+              {t("generate")}
+            </button>
+          </div>
           {limited ? null : <SelectInput name="role" label={t("userType")} defaultValue="student" options={types} />}
         </div>
         <div>
@@ -62,6 +90,10 @@ export function EditUserForms({ user, isSelf, limited = false }: { user: UserDat
   const types = useTypeOptions();
   const locale = useLocale();
   const id = <input type="hidden" name="id" value={user.id} />;
+  // The list's menu opens the page at one of its parts.
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, []);
   return (
     <>
       <Card>
@@ -92,6 +124,7 @@ export function EditUserForms({ user, isSelf, limited = false }: { user: UserDat
                 <Button type="submit" variant="secondary">{t("changeEmail")}</Button>
               </div>
             </ActionForm>
+            <div id="password">
             <ActionForm action={setPassword} resetOnSuccess successMessage={t("passwordSet")}>
               {id}
               <TextInput name="password" label={t("tempPassword")} hint={t("passwordHint")} dir="ltr" autoComplete="off" required />
@@ -99,6 +132,7 @@ export function EditUserForms({ user, isSelf, limited = false }: { user: UserDat
                 <Button type="submit" variant="secondary">{t("setPassword")}</Button>
               </div>
             </ActionForm>
+            </div>
           </div>
           <ActionForm action={setUserActive}>
             {id}
@@ -107,6 +141,8 @@ export function EditUserForms({ user, isSelf, limited = false }: { user: UserDat
               <Button type="submit" variant="secondary">{user.active ? t("deactivate") : t("activate")}</Button>
             </div>
           </ActionForm>
+          <div id="delete" className="rounded-lg border border-danger p-4">
+          <h3 className="mb-2 font-bold text-danger">{t("dangerZone")}</h3>
           <ActionForm action={deleteUser}>
             {id}
             <input type="hidden" name="locale" value={locale} />
@@ -115,6 +151,7 @@ export function EditUserForms({ user, isSelf, limited = false }: { user: UserDat
               <Button type="submit" variant="secondary" className="text-danger">{t("delete")}</Button>
             </div>
           </ActionForm>
+          </div>
         </Card>
       )}
     </>
@@ -135,8 +172,12 @@ export function EnrollmentSection({
 }) {
   const t = useTranslations("Users");
   const statuses = ENROLLMENT_STATUSES.map((value) => ({ value, label: t(`status.${value}`) }));
+  useEffect(() => {
+    if (location.hash === "#courses") document.getElementById("courses")?.scrollIntoView();
+  }, []);
   return (
     <Card className="flex flex-col gap-4">
+      <span id="courses" />
       <h2 className="text-lg font-bold text-brand">{t("courses")}</h2>
       {enrollments.length === 0 ? (
         <p className="text-sm text-muted">{t("noCourses")}</p>

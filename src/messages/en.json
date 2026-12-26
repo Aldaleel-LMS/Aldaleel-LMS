@@ -271,7 +271,8 @@
       "holderName": "Enter the holder's name.",
       "certificateExists": "A certificate of this type is already issued.",
       "notEligible": "Only a confirmed or completed registration can receive a certificate.",
-      "secondPayment": "The second payment must be the whole balance."
+      "secondPayment": "The second payment must be the whole balance.",
+      "phoneNotSaved": "The account was created, but the phone number was not saved. Add it under Edit."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -726,7 +727,7 @@
   },
   "Users": {
     "title": "Users",
-    "add": "Add a new user",
+    "add": "New user",
     "fullName": "Full name",
     "email": "Email",
     "tempPassword": "Temporary password",
@@ -743,7 +744,6 @@
     "create": "Create account",
     "created": "Account created.",
     "search": "Search by name, email or phone",
-    "searchButton": "Search",
     "count": "Results: {count}",
     "none": "No matching users.",
     "inactive": "Disabled",
@@ -793,7 +793,16 @@
     "exportAll": "Export all ({format})",
     "exportSelected": "Export selected: {count} ({format})",
     "selectAll": "Select all",
-    "selectUser": "Select {name}"
+    "selectUser": "Select {name}",
+    "generate": "Generate a password",
+    "everyone": "All",
+    "anyCourse": "All courses",
+    "anyStatus": "All statuses",
+    "prevPage": "Previous",
+    "nextPage": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "confirmDeactivate": "Deactivate {name}? They will not be able to sign in.",
+    "dangerZone": "Delete the account"
   },
   "TrainingFiles": {
     "tab": "Training files",
@@ -1664,7 +1673,6 @@
     "date": "Subscription date",
     "added": "Added. The subscription now waits for payment.",
     "selfRegistered": "Show those who opened their own accounts",
-    "allUsers": "Show all users",
     "all": "All subscriptions",
     "waiting": "Waiting for payment",
     "none": "No records.",

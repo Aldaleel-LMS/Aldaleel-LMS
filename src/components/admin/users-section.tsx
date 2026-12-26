@@ -4,14 +4,22 @@ import { createClient } from "@/lib/supabase/server";
 import { AddUserForm } from "@/components/admin/user-forms";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { UsersTable } from "@/components/admin/users-table";
-import { buttonStyles } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
 import { listedType } from "@/lib/admin/user-types";
 import { pick } from "@/lib/i18n/pick";
-import { Link } from "@/i18n/navigation";
 import { isoToLibyaLocal } from "@/lib/validation/enrollment";
 
-/** The list of users with everything done on it: add, search, sort, edit and export. */
+/** Reads every page of a list that the database hands out a slice at a time. */
+async function all<T>(page: (from: number) => PromiseLike<{ data: T[] | null }>, size: number) {
+  const out: T[] = [];
+  for (let from = 0; from < 10_000; from += size) {
+    const { data } = await page(from);
+    out.push(...(data ?? []));
+    if ((data?.length ?? 0) < size) break;
+  }
+  return out;
+}
+
+/** The list of users with everything done on it: add, search, filter, sort, edit and export. */
 export async function UsersSection({
   locale,
   sp,
@@ -24,90 +32,68 @@ export async function UsersSection({
   const me = await getCurrentUser();
   // The registration manager sees trainee accounts only and cannot make staff.
   const limited = !me?.roles.includes("admin");
-  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
-  const [t, tr, supabase] = await Promise.all([getTranslations("Users"), getTranslations("Registration"), createClient()]);
+  const [t, supabase] = await Promise.all([getTranslations("Users"), createClient()]);
   const registering = base === "/registration";
-  const selfOnly = registering && sp.self === "1";
-  const [{ data }, courses, trainers, self] = await Promise.all([
-    supabase.rpc("admin_list_users", { p_search: q || undefined, p_limit: 200 }),
-    registering ? supabase.from("courses").select("id, title_ar, title_en").order("sort_order") : null,
+  const [users, enrollments, courses, trainers, self] = await Promise.all([
+    all((from) => supabase.rpc("admin_list_users", { p_limit: 200, p_offset: from }), 200),
+    all(
+      (from) =>
+        supabase
+          .from("enrollments")
+          .select("user_id, status, created_at, course_groups(course_id, courses(title_ar, title_en))")
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(from, from + 999),
+      1000,
+    ),
+    supabase.from("courses").select("id, title_ar, title_en").order("sort_order"),
     registering ? supabase.rpc("registration_trainers") : null,
-    selfOnly ? supabase.rpc("registration_self_registered") : null,
+    registering ? supabase.rpc("registration_self_registered") : null,
   ]);
   const own = new Set((self?.data ?? []).map((u) => u.id));
-  const rows = (data ?? []).filter((u) => !selfOnly || own.has(u.id));
-  // The courses each listed user is registered in.
-  const { data: enrollments } = rows.length
-    ? await supabase
-        .from("enrollments")
-        .select("user_id, status, created_at, course_groups(courses(title_ar, title_en))")
-        .in(
-          "user_id",
-          rows.map((u) => u.id),
-        )
-        .order("created_at", { ascending: false })
-    : { data: [] };
   const day = (iso: string) => isoToLibyaLocal(iso).slice(0, 10);
+  const mine = new Map<string, typeof enrollments>();
+  for (const e of enrollments) mine.set(e.user_id, [...(mine.get(e.user_id) ?? []), e]);
+  const courseChoices = (courses.data ?? []).map((c) => ({ value: c.id, label: pick(c, "title", locale) ?? "" }));
   return (
     <>
       <h2 className="text-xl font-bold text-brand">{t("title")}</h2>
       <AddUserForm limited={limited} />
-      <form role="search" className="flex flex-wrap items-end gap-3">
-        <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-medium">
-          {t("search")}
-          <input
-            name="q"
-            defaultValue={q}
-            dir="auto"
-            className="min-h-11 rounded-lg border border-line bg-white px-3 font-normal"
-          />
-        </label>
-        <button type="submit" className={buttonStyles.secondary}>
-          {t("searchButton")}
-        </button>
-      </form>
-      {registering ? (
-        <Link href={selfOnly ? "/registration" : "/registration?self=1"} className="self-start text-sm">
-          {selfOnly ? tr("allUsers") : tr("selfRegistered")}
-        </Link>
-      ) : null}
-      {rows.length === 0 ? (
-        <EmptyState>{t("none")}</EmptyState>
-      ) : (
-        <>
-          <p className="text-sm text-muted">{t("count", { count: selfOnly ? rows.length : rows[0].total })}</p>
-          <UsersTable
-            base={base}
-            enrol={
-              registering
-                ? {
-                    courses: (courses?.data ?? []).map((c) => ({ value: c.id, label: pick(c, "title", locale) ?? "" })),
-                    trainers: (trainers?.data ?? []).map((p) => ({ value: p.id, label: pick(p, "name", locale) ?? "" })),
-                  }
-                : undefined
-            }
-            rows={rows.map((u) => {
-              const mine = (enrollments ?? []).filter((e) => e.user_id === u.id);
-              return {
-                id: u.id,
-                name: pick(u, "full_name", locale) ?? "",
-                registered: day(u.created_at),
-                email: u.email,
-                phone: u.phone ?? "",
-                type: listedType(u.roles, mine.map((e) => e.status)),
-                active: u.is_active,
-                courses: mine.map((e) => ({
-                    course:
-                      (e.course_groups?.courses && pick(e.course_groups.courses, "title", locale)) ||
-                      "—",
-                    status: e.status,
-                    date: day(e.created_at),
-                  })),
-              };
-            })}
-          />
-        </>
-      )}
+      <UsersTable
+        base={base}
+        me={me?.id ?? ""}
+        limited={limited}
+        startSelfOnly={registering && sp.self === "1"}
+        courses={courseChoices}
+        enrol={
+          registering
+            ? {
+                courses: courseChoices,
+                trainers: (trainers?.data ?? []).map((p) => ({ value: p.id, label: pick(p, "name", locale) ?? "" })),
+              }
+            : undefined
+        }
+        rows={users.map((u) => {
+          const theirs = mine.get(u.id) ?? [];
+          return {
+            id: u.id,
+            name: pick(u, "full_name", locale) ?? "",
+            search: [u.full_name_ar, u.full_name_en, u.email, u.phone].filter(Boolean).join(" "),
+            self: own.has(u.id),
+            registered: day(u.created_at),
+            email: u.email,
+            phone: u.phone ?? "",
+            type: listedType(u.roles, theirs.map((e) => e.status)),
+            active: u.is_active,
+            courses: theirs.map((e) => ({
+              courseId: e.course_groups?.course_id ?? "",
+              course: (e.course_groups?.courses && pick(e.course_groups.courses, "title", locale)) || "—",
+              status: e.status,
+              date: day(e.created_at),
+            })),
+          };
+        })}
+      />
     </>
   );
 }

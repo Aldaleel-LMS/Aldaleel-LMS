@@ -2,12 +2,18 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ItemMenu, type MenuItem } from "@/components/admin/item-menu";
+import { STATUS_STYLES } from "@/components/admin/status-styles";
+import { filterUsers, inGroup, NO_FILTER, type UserFilter } from "@/lib/admin/filter-users";
+import { setUserActive } from "@/lib/admin/users";
 import { writeXlsx } from "@/lib/exams/transfer/xlsx";
 import { AddToCourse, type Choice } from "@/components/admin/add-to-course";
 import { writePdfReport } from "@/lib/admin/pdf-report";
-import { sortUsers, UNSORTED_COLUMNS, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
+import { sortUsers, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
 
 export type UserRow = {
   id: string;
@@ -17,35 +23,67 @@ export type UserRow = {
   phone: string;
   type: string;
   active: boolean;
+  /** Everything the search box looks in: both names, email, phone. */
+  search?: string;
+  /** Signed up on their own, not added by staff. */
+  self?: boolean;
   /** Course registrations, newest first. */
-  courses: { course: string; status: string; date: string }[];
+  courses: { courseId?: string; course: string; status: string; date: string }[];
 };
 
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-/** The users as a table; the ticked ones (or all listed) can be exported to Excel or PDF. */
+const PAGE = 25;
+const GROUPS = ["student", "registered", "alumni", "trainer", "registrar", "admin", "inactive"] as const;
+const STATUSES = ["confirmed", "pending", "completed", "cancelled"] as const;
+const field = "min-h-11 rounded-lg border border-line bg-white px-3 font-normal";
+
+/** The users, filtered as you type; the ticked ones (or all shown) can be exported to Excel or PDF. */
 export function UsersTable({
   rows,
+  courses,
+  me,
+  limited,
+  startSelfOnly = false,
   base = "/admin",
   enrol,
 }: {
   base?: string;
   rows: UserRow[];
+  courses: Choice[];
+  /** The signed-in account: it cannot switch itself off or delete itself. */
+  me: string;
+  /** The registration manager edits and registers only. */
+  limited: boolean;
+  startSelfOnly?: boolean;
   /** Given in Registration: what the ticked users can be added to. */
   enrol?: { courses: Choice[]; trainers: Choice[] };
 }) {
   const t = useTranslations("Users");
+  const tr = useTranslations("Registration");
+  const te = useTranslations("Forms.errors");
   const locale = useLocale();
+  const router = useRouter();
   const [picked, setPicked] = useState<string[]>([]);
   const [sort, setSort] = useState<UserSort | null>(null);
+  const [filter, setFilter] = useState<UserFilter>({ ...NO_FILTER, selfOnly: startSelfOnly });
+  const [page, setPage] = useState(0);
+  const [failed, setFailed] = useState("");
+  const narrow = (part: Partial<UserFilter>) => {
+    setFilter((f) => ({ ...f, ...part }));
+    setPage(0);
+  };
   const statusName = (s: string) => t(`status.${s}` as "status.confirmed");
   const typeName = (s: string) => t(`type.${s}` as "type.student");
-  const shown = sortUsers(rows, sort, locale, (column, value) =>
+  const shown = sortUsers(filterUsers(rows, filter), sort, locale, (column, value) =>
     column === "type" ? typeName(value) : statusName(value),
   );
   // A new search can drop ticked users from the list: only those still shown count.
   const selected = shown.filter((r) => picked.includes(r.id));
   const exported = selected.length > 0 ? selected : shown;
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE));
+  const current = Math.min(page, pages - 1);
+  const onPage = shown.slice(current * PAGE, (current + 1) * PAGE);
   const sortBy = (column: UserColumn) =>
     setSort((old) => ({ column, descending: old?.column === column && !old.descending }));
 
@@ -105,126 +143,251 @@ export function UsersTable({
     download(data, XLSX_MIME, "xlsx");
   }
 
-  // One line per registration, lined up across the three course columns.
-  const lines = (u: UserRow, text: (c: UserRow["courses"][number]) => string) =>
-    u.courses.length === 0
-      ? "—"
-      : u.courses.map((c, i) => (
-          <span key={i} className="block whitespace-nowrap">
-            {text(c)}
-          </span>
-        ));
-
   const toggle = (id: string) =>
     setPicked((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old, id]));
 
+  async function switchAccount(u: UserRow) {
+    if (u.active && !window.confirm(t("confirmDeactivate", { name: u.name || u.email }))) return;
+    const form = new FormData();
+    form.set("id", u.id);
+    form.set("active", u.active ? "0" : "1");
+    const result = await setUserActive({}, form);
+    setFailed(result.error ?? "");
+  }
+
+  function menu(u: UserRow): MenuItem[] {
+    const open = (anchor = "") => router.push(`${base}/users/edit?id=${u.id}${anchor}`);
+    const items: MenuItem[] = [{ label: t("edit"), onSelect: () => open() }];
+    if (enrol) {
+      items.push({
+        label: tr("addToCourse"),
+        onSelect: () => {
+          setPicked([u.id]);
+          document.getElementById("add-to-course")?.scrollIntoView({ behavior: "smooth" });
+        },
+      });
+    } else if (!limited) items.push({ label: tr("addToCourse"), onSelect: () => open("#courses") });
+    if (limited || u.id === me) return items;
+    items.push(
+      { label: t("setPassword"), onSelect: () => open("#password") },
+      { label: u.active ? t("deactivate") : t("activate"), onSelect: () => void switchAccount(u) },
+      { label: t("delete"), onSelect: () => open("#delete"), danger: true },
+    );
+    return items;
+  }
+
+  const count = (group: string) => rows.filter((u) => inGroup(u, group)).length;
+  const groupName = (g: string) => (g === "inactive" ? t("inactive") : typeName(g));
+  const sortHead = (column: UserColumn) => {
+    const active = sort?.column === column;
+    return (
+      <th scope="col" className="p-3 text-start font-semibold" aria-sort={active ? (sort.descending ? "descending" : "ascending") : "none"}>
+        <button type="button" onClick={() => sortBy(column)} className="inline-flex min-h-8 items-center gap-1 whitespace-nowrap font-semibold">
+          {t(`col.${column}`)}
+          <span aria-hidden="true" className={active ? "" : "text-muted"}>
+            {active ? (sort.descending ? "▼" : "▲") : "↕"}
+          </span>
+        </button>
+      </th>
+    );
+  };
+  const tick = (u: UserRow) => (
+    <input
+      type="checkbox"
+      className="size-4"
+      aria-label={t("selectUser", { name: u.name || u.email })}
+      checked={picked.includes(u.id)}
+      onChange={() => toggle(u.id)}
+    />
+  );
+  const who = (u: UserRow) => (
+    <>
+      <span className="font-semibold text-brand">{u.name || "—"}</span>
+      {u.active ? null : <span className="ms-2 text-xs font-medium text-danger">{t("inactive")}</span>}
+      <span className="block text-xs text-muted">
+        <bdi dir="ltr">{u.email}</bdi>
+      </span>
+      {u.phone ? (
+        <span className="block text-xs text-muted">
+          <bdi dir="ltr">{u.phone}</bdi>
+        </span>
+      ) : null}
+    </>
+  );
+  const theirCourses = (u: UserRow) =>
+    u.courses.length === 0
+      ? "—"
+      : u.courses.map((c, i) => (
+          <span key={i} className="mb-1 flex flex-wrap items-center gap-2 last:mb-0">
+            <span>{c.course}</span>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[c.status] ?? "bg-canvas"}`}>
+              {statusName(c.status)}
+            </span>
+          </span>
+        ));
+  const allTicked = shown.length > 0 && selected.length === shown.length;
+  const selectAll = (
+    <input
+      type="checkbox"
+      className="size-4"
+      aria-label={t("selectAll")}
+      checked={allTicked}
+      onChange={(e) => setPicked(e.target.checked ? shown.map((r) => r.id) : [])}
+    />
+  );
+
   return (
-    <div className="flex flex-col gap-2">
-      {enrol ? <AddToCourse users={selected.map((u) => u.id)} {...enrol} /> : null}
+    <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        {(["Excel", "PDF"] as const).map((format) => (
-          <button
-            key={format}
-            type="button"
-            onClick={format === "Excel" ? exportExcel : exportPdf}
-            className={buttonStyles.secondary}
-          >
-            {/* Nothing ticked: "Export"; some: how many; every one: "Export all". */}
-            {selected.length === 0
-              ? t("export", { format })
-              : selected.length === rows.length
-                ? t("exportAll", { format })
-                : t("exportSelected", { count: selected.length, format })}
-          </button>
-        ))}
+        {["", ...GROUPS].map((g) => {
+          const n = count(g);
+          if (g && n === 0) return null;
+          const active = filter.group === g;
+          return (
+            <button
+              key={g || "all"}
+              type="button"
+              aria-pressed={active}
+              onClick={() => narrow({ group: active ? "" : g })}
+              className={`min-w-24 rounded-xl border px-4 py-2 text-start ${active ? "border-brand bg-brand text-white" : "border-line bg-white hover:border-brand"}`}
+            >
+              <span className="block text-xl font-bold">{n}</span>
+              <span className="text-sm">{g ? groupName(g) : t("everyone")}</span>
+            </button>
+          );
+        })}
       </div>
-      <div className="relative overflow-x-auto rounded-xl border border-line bg-white">
-        <table className="w-full text-sm">
-          <thead className="bg-brand-light text-brand">
-            <tr>
-              <th className="p-3 text-start">
-                <input
-                  type="checkbox"
-                  className="size-4"
-                  aria-label={t("selectAll")}
-                  checked={rows.length > 0 && selected.length === rows.length}
-                  onChange={(e) => setPicked(e.target.checked ? rows.map((r) => r.id) : [])}
-                />
-              </th>
-              {USER_COLUMNS.map((column) => {
-                const active = sort?.column === column;
-                if (UNSORTED_COLUMNS.includes(column))
-                  return (
-                    <th key={column} scope="col" className="whitespace-nowrap p-3 text-start font-semibold">
-                      {t(`col.${column}`)}
-                    </th>
-                  );
-                return (
-                  <th
-                    key={column}
-                    scope="col"
-                    className="p-3 text-start font-semibold"
-                    aria-sort={active ? (sort.descending ? "descending" : "ascending") : "none"}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => sortBy(column)}
-                      className="inline-flex min-h-8 items-center gap-1 whitespace-nowrap font-semibold"
-                    >
-                      {t(`col.${column}`)}
-                      <span aria-hidden="true" className={active ? "" : "text-muted"}>
-                        {active ? (sort.descending ? "▼" : "▲") : "↕"}
-                      </span>
-                    </button>
-                  </th>
-                );
-              })}
-              <th className="p-3">
-                <span className="sr-only">{t("edit")}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((u) => (
-              <tr key={u.id} className="border-t border-line">
-                <td className="p-3">
-                  <input
-                    type="checkbox"
-                    className="size-4"
-                    aria-label={t("selectUser", { name: u.name || u.email })}
-                    checked={picked.includes(u.id)}
-                    onChange={() => toggle(u.id)}
-                  />
-                </td>
-                <td className="p-3">
-                  <span className="font-semibold text-brand">{u.name || "—"}</span>
-                  {u.active ? null : (
-                    <span className="ms-2 text-xs font-medium text-danger">{t("inactive")}</span>
-                  )}
-                </td>
-                <td className="whitespace-nowrap p-3">{typeName(u.type)}</td>
-                <td className="whitespace-nowrap p-3" dir="ltr">
-                  {u.registered}
-                </td>
-                <td className="p-3" dir="ltr">
-                  {u.email}
-                </td>
-                <td className="whitespace-nowrap p-3" dir="ltr">
-                  {u.phone || "—"}
-                </td>
-                <td className="p-3">{lines(u, (c) => statusName(c.status))}</td>
-                <td className="p-3">{lines(u, (c) => c.date)}</td>
-                <td className="p-3">{lines(u, (c) => c.course)}</td>
-                <td className="p-3">
-                  <Link href={`${base}/users/edit?id=${u.id}`} className={buttonStyles.secondary}>
-                    {t("edit")}
-                  </Link>
-                </td>
-              </tr>
+      <div role="search" className="flex flex-wrap items-end gap-3">
+        <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-medium">
+          {t("search")}
+          <input type="search" value={filter.text} onChange={(e) => narrow({ text: e.target.value })} dir="auto" className={field} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t("course")}
+          <select value={filter.course} onChange={(e) => narrow({ course: e.target.value })} className={`${field} max-w-72`}>
+            <option value="">{t("anyCourse")}</option>
+            {courses.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
             ))}
-          </tbody>
-        </table>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t("col.status")}
+          <select value={filter.status} onChange={(e) => narrow({ status: e.target.value })} className={field}>
+            <option value="">{t("anyStatus")}</option>
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {statusName(s)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {enrol ? (
+          <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+            <input type="checkbox" className="size-4" checked={filter.selfOnly} onChange={(e) => narrow({ selfOnly: e.target.checked })} />
+            {tr("selfRegistered")}
+          </label>
+        ) : null}
       </div>
+      {enrol ? (
+        <div id="add-to-course">
+          <AddToCourse users={selected.map((u) => u.id)} {...enrol} />
+        </div>
+      ) : null}
+      {failed ? <Alert tone="error">{te.has(failed) ? te(failed as "generic") : te("generic")}</Alert> : null}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted">{t("count", { count: shown.length })}</p>
+        <div className="flex flex-wrap gap-2">
+          {(["Excel", "PDF"] as const).map((format) => (
+            <button
+              key={format}
+              type="button"
+              disabled={shown.length === 0}
+              onClick={format === "Excel" ? exportExcel : exportPdf}
+              className={buttonStyles.secondary}
+            >
+              {/* Nothing ticked: "Export"; some: how many; every one: "Export all". */}
+              {selected.length === 0
+                ? t("export", { format })
+                : selected.length === rows.length
+                  ? t("exportAll", { format })
+                  : t("exportSelected", { count: selected.length, format })}
+            </button>
+          ))}
+        </div>
+      </div>
+      {shown.length === 0 ? (
+        <EmptyState>{t("none")}</EmptyState>
+      ) : (
+        <>
+          {/* Wide screens: a table that fits without sideways scrolling. */}
+          <div className="hidden rounded-xl border border-line bg-white lg:block">
+            <table className="w-full text-sm">
+              <thead className="bg-brand-light text-brand">
+                <tr>
+                  <th className="p-3 text-start">{selectAll}</th>
+                  {sortHead("name")}
+                  {sortHead("type")}
+                  {sortHead("course")}
+                  {sortHead("registered")}
+                  <th className="p-3">
+                    <span className="sr-only">{t("edit")}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {onPage.map((u) => (
+                  <tr key={u.id} className="border-t border-line align-top">
+                    <td className="p-3">{tick(u)}</td>
+                    <td className="p-3">{who(u)}</td>
+                    <td className="whitespace-nowrap p-3">{typeName(u.type)}</td>
+                    <td className="p-3">{theirCourses(u)}</td>
+                    <td className="whitespace-nowrap p-3" dir="ltr">
+                      {u.registered}
+                    </td>
+                    <td className="p-3">
+                      <ItemMenu items={menu(u)} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {/* Phones: one card per user. */}
+          <div className="flex flex-col gap-2 lg:hidden">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              {selectAll}
+              {t("selectAll")}
+            </label>
+            {onPage.map((u) => (
+              <div key={u.id} className="flex gap-3 rounded-xl border border-line bg-white p-3 text-sm">
+                {tick(u)}
+                <div className="flex min-w-0 flex-1 flex-col gap-1 break-words">
+                  <div>{who(u)}</div>
+                  <p className="text-xs text-muted">
+                    {typeName(u.type)} · <bdi dir="ltr">{u.registered}</bdi>
+                  </p>
+                  <div>{theirCourses(u)}</div>
+                </div>
+                <ItemMenu items={menu(u)} />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      {pages > 1 ? (
+        <div className="flex items-center justify-center gap-3">
+          <button type="button" className={buttonStyles.secondary} disabled={current === 0} onClick={() => setPage(current - 1)}>
+            {t("prevPage")}
+          </button>
+          <span className="text-sm">{t("pageOf", { page: current + 1, pages })}</span>
+          <button type="button" className={buttonStyles.secondary} disabled={current === pages - 1} onClick={() => setPage(current + 1)}>
+            {t("nextPage")}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
