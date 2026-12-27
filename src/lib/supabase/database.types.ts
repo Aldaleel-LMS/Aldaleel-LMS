@@ -342,7 +342,7 @@ export type Database = {
           id?: string;
           course_id: string;
           delivery_option_id?: string | null;
-          code: string;
+          code?: string;
           starts_on?: string | null;
           ends_on?: string | null;
           capacity: number;
@@ -1786,6 +1786,8 @@ export type Database = {
         Row: {
           avatar_path: string | null;
           trainer_code: string | null;
+          wanted_course_id: string | null;
+          wanted_trainer_id: string | null;
           created_at: string;
           full_name_ar: string | null;
           full_name_en: string | null;
@@ -1799,6 +1801,8 @@ export type Database = {
         Insert: {
           avatar_path?: string | null;
           trainer_code?: string | null;
+          wanted_course_id?: string | null;
+          wanted_trainer_id?: string | null;
           created_at?: string;
           full_name_ar?: string | null;
           full_name_en?: string | null;
@@ -1811,6 +1815,8 @@ export type Database = {
         Update: {
           avatar_path?: string | null;
           trainer_code?: string | null;
+          wanted_course_id?: string | null;
+          wanted_trainer_id?: string | null;
           created_at?: string;
           full_name_ar?: string | null;
           full_name_en?: string | null;
@@ -2528,6 +2534,14 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: { enrollment_id: string; name_en: string | null; course_ar: string; course_en: string; reg_no: string | null }[];
       };
+      registration_groups: {
+        Args: Record<PropertyKey, never>;
+        Returns: { id: string; code: string; course_id: string; trainer_ids: string[]; free: number; starts_on: string | null }[];
+      };
+      public_trainers: {
+        Args: Record<PropertyKey, never>;
+        Returns: { id: string; name_ar: string | null; name_en: string | null }[];
+      };
       replace_certificate: {
         Args: { p_certificate_id: string; p_reason: string; p_holder_name: string };
         Returns: string;
@@ -2649,6 +2663,7 @@ export type Database = {
       };
       registration_enroll: {
         Args: { p_users: string[]; p_course: string; p_trainer: string | null; p_date: string };
+          p_group?: string | null;
         Returns: number;
       };
       registration_self_registered: {

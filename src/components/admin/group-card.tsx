@@ -13,12 +13,16 @@ export function GroupCard({
   heading,
   details,
   deletable,
+  trainers,
+  children,
 }: {
   courseId: string;
   group: NonNullable<React.ComponentProps<typeof GroupForm>["group"]>;
   heading: React.ReactNode;
   details: string;
   deletable: boolean;
+  trainers: { value: string; label: string }[];
+  children?: React.ReactNode;
 }) {
   const t = useTranslations("Admin.groups");
   const [editing, setEditing] = useState(false);
@@ -34,7 +38,8 @@ export function GroupCard({
         />
       </div>
       <p className="text-sm text-muted">{details}</p>
-      {editing ? <GroupForm courseId={courseId} group={group} /> : null}
+      {children}
+      {editing ? <GroupForm courseId={courseId} group={group} trainers={trainers} /> : null}
     </Card>
   );
 }

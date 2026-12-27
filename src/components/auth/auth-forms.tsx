@@ -1,5 +1,6 @@
 "use client";
 
+import { SignupChoices } from "@/components/auth/signup-choices";
 import { useActionState } from "react";
 import { usePendingSignal } from "@/components/layout/loading-bar";
 import { useLocale, useTranslations } from "next-intl";
@@ -92,6 +93,7 @@ export function RegisterForm() {
         hint={t("passwordHint")}
         error={err(state.fieldErrors?.password)}
       />
+      <SignupChoices />
       <Button type="submit" disabled={pending}>
         {t("submitRegister")}
       </Button>

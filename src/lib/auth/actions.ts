@@ -118,7 +118,12 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
       password: parsed.data.password,
       options: {
         // The database trigger validates and stores these; role is always "student".
-        data: { full_name_en: parsed.data.fullName, locale },
+        data: {
+          full_name_en: parsed.data.fullName,
+          locale,
+          course_id: str(formData, "courseId"),
+          trainer_id: str(formData, "trainerId"),
+        },
         emailRedirectTo: confirmUrl(`/${locale}/account`),
       },
     }));

@@ -36,6 +36,8 @@ const ENROL_HINTS: Record<string, string> = {
   no_price: "noPrice",
   trainer_required: "trainerRequired",
   trainer_code_missing: "trainerCode",
+  group_unavailable: "groupUnavailable",
+  group_full: "groupFull",
 };
 
 export const addToCourse = action(
@@ -46,6 +48,7 @@ export const addToCourse = action(
       .pipe(z.array(uuid).min(1, "required").max(200, "invalid")),
     course_id: uuid,
     trainer_id: uuid.or(z.literal("")),
+    group_id: uuid.or(z.literal("")).optional(),
     date: day,
   }),
   async (ctx, d) => {
@@ -54,6 +57,7 @@ export const addToCourse = action(
       p_course: d.course_id,
       p_trainer: d.trainer_id || null,
       p_date: d.date,
+      p_group: d.group_id || null,
     });
     if (error) return { error: ENROL_HINTS[error.hint ?? ""] ?? dbErrorKey(error) };
     return data ? { ok: true, counts: { added: data } } : { error: "noneAdded" };

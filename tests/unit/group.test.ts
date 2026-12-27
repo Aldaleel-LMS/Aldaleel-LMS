@@ -3,7 +3,7 @@ import { groupSchema } from "@/lib/validation/group";
 
 const base = {
   course_id: "b4000000-3700-4000-8000-000000000001",
-  code: "PMP-2027-1",
+  trainer_id: "b4000000-3700-4000-8000-000000000002",
   starts_on: "2027-01-10",
   ends_on: "",
   capacity: "25",
@@ -16,7 +16,7 @@ describe("training group form", () => {
   });
 
   it.each([
-    [{ code: "مجموعة" }, "code"],
+    [{ trainer_id: "nobody" }, "trainer_id"],
     [{ ends_on: "2027-01-01" }, "ends_on"],
     [{ capacity: "0" }, "capacity"],
   ])("rejects %o", (change, field) => {

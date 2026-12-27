@@ -13,13 +13,15 @@ import { STATUS_STYLES } from "@/components/admin/status-styles";
 import { filterUsers, inGroup, NO_FILTER, type UserFilter } from "@/lib/admin/filter-users";
 import { setUserActive } from "@/lib/admin/users";
 import { writeXlsx } from "@/lib/exams/transfer/xlsx";
-import { AddToCourse, type Choice, type CoursePrice } from "@/components/admin/add-to-course";
+import { AddToCourse, type Choice, type CoursePrice, type OpenGroup } from "@/components/admin/add-to-course";
 import { writePdfReport } from "@/lib/admin/pdf-report";
 import { sortUsers, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
 
 export type UserRow = {
   id: string;
   name: string;
+  /** The course and trainer asked for at sign-up. */
+  wanted?: { course: string; trainer: string };
   /** The participant number, shown before the name. */
   number?: number;
   registered: string;
@@ -61,7 +63,7 @@ export function UsersTable({
   limited: boolean;
   startSelfOnly?: boolean;
   /** Given in Registration: what the ticked users can be added to. */
-  enrol?: { courses: Choice[]; trainers: Choice[]; prices: Record<string, CoursePrice> };
+  enrol?: { courses: Choice[]; trainers: Choice[]; prices: Record<string, CoursePrice>; groups: OpenGroup[] };
 }) {
   const t = useTranslations("Users");
   const tr = useTranslations("Registration");
@@ -324,7 +326,12 @@ export function UsersTable({
       </div>
       {enrol ? (
         <div id="add-to-course" hidden={selected.length === 0}>
-          <AddToCourse users={selected.map((u) => u.id)} {...enrol} />
+          <AddToCourse
+            key={selected.length === 1 ? selected[0].id : "many"}
+            users={selected.map((u) => u.id)}
+            wanted={selected.length === 1 ? selected[0].wanted : undefined}
+            {...enrol}
+          />
         </div>
       ) : null}
       {failed ? <Alert tone="error">{te.has(failed) ? te(failed as "generic") : te("generic")}</Alert> : null}

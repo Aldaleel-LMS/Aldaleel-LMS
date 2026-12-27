@@ -70,11 +70,18 @@ export async function saveGroup(_prev: FormState, formData: FormData): Promise<F
   const raw = formToObject(formData);
   const parsed = groupSchema.safeParse(raw);
   if (!parsed.success) return zodToState(parsed.error);
-  const { id, ...group } = parsed.data;
-  const { error } = id
-    ? await ctx.supabase.from("course_groups").update(group).eq("id", id)
-    : await ctx.supabase.from("course_groups").insert(group);
-  if (error) return { error: dbErrorKey(error) };
+  const { id, trainer_id, ...group } = parsed.data;
+  // The database gives a new group its code.
+  const saved = id
+    ? await ctx.supabase.from("course_groups").update(group).eq("id", id).select("id").single()
+    : await ctx.supabase.from("course_groups").insert(group).select("id").single();
+  if (saved.error) return { error: dbErrorKey(saved.error) };
+  const removed = await ctx.supabase.from("group_trainers").delete().eq("group_id", saved.data.id);
+  if (removed.error) return { error: dbErrorKey(removed.error) };
+  if (trainer_id) {
+    const added = await ctx.supabase.from("group_trainers").insert({ group_id: saved.data.id, trainer_id });
+    if (added.error) return { error: dbErrorKey(added.error) };
+  }
   refreshPublic();
   return { ok: true };
 }

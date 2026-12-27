@@ -121,7 +121,10 @@
     "mfaHint": "The code changes every 30 seconds.",
     "mfaSubmit": "Confirm",
     "mfaCancel": "Sign out",
-    "nameHint": "Write the name as in the passport: it appears this way on the certificate."
+    "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
+    "choose": "Choose",
+    "wantedCourse": "The course you want",
+    "wantedTrainer": "Trainer"
   },
   "Portal": {
     "systemAdmin": "System admin",
@@ -257,7 +260,7 @@
       "notSelf": "You cannot do this to your own account.",
       "userHasRecords": "This user has registrations or payments on record and cannot be deleted. Disable the account instead.",
       "alreadyEnrolled": "The user is already registered in this course.",
-      "groupFull": "The group is full.",
+      "groupFull": "The group does not have enough seats.",
       "dateOrder": "The end date must be after the start date.",
       "https": "Use a secure link starting with https://",
       "questionNotApproved": "Only approved questions can be added to an exam.",
@@ -265,7 +268,6 @@
       "question_incomplete": "The question is not complete for its type.",
       "too_many_answers": "This question has the most answers its type allows.",
       "pairIncomplete": "Fill in both sides of every pair.",
-      "groupCode": "Use English letters, numbers and hyphens, at least two.",
       "endBeforeStart": "The end date is before the start date.",
       "noneAdded": "No one was added: they are already in this course or are staff accounts.",
       "overBalance": "The amount is more than the balance.",
@@ -286,7 +288,8 @@
       "trainerCodeFormat": "The trainer code is 1 to 3 English letters.",
       "trainerCodeTaken": "Another trainer uses this code.",
       "requirementsUnmet": "The trainee has not met the completion requirements.",
-      "certificateDisabled": "Certificates are turned off for this course."
+      "certificateDisabled": "Certificates are turned off for this course.",
+      "groupUnavailable": "This group is not available for the course and trainer."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -1502,8 +1505,6 @@
       "save": "Save",
       "edit": "Edit",
       "empty": "No training groups yet.",
-      "code": "Group code",
-      "codeHint": "Letters and numbers, such as PMP-2027-1",
       "startsOn": "Starts",
       "endsOn": "Ends",
       "capacity": "Seats",
@@ -1515,7 +1516,11 @@
         "closed": "Closed",
         "completed": "Finished",
         "cancelled": "Cancelled"
-      }
+      },
+      "trainer": "Trainer",
+      "chooseTrainer": "Choose the trainer",
+      "autoCode": "The group code is given automatically, e.g. PMP-G-01.",
+      "noMembers": "No members yet."
     },
     "users": "Users",
     "questions": "Questions",
@@ -1735,7 +1740,11 @@
     "fullAmount": "Full amount",
     "firstPartOption": "First payment",
     "regNo": "Trainee ID",
-    "chooseTrainer": "Choose the trainer"
+    "chooseTrainer": "Choose the trainer",
+    "group": "Group",
+    "chooseGroup": "Choose the group",
+    "free": "Free seats: {count}",
+    "noGroup": "No group is available for this trainer in this course. The system manager adds one from the course page."
   },
   "Settings": {
     "title": "Platform settings",

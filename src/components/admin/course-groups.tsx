@@ -1,4 +1,6 @@
-import { getFormatter, getTranslations } from "@/lib/runtime/intl-server";
+import { getFormatter, getLocale, getTranslations } from "@/lib/runtime/intl-server";
+import type { Locale } from "@/i18n/routing";
+import { pick } from "@/lib/i18n/pick";
 import { createClient } from "@/lib/supabase/server";
 import { StatusBadge } from "@/components/admin/ui";
 import { GroupCard } from "@/components/admin/group-card";
@@ -13,28 +15,43 @@ export async function CourseGroups({ courseId }: { courseId: string }) {
     getFormatter(),
     createClient(),
   ]);
-  const { data } = await supabase
-    .from("course_groups")
-    .select("id, code, starts_on, ends_on, capacity, status, enrollments(status)")
-    .eq("course_id", courseId)
-    .order("created_at", { ascending: false });
+  const l = (await getLocale()) as Locale;
+  const [{ data }, staff] = await Promise.all([
+    supabase
+      .from("course_groups")
+      .select(
+        "id, code, starts_on, ends_on, capacity, status, group_trainers(trainer_id), enrollments(id, status, reg_no, trainee_code, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en))",
+      )
+      .eq("course_id", courseId)
+      .order("created_at", { ascending: false }),
+    supabase.from("user_roles").select("user_id").eq("role_code", "trainer"),
+  ]);
+  const people = await supabase
+    .from("profiles")
+    .select("id, full_name_ar, full_name_en")
+    .in("id", (staff.data ?? []).map((r) => r.user_id));
+  const trainers = (people.data ?? []).map((p) => ({ value: p.id, label: pick(p, "full_name", l) || "—" }));
   const groups = data ?? [];
   const day = (d: string | null) => (d ? format.dateTime(new Date(d), { dateStyle: "medium" }) : "—");
   return (
     <>
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-brand">{t("add")}</h2>
-        <GroupForm courseId={courseId} />
+        <GroupForm courseId={courseId} trainers={trainers} />
       </Card>
       {groups.length === 0 ? <p className="text-sm text-muted">{t("empty")}</p> : null}
       {groups.map((g) => {
-        const taken = g.enrollments.filter((e) => e.status !== "cancelled").length;
+        const members = g.enrollments.filter((e) => e.status !== "cancelled");
+        const taken = members.length;
+        const trainerId = g.group_trainers[0]?.trainer_id ?? "";
+        const trainer = trainers.find((x) => x.value === trainerId)?.label ?? "—";
         const status = GROUP_STATUSES.find((s) => s === g.status) ?? "draft";
         return (
           <GroupCard
             key={g.id}
             courseId={courseId}
-            group={g}
+            group={{ ...g, trainerId }}
+            trainers={trainers}
             deletable={g.enrollments.length === 0}
             details={`${t("startsOn")}: ${day(g.starts_on)} · ${t("endsOn")}: ${day(g.ends_on)} · ${t("seats", { taken, capacity: g.capacity })}`}
             heading={
@@ -45,7 +62,23 @@ export async function CourseGroups({ courseId }: { courseId: string }) {
                 <StatusBadge status={g.status} label={t(`state.${status}`)} />
               </div>
             }
-          />
+          >
+            <p className="text-sm font-semibold">
+              {t("trainer")}: <bdi>{trainer}</bdi>
+            </p>
+            {members.length === 0 ? (
+              <p className="text-sm text-muted">{t("noMembers")}</p>
+            ) : (
+              <ol className="list-inside list-decimal text-sm">
+                {members.map((e) => (
+                  <li key={e.id}>
+                    <bdi>{(e.profiles && pick(e.profiles, "full_name", l)) || "—"}</bdi>{" "}
+                    <bdi dir="ltr" className="text-muted">{e.reg_no ?? e.trainee_code}</bdi>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </GroupCard>
         );
       })}
     </>

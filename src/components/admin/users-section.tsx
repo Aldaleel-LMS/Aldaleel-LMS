@@ -35,7 +35,7 @@ export async function UsersSection({
   const limited = !me?.roles.includes("admin");
   const [t, supabase] = await Promise.all([getTranslations("Users"), createClient()]);
   const registering = base === "/registration";
-  const [users, enrollments, courses, trainers, self, prices, numbers] = await Promise.all([
+  const [users, enrollments, courses, trainers, self, prices, numbers, groups] = await Promise.all([
     all((from) => supabase.rpc("admin_list_users", { p_limit: 200, p_offset: from }), 200),
     all(
       (from) =>
@@ -51,11 +51,13 @@ export async function UsersSection({
     registering ? supabase.rpc("registration_trainers") : null,
     registering ? supabase.rpc("registration_self_registered") : null,
     registering ? supabase.rpc("registration_course_prices") : null,
-    all((from) => supabase.from("profiles").select("id, user_no").order("user_no").range(from, from + 999), 1000),
+    all((from) => supabase.from("profiles").select("id, user_no, wanted_course_id, wanted_trainer_id").order("user_no").range(from, from + 999), 1000),
+    registering ? supabase.rpc("registration_groups") : null,
   ]);
   const own = new Set((self?.data ?? []).map((u) => u.id));
   const now = new Date().toISOString();
   const numberOf = new Map(numbers.map((p) => [p.id, p.user_no]));
+  const wantedOf = new Map(numbers.map((p) => [p.id, { course: p.wanted_course_id ?? "", trainer: p.wanted_trainer_id ?? "" }]));
   const day = (iso: string) => isoToLibyaLocal(iso).slice(0, 10);
   const mine = new Map<string, typeof enrollments>();
   for (const e of enrollments) mine.set(e.user_id, [...(mine.get(e.user_id) ?? []), e]);
@@ -81,6 +83,7 @@ export async function UsersSection({
                   ]),
                 ),
                 trainers: (trainers?.data ?? []).map((p) => ({ value: p.id, label: pick(p, "name", locale) ?? "" })),
+                groups: (groups?.data ?? []).map((g) => ({ id: g.id, code: g.code, courseId: g.course_id, trainers: g.trainer_ids, free: g.free })),
               }
             : undefined
         }
@@ -90,6 +93,7 @@ export async function UsersSection({
             id: u.id,
             name: pick(u, "full_name", locale) ?? "",
             number: numberOf.get(u.id),
+            wanted: wantedOf.get(u.id),
             search: [userCode(numberOf.get(u.id)), ...theirs.map((e) => e.reg_no ?? e.trainee_code), u.full_name_ar, u.full_name_en, u.email, u.phone].filter(Boolean).join(" "),
             self: own.has(u.id),
             registered: day(u.created_at),

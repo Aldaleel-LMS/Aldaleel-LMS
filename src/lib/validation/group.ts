@@ -5,12 +5,12 @@ export const GROUP_STATUSES = ["draft", "open", "closed", "completed", "cancelle
 
 const day = z.union([z.literal("").transform(() => null), z.iso.date("invalid")]);
 
-/** A training group of one course: a name code, its dates, its seats and whether it takes trainees. */
+/** A training group of one course: its trainer, its dates, its seats and whether it takes trainees. */
 export const groupSchema = z
   .object({
     id: uuid.optional(),
     course_id: uuid,
-    code: z.string().trim().regex(/^[A-Za-z0-9-]{2,40}$/, "groupCode"),
+    trainer_id: uuid.or(z.literal("")),
     starts_on: day,
     ends_on: day,
     capacity: z.coerce.number().int("invalid").min(1, "invalid").max(1000, "invalid"),
