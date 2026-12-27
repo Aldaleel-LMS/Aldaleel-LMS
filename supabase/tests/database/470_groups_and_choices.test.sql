@@ -1,6 +1,6 @@
--- Automatic group codes, placing a trainee in a trainer's group, and the sign-up choice.
+-- Automatic group codes, and placing a trainee in a trainer's group.
 begin;
-select plan(7);
+select plan(6);
 
 insert into public.programs (id, slug, title_ar, title_en, status) values
   ('f3000000-4700-0000-0000-000000000001', 'gc-prog', 'برنامج', 'Program', 'published');
@@ -20,11 +20,8 @@ insert into public.user_roles (user_id, role_code) values
 update public.profiles set trainer_code = 'QC' where id = 'f2222222-4700-2222-2222-222222222222';
 update public.profiles set trainer_code = 'QD' where id = 'f3333333-4700-3333-3333-333333333333';
 
-insert into auth.users (id, email, raw_user_meta_data) values
-  ('f5555555-4700-5555-5555-555555555555', 'gc-trainee@test.local',
-   '{"course_id":"f4000000-4700-0000-0000-000000000001","trainer_id":"f2222222-4700-2222-2222-222222222222"}');
-select is((select wanted_trainer_id from public.profiles where id = 'f5555555-4700-5555-5555-555555555555'),
-  'f2222222-4700-2222-2222-222222222222'::uuid, 'the chosen trainer is kept');
+insert into auth.users (id, email) values
+  ('f5555555-4700-5555-5555-555555555555', 'gc-trainee@test.local');
 
 insert into public.course_groups (id, course_id, capacity, status) values
   ('f6000000-4700-0000-0000-000000000001', 'f4000000-4700-0000-0000-000000000001', 5, 'open'),

@@ -1786,8 +1786,6 @@ export type Database = {
         Row: {
           avatar_path: string | null;
           trainer_code: string | null;
-          wanted_course_id: string | null;
-          wanted_trainer_id: string | null;
           member_code: string | null;
           trainer_no: number | null;
           trainee_no: number | null;
@@ -1806,8 +1804,6 @@ export type Database = {
         Insert: {
           avatar_path?: string | null;
           trainer_code?: string | null;
-          wanted_course_id?: string | null;
-          wanted_trainer_id?: string | null;
           member_code?: string | null;
           trainer_no?: number | null;
           trainee_no?: number | null;
@@ -1825,8 +1821,6 @@ export type Database = {
         Update: {
           avatar_path?: string | null;
           trainer_code?: string | null;
-          wanted_course_id?: string | null;
-          wanted_trainer_id?: string | null;
           member_code?: string | null;
           trainer_no?: number | null;
           trainee_no?: number | null;
@@ -2552,10 +2546,6 @@ export type Database = {
       registration_groups: {
         Args: Record<PropertyKey, never>;
         Returns: { id: string; code: string; course_id: string; trainer_ids: string[]; free: number; starts_on: string | null }[];
-      };
-      public_trainers: {
-        Args: Record<PropertyKey, never>;
-        Returns: { id: string; name_ar: string | null; name_en: string | null }[];
       };
       replace_certificate: {
         Args: { p_certificate_id: string; p_reason: string; p_holder_name: string };
