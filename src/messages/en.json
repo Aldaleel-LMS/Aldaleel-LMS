@@ -109,7 +109,9 @@
       "generic": "Something went wrong. Please try again.",
       "passwordSame": "Choose a password different from the temporary one.",
       "mfaWrong": "The code is not correct. Try the current one.",
-      "nameLatin": "Write the name in English letters."
+      "nameLatin": "Write the name in English letters.",
+      "phoneInvalid": "Enter a valid phone number, digits only.",
+      "placeLong": "This text is too long."
     },
     "confirmingTitle": "Confirming your link",
     "confirmingBody": "Confirming your link, one moment…",
@@ -121,10 +123,10 @@
     "mfaHint": "The code changes every 30 seconds.",
     "mfaSubmit": "Confirm",
     "mfaCancel": "Sign out",
-    "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
-    "choose": "Choose",
-    "wantedCourse": "The course you want",
-    "wantedTrainer": "Trainer"
+    "nameHint": "Write the name as in the passport.",
+    "phone": "Phone number",
+    "country": "Country",
+    "city": "City"
   },
   "Portal": {
     "systemAdmin": "System admin",
@@ -216,7 +218,7 @@
       }
     },
     "fullName": "Full name (in English)",
-    "nameHint": "Write the name as in the passport: it appears this way on the certificate."
+    "nameHint": "Write the name as in the passport."
   },
   "NotFound": {
     "title": "Page not found",
@@ -805,7 +807,9 @@
       "status": "Subscription status",
       "enrolled": "Subscribed on",
       "course": "Course",
-      "number": "User ID"
+      "number": "User ID",
+      "country": "Country",
+      "city": "City"
     },
     "activeState": "Enabled",
     "export": "Export ({format})",
@@ -823,7 +827,7 @@
     "confirmDeactivate": "Deactivate {name}? They will not be able to sign in.",
     "dangerZone": "Delete the account",
     "until": "until",
-    "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
+    "nameHint": "Write the name as in the passport.",
     "regNo": "Trainee ID",
     "card": {
       "loading": "Loading…",
@@ -1813,7 +1817,7 @@
     "revoke": "Revoke the certificate",
     "reason": "Reason",
     "holder": "Name as on the certificate (in English)",
-    "nameHint": "Write the name as in the passport: it appears this way on the certificate.",
+    "nameHint": "Write the name as in the passport.",
     "regNo": "Trainee ID",
     "replace": "Replace",
     "registry": "Certificate registry",

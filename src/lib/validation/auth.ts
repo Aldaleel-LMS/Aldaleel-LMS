@@ -22,10 +22,20 @@ export const loginSchema = z.object({
   password: z.string().min(1, "required").max(72, "passwordLong"),
 });
 
+/** A town or country, as typed. */
+const place = z.string().trim().min(1, "required").max(80, "placeLong");
+
 export const registerSchema = z.object({
   fullName: englishName,
   email,
   password: newPassword,
+  phone: z
+    .string()
+    .trim()
+    .min(1, "required")
+    .regex(/^\+?[0-9 ]{7,20}$/, "phoneInvalid"),
+  country: place,
+  city: place,
 });
 
 export const forgotSchema = z.object({ email });

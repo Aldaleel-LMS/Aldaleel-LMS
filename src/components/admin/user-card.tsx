@@ -128,6 +128,8 @@ export function UserCard({
           [t("col.number"), user.code ?? ""],
           [t("col.email"), user.email],
           [t("col.phone"), user.phone],
+          [t("col.country"), user.country ?? ""],
+          [t("col.city"), user.city ?? ""],
           [t("col.type"), typeName(user.type)],
           [t("col.account"), user.active ? t("activeState") : t("inactive")],
           [t("col.registered"), user.registered],

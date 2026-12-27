@@ -19,8 +19,8 @@ import { sortUsers, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/a
 export type UserRow = {
   id: string;
   name: string;
-  /** The course and trainer asked for at sign-up. */
-  wanted?: { course: string; trainer: string };
+  country?: string;
+  city?: string;
   /** The hidden internal number; 1 is the owner account. */
   number?: number;
   /** What is shown: Super Admin, Admin, TR-001 or USR-0001. */
@@ -333,7 +333,6 @@ export function UsersTable({
           <AddToCourse
             key={selected.length === 1 ? selected[0].id : "many"}
             users={selected.map((u) => u.id)}
-            wanted={selected.length === 1 ? selected[0].wanted : undefined}
             {...enrol}
           />
         </div>

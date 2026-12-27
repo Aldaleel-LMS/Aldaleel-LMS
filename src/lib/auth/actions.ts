@@ -106,7 +106,13 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
 
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const locale = localeOf(formData);
-  const values = { fullName: str(formData, "fullName"), email: str(formData, "email") };
+  const values = {
+    fullName: str(formData, "fullName"),
+    email: str(formData, "email"),
+    phone: str(formData, "phone"),
+    country: str(formData, "country"),
+    city: str(formData, "city"),
+  };
   const parsed = registerSchema.safeParse({ ...values, password: str(formData, "password") });
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
 
@@ -120,9 +126,10 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
         // The database trigger validates and stores these; role is always "student".
         data: {
           full_name_en: parsed.data.fullName,
+          phone: parsed.data.phone,
+          country: parsed.data.country,
+          city: parsed.data.city,
           locale,
-          course_id: str(formData, "courseId"),
-          trainer_id: str(formData, "trainerId"),
         },
         emailRedirectTo: confirmUrl(`/${locale}/account`),
       },

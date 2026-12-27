@@ -1791,6 +1791,8 @@ export type Database = {
           member_code: string | null;
           trainer_no: number | null;
           trainee_no: number | null;
+          city: string | null;
+          country: string | null;
           created_at: string;
           full_name_ar: string | null;
           full_name_en: string | null;
@@ -1809,6 +1811,8 @@ export type Database = {
           member_code?: string | null;
           trainer_no?: number | null;
           trainee_no?: number | null;
+          city?: string | null;
+          country?: string | null;
           created_at?: string;
           full_name_ar?: string | null;
           full_name_en?: string | null;
@@ -1826,6 +1830,8 @@ export type Database = {
           member_code?: string | null;
           trainer_no?: number | null;
           trainee_no?: number | null;
+          city?: string | null;
+          country?: string | null;
           created_at?: string;
           full_name_ar?: string | null;
           full_name_en?: string | null;

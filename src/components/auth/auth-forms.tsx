@@ -1,6 +1,5 @@
 "use client";
 
-import { SignupChoices } from "@/components/auth/signup-choices";
 import { useActionState } from "react";
 import { usePendingSignal } from "@/components/layout/loading-bar";
 import { useLocale, useTranslations } from "next-intl";
@@ -93,7 +92,35 @@ export function RegisterForm() {
         hint={t("passwordHint")}
         error={err(state.fieldErrors?.password)}
       />
-      <SignupChoices />
+      <Field
+        name="phone"
+        type="tel"
+        label={t("phone")}
+        autoComplete="tel"
+        dir="ltr"
+        required
+        maxLength={20}
+        defaultValue={state.values?.phone}
+        error={err(state.fieldErrors?.phone)}
+      />
+      <Field
+        name="country"
+        label={t("country")}
+        autoComplete="country-name"
+        required
+        maxLength={80}
+        defaultValue={state.values?.country}
+        error={err(state.fieldErrors?.country)}
+      />
+      <Field
+        name="city"
+        label={t("city")}
+        autoComplete="address-level2"
+        required
+        maxLength={80}
+        defaultValue={state.values?.city}
+        error={err(state.fieldErrors?.city)}
+      />
       <Button type="submit" disabled={pending}>
         {t("submitRegister")}
       </Button>

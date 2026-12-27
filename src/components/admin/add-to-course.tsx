@@ -19,21 +19,18 @@ export function AddToCourse({
   trainers,
   prices,
   groups,
-  wanted,
 }: {
   users: string[];
   courses: Choice[];
   trainers: Choice[];
   prices: Record<string, CoursePrice>;
   groups: OpenGroup[];
-  /** What the one ticked trainee asked for at sign-up. */
-  wanted?: { course: string; trainer: string };
 }) {
   const t = useTranslations("Registration");
   const format = useFormatter();
   const today = new Date().toISOString().slice(0, 10);
-  const [course, setCourse] = useState(wanted?.course || (courses[0]?.value ?? ""));
-  const [trainer, setTrainer] = useState(wanted?.trainer ?? "");
+  const [course, setCourse] = useState(courses[0]?.value ?? "");
+  const [trainer, setTrainer] = useState("");
   const available = groups.filter(
     (g) => g.courseId === course && g.free >= users.length && (g.trainers.length === 0 || g.trainers.includes(trainer)),
   );
