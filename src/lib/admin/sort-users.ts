@@ -30,6 +30,10 @@ function text(u: UserRow, column: UserColumn, label: (column: UserColumn, value:
   return u[column];
 }
 
+/** The owner account (number 1) stays first whatever the order. */
+const ownerFirst = (rows: UserRow[]) =>
+  rows.some((u) => u.number === 1) ? [...rows].sort((a, b) => Number(b.number === 1) - Number(a.number === 1)) : rows;
+
 /** A sorted copy. Users with nothing in the column stay at the end in both directions. */
 export function sortUsers(
   rows: UserRow[],
@@ -37,12 +41,14 @@ export function sortUsers(
   locale: string,
   label: (column: UserColumn, value: string) => string = (_, value) => value,
 ) {
-  if (!sort) return rows;
+  if (!sort) return ownerFirst(rows);
   const compare = new Intl.Collator(locale, { numeric: true, sensitivity: "base" }).compare;
-  return [...rows].sort((a, b) => {
-    const x = text(a, sort.column, label);
-    const y = text(b, sort.column, label);
-    if (!x || !y) return x ? -1 : y ? 1 : 0;
-    return sort.descending ? compare(y, x) : compare(x, y);
-  });
+  return ownerFirst(
+    [...rows].sort((a, b) => {
+      const x = text(a, sort.column, label);
+      const y = text(b, sort.column, label);
+      if (!x || !y) return x ? -1 : y ? 1 : 0;
+      return sort.descending ? compare(y, x) : compare(x, y);
+    }),
+  );
 }

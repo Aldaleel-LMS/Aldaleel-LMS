@@ -222,12 +222,12 @@ export function UsersTable({
       >
         {u.name || "—"}
       </button>
-      {u.active ? null : <span className="ms-2 text-xs font-medium text-danger">{t("inactive")}</span>}
-      <span className="block text-xs text-muted">
+      {u.active ? null : <span className="ms-2 font-medium text-danger">{t("inactive")}</span>}
+      <span className="block text-muted">
         <bdi dir="ltr">{u.email}</bdi>
       </span>
       {u.phone ? (
-        <span className="block text-xs text-muted">
+        <span className="block text-muted">
           <bdi dir="ltr">{u.phone}</bdi>
         </span>
       ) : null}
@@ -248,11 +248,11 @@ export function UsersTable({
       : u.courses.map((c, i) => (
           <span key={i} className="mb-1 flex flex-wrap items-center gap-2 last:mb-0">
             <span>{c.course}</span>
-            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[c.status] ?? "bg-canvas"}`}>
+            <span className={`rounded-full px-2 py-0.5 font-medium ${STATUS_STYLES[c.status] ?? "bg-canvas"}`}>
               {statusName(c.status)}
             </span>
             {c.until && (c.status === "confirmed" || c.status === "expired") ? (
-              <span className="text-xs text-muted">
+              <span className="text-muted">
                 {t("until")} <bdi dir="ltr">{c.until}</bdi>
               </span>
             ) : null}
@@ -362,7 +362,7 @@ export function UsersTable({
         <>
           {/* Wide screens: a table that fits without sideways scrolling. */}
           <div className="hidden rounded-xl border border-line bg-white lg:block">
-            <table className="w-full text-sm">
+            <table className="w-full text-[12pt] font-[Calibri,Carlito,sans-serif]">
               <thead className="bg-brand-light text-brand">
                 <tr>
                   <th className="p-3 text-start">{selectAll}</th>
@@ -406,15 +406,15 @@ export function UsersTable({
               {t("selectAll")}
             </label>
             {onPage.map((u) => (
-              <div key={u.id} className="flex gap-3 rounded-xl border border-line bg-white p-3 text-sm">
+              <div key={u.id} className="flex gap-3 rounded-xl border border-line bg-white p-3 text-[12pt] font-[Calibri,Carlito,sans-serif]">
                 {tick(u)}
                 <div className="flex min-w-0 flex-1 flex-col gap-1 break-words">
                   <p className="font-semibold">
                     <bdi dir="ltr">{userCode(u.number)}</bdi>
                   </p>
-                  <div className="text-xs font-semibold">{traineeCodes(u)}</div>
+                  <div className="font-semibold">{traineeCodes(u)}</div>
                   <div>{who(u)}</div>
-                  <p className="text-xs text-muted">
+                  <p className="text-muted">
                     {typeName(u.type)} · <bdi dir="ltr">{u.registered}</bdi>
                   </p>
                   <div>{theirCourses(u)}</div>

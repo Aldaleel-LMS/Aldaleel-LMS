@@ -23,6 +23,12 @@ describe("sortUsers", () => {
     expect(names("course")).toEqual(["c", "b", "a"]);
   });
 
+  it("keeps the owner account first", () => {
+    const list = [rows[0], { ...rows[1], number: 1 }, rows[2]];
+    expect(sortUsers(list, null, "en")[0].name).toBe("a");
+    expect(sortUsers(list, { column: "name", descending: true }, "en")[0].name).toBe("a");
+  });
+
   it("keeps empty values last in both directions", () => {
     expect(names("course")).toEqual(["c", "b", "a"]);
     expect(names("course", true)).toEqual(["b", "c", "a"]);
