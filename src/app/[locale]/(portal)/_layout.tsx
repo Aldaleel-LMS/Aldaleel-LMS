@@ -38,7 +38,7 @@ export default async function PortalLayout({ children, params }: LayoutProps<"/[
           </form>
         </aside>
         <main id="main" className="min-w-0 flex-1 p-4 sm:p-8">
-          <div className="mx-auto flex max-w-5xl flex-col gap-6">{children}</div>
+          <div className="mx-auto flex max-w-5xl flex-col gap-6 has-[table]:max-w-7xl">{children}</div>
         </main>
         <HelpButton />
       </div>

@@ -386,7 +386,7 @@ export function UsersTable({
                       {u.code ?? ""}
                     </td>
                     <td className="whitespace-nowrap p-2 font-semibold">{traineeCodes(u)}</td>
-                    <td className="p-2">{who(u)}</td>
+                    <td className="p-2 min-[1440px]:whitespace-nowrap">{who(u)}</td>
                     <td className="whitespace-nowrap p-3">{typeName(u.type)}</td>
                     <td className="p-2">{theirCourses(u)}</td>
                     <td className="whitespace-nowrap p-3" dir="ltr">
