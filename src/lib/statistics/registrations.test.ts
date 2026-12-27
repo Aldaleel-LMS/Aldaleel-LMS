@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { matches, NO_FILTERS, summarize, type Registration } from "./registrations";
 
 const one: Registration = {
-  trainerId: "t", program: "PMP", status: "active", userId: "u1", name: "A", userNo: "USR-000001", reg: "REG-PMP-D-0001", date: "2026-12-01",
+  trainerId: "t", program: "PMP", status: "active", userId: "u1", name: "A", userNo: "USR-0001", reg: "REG-PMP-D-0001", date: "2026-12-01",
 };
 
 describe("trainer statistics", () => {

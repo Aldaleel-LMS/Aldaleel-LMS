@@ -1,4 +1,5 @@
 -- The owner account also carries a trainer number when it is a trainer: "Super Admin · TR-003".
+-- User numbers are four digits: USR-0001.
 create or replace function private.set_member_code(p_user uuid)
 returns void language plpgsql security definer set search_path = ''
 as $$
@@ -39,7 +40,7 @@ begin
            when p.user_no = 1 then 'Super Admin' || case when v_trainer then ' · TR-' || lpad(p.trainer_no::text, 3, '0') else '' end
            when v_staff then 'Admin'
            when v_trainer then 'TR-' || lpad(p.trainer_no::text, 3, '0')
-           else 'USR-' || lpad(p.trainee_no::text, 6, '0')
+           else 'USR-' || lpad(p.trainee_no::text, greatest(4, length(p.trainee_no::text)), '0')
          end
    where id = p_user;
 end;
@@ -48,7 +49,7 @@ do $$
 declare
   v_user uuid;
 begin
-  for v_user in select id from public.profiles where user_no = 1 loop
+  for v_user in select id from public.profiles order by user_no loop
     perform private.set_member_code(v_user);
   end loop;
 end $$;

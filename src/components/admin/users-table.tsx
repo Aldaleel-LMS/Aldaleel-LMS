@@ -23,7 +23,7 @@ export type UserRow = {
   wanted?: { course: string; trainer: string };
   /** The hidden internal number; 1 is the owner account. */
   number?: number;
-  /** What is shown: Super Admin, Admin, TR-001 or USR-000001. */
+  /** What is shown: Super Admin, Admin, TR-001 or USR-0001. */
   code?: string;
   registered: string;
   email: string;

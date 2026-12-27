@@ -5,7 +5,7 @@ select plan(5);
 insert into auth.users (id, email) values
   ('f1111111-4800-1111-1111-111111111111', 'mc-one@test.local');
 select matches((select member_code from public.profiles where id = 'f1111111-4800-1111-1111-111111111111'),
-  '^USR-[0-9]{6}$', 'a new account is a numbered user');
+  '^USR-[0-9]{4}$', 'a new account is a numbered user');
 
 insert into public.user_roles (user_id, role_code) values ('f1111111-4800-1111-1111-111111111111', 'trainer');
 select matches((select member_code from public.profiles where id = 'f1111111-4800-1111-1111-111111111111'),
@@ -22,7 +22,7 @@ select is((select member_code from public.profiles where id = 'f2222222-4800-222
 
 delete from public.user_roles where user_id = 'f1111111-4800-1111-1111-111111111111' and role_code = 'trainer';
 select matches((select member_code from public.profiles where id = 'f1111111-4800-1111-1111-111111111111'),
-  '^USR-[0-9]{6}$', 'a former trainer is numbered as a user');
+  '^USR-[0-9]{4}$', 'a former trainer is numbered as a user');
 
 select * from finish();
 rollback;

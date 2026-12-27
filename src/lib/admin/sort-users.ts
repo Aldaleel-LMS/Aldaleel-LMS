@@ -40,8 +40,9 @@ export function sortUsers(
   locale: string,
   label: (column: UserColumn, value: string) => string = (_, value) => value,
 ) {
-  if (!sort) return ownerFirst(rows);
   const compare = new Intl.Collator(locale, { numeric: true, sensitivity: "base" }).compare;
+  // With no column chosen the list runs by number: Super Admin, Admin, TR-…, then USR-….
+  if (!sort) return ownerFirst([...rows].sort((a, b) => compare(a.code ?? "", b.code ?? "")));
   return ownerFirst(
     [...rows].sort((a, b) => {
       const x = text(a, sort.column, label);
