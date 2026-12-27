@@ -362,7 +362,7 @@ export function UsersTable({
         <>
           {/* Wide screens: a table that fits without sideways scrolling. */}
           <div className="hidden rounded-xl border border-line bg-white lg:block">
-            <table className="w-full text-[12pt] font-[Calibri,Carlito,sans-serif]">
+            <table className="w-full">
               <thead className="bg-brand-light text-brand">
                 <tr>
                   <th className="p-3 text-start">{selectAll}</th>
@@ -406,7 +406,7 @@ export function UsersTable({
               {t("selectAll")}
             </label>
             {onPage.map((u) => (
-              <div key={u.id} className="flex gap-3 rounded-xl border border-line bg-white p-3 text-[12pt] font-[Calibri,Carlito,sans-serif]">
+              <div key={u.id} className="flex gap-3 rounded-xl border border-line bg-white p-3">
                 {tick(u)}
                 <div className="flex min-w-0 flex-1 flex-col gap-1 break-words">
                   <p className="font-semibold">
