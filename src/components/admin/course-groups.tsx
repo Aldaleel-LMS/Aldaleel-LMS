@@ -4,6 +4,7 @@ import { pick } from "@/lib/i18n/pick";
 import { createClient } from "@/lib/supabase/server";
 import { StatusBadge } from "@/components/admin/ui";
 import { GroupCard } from "@/components/admin/group-card";
+import { SendGroup } from "@/components/admin/send-group";
 import { GroupForm } from "@/components/admin/group-form";
 import { Card } from "@/components/ui/card";
 import { GROUP_STATUSES } from "@/lib/validation/group";
@@ -28,7 +29,7 @@ export async function CourseGroups({ courseId }: { courseId: string }) {
   ]);
   const people = await supabase
     .from("profiles")
-    .select("id, full_name_ar, full_name_en")
+    .select("id, full_name_ar, full_name_en, trainer_code")
     .in("id", (staff.data ?? []).map((r) => r.user_id));
   const trainers = (people.data ?? []).map((p) => ({ value: p.id, label: pick(p, "full_name", l) || "—" }));
   const groups = data ?? [];
@@ -78,6 +79,9 @@ export async function CourseGroups({ courseId }: { courseId: string }) {
                 ))}
               </ol>
             )}
+            {(people.data ?? []).some((p) => p.id === trainerId && p.trainer_code === "A") ? (
+              <SendGroup groupId={g.id} count={members.filter((e) => e.status === "confirmed" || e.status === "completed").length} />
+            ) : null}
           </GroupCard>
         );
       })}

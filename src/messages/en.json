@@ -1520,7 +1520,26 @@
       "trainer": "Trainer",
       "chooseTrainer": "Choose the trainer",
       "autoCode": "The group code is given automatically, e.g. PMP-G-01.",
-      "noMembers": "No members yet."
+      "noMembers": "No members yet.",
+      "send": {
+        "button": "Send group to trainer",
+        "test": "Test the link with sample trainees",
+        "confirm": "The names, emails and phones of {count} trainees will be sent to the trainer's platform. Continue?",
+        "sent": "Sent. Trainees: {count}.",
+        "warnings": "Some trainee numbers belong to other people on the trainer's platform; tell the trainer.",
+        "failed": "Could not send ({code}).",
+        "errors": {
+          "no_key": "The secret key has not been added to the server settings yet.",
+          "unauthorized": "The key does not match the trainer's platform.",
+          "not_configured": "The trainer has not set the key on their platform yet.",
+          "wrong_trainer": "This group is not Ahmed Aldeib's.",
+          "unknown_course": "The trainer's platform does not know this course.",
+          "no_trainees": "The group has no confirmed trainees.",
+          "missing_name": "A trainee has no name. Add it, then send again.",
+          "network": "Could not connect. Try again.",
+          "notAllowed": "You are not allowed to send."
+        }
+      }
     },
     "users": "Users",
     "questions": "Questions",
