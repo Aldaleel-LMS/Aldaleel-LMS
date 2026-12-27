@@ -9,7 +9,6 @@ import { CertificateTabs } from "@/components/admin/certificate-tabs";
 import { EligibleList } from "@/components/admin/eligible-list";
 import type { Design } from "@/lib/certificates/design";
 import { CertificateRegistry } from "@/components/admin/certificate-registry";
-import { userCode } from "@/lib/admin/user-code";
 import { IssueForm, ReplaceForm, RevokeForm } from "@/components/admin/certificate-forms";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
@@ -41,7 +40,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
   const registry = await supabase
     .from("issued_certificates")
     .select(
-      "id, cert_no, reg_no, trainer_name, verification_code, holder_name_en, course_title_ar, course_title_en, issued_at, revoked_at, replaces_id, enrollments(profiles!enrollments_user_id_fkey(user_no))",
+      "id, cert_no, reg_no, trainer_name, verification_code, holder_name_en, course_title_ar, course_title_en, issued_at, revoked_at, replaces_id, enrollments(profiles!enrollments_user_id_fkey(member_code))",
     )
     .order("issued_at", { ascending: false })
     .limit(1000);
@@ -50,7 +49,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
     id: c.id,
     number: c.cert_no ?? "",
     name: c.holder_name_en ?? "",
-    user: userCode(c.enrollments?.profiles?.user_no),
+    user: c.enrollments?.profiles?.member_code ?? "",
     course: pick(c, "course_title", l) ?? "",
     trainer: c.trainer_name ?? "",
     reg: c.reg_no ?? "",

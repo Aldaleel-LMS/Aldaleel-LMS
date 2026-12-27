@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import type { UserRow } from "@/components/admin/users-table";
-import { userCode } from "@/lib/admin/user-code";
 import { pick } from "@/lib/i18n/pick";
 import type { Locale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/client";
@@ -126,7 +125,7 @@ export function UserCard({
         <style>{PRINT_CSS}</style>
         <p className="text-lg font-bold text-brand">{user.name || "—"}</p>
         {facts([
-          [t("col.number"), userCode(user.number)],
+          [t("col.number"), user.code ?? ""],
           [t("col.email"), user.email],
           [t("col.phone"), user.phone],
           [t("col.type"), typeName(user.type)],

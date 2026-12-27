@@ -8,7 +8,6 @@ import { EditUserForms, EnrollmentSection, TrainerCodeForm } from "@/components/
 import { userType } from "@/lib/admin/user-types";
 import { pick } from "@/lib/i18n/pick";
 import { uuid } from "@/lib/validation/common";
-import { userCode } from "@/lib/admin/user-code";
 
 /** One user's details and courses. */
 export async function EditUserSection({
@@ -44,7 +43,7 @@ export async function EditUserSection({
       <Link href={base}>{t("back")}</Link>
       <h1 className="text-2xl font-bold text-brand">{pick(p, "full_name", l) ?? email.data ?? "—"}</h1>
       <p className="text-sm text-muted">
-        {t("col.number")}: <bdi dir="ltr">{userCode(p.user_no)}</bdi>
+        {t("col.number")}: <bdi dir="ltr">{p.member_code}</bdi>
       </p>
       <EditUserForms
         isSelf={me?.id === p.id}

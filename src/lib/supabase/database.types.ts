@@ -1788,6 +1788,9 @@ export type Database = {
           trainer_code: string | null;
           wanted_course_id: string | null;
           wanted_trainer_id: string | null;
+          member_code: string | null;
+          trainer_no: number | null;
+          trainee_no: number | null;
           created_at: string;
           full_name_ar: string | null;
           full_name_en: string | null;
@@ -1803,6 +1806,9 @@ export type Database = {
           trainer_code?: string | null;
           wanted_course_id?: string | null;
           wanted_trainer_id?: string | null;
+          member_code?: string | null;
+          trainer_no?: number | null;
+          trainee_no?: number | null;
           created_at?: string;
           full_name_ar?: string | null;
           full_name_en?: string | null;
@@ -1817,6 +1823,9 @@ export type Database = {
           trainer_code?: string | null;
           wanted_course_id?: string | null;
           wanted_trainer_id?: string | null;
+          member_code?: string | null;
+          trainer_no?: number | null;
+          trainee_no?: number | null;
           created_at?: string;
           full_name_ar?: string | null;
           full_name_en?: string | null;
