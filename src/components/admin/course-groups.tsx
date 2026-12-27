@@ -39,6 +39,7 @@ export async function CourseGroups({ courseId }: { courseId: string }) {
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-brand">{t("add")}</h2>
         <GroupForm courseId={courseId} trainers={trainers} />
+        <SendGroup />
       </Card>
       {groups.length === 0 ? <p className="text-sm text-muted">{t("empty")}</p> : null}
       {groups.map((g) => {

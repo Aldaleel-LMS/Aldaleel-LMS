@@ -9,8 +9,8 @@ import { createClient } from "@/lib/supabase/client";
 
 const KNOWN = ["no_key", "unauthorized", "not_configured", "wrong_trainer", "unknown_course", "no_trainees", "missing_name", "network", "notAllowed"];
 
-/** Sends the group (or two made-up trainees, to try the link) to the trainer's own platform. */
-export function SendGroup({ groupId, count }: { groupId: string; count: number }) {
+/** Sends a group to the trainer's own platform; without a group, two made-up trainees to try the link. */
+export function SendGroup({ groupId, count = 0 }: { groupId?: string; count?: number }) {
   const t = useTranslations("Admin.groups.send");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ tone: "success" | "error"; text: string } | null>(null);
@@ -45,17 +45,16 @@ export function SendGroup({ groupId, count }: { groupId: string; count: number }
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          disabled={busy || count === 0}
-          onClick={() => window.confirm(t("confirm", { count })) && send({ groupId })}
-        >
-          {t("button")}
-        </Button>
-        <Button type="button" variant="secondary" disabled={busy} onClick={() => send({ test: true })}>
-          {t("test")}
-        </Button>
+      <div>
+        {groupId ? (
+          <Button type="button" disabled={busy || count === 0} onClick={() => window.confirm(t("confirm", { count })) && send({ groupId })}>
+            {t("button")}
+          </Button>
+        ) : (
+          <Button type="button" variant="secondary" disabled={busy} onClick={() => send({ test: true })}>
+            {t("test")}
+          </Button>
+        )}
       </div>
       {result ? <Alert tone={result.tone}>{result.text}</Alert> : null}
     </div>
