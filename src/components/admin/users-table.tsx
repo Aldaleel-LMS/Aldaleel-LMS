@@ -225,7 +225,7 @@ export function UsersTable({
       </button>
       {u.active ? null : <span className="ms-2 font-medium text-danger">{t("inactive")}</span>}
       <span className="block text-muted">
-        <bdi dir="ltr" className="break-all">{u.email}</bdi>
+        <bdi dir="ltr" className="[overflow-wrap:anywhere]">{u.email.replace("@", "\u200b@")}</bdi>
       </span>
       {u.phone ? (
         <span className="block text-muted">
