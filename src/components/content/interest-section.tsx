@@ -14,7 +14,7 @@ export async function InterestSection({ course }: { course?: string }) {
   ]);
   const courses = found.map((c) => ({ value: c.slug, label: pick(c, "title", locale as Locale) ?? c.slug }));
   return (
-    <section id="register" aria-labelledby="register-title" className="flex scroll-mt-36 flex-col gap-4">
+    <section id="register" aria-labelledby="register-title" className="flex scroll-mt-48 lg:scroll-mt-28 flex-col gap-4">
       <ScrollToHash id="register" />
       <h2 id="register-title" className="text-2xl font-bold text-brand">
         {t("formTitle")}

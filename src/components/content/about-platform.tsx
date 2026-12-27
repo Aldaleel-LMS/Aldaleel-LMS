@@ -7,7 +7,7 @@ const AUDIENCE = ["i1", "i2", "i3", "i4", "i5", "i6", "i7"] as const;
 export async function AboutPlatform() {
   const t = await getTranslations("Site");
   return (
-    <section id="about" aria-labelledby="about-title" className="flex scroll-mt-28 flex-col gap-4">
+    <section id="about" aria-labelledby="about-title" className="flex scroll-mt-48 lg:scroll-mt-28 flex-col gap-4">
       <h2 id="about-title" className="text-2xl font-bold text-brand">
         {t("aboutTitle")}
       </h2>

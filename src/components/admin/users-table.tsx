@@ -224,7 +224,7 @@ export function UsersTable({
       </button>
       {u.active ? null : <span className="ms-2 font-medium text-danger">{t("inactive")}</span>}
       <span className="block text-muted">
-        <bdi dir="ltr">{u.email}</bdi>
+        <bdi dir="ltr" className="break-all">{u.email}</bdi>
       </span>
       {u.phone ? (
         <span className="block text-muted">
@@ -365,14 +365,14 @@ export function UsersTable({
             <table className="w-full">
               <thead className="bg-brand-light text-brand">
                 <tr>
-                  <th className="p-3 text-start">{selectAll}</th>
+                  <th className="p-2 text-start">{selectAll}</th>
                   {sortHead("number")}
-                  <th scope="col" className="whitespace-nowrap p-3 text-start font-semibold">{t("regNo")}</th>
+                  <th scope="col" className="whitespace-nowrap p-2 text-start font-semibold">{t("regNo")}</th>
                   {sortHead("name")}
                   {sortHead("type")}
                   {sortHead("course")}
                   {sortHead("registered")}
-                  <th className="p-3">
+                  <th className="p-2">
                     <span className="sr-only">{t("edit")}</span>
                   </th>
                 </tr>
@@ -380,18 +380,18 @@ export function UsersTable({
               <tbody>
                 {onPage.map((u) => (
                   <tr key={u.id} className="border-t border-line align-top">
-                    <td className="p-3">{tick(u)}</td>
-                    <td className="whitespace-nowrap p-3 font-semibold" dir="ltr">
+                    <td className="p-2">{tick(u)}</td>
+                    <td className="whitespace-nowrap p-2 font-semibold" dir="ltr">
                       {userCode(u.number)}
                     </td>
-                    <td className="whitespace-nowrap p-3 font-semibold">{traineeCodes(u)}</td>
-                    <td className="p-3">{who(u)}</td>
+                    <td className="whitespace-nowrap p-2 font-semibold">{traineeCodes(u)}</td>
+                    <td className="p-2">{who(u)}</td>
                     <td className="whitespace-nowrap p-3">{typeName(u.type)}</td>
-                    <td className="p-3">{theirCourses(u)}</td>
+                    <td className="p-2">{theirCourses(u)}</td>
                     <td className="whitespace-nowrap p-3" dir="ltr">
                       {u.registered}
                     </td>
-                    <td className="p-3">
+                    <td className="p-2">
                       <ItemMenu items={menu(u)} />
                     </td>
                   </tr>

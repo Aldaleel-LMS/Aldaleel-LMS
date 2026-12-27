@@ -27,7 +27,7 @@ export async function AtpSection({ certificate = false }: { certificate?: boolea
     return certificate ? <p className="text-muted">{t("atpExpired")}</p> : null;
   }
   return (
-    <section id="atp" aria-labelledby="atp-title" className="flex scroll-mt-28 flex-col gap-6">
+    <section id="atp" aria-labelledby="atp-title" className="flex scroll-mt-48 lg:scroll-mt-28 flex-col gap-6">
       <Card className="flex flex-col items-center gap-6 sm:flex-row">
         <div className="p-3">
           <AtpSeal size={144} />
