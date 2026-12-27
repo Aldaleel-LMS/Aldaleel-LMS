@@ -54,17 +54,19 @@ Deno.serve(async (request) => {
     const groupId = typeof body?.groupId === "string" && UUID.test(body.groupId) ? body.groupId : "";
     if (!groupId) return json(request, 400, "invalid");
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    // Tables are read as the signed-in admin (row security applies): the service role has no table
+    // rights in this project. It is used only to look up sign-in emails.
     const [group, trainers, members] = await Promise.all([
-      admin.from("course_groups").select("code, starts_on, ends_on, courses(code, title_en)").eq("id", groupId).maybeSingle(),
-      admin.from("group_trainers").select("trainer_id").eq("group_id", groupId),
+      caller.from("course_groups").select("code, starts_on, ends_on, courses(code, title_en)").eq("id", groupId).maybeSingle(),
+      caller.from("group_trainers").select("trainer_id").eq("group_id", groupId),
       // Paid registrations only.
-      admin.from("enrollments").select("user_id, reg_no, trainee_code").eq("group_id", groupId)
+      caller.from("enrollments").select("user_id, reg_no, trainee_code").eq("group_id", groupId)
         .in("status", ["confirmed", "completed"]).limit(1000),
     ]);
     if (group.error || trainers.error || members.error) return json(request, 500, "generic");
     if (!group.data) return json(request, 404, "notFound");
     const ids = (trainers.data ?? []).map((t) => t.trainer_id);
-    const theirs = await admin.from("profiles").select("id").in("id", ids).eq("trainer_code", TRAINER_CODE);
+    const theirs = await caller.from("profiles").select("id").in("id", ids).eq("trainer_code", TRAINER_CODE);
     if (!theirs.data?.length) return json(request, 400, "wrong_trainer");
     const course = group.data.courses as unknown as { code: string; title_en: string } | null;
     const courseId = COURSES[course?.code ?? ""];
@@ -75,13 +77,13 @@ Deno.serve(async (request) => {
     for (let i = 0; i < rows.length; i += 20) {
       const part = await Promise.all(rows.slice(i, i + 20).map(async (m) => {
         const [profile, account] = await Promise.all([
-          admin.from("profiles").select("full_name_en, full_name_ar, phone, user_no").eq("id", m.user_id).single(),
+          caller.from("profiles").select("full_name_en, full_name_ar, phone, member_code").eq("id", m.user_id).single(),
           admin.auth.admin.getUserById(m.user_id),
         ]);
         const p = profile.data;
         if (!p) return null;
         const t: Trainee = {
-          trainee_number: m.reg_no ?? m.trainee_code ?? `USR-${String(p.user_no).padStart(6, "0")}`,
+          trainee_number: m.reg_no ?? m.trainee_code ?? p.member_code ?? "",
           name: (p.full_name_en || p.full_name_ar || "").trim(),
         };
         if (account.data.user?.email) t.email = account.data.user.email;
