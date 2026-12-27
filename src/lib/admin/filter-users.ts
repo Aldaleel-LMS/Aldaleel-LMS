@@ -12,7 +12,7 @@ export type UserFilter = {
 
 export const NO_FILTER: UserFilter = { text: "", group: "", course: "", status: "", selfOnly: false };
 
-export const inGroup = (u: UserRow, group: string) => !group || (group === "inactive" ? !u.active : u.type === group);
+export const inGroup = (u: UserRow, group: string) => !group || (group === "inactive" ? !u.active : u.type === group || (group === "trainer" && !!u.alsoTrainer));
 
 export function filterUsers(rows: UserRow[], f: UserFilter) {
   const text = f.text.trim().toLowerCase();

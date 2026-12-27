@@ -29,6 +29,8 @@ export type UserRow = {
   email: string;
   phone: string;
   type: string;
+  /** A manager who also trains. */
+  alsoTrainer?: boolean;
   active: boolean;
   /** Everything the search box looks in: both names, email, phone. */
   search?: string;
@@ -84,6 +86,7 @@ export function UsersTable({
   };
   const statusName = (s: string) => t(`status.${s}` as "status.confirmed");
   const typeName = (s: string) => t(`type.${s}` as "type.student");
+  const typeText = (u: UserRow) => (u.alsoTrainer ? `${typeName(u.type)} · ${typeName("trainer")}` : typeName(u.type));
   const shown = sortUsers(filterUsers(rows, filter), sort, locale, (column, value) =>
     column === "type" ? typeName(value) : statusName(value),
   );
@@ -110,7 +113,7 @@ export function UsersTable({
         u.code ?? "",
         c?.code ?? "",
         u.name,
-        typeName(u.type),
+        typeText(u),
         u.registered,
         u.email,
         u.phone,
@@ -387,7 +390,7 @@ export function UsersTable({
                     </td>
                     <td className="whitespace-nowrap p-2 font-semibold">{traineeCodes(u)}</td>
                     <td className="p-2 min-[1440px]:whitespace-nowrap">{who(u)}</td>
-                    <td className="whitespace-nowrap p-3">{typeName(u.type)}</td>
+                    <td className="whitespace-nowrap p-3">{typeText(u)}</td>
                     <td className="p-2">{theirCourses(u)}</td>
                     <td className="whitespace-nowrap p-3" dir="ltr">
                       {u.registered}
@@ -416,7 +419,7 @@ export function UsersTable({
                   <div className="font-semibold">{traineeCodes(u)}</div>
                   <div>{who(u)}</div>
                   <p className="text-muted">
-                    {typeName(u.type)} · <bdi dir="ltr">{u.registered}</bdi>
+                    {typeText(u)} · <bdi dir="ltr">{u.registered}</bdi>
                   </p>
                   <div>{theirCourses(u)}</div>
                 </div>
@@ -440,7 +443,7 @@ export function UsersTable({
       {rows
         .filter((u) => u.id === card)
         .map((u) => (
-          <UserCard key={u.id} user={u} typeName={typeName} statusName={statusName} onClose={() => setCard(null)} />
+          <UserCard key={u.id} user={u} typeName={() => typeText(u)} statusName={statusName} onClose={() => setCard(null)} />
         ))}
     </div>
   );
