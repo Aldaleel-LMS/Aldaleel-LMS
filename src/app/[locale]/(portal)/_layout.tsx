@@ -25,17 +25,20 @@ export default async function PortalLayout({ children, params }: LayoutProps<"/[
       <SiteHeader />
       <div className="flex flex-1 flex-col md:flex-row">
         <aside className="bg-brand-deep p-3 text-sm md:w-60 md:shrink-0 md:p-4">
-          <span className="mb-3 hidden px-3 text-base font-bold text-white md:block">{t("siteName")}</span>
-          <PortalNav roles={user.roles} />
-          <form action={signOut} className="md:mt-1">
-            <input type="hidden" name="locale" value={locale} />
-            <button
-              type="submit"
-              className="w-full whitespace-nowrap rounded-lg px-3 py-2.5 text-start text-[#D5DFE1] hover:bg-white/10 hover:text-white"
-            >
-              {tp("logout")}
-            </button>
-          </form>
+          {/* The column keeps its full height; the menu inside stays on screen below the header. */}
+          <div className="md:sticky md:top-36 lg:top-24">
+            <span className="mb-3 hidden px-3 text-base font-bold text-white md:block">{t("siteName")}</span>
+            <PortalNav roles={user.roles} />
+            <form action={signOut} className="md:mt-1">
+              <input type="hidden" name="locale" value={locale} />
+              <button
+                type="submit"
+                className="w-full whitespace-nowrap rounded-lg px-3 py-2.5 text-start text-[#D5DFE1] hover:bg-white/10 hover:text-white"
+              >
+                {tp("logout")}
+              </button>
+            </form>
+          </div>
         </aside>
         <main id="main" className="min-w-0 flex-1 p-4 sm:p-8">
           <div className="mx-auto flex max-w-5xl flex-col gap-6 has-[table]:max-w-7xl">{children}</div>
