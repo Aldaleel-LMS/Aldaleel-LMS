@@ -8,10 +8,10 @@ as $$
 declare
   v_course text;
 begin
-  if coalesce(btrim(new.code), '') = '' then
+  if btrim(new.code) = '' then  -- null stays refused
     select c.code into v_course from public.courses c where c.id = new.course_id;
     loop
-      new.code := private.next_serial(v_course || '-G', 2);
+      new.code := private.next_serial(coalesce(v_course, 'GRP') || '-G', 2);
       exit when not exists (select 1 from public.course_groups g where g.code = new.code);
     end loop;
   end if;
