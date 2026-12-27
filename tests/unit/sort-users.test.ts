@@ -38,12 +38,12 @@ describe("sortUsers", () => {
     const list = [
       { ...rows[0], code: "USR-0001" },
       { ...rows[1], code: "TR-002" },
-      { ...rows[2], code: "Super Admin · TR-003", number: 1 },
+      { ...rows[2], code: "Super Admin", number: 1 },
       { ...rows[0], code: "TR-001" },
       { ...rows[1], code: "Admin" },
     ];
     expect(sortUsers(list, null, "en").map((u) => u.code)).toEqual([
-      "Super Admin · TR-003",
+      "Super Admin",
       "Admin",
       "TR-001",
       "TR-002",

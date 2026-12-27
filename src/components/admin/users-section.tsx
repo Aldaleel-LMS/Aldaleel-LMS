@@ -101,7 +101,6 @@ export async function UsersSection({
             email: u.email,
             phone: u.phone ?? "",
             type: listedType(u.roles, theirs.map((e) => e.status)),
-            alsoTrainer: u.roles.includes("trainer") && listedType(u.roles, []) !== "trainer",
             active: u.is_active,
             courses: theirs.map((e) => ({
               courseId: e.course_groups?.course_id ?? "",
