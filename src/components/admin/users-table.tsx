@@ -8,12 +8,10 @@ import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ItemMenu, type MenuItem } from "@/components/admin/item-menu";
 import { UserCard } from "@/components/admin/user-card";
-import { STATUS_STYLES } from "@/components/admin/status-styles";
 import { filterUsers, inGroup, NO_FILTER, type UserFilter } from "@/lib/admin/filter-users";
 import { setUserActive } from "@/lib/admin/users";
 import { ExportButtons } from "@/components/ui/export-buttons";
-import { AddToCourse, type Choice, type CoursePrice, type OpenGroup } from "@/components/admin/add-to-course";
-import { sortUsers, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
+import { sortUsers, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
 
 export type UserRow = {
   id: string;
@@ -39,32 +37,27 @@ export type UserRow = {
 
 const PAGE = 25;
 const GROUPS = ["student", "registered", "alumni", "trainer", "registrar", "admin", "inactive"] as const;
-const STATUSES = ["confirmed", "pending", "completed", "expired", "cancelled"] as const;
 const field = "min-h-11 rounded-lg border border-line bg-white px-3 font-normal";
 
 /** The users, filtered as you type; the ticked ones (or all shown) can be exported to PDF, Word or Excel. */
 export function UsersTable({
   rows,
-  courses,
   me,
   limited,
   startSelfOnly = false,
   base = "/admin",
-  enrol,
 }: {
   base?: string;
   rows: UserRow[];
-  courses: Choice[];
   /** The signed-in account: it cannot switch itself off or delete itself. */
   me: string;
   /** The registration manager edits and registers only. */
   limited: boolean;
   startSelfOnly?: boolean;
-  /** Given in Registration: what the ticked users can be added to. */
-  enrol?: { courses: Choice[]; trainers: Choice[]; prices: Record<string, CoursePrice>; groups: OpenGroup[] };
 }) {
   const t = useTranslations("Users");
   const tr = useTranslations("Registration");
+  const ts = useTranslations("Subscribers");
   const te = useTranslations("Forms.errors");
   const locale = useLocale();
   const router = useRouter();
@@ -101,30 +94,9 @@ export function UsersTable({
   const sortBy = (column: UserColumn) =>
     setSort((old) => ({ column, descending: old?.column === column && !old.descending }));
 
-  // PDF, Word and Excel carry the same columns, one line per registration so it can be filtered by course.
-  const sheetHead = () => [
-    t("col.number"),
-    t("regNo"),
-    ...USER_COLUMNS.slice(1, 6).map((c) => t(`col.${c}`)),
-    t("col.account"),
-    ...USER_COLUMNS.slice(6).map((c) => t(`col.${c}`)),
-  ];
-  const sheetRows = () =>
-    exported.flatMap((u) =>
-      (u.courses.length > 0 ? u.courses : [null]).map((c) => [
-        u.code ?? "",
-        c?.code ?? "",
-        u.name,
-        typeName(u.type),
-        u.registered,
-        u.email,
-        u.phone,
-        u.active ? t("activeState") : t("inactive"),
-        c ? statusName(c.status) : "",
-        c?.date ?? "",
-        c?.course ?? "",
-      ]),
-    );
+  // PDF, Word and Excel carry what the list shows.
+  const sheetHead = () => [t("col.number"), t("col.name"), t("col.type"), t("col.registered")];
+  const sheetRows = () => exported.map((u) => [u.code ?? "", u.name, typeName(u.type), u.registered]);
   const today = () => new Date().toISOString().slice(0, 10);
   // The mark keeps the date reading left to right after the Arabic title.
   const reportTitle = () => `${t("title")} \u200E${today()}`;
@@ -144,15 +116,7 @@ export function UsersTable({
   function menu(u: UserRow): MenuItem[] {
     const open = (anchor = "") => router.push(`${base}/users/edit?id=${u.id}${anchor}`);
     const items: MenuItem[] = [{ label: t("edit"), onSelect: () => open() }];
-    if (enrol) {
-      items.push({
-        label: tr("addToCourse"),
-        onSelect: () => {
-          setPicked([u.id]);
-          requestAnimationFrame(() => document.getElementById("add-to-course")?.scrollIntoView({ behavior: "smooth" }));
-        },
-      });
-    } else if (!limited) items.push({ label: tr("addToCourse"), onSelect: () => open("#courses") });
+    items.push({ label: ts("add"), onSelect: () => router.push(`${base}/subscribers?user=${u.id}`) });
     if (limited || u.id === me) return items;
     items.push(
       { label: t("setPassword"), onSelect: () => open("#password") },
@@ -197,41 +161,8 @@ export function UsersTable({
         {u.name || "—"}
       </button>
       {u.active ? null : <span className="ms-2 font-medium text-danger">{t("inactive")}</span>}
-      <span className="block text-muted">
-        <bdi dir="ltr" className="[overflow-wrap:anywhere]">{u.email.replace("@", "\u200b@")}</bdi>
-      </span>
-      {u.phone ? (
-        <span className="block text-muted">
-          <bdi dir="ltr">{u.phone}</bdi>
-        </span>
-      ) : null}
     </>
   );
-  // One trainee number per course registration, in the order of the courses column.
-  const traineeCodes = (u: UserRow) =>
-    u.courses.length === 0
-      ? "—"
-      : u.courses.map((c, i) => (
-          <bdi key={i} dir="ltr" className="mb-1 block last:mb-0">
-            {c.code || "—"}
-          </bdi>
-        ));
-  const theirCourses = (u: UserRow) =>
-    u.courses.length === 0
-      ? "—"
-      : u.courses.map((c, i) => (
-          <span key={i} className="mb-1 flex flex-wrap items-center gap-2 last:mb-0">
-            <span>{c.course}</span>
-            <span className={`rounded-full px-2 py-0.5 font-medium ${STATUS_STYLES[c.status] ?? "bg-canvas"}`}>
-              {statusName(c.status)}
-            </span>
-            {c.until && (c.status === "confirmed" || c.status === "expired") ? (
-              <span className="text-muted">
-                {t("until")} <bdi dir="ltr">{c.until}</bdi>
-              </span>
-            ) : null}
-          </span>
-        ));
   // The box at the head of a list ticks or unticks that list only.
   const selectAll = (list: UserRow[]) => (
     <input
@@ -272,44 +203,13 @@ export function UsersTable({
           {t("search")}
           <input type="search" value={filter.text} onChange={(e) => narrow({ text: e.target.value })} dir="auto" className={field} />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          {t("course")}
-          <select value={filter.course} onChange={(e) => narrow({ course: e.target.value })} className={`${field} max-w-72`}>
-            <option value="">{t("anyCourse")}</option>
-            {courses.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          {t("col.status")}
-          <select value={filter.status} onChange={(e) => narrow({ status: e.target.value })} className={field}>
-            <option value="">{t("anyStatus")}</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {statusName(s)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {enrol ? (
+        {base === "/registration" ? (
           <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
             <input type="checkbox" className="size-4" checked={filter.selfOnly} onChange={(e) => narrow({ selfOnly: e.target.checked })} />
             {tr("selfRegistered")}
           </label>
         ) : null}
       </div>
-      {enrol ? (
-        <div id="add-to-course" hidden={selected.length === 0}>
-          <AddToCourse
-            key={selected.length === 1 ? selected[0].id : "many"}
-            users={selected.map((u) => u.id)}
-            {...enrol}
-          />
-        </div>
-      ) : null}
       {failed ? <Alert tone="error">{te.has(failed) ? te(failed as "generic") : te("generic")}</Alert> : null}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted">{t("count", { count: shown.length })}</p>
@@ -320,7 +220,7 @@ export function UsersTable({
             title: reportTitle(),
             head: sheetHead(),
             rows: sheetRows(),
-            widths: [12, 14, 30, 14, 16, 32, 18, 12, 16, 16, 40],
+            widths: [14, 32, 18, 16],
             rightToLeft: locale === "ar",
           })}
           // Nothing ticked: "Export"; some: how many; every one: "Export all".
@@ -347,14 +247,9 @@ export function UsersTable({
               <thead className="bg-brand-light text-brand">
                 <tr>
                   <th className="p-2 text-start">{selectAll(g.all)}</th>
-                  {/* Trainers have a trainer number, and no trainee number or enrolled course. */}
                   {sortHead("number", g.key === "trainers" ? t("trainerNo") : undefined)}
-                  {g.key === "trainers" ? null : (
-                    <th scope="col" className="whitespace-nowrap p-2 text-start font-semibold">{t("regNo")}</th>
-                  )}
                   {sortHead("name")}
                   {sortHead("type")}
-                  {g.key === "trainers" ? null : sortHead("course")}
                   {sortHead("registered")}
                   <th className="p-2">
                     <span className="sr-only">{t("edit")}</span>
@@ -368,10 +263,8 @@ export function UsersTable({
                     <td className="whitespace-nowrap p-2 font-semibold" dir="ltr">
                       {u.code ?? ""}
                     </td>
-                    {g.key === "trainers" ? null : <td className="whitespace-nowrap p-2 font-semibold">{traineeCodes(u)}</td>}
-                    <td className="p-2 min-[1440px]:whitespace-nowrap">{who(u)}</td>
+                    <td className="p-2">{who(u)}</td>
                     <td className="whitespace-nowrap p-3">{typeName(u.type)}</td>
-                    {g.key === "trainers" ? null : <td className="p-2">{theirCourses(u)}</td>}
                     <td className="whitespace-nowrap p-3" dir="ltr">
                       {u.registered}
                     </td>
@@ -396,12 +289,10 @@ export function UsersTable({
                   <p className="font-semibold">
                     <bdi dir="ltr">{u.code ?? ""}</bdi>
                   </p>
-                  {g.key === "trainers" ? null : <div className="font-semibold">{traineeCodes(u)}</div>}
                   <div>{who(u)}</div>
                   <p className="text-muted">
                     {typeName(u.type)} · <bdi dir="ltr">{u.registered}</bdi>
                   </p>
-                  {g.key === "trainers" ? null : <div>{theirCourses(u)}</div>}
                 </div>
                 <ItemMenu items={menu(u)} />
               </div>

@@ -3,13 +3,16 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
-/** The two halves of Registration and collection. */
+/** The parts of Registration and collection. */
 export function RegistrationTabs() {
   const t = useTranslations("Registration");
+  const ts = useTranslations("Subscribers");
   const path = usePathname();
   const onCollection = /\/registration\/(collection|receipt)/.test(path);
+  const onSubscribers = path.startsWith("/registration/subscribers");
   const tabs = [
-    { href: "/registration", label: t("tab.register"), active: !onCollection },
+    { href: "/registration", label: t("tab.register"), active: !onCollection && !onSubscribers },
+    { href: "/registration/subscribers", label: ts("title"), active: onSubscribers },
     { href: "/registration/collection", label: t("tab.collect"), active: onCollection },
   ];
   return (

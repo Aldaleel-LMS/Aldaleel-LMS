@@ -8,6 +8,7 @@ export function AdminTabs() {
   const t = useTranslations("AdminTabs");
   const path = usePathname().replace(/(.)\/$/, "$1");
   const users = path === "/admin" || path.startsWith("/admin/users");
+  const subscribers = path.startsWith("/admin/subscribers");
   const settings = path.startsWith("/admin/settings");
   const certificates = path.startsWith("/admin/certificates");
   const instructors = path.startsWith("/admin/instructors");
@@ -17,7 +18,8 @@ export function AdminTabs() {
       {(
         [
           ["/admin", "users", users],
-          ["/admin/courses", "courses", !users && !settings && !certificates && !instructors && !statistics],
+          ["/admin/subscribers", "subscribers", subscribers],
+          ["/admin/courses", "courses", !users && !subscribers && !settings && !certificates && !instructors && !statistics],
           ["/admin/certificates", "certificates", certificates],
           ["/admin/instructors", "instructors", instructors],
           ["/admin/statistics", "statistics", statistics],

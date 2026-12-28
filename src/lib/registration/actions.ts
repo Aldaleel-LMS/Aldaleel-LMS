@@ -50,6 +50,7 @@ export const addToCourse = action(
     trainer_id: uuid.or(z.literal("")),
     group_id: uuid.or(z.literal("")).optional(),
     date: day,
+    months: z.coerce.number({ error: "invalid" }).int().min(1).max(36).optional(),
   }),
   async (ctx, d) => {
     const { data, error } = await ctx.supabase.rpc("registration_enroll", {
@@ -58,11 +59,41 @@ export const addToCourse = action(
       p_trainer: d.trainer_id || null,
       p_date: d.date,
       p_group: d.group_id || null,
+      p_months: d.months ?? null,
     });
     if (error) return { error: ENROL_HINTS[error.hint ?? ""] ?? dbErrorKey(error) };
     return data ? { ok: true, counts: { added: data } } : { error: "noneAdded" };
   },
 );
+
+export const editSubscription = action(
+  z.object({
+    enrollment_id: uuid,
+    trainer_id: uuid,
+    date: day,
+    months: z.coerce.number().int().min(0).max(36),
+  }),
+  async (ctx, d) => {
+    const { error } = await ctx.supabase.rpc("subscription_edit", {
+      p_enrollment: d.enrollment_id,
+      p_trainer: d.trainer_id,
+      p_date: d.date,
+      // Nothing chosen keeps the length.
+      p_months: d.months || null,
+    });
+    if (error) return { error: ENROL_HINTS[error.hint ?? ""] ?? dbErrorKey(error) };
+    return { ok: true };
+  },
+);
+
+const change = (rpc: "subscription_cancel" | "subscription_delete") =>
+  action(z.object({ enrollment_id: uuid }), async (ctx, d) => {
+    const { error } = await ctx.supabase.rpc(rpc, { p_enrollment: d.enrollment_id });
+    return error ? { error: dbErrorKey(error) } : { ok: true };
+  });
+
+export const cancelSubscription = change("subscription_cancel");
+export const deleteSubscription = change("subscription_delete");
 
 const PAY_HINTS: Record<string, string> = {
   over_balance: "overBalance",

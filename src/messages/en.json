@@ -1589,7 +1589,8 @@
     "settings": "Platform settings",
     "certificates": "Certificates",
     "instructors": "Instructor statistics",
-    "statistics": "Company statistics"
+    "statistics": "Company statistics",
+    "subscribers": "Subscribers"
   },
   "ExamPlayer": {
     "title": "Exam",
@@ -1723,8 +1724,6 @@
       "register": "Registration",
       "collect": "Collection"
     },
-    "addToCourse": "Add to course",
-    "chosen": "Chosen: {count}",
     "course": "Course",
     "trainer": "Trainer",
     "fee": "Course fee (LYD)",
@@ -1762,7 +1761,6 @@
     "officerSignature": "Registration and collection officer",
     "companyStamp": "Company stamp",
     "secondPart": "Second payment (the balance)",
-    "period": "A registration lasts 6 months from its activation, unless the course settings give another length.",
     "mayPayTwice": "Full payment, or two payments: {first}% then {second}%.",
     "paidInFull": "Full payment only.",
     "noPrice": "The system manager has not set a price for this course yet.",
@@ -1970,5 +1968,33 @@
     "saved": "Saved.",
     "failed": "Could not save.",
     "preview": "Live preview"
+  },
+  "Subscribers": {
+    "title": "Subscribers",
+    "add": "Add subscriber",
+    "trainee": "Trainee",
+    "chooseTrainee": "Choose the trainee",
+    "number": "Trainee number",
+    "course": "Course",
+    "anyCourse": "All courses",
+    "trainer": "Trainer",
+    "chooseTrainer": "Choose the trainer",
+    "date": "Subscribed on",
+    "until": "Ends on",
+    "duration": "Subscription length",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "unchanged": "Unchanged",
+    "status": "Status",
+    "startsOnPayment": "The length counts from activation, after payment.",
+    "edit": "Edit subscription",
+    "cancel": "Cancel subscription",
+    "delete": "Delete subscription",
+    "confirmCancel": "Cancel {name}'s subscription to {course}? It stays listed with its number as Cancelled.",
+    "confirmDelete": "Delete {name}'s subscription to {course} for good? This cannot be undone, and its number is not given again.",
+    "save": "Save",
+    "close": "Close",
+    "search": "Search by number, name or trainer",
+    "count": "Subscriptions: {count}",
+    "none": "No subscribers."
   }
 }
