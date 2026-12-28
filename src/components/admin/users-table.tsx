@@ -11,9 +11,8 @@ import { UserCard } from "@/components/admin/user-card";
 import { STATUS_STYLES } from "@/components/admin/status-styles";
 import { filterUsers, inGroup, NO_FILTER, type UserFilter } from "@/lib/admin/filter-users";
 import { setUserActive } from "@/lib/admin/users";
-import { writeXlsx } from "@/lib/exams/transfer/xlsx";
+import { ExportButtons } from "@/components/ui/export-buttons";
 import { AddToCourse, type Choice, type CoursePrice, type OpenGroup } from "@/components/admin/add-to-course";
-import { writePdfReport } from "@/lib/admin/pdf-report";
 import { sortUsers, USER_COLUMNS, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
 
 export type UserRow = {
@@ -38,14 +37,12 @@ export type UserRow = {
   courses: { courseId?: string; course: string; code?: string; status: string; date: string; until?: string }[];
 };
 
-const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
 const PAGE = 25;
 const GROUPS = ["student", "registered", "alumni", "trainer", "registrar", "admin", "inactive"] as const;
 const STATUSES = ["confirmed", "pending", "completed", "expired", "cancelled"] as const;
 const field = "min-h-11 rounded-lg border border-line bg-white px-3 font-normal";
 
-/** The users, filtered as you type; the ticked ones (or all shown) can be exported to Excel or PDF. */
+/** The users, filtered as you type; the ticked ones (or all shown) can be exported to PDF, Word or Excel. */
 export function UsersTable({
   rows,
   courses,
@@ -104,7 +101,7 @@ export function UsersTable({
   const sortBy = (column: UserColumn) =>
     setSort((old) => ({ column, descending: old?.column === column && !old.descending }));
 
-  // Excel and PDF carry the same columns, one line per registration so it can be filtered by course.
+  // PDF, Word and Excel carry the same columns, one line per registration so it can be filtered by course.
   const sheetHead = () => [
     t("col.number"),
     t("regNo"),
@@ -131,38 +128,6 @@ export function UsersTable({
   const today = () => new Date().toISOString().slice(0, 10);
   // The mark keeps the date reading left to right after the Arabic title.
   const reportTitle = () => `${t("title")} \u200E${today()}`;
-
-  function download(data: Uint8Array, mime: string, extension: string) {
-    const url = URL.createObjectURL(new Blob([data as BlobPart], { type: mime }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${t("title")} ${today()}.${extension}`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  async function exportPdf() {
-    const data = await writePdfReport({
-      title: reportTitle(),
-      head: sheetHead(),
-      rows: sheetRows(),
-      rightToLeft: locale === "ar",
-    });
-    download(data, "application/pdf", "pdf");
-  }
-
-  async function exportExcel() {
-    const data = await writeXlsx([
-      {
-        name: t("title"),
-        title: reportTitle(),
-        rows: [sheetHead(), ...sheetRows()],
-        widths: [12, 14, 30, 14, 16, 32, 18, 12, 16, 16, 40],
-        rightToLeft: locale === "ar",
-      },
-    ]);
-    download(data, XLSX_MIME, "xlsx");
-  }
 
   const toggle = (id: string) =>
     setPicked((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old, id]));
@@ -348,24 +313,25 @@ export function UsersTable({
       {failed ? <Alert tone="error">{te.has(failed) ? te(failed as "generic") : te("generic")}</Alert> : null}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted">{t("count", { count: shown.length })}</p>
-        <div className="flex flex-wrap gap-2">
-          {(["Excel", "PDF"] as const).map((format) => (
-            <button
-              key={format}
-              type="button"
-              disabled={shown.length === 0}
-              onClick={format === "Excel" ? exportExcel : exportPdf}
-              className={buttonStyles.secondary}
-            >
-              {/* Nothing ticked: "Export"; some: how many; every one: "Export all". */}
-              {selected.length === 0
-                ? t("export", { format })
-                : selected.length === rows.length
-                  ? t("exportAll", { format })
-                  : t("exportSelected", { count: selected.length, format })}
-            </button>
-          ))}
-        </div>
+        <ExportButtons
+          name={t("title")}
+          disabled={shown.length === 0}
+          report={() => ({
+            title: reportTitle(),
+            head: sheetHead(),
+            rows: sheetRows(),
+            widths: [12, 14, 30, 14, 16, 32, 18, 12, 16, 16, 40],
+            rightToLeft: locale === "ar",
+          })}
+          // Nothing ticked: "Export"; some: how many; every one: "Export all".
+          label={(format) =>
+            selected.length === 0
+              ? t("export", { format })
+              : selected.length === rows.length
+                ? t("exportAll", { format })
+                : t("exportSelected", { count: selected.length, format })
+          }
+        />
       </div>
       {shown.length === 0 ? (
         <EmptyState>{t("none")}</EmptyState>

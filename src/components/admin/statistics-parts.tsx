@@ -1,9 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
-import { writeXlsx } from "@/lib/exams/transfer/xlsx";
-import { downloadXlsx } from "@/lib/download";
+import { ExportButtons } from "@/components/ui/export-buttons";
 import { STATUSES, type Filters } from "@/lib/statistics/registrations";
 
 export const field = "min-h-11 rounded-lg border border-line bg-white px-3 font-normal";
@@ -49,7 +47,7 @@ export function StatisticsFilters({
   );
 }
 
-/** A table with an Excel button that saves the same rows. */
+/** A table with PDF, Word and Excel buttons that save the same rows. */
 export function ReportTable({
   title,
   heads,
@@ -64,25 +62,15 @@ export function ReportTable({
 }) {
   const t = useTranslations("Statistics");
   const locale = useLocale();
-  async function exportExcel() {
-    const data = await writeXlsx([
-      {
-        name: title.slice(0, 31),
-        title,
-        rows: [heads, ...rows.map((r) => r.map(String))],
-        widths: heads.map(() => 18),
-        rightToLeft: locale === "ar",
-      },
-    ]);
-    downloadXlsx(data, title);
-  }
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold text-brand">{title}</h2>
-        <Button type="button" variant="secondary" onClick={exportExcel} disabled={rows.length === 0}>
-          Excel
-        </Button>
+        <ExportButtons
+          name={title}
+          disabled={rows.length === 0}
+          report={() => ({ title, head: heads, rows: rows.map((r) => r.map(String)), rightToLeft: locale === "ar" })}
+        />
       </div>
       {rows.length === 0 ? (
         <p className="text-sm text-muted">{t("none")}</p>

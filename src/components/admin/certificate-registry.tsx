@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Button } from "@/components/ui/button";
-import { writeXlsx } from "@/lib/exams/transfer/xlsx";
-import { downloadXlsx } from "@/lib/download";
+import { ExportButtons } from "@/components/ui/export-buttons";
 import { SendCertificate } from "@/components/admin/send-certificate";
 
 export type CertificateRecord = {
@@ -91,19 +89,6 @@ export function CertificateRegistry({ records, trainers }: { records: Certificat
     </div>
   );
 
-  async function exportExcel() {
-    const data = await writeXlsx([
-      {
-        name: t("registry"),
-        title: t("registry"),
-        rows: [heads, ...shown.map((r) => COLUMNS.map((c) => cell(r, c)))],
-        widths: [18, 30, 14, 34, 24, 20, 14, 12],
-        rightToLeft: locale === "ar",
-      },
-    ]);
-    downloadXlsx(data, t("registry"));
-  }
-
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-bold text-brand">{t("registry")}</h2>
@@ -123,9 +108,17 @@ export function CertificateRegistry({ records, trainers }: { records: Certificat
             ))}
           </select>
         </label>
-        <Button type="button" variant="secondary" onClick={exportExcel} disabled={shown.length === 0}>
-          Excel
-        </Button>
+        <ExportButtons
+          name={t("registry")}
+          disabled={shown.length === 0}
+          report={() => ({
+            title: t("registry"),
+            head: heads,
+            rows: shown.map((r) => COLUMNS.map((c) => cell(r, c))),
+            widths: [18, 30, 14, 34, 24, 20, 14, 12],
+            rightToLeft: locale === "ar",
+          })}
+        />
       </div>
       {groups.map((g) => {
         // Each trainee's certificates stay together.

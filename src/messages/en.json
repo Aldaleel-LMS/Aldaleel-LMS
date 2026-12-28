@@ -949,15 +949,10 @@
     "exportTitle": "Export questions",
     "exportIntroAdmin": "Download the questions with their answers and answer keys. Keep these files private: they contain the right answers.",
     "exportIntroTrainer": "Download the questions you proposed that are still drafts or in review, with their answers.",
-    "language": "Language",
-    "languageHint": "This format holds one language. Where a text is missing in this language, the other one is used.",
     "statusFilter": "Status",
     "allStatuses": "All statuses",
-    "aikenNote": "Aiken holds one right answer per question and no explanation. Questions with several right answers are left out.",
-    "exportButton": "Download",
     "exportEmpty": "No questions match these filters.",
     "exported": "{count, plural, one {# question} other {# questions}} exported.",
-    "skippedAiken": "{count, plural, one {# question with several right answers was} other {# questions with several right answers were}} left out (Aiken allows one).",
     "guideTitle": "File formats and templates",
     "guideIntro": "Excel and CSV use the same columns. Download a template, fill one row per question, and import it. The template's second sheet explains each column.",
     "templateXlsx": "Excel template",
@@ -994,7 +989,13 @@
     "templateExplanation": "Explanation",
     "backToCourse": "Back to {course} questions",
     "courseScope": "What you import here goes into the {course} course bank, and export covers only this course's questions.",
-    "choicesOnly": "Import and export files carry choice questions only. Matching, point and click, case and picture questions stay in the bank."
+    "choicesOnly": "Import and export files carry choice questions only. Matching, point and click, case and picture questions stay in the bank.",
+    "doc": {
+      "question": "Question",
+      "answer": "Answer {n}",
+      "correct": "Correct answer",
+      "explanation": "Explanation"
+    }
   },
   "Exams": {
     "editCol": "Edit",

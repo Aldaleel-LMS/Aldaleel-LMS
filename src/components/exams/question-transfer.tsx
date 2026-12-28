@@ -18,7 +18,6 @@ import {
   parseQuestions,
   questionTemplateCsv,
   questionTemplateXlsx,
-  SINGLE_LANGUAGE,
   templateColumns,
   type Format,
   type ParseResult,
@@ -29,6 +28,8 @@ import {
   questionsForExport,
   type ImportStatus,
 } from "@/lib/exams/transfer/db";
+import { questionsReport } from "@/lib/export/questions";
+import { downloadReport, EXPORT_FORMATS, type ExportFormat } from "@/lib/export/report";
 
 type Props = {
   base: "admin" | "trainer";
@@ -63,9 +64,7 @@ export function QuestionTransfer({ base, course }: Props) {
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
   // Export
-  const [exportFormat, setExportFormat] = useState<Format>("xlsx");
   const [exportStatus, setExportStatus] = useState<string>("");
-  const [exportLang, setExportLang] = useState<"ar" | "en">(locale);
   const [exporting, setExporting] = useState(false);
   const [exportMessage, setExportMessage] = useState<{ tone: "error" | "success"; text: string } | null>(
     null,
@@ -129,7 +128,7 @@ export function QuestionTransfer({ base, course }: Props) {
     }
   }
 
-  async function runExport() {
+  async function runExport(kind: ExportFormat) {
     setExporting(true);
     setExportMessage(null);
     try {
@@ -139,14 +138,20 @@ export function QuestionTransfer({ base, course }: Props) {
       });
       if (questions === null) return setExportMessage({ tone: "error", text: errors("notAllowed") });
       if (questions.length === 0) return setExportMessage({ tone: "error", text: t("exportEmpty") });
-      const out = await exportQuestions(exportFormat, questions, exportLang);
-      download(out.data, out.mime, out.fileName);
-      setExportMessage({
-        tone: "success",
-        text:
-          t("exported", { count: questions.length - out.skipped }) +
-          (out.skipped > 0 ? ` ${t("skippedAiken", { count: out.skipped })}` : ""),
-      });
+      // Excel keeps the columns an import reads back; PDF and Word are for reading.
+      if (kind === "Excel") {
+        const out = await exportQuestions("xlsx", questions, locale);
+        download(out.data, out.mime, out.fileName);
+      } else {
+        const report = questionsReport(questions, locale, t("exportTitle"), {
+          question: t("doc.question"),
+          answer: (n) => t("doc.answer", { n }),
+          correct: t("doc.correct"),
+          explanation: t("doc.explanation"),
+        });
+        await downloadReport(kind, report, "question-bank");
+      }
+      setExportMessage({ tone: "success", text: t("exported", { count: questions.length }) });
     } catch {
       setExportMessage({ tone: "error", text: errors("generic") });
     } finally {
@@ -314,26 +319,6 @@ export function QuestionTransfer({ base, course }: Props) {
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectInput
-            name="export_format"
-            label={t("format")}
-            value={exportFormat}
-            onChange={(e) => setExportFormat(e.target.value as Format)}
-            options={formatOptions}
-          />
-          {SINGLE_LANGUAGE.includes(exportFormat) ? (
-            <SelectInput
-              name="export_lang"
-              label={t("language")}
-              hint={t("languageHint")}
-              value={exportLang}
-              onChange={(e) => setExportLang(e.target.value as "ar" | "en")}
-              options={[
-                { value: "ar", label: "العربية" },
-                { value: "en", label: "English" },
-              ]}
-            />
-          ) : null}
-          <SelectInput
             name="export_status"
             label={t("statusFilter")}
             value={exportStatus}
@@ -345,11 +330,12 @@ export function QuestionTransfer({ base, course }: Props) {
           />
         </div>
         <p className="text-xs text-muted">{t("choicesOnly")}</p>
-        {exportFormat === "aiken" ? <p className="text-xs text-muted">{t("aikenNote")}</p> : null}
-        <div>
-          <Button onClick={runExport} disabled={exporting}>
-            {t("exportButton")}
-          </Button>
+        <div className="flex flex-wrap gap-2">
+          {EXPORT_FORMATS.map((kind) => (
+            <Button key={kind} variant="secondary" onClick={() => runExport(kind)} disabled={exporting}>
+              {kind}
+            </Button>
+          ))}
         </div>
         {exportMessage ? <Alert tone={exportMessage.tone}>{exportMessage.text}</Alert> : null}
       </Card>
