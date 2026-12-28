@@ -62,6 +62,14 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
     supabase.from("courses").select("id, code, title_ar, title_en, duration_hours").order("sort_order"),
     supabase.from("certificate_designs").select("course_id, enabled, auto_issue, require_domain_exams, show_verification, design"),
   ]);
+  // The instructors a certificate can be signed by, as their names print on it (English).
+  const trainerRoles = await supabase.from("user_roles").select("user_id").eq("role_code", "trainer");
+  const trainerProfiles = await supabase
+    .from("profiles")
+    .select("full_name_en")
+    .in("id", (trainerRoles.data ?? []).map((r) => r.user_id))
+    .order("full_name_en");
+  const trainers = (trainerProfiles.data ?? []).map((p) => p.full_name_en ?? "").filter(Boolean);
   const settings = (courses.data ?? []).map((c) => {
     const d = designs.data?.find((x) => x.course_id === c.id);
     return {
@@ -155,7 +163,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
               </>
             ),
           },
-          { id: "settings", label: t("tabs.settings"), content: <CertificateSettings courses={settings} /> },
+          { id: "settings", label: t("tabs.settings"), content: <CertificateSettings courses={settings} trainers={trainers} /> },
         ]}
       />
     </>

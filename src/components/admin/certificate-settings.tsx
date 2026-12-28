@@ -39,7 +39,7 @@ function assetPath(course: string, slot: ImageSlot, type: string) {
 const field = "min-h-11 w-full rounded-lg border border-line bg-white px-3 font-normal";
 
 /** Rules and design of each course's certificate, with a live preview. */
-export function CertificateSettings({ courses }: { courses: CourseSettings[] }) {
+export function CertificateSettings({ courses, trainers }: { courses: CourseSettings[]; trainers: string[] }) {
   const t = useTranslations("CertificateSettings");
   const locale = useLocale();
   const [all, setAll] = useState(courses);
@@ -172,13 +172,30 @@ export function CertificateSettings({ courses }: { courses: CourseSettings[] }) 
       {(["name", "role"] as const).map((k) => (
         <label key={k} className="flex flex-col gap-1 text-sm font-medium">
           {t(k === "name" ? "signatoryName" : "signatoryRole")}
-          <input
-            dir="ltr"
-            value={(course.design[slot]?.[k] as string | undefined) ?? ""}
-            placeholder={k === "name" && slot === "second" ? t("ownTrainer") : defaultDesign(course.code)[slot][k]}
-            onChange={(e) => set({ [slot]: { ...course.design[slot], [k]: e.target.value } })}
-            className={field}
-          />
+          {k === "name" && slot === "second" ? (
+            // The instructor is picked from the platform's trainers; none means the trainee's own.
+            <select
+              dir="ltr"
+              value={course.design.second?.name ?? ""}
+              onChange={(e) => set({ second: { ...design.second, ...course.design.second, name: e.target.value } })}
+              className={field}
+            >
+              <option value="">{t("ownTrainer")}</option>
+              {[...new Set([...trainers, course.design.second?.name ?? ""])].filter(Boolean).map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              dir="ltr"
+              value={(course.design[slot]?.[k] as string | undefined) ?? ""}
+              placeholder={defaultDesign(course.code)[slot][k]}
+              onChange={(e) => set({ [slot]: { ...course.design[slot], [k]: e.target.value } })}
+              className={field}
+            />
+          )}
         </label>
       ))}
       {image(slot, t("signature"), design[slot].signature)}
