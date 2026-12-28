@@ -847,7 +847,12 @@
     "trainer": "Trainer",
     "chooseTrainer": "Choose the trainer",
     "saveTrainer": "Save",
-    "trainerCode": "Trainer code (part of the registration ID)"
+    "trainerCode": "Trainer code (part of the registration ID)",
+    "list": {
+      "staff": "Admins",
+      "trainers": "Trainers",
+      "users": "Users"
+    }
   },
   "TrainingFiles": {
     "tab": "Training files",

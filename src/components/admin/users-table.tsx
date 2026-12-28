@@ -90,9 +90,17 @@ export function UsersTable({
   // A new search can drop ticked users from the list: only those still shown count.
   const selected = shown.filter((r) => picked.includes(r.id));
   const exported = selected.length > 0 ? selected : shown;
-  const pages = Math.max(1, Math.ceil(shown.length / PAGE));
+  // Three lists: the admins, the trainers, and everyone else. Only the last one grows enough to need pages.
+  const groupOf = (u: UserRow) => (u.type === "admin" || u.type === "registrar" ? "staff" : u.type === "trainer" ? "trainers" : "users");
+  const members = (key: string) => shown.filter((u) => groupOf(u) === key);
+  const pages = Math.max(1, Math.ceil(members("users").length / PAGE));
   const current = Math.min(page, pages - 1);
-  const onPage = shown.slice(current * PAGE, (current + 1) * PAGE);
+  const groups = (["staff", "trainers", "users"] as const)
+    .map((key) => {
+      const all = members(key);
+      return { key, all, rows: key === "users" ? all.slice(current * PAGE, (current + 1) * PAGE) : all };
+    })
+    .filter((g) => g.all.length > 0);
   const sortBy = (column: UserColumn) =>
     setSort((old) => ({ column, descending: old?.column === column && !old.descending }));
 
@@ -259,14 +267,17 @@ export function UsersTable({
             ) : null}
           </span>
         ));
-  const allTicked = shown.length > 0 && selected.length === shown.length;
-  const selectAll = (
+  // The box at the head of a list ticks or unticks that list only.
+  const selectAll = (list: UserRow[]) => (
     <input
       type="checkbox"
       className="size-4"
       aria-label={t("selectAll")}
-      checked={allTicked}
-      onChange={(e) => setPicked(e.target.checked ? shown.map((r) => r.id) : [])}
+      checked={list.every((u) => picked.includes(u.id))}
+      onChange={(e) => {
+        const ids = list.map((u) => u.id);
+        setPicked((old) => (e.target.checked ? [...new Set([...old, ...ids])] : old.filter((id) => !ids.includes(id))));
+      }}
     />
   );
 
@@ -359,13 +370,17 @@ export function UsersTable({
       {shown.length === 0 ? (
         <EmptyState>{t("none")}</EmptyState>
       ) : (
-        <>
+        groups.map((g) => (
+        <section key={g.key} aria-labelledby={`users-${g.key}`} className="flex flex-col gap-2">
+          <h2 id={`users-${g.key}`} className="text-lg font-bold text-brand">
+            {t(`list.${g.key}`)} ({g.all.length})
+          </h2>
           {/* Wide screens: a table that fits without sideways scrolling. */}
           <div className="hidden rounded-xl border border-line bg-white lg:block">
             <table className="w-full">
               <thead className="bg-brand-light text-brand">
                 <tr>
-                  <th className="p-2 text-start">{selectAll}</th>
+                  <th className="p-2 text-start">{selectAll(g.all)}</th>
                   {sortHead("number")}
                   <th scope="col" className="whitespace-nowrap p-2 text-start font-semibold">{t("regNo")}</th>
                   {sortHead("name")}
@@ -378,7 +393,7 @@ export function UsersTable({
                 </tr>
               </thead>
               <tbody>
-                {onPage.map((u) => (
+                {g.rows.map((u) => (
                   <tr key={u.id} className="border-t border-line align-top">
                     <td className="p-2">{tick(u)}</td>
                     <td className="whitespace-nowrap p-2 font-semibold" dir="ltr">
@@ -402,10 +417,10 @@ export function UsersTable({
           {/* Phones: one card per user. */}
           <div className="flex flex-col gap-2 lg:hidden">
             <label className="flex items-center gap-2 text-sm font-medium">
-              {selectAll}
+              {selectAll(g.all)}
               {t("selectAll")}
             </label>
-            {onPage.map((u) => (
+            {g.rows.map((u) => (
               <div key={u.id} className="flex gap-3 rounded-xl border border-line bg-white p-3">
                 {tick(u)}
                 <div className="flex min-w-0 flex-1 flex-col gap-1 break-words">
@@ -423,7 +438,8 @@ export function UsersTable({
               </div>
             ))}
           </div>
-        </>
+        </section>
+        ))
       )}
       {pages > 1 ? (
         <div className="flex items-center justify-center gap-3">
