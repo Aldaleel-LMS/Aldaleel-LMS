@@ -40,7 +40,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
   const registry = await supabase
     .from("issued_certificates")
     .select(
-      "id, cert_no, reg_no, trainer_name, verification_code, holder_name_en, course_title_ar, course_title_en, issued_at, revoked_at, replaces_id, enrollments(profiles!enrollments_user_id_fkey(member_code))",
+      "id, cert_no, reg_no, trainer_name, verification_code, holder_name_en, course_title_ar, course_title_en, issued_at, revoked_at, replaces_id, enrollments(trainer_id, profiles!enrollments_user_id_fkey(member_code))",
     )
     .order("issued_at", { ascending: false })
     .limit(1000);
@@ -52,6 +52,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
     user: c.enrollments?.profiles?.member_code ?? "",
     course: pick(c, "course_title", l) ?? "",
     trainer: c.trainer_name ?? "",
+    trainerId: c.enrollments?.trainer_id ?? "",
     reg: c.reg_no ?? "",
     issued: c.issued_at.slice(0, 10),
     status: replaced.has(c.id) ? ("replaced" as const) : c.revoked_at ? ("revoked" as const) : ("issued" as const),
@@ -66,10 +67,11 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
   const trainerRoles = await supabase.from("user_roles").select("user_id").eq("role_code", "trainer");
   const trainerProfiles = await supabase
     .from("profiles")
-    .select("full_name_en")
+    .select("id, full_name_en, trainer_code")
     .in("id", (trainerRoles.data ?? []).map((r) => r.user_id))
     .order("full_name_en");
-  const trainers = (trainerProfiles.data ?? []).map((p) => p.full_name_en ?? "").filter(Boolean);
+  const trainerList = (trainerProfiles.data ?? []).map((p) => ({ id: p.id, name: p.full_name_en ?? "", code: p.trainer_code ?? "" }));
+  const trainers = trainerList.map((p) => p.name).filter(Boolean);
   const settings = (courses.data ?? []).map((c) => {
     const d = designs.data?.find((x) => x.course_id === c.id);
     return {
@@ -106,7 +108,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
               reg: e.reg_no ?? "",
             }))} />,
           },
-          { id: "issued", label: t("tabs.issued"), content: <CertificateRegistry records={records} /> },
+          { id: "issued", label: t("tabs.issued"), content: <CertificateRegistry records={records} trainers={trainerList} /> },
           {
             id: "issue",
             label: t("tabs.issue"),

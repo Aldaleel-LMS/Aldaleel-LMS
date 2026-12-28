@@ -1847,7 +1847,28 @@
     },
     "print": "Print / save PDF",
     "view": "View",
-    "noneEligible": "No trainee is waiting for a certificate."
+    "noneEligible": "No trainee is waiting for a certificate.",
+    "noTrainer": "No trainer",
+    "send": {
+      "column": "Send to trainer",
+      "button": "Send certificate to the trainer",
+      "sending": "Sending…",
+      "confirm": "{name}'s certificate ({number}), its file and the trainee's email will be sent to the trainer's platform. Continue?",
+      "sent": "The certificate reached the trainer.",
+      "failed": "Sending failed ({code}).",
+      "errors": {
+        "no_key": "The link key is not set.",
+        "unauthorized": "The link key is wrong.",
+        "not_configured": "The trainer has not set the key on their platform yet.",
+        "wrong_trainer": "This trainee is not with this trainer.",
+        "unknown_course": "This course is not linked to the trainer's platform.",
+        "number_used": "This certificate number is used by another certificate on the trainer's platform.",
+        "already_delivered": "The trainee already has the certificate. Ask the trainer to change it.",
+        "too_large": "The certificate file is over the size limit.",
+        "network": "Could not connect. Try again.",
+        "notAllowed": "Only the system admin can send."
+      }
+    }
   },
   "Player": {
     "contents": "Course contents",
