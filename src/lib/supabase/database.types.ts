@@ -2667,9 +2667,29 @@ export type Database = {
         Returns: { course_id: string; price: number | null; first_percent: number | null }[];
       };
       registration_enroll: {
-        Args: { p_users: string[]; p_course: string; p_trainer: string | null; p_date: string };
-          p_group?: string | null;
+        Args: { p_users: string[]; p_course: string; p_trainer: string | null; p_date: string; p_group?: string | null; p_months?: number | null };
         Returns: number;
+      };
+      subscriptions_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string; user_id: string; code: string | null; trainee_ar: string; trainee_en: string;
+          course_id: string; course_ar: string; course_en: string;
+          trainer_id: string | null; trainer_ar: string | null; trainer_en: string | null;
+          subscribed_on: string; expires_at: string | null; months: number | null; status: string; deletable: boolean;
+        }[];
+      };
+      subscription_edit: {
+        Args: { p_enrollment: string; p_trainer: string; p_date: string; p_months?: number | null };
+        Returns: undefined;
+      };
+      subscription_cancel: {
+        Args: { p_enrollment: string };
+        Returns: undefined;
+      };
+      subscription_delete: {
+        Args: { p_enrollment: string };
+        Returns: undefined;
       };
       registration_self_registered: {
         Args: Record<PropertyKey, never>;

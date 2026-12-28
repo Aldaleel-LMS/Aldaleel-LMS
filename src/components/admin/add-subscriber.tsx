@@ -12,37 +12,51 @@ export type OpenGroup = { id: string; code: string; courseId: string; trainers: 
 /** What the system manager set for a course. */
 export type CoursePrice = { price: number | null; firstPercent: number | null };
 
-/** Course, trainer and date for the users ticked in the table; the fee is the course's price. */
-export function AddToCourse({
-  users,
+export const MONTHS = [1, 3, 6, 9, 12];
+
+/** One trainee from the users, with a course, a trainer, a length and a date. */
+export function AddSubscriber({
+  trainees,
+  trainee = "",
   courses,
   trainers,
   prices,
   groups,
 }: {
-  users: string[];
+  trainees: Choice[];
+  /** Already chosen when coming from the users list. */
+  trainee?: string;
   courses: Choice[];
   trainers: Choice[];
   prices: Record<string, CoursePrice>;
   groups: OpenGroup[];
 }) {
   const t = useTranslations("Registration");
+  const ts = useTranslations("Subscribers");
   const format = useFormatter();
   const today = new Date().toISOString().slice(0, 10);
+  const [user, setUser] = useState(trainee);
   const [course, setCourse] = useState(courses[0]?.value ?? "");
   const [trainer, setTrainer] = useState("");
+  const [months, setMonths] = useState("6");
   const available = groups.filter(
-    (g) => g.courseId === course && g.free >= users.length && (g.trainers.length === 0 || g.trainers.includes(trainer)),
+    (g) => g.courseId === course && g.free >= 1 && (g.trainers.length === 0 || g.trainers.includes(trainer)),
   );
   const chosen = prices[course];
   const money = (n: number) => format.number(n, { style: "currency", currency: "LYD" });
   return (
     <div className="rounded-xl border border-line bg-white p-4">
-      <h3 className="mb-2 font-bold text-brand">{t("addToCourse")}</h3>
-      <p className="mb-3 text-sm text-muted">{t("chosen", { count: users.length })}</p>
+      <h3 className="mb-3 font-bold text-brand">{ts("add")}</h3>
       <ActionForm action={addToCourse} successMessage={t("added")}>
-        <input type="hidden" name="users" value={users.join(",")} />
         <div className="grid gap-4 md:grid-cols-2">
+          <SelectInput
+            name="users"
+            label={ts("trainee")}
+            value={user}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setUser(e.target.value)}
+            options={[{ value: "", label: ts("chooseTrainee") }, ...trainees]}
+            required
+          />
           <SelectInput
             name="course_id"
             label={t("course")}
@@ -67,7 +81,14 @@ export function AddToCourse({
             ]}
             required
           />
-          <TextInput name="date" type="date" label={t("date")} defaultValue={today} dir="ltr" required />
+          <SelectInput
+            name="months"
+            label={ts("duration")}
+            value={months}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setMonths(e.target.value)}
+            options={MONTHS.map((n) => ({ value: String(n), label: ts("months", { count: n }) }))}
+          />
+          <TextInput name="date" type="date" label={ts("date")} defaultValue={today} dir="ltr" required />
         </div>
         {chosen?.price ? (
           <p className="font-semibold text-brand">
@@ -82,9 +103,9 @@ export function AddToCourse({
           <p className="text-sm text-danger">{t("noPrice")}</p>
         )}
         {trainer && available.length === 0 ? <p className="text-sm text-danger">{t("noGroup")}</p> : null}
-        <p className="text-sm text-muted">{t("period")}</p>
+        <p className="text-sm text-muted">{ts("startsOnPayment")}</p>
         <div>
-          <Button type="submit" disabled={!chosen?.price || available.length === 0}>{t("addToCourse")}</Button>
+          <Button type="submit" disabled={!user || !chosen?.price || available.length === 0}>{ts("add")}</Button>
         </div>
       </ActionForm>
     </div>

@@ -34,7 +34,7 @@ export async function UsersSection({
   const limited = !me?.roles.includes("admin");
   const [t, supabase] = await Promise.all([getTranslations("Users"), createClient()]);
   const registering = base === "/registration";
-  const [users, enrollments, courses, trainers, self, prices, numbers, groups] = await Promise.all([
+  const [users, enrollments, self, numbers] = await Promise.all([
     all((from) => supabase.rpc("admin_list_users", { p_limit: 200, p_offset: from }), 200),
     all(
       (from) =>
@@ -46,12 +46,8 @@ export async function UsersSection({
           .range(from, from + 999),
       1000,
     ),
-    supabase.from("courses").select("id, title_ar, title_en").order("sort_order"),
-    registering ? supabase.rpc("registration_trainers") : null,
     registering ? supabase.rpc("registration_self_registered") : null,
-    registering ? supabase.rpc("registration_course_prices") : null,
     all((from) => supabase.from("profiles").select("id, user_no, member_code, country, city").order("user_no").range(from, from + 999), 1000),
-    registering ? supabase.rpc("registration_groups") : null,
   ]);
   const own = new Set((self?.data ?? []).map((u) => u.id));
   const now = new Date().toISOString();
@@ -61,7 +57,6 @@ export async function UsersSection({
   const day = (iso: string) => isoToLibyaLocal(iso).slice(0, 10);
   const mine = new Map<string, typeof enrollments>();
   for (const e of enrollments) mine.set(e.user_id, [...(mine.get(e.user_id) ?? []), e]);
-  const courseChoices = (courses.data ?? []).map((c) => ({ value: c.id, label: pick(c, "title", locale) ?? "" }));
   return (
     <>
       <h2 className="text-xl font-bold text-brand">{t("title")}</h2>
@@ -71,22 +66,6 @@ export async function UsersSection({
         me={me?.id ?? ""}
         limited={limited}
         startSelfOnly={registering && sp.self === "1"}
-        courses={courseChoices}
-        enrol={
-          registering
-            ? {
-                courses: courseChoices,
-                prices: Object.fromEntries(
-                  (prices?.data ?? []).map((p) => [
-                    p.course_id,
-                    { price: p.price === null ? null : Number(p.price), firstPercent: p.first_percent },
-                  ]),
-                ),
-                trainers: (trainers?.data ?? []).map((p) => ({ value: p.id, label: pick(p, "name", locale) ?? "" })),
-                groups: (groups?.data ?? []).map((g) => ({ id: g.id, code: g.code, courseId: g.course_id, trainers: g.trainer_ids, free: g.free })),
-              }
-            : undefined
-        }
         rows={users.map((u) => {
           const theirs = mine.get(u.id) ?? [];
           return {
