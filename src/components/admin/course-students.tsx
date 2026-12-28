@@ -22,7 +22,6 @@ export async function CourseStudents({ courseId, locale }: { courseId: string; l
         "id, status, user_id, trainee_code, reg_no, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en), course_groups!inner(course_id)",
       )
       .eq("course_groups.course_id", courseId)
-      .neq("status", "cancelled")
       .order("created_at", { ascending: false }),
     supabase.from("lessons").select("id, course_modules!inner(course_id)").eq("course_modules.course_id", courseId),
   ]);
@@ -43,7 +42,7 @@ export async function CourseStudents({ courseId, locale }: { courseId: string; l
   if (rows.length === 0) return <EmptyState>{t("noStudents")}</EmptyState>;
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted">{t("studentCount", { count: rows.length })}</p>
+      <p className="text-sm text-muted">{t("studentCount", { count: rows.filter((r) => r.status !== "cancelled").length })}</p>
       <Table head={[t("regNo"), t("student"), t("registration"), t("progress")]}>
         {rows.map((r) => {
           const n = finished.get(r.user_id) ?? 0;

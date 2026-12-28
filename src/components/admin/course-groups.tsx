@@ -11,8 +11,9 @@ import { GROUP_STATUSES } from "@/lib/validation/group";
 
 /** The course's training groups: each one's dates and seats, with a form to add or change them. */
 export async function CourseGroups({ courseId }: { courseId: string }) {
-  const [t, format, supabase] = await Promise.all([
+  const [t, u, format, supabase] = await Promise.all([
     getTranslations("Admin.groups"),
+    getTranslations("Users.status"),
     getFormatter(),
     createClient(),
   ]);
@@ -43,8 +44,11 @@ export async function CourseGroups({ courseId }: { courseId: string }) {
       </Card>
       {groups.length === 0 ? <p className="text-sm text-muted">{t("empty")}</p> : null}
       {groups.map((g) => {
-        const members = g.enrollments.filter((e) => e.status !== "cancelled");
-        const taken = members.length;
+        // Cancelled trainees stay in the list with their numbers; they just do not take a seat.
+        const members = [...g.enrollments].sort((a, b) =>
+          (a.reg_no ?? a.trainee_code ?? "").localeCompare(b.reg_no ?? b.trainee_code ?? ""),
+        );
+        const taken = members.filter((e) => e.status !== "cancelled").length;
         const trainerId = g.group_trainers[0]?.trainer_id ?? "";
         const trainer = trainers.find((x) => x.value === trainerId)?.label ?? "—";
         const status = GROUP_STATUSES.find((s) => s === g.status) ?? "draft";
@@ -76,6 +80,7 @@ export async function CourseGroups({ courseId }: { courseId: string }) {
                   <li key={e.id}>
                     <bdi>{(e.profiles && pick(e.profiles, "full_name", l)) || "—"}</bdi>{" "}
                     <bdi dir="ltr" className="text-muted">{e.reg_no ?? e.trainee_code}</bdi>
+                    {e.status === "cancelled" ? <span className="ms-2 font-medium text-danger">{u("cancelled")}</span> : null}
                   </li>
                 ))}
               </ol>
