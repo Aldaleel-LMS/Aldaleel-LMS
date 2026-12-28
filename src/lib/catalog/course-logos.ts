@@ -23,6 +23,9 @@ const OFFICIAL_LOGOS: Record<string, string> = {
   "pmi-acp-preparation": "pmi-acp.jpg",
   "capm-preparation": "capm.png",
   "microsoft-project": "microsoft-project.png",
+  // Supplied 2026-12-28.
+  "pmi-cp-preparation": "pmi-cp.png",
+  "pmi-pmocp-preparation": "pmi-pmocp.png",
 };
 
 /** URL of the official logo bundled with the site for a course, or null. */

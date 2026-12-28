@@ -36,7 +36,7 @@ describe("course logo lookup", () => {
 });
 
 describe("official course logos", () => {
-  it("has the owner's file for each of the five original courses, and nothing for others", async () => {
+  it("has the owner's file for each course, and nothing for others", async () => {
     const { officialCourseLogoUrl } = await import("@/lib/catalog/course-logos");
     const fs = await import("node:fs");
     const slugs = [
@@ -45,6 +45,8 @@ describe("official course logos", () => {
       "pmi-acp-preparation",
       "capm-preparation",
       "microsoft-project",
+      "pmi-cp-preparation",
+      "pmi-pmocp-preparation",
     ];
     for (const slug of slugs) {
       const url = officialCourseLogoUrl(slug);
