@@ -12,8 +12,8 @@ export function RegistrationTabs() {
   const onSubscribers = path.startsWith("/registration/subscribers");
   const tabs = [
     { href: "/registration", label: t("tab.register"), active: !onCollection && !onSubscribers },
-    { href: "/registration/subscribers", label: ts("title"), active: onSubscribers },
     { href: "/registration/collection", label: t("tab.collect"), active: onCollection },
+    { href: "/registration/subscribers", label: ts("title"), active: onSubscribers },
   ];
   return (
     <div className="flex gap-2 border-b border-line print:hidden">
