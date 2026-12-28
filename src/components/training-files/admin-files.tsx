@@ -13,16 +13,14 @@ import {
   courseFilePath,
   courseFileProblem,
   formatBytes,
-  type CourseFileKind,
 } from "@/lib/training-files/course-files";
 import { fileTitle, FILE_COLUMNS, type CourseFileRow } from "./shared";
 
 /**
- * A course's files of one kind: the list, a "new" button above it, and each item's options.
- * An item is an uploaded file or a link. Videos sit with the lessons, documents under the
- * course's training files.
+ * A course's PDF files: the list, a "new" button above it, and each item's options.
+ * An item is an uploaded file or a link.
  */
-export function CourseFilesAdmin({ courseId, kind }: { courseId: string; kind: CourseFileKind }) {
+export function CourseFilesAdmin({ courseId }: { courseId: string }) {
   const t = useTranslations("TrainingFiles");
   const locale = useLocale();
   const format = useFormatter();
@@ -37,12 +35,12 @@ export function CourseFilesAdmin({ courseId, kind }: { courseId: string; kind: C
       .from("course_files")
       .select(FILE_COLUMNS)
       .eq("course_id", courseId)
-      .eq("kind", kind)
+      .eq("kind", "document")
       .order("created_at", { ascending: false });
     if (error) return setLoadError(true);
     setLoadError(false);
     setFiles(data ?? []);
-  }, [courseId, kind]);
+  }, [courseId]);
 
   useEffect(() => {
     // Initial fetch; the state is set once the request returns.
@@ -94,7 +92,7 @@ export function CourseFilesAdmin({ courseId, kind }: { courseId: string; kind: C
       {loadError ? <Alert tone="error">{t("errors.load")}</Alert> : null}
       <Card className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-brand">{t(kind === "document" ? "documents" : "videos")}</h2>
+          <h2 className="text-lg font-bold text-brand">{t("documents")}</h2>
           <Button
             onClick={() => {
               setNotice(null);
@@ -102,12 +100,12 @@ export function CourseFilesAdmin({ courseId, kind }: { courseId: string; kind: C
               setAdding(true);
             }}
           >
-            {t(kind === "document" ? "addDocument" : "addVideo")}
+            {t("addDocument")}
           </Button>
         </div>
-        <p className="max-w-3xl text-sm text-muted">{t(kind === "document" ? "documentIntro" : "videoIntro")}</p>
+        <p className="max-w-3xl text-sm text-muted">{t("documentIntro")}</p>
         {adding ? (
-          <FileForm courseId={courseId} kind={kind} onCancel={() => setAdding(false)} onDone={() => done(t("added"))} />
+          <FileForm courseId={courseId} onCancel={() => setAdding(false)} onDone={() => done(t("added"))} />
         ) : null}
         {files && files.length === 0 ? <p className="text-sm text-muted">{t("none")}</p> : null}
         {files && files.length > 0 ? (
@@ -143,7 +141,6 @@ export function CourseFilesAdmin({ courseId, kind }: { courseId: string; kind: C
                   <FileForm
                     key={editing.mode}
                     courseId={courseId}
-                    kind={kind}
                     existing={f}
                     mode={editing.mode}
                     onCancel={() => setEditing(null)}
@@ -164,14 +161,12 @@ const FIELD = "min-h-11 w-full rounded-lg border border-line bg-white px-3";
 /** A new item (name, then a file or a link), or a new file or link for an existing one. */
 function FileForm({
   courseId,
-  kind,
   existing,
   mode,
   onCancel,
   onDone,
 }: {
   courseId: string;
-  kind: CourseFileKind;
   existing?: CourseFileRow;
   mode?: "file" | "link";
   onCancel: () => void;
@@ -180,7 +175,7 @@ function FileForm({
   const t = useTranslations("TrainingFiles");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const id = (field: string) => `${kind}-${existing?.id ?? "new"}-${field}`;
+  const id = (field: string) => `document-${existing?.id ?? "new"}-${field}`;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -195,7 +190,7 @@ function FileForm({
     const rowId = existing?.id ?? crypto.randomUUID();
     let path: string | null = null;
     if (file) {
-      const problem = courseFileProblem(kind, file);
+      const problem = courseFileProblem("document", file);
       if (problem) return setError(t(`errors.${problem}`));
       path = courseFilePath(courseId, rowId, file.type);
       if (!path) return setError(t("errors.type"));
@@ -234,7 +229,7 @@ function FileForm({
         await supabase.from("course_files").insert({
           id: rowId,
           course_id: courseId,
-          kind,
+          kind: "document",
           title_ar: title,
           title_en: title,
           created_by: auth.user?.id ?? null,
@@ -267,8 +262,8 @@ function FileForm({
           <label htmlFor={id("file")} className="text-sm font-medium">
             {t("file")}
           </label>
-          <input id={id("file")} name="file" type="file" accept={COURSE_FILE_ACCEPT[kind]} disabled={busy} className="min-h-11 text-sm" />
-          <p className="text-xs text-muted">{t(kind === "document" ? "documentHint" : "videoHint")}</p>
+          <input id={id("file")} name="file" type="file" accept={COURSE_FILE_ACCEPT.document} disabled={busy} className="min-h-11 text-sm" />
+          <p className="text-xs text-muted">{t("documentHint")}</p>
         </div>
       ) : null}
       {mode !== "file" ? (

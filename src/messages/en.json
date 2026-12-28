@@ -858,13 +858,10 @@
   "TrainingFiles": {
     "tab": "Training files",
     "documents": "Course files (PDF)",
-    "videos": "Videos",
     "addDocument": "New file",
-    "addVideo": "New video",
     "title": "File name",
     "file": "File",
     "documentHint": "PDF only, up to 50 MB. At least one title, or the file name is used.",
-    "videoHint": "MP4, WebM or MOV, up to 50 MB. Trainees can only watch it on the site (no download button). A browser can never fully stop a determined person from saving a video it plays.",
     "uploading": "Uploading…",
     "none": "Nothing uploaded yet.",
     "delete": "Delete",
@@ -892,7 +889,6 @@
       "summary": "Trainee file"
     },
     "documentIntro": "The course files, as PDF. Each download is stamped with the trainee's name, the date and the course.",
-    "videoIntro": "The course's teaching videos. A trainee watches them once registration and payment are confirmed.",
     "rename": "Rename the file",
     "changeLink": "Change the file link",
     "changeFile": "Change the file",

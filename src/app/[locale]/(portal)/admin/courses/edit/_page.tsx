@@ -159,7 +159,6 @@ export default async function EditCoursePage({
             ))}
             <ModuleForm courseId={c.id} nextOrder={(mods.at(-1)?.sort_order ?? 0) + 1} />
           </Card>
-          <CourseFilesAdmin courseId={c.id} kind="video" />
         </>
       )}
     </>
@@ -196,7 +195,7 @@ async function CourseSection({
       <>
         <AdminHeader title={pick(c, "title", l) ?? ""} logo={<CourseLogo id={c.id} size="md" />} />
         <CourseTabs courseId={c.id} active={tab} />
-        <CourseFilesAdmin courseId={c.id} kind="document" />
+        <CourseFilesAdmin courseId={c.id} />
       </>
     );
   }

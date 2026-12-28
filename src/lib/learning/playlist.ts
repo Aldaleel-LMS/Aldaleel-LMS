@@ -47,10 +47,3 @@ export function lessonItems(lesson: LessonInput): PlaylistItem[] {
   }
   return videos.map((v, i) => ({ ...v, minutes: i === 0 ? lesson.minutes : null, files: i === 0 ? files : [] }));
 }
-
-/** A video uploaded or linked on the course itself, not under a lesson. */
-export function courseItem(file: Attachment): PlaylistItem {
-  const safe = safeHttpsUrl(file.url);
-  const video = videoOf(file.url, file.path) ?? (safe ? ({ kind: "link", url: safe } as const) : null);
-  return { id: file.id, title: file.title, minutes: null, video, files: [] };
-}
