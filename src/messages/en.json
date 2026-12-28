@@ -852,7 +852,8 @@
       "staff": "Admins",
       "trainers": "Trainers",
       "users": "Users"
-    }
+    },
+    "trainerNo": "Trainer number"
   },
   "TrainingFiles": {
     "tab": "Training files",

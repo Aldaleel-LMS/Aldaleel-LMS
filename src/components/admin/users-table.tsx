@@ -164,12 +164,12 @@ export function UsersTable({
 
   const count = (group: string) => rows.filter((u) => inGroup(u, group)).length;
   const groupName = (g: string) => (g === "inactive" ? t("inactive") : typeName(g));
-  const sortHead = (column: UserColumn) => {
+  const sortHead = (column: UserColumn, title: string = t(`col.${column}`)) => {
     const active = sort?.column === column;
     return (
       <th scope="col" className="p-3 text-start font-semibold" aria-sort={active ? (sort.descending ? "descending" : "ascending") : "none"}>
         <button type="button" onClick={() => sortBy(column)} className="inline-flex min-h-8 items-center gap-1 whitespace-nowrap font-semibold">
-          {t(`col.${column}`)}
+          {title}
           <span aria-hidden="true" className={active ? "" : "text-muted"}>
             {active ? (sort.descending ? "▼" : "▲") : "↕"}
           </span>
@@ -347,11 +347,14 @@ export function UsersTable({
               <thead className="bg-brand-light text-brand">
                 <tr>
                   <th className="p-2 text-start">{selectAll(g.all)}</th>
-                  {sortHead("number")}
-                  <th scope="col" className="whitespace-nowrap p-2 text-start font-semibold">{t("regNo")}</th>
+                  {/* Trainers have a trainer number, and no trainee number or enrolled course. */}
+                  {sortHead("number", g.key === "trainers" ? t("trainerNo") : undefined)}
+                  {g.key === "trainers" ? null : (
+                    <th scope="col" className="whitespace-nowrap p-2 text-start font-semibold">{t("regNo")}</th>
+                  )}
                   {sortHead("name")}
                   {sortHead("type")}
-                  {sortHead("course")}
+                  {g.key === "trainers" ? null : sortHead("course")}
                   {sortHead("registered")}
                   <th className="p-2">
                     <span className="sr-only">{t("edit")}</span>
@@ -365,10 +368,10 @@ export function UsersTable({
                     <td className="whitespace-nowrap p-2 font-semibold" dir="ltr">
                       {u.code ?? ""}
                     </td>
-                    <td className="whitespace-nowrap p-2 font-semibold">{traineeCodes(u)}</td>
+                    {g.key === "trainers" ? null : <td className="whitespace-nowrap p-2 font-semibold">{traineeCodes(u)}</td>}
                     <td className="p-2 min-[1440px]:whitespace-nowrap">{who(u)}</td>
                     <td className="whitespace-nowrap p-3">{typeName(u.type)}</td>
-                    <td className="p-2">{theirCourses(u)}</td>
+                    {g.key === "trainers" ? null : <td className="p-2">{theirCourses(u)}</td>}
                     <td className="whitespace-nowrap p-3" dir="ltr">
                       {u.registered}
                     </td>
@@ -393,12 +396,12 @@ export function UsersTable({
                   <p className="font-semibold">
                     <bdi dir="ltr">{u.code ?? ""}</bdi>
                   </p>
-                  <div className="font-semibold">{traineeCodes(u)}</div>
+                  {g.key === "trainers" ? null : <div className="font-semibold">{traineeCodes(u)}</div>}
                   <div>{who(u)}</div>
                   <p className="text-muted">
                     {typeName(u.type)} · <bdi dir="ltr">{u.registered}</bdi>
                   </p>
-                  <div>{theirCourses(u)}</div>
+                  {g.key === "trainers" ? null : <div>{theirCourses(u)}</div>}
                 </div>
                 <ItemMenu items={menu(u)} />
               </div>
