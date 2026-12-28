@@ -1,6 +1,6 @@
 -- Certificates and public verification (migration 0011).
 begin;
-select plan(30);
+select plan(28);
 
 insert into auth.users (id, email) values
   ('c1000000-0000-0000-0000-000000000001', 'c-admin@test.local'),
@@ -91,27 +91,11 @@ select lives_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-0000
   'staff can type the name when the profile has none');
 select isnt((select count(distinct verification_code)::int from public.issued_certificates), 1, 'codes differ');
 
--- completion rules: lessons completed and the final exam passed with at least 70%
-select throws_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000000000007', 'completion') $$,
-  'P0001', 'The trainee has not completed all lessons of the course', 'no certificate before the lessons are completed');
-select lives_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000000000007', 'attendance') $$,
-  'the completion rules do not apply to an attendance certificate');
-select set_config('role', 'postgres', true);
-select set_config('request.jwt.claims', '', true);
-insert into public.lesson_progress (user_id, lesson_id, completed_at)
-  values ('c1000000-0000-0000-0000-000000000007', 'c7000000-0000-0000-0000-0000000000c1', now());
-insert into public.exam_attempts (exam_id, user_id, attempt_no, submitted_at, score, passed, status)
-  values ('c8000000-0000-0000-0000-0000000000c1', 'c1000000-0000-0000-0000-000000000007', 1, now(), 60, false, 'submitted');
-select pg_temp.as_user('c1000000-0000-0000-0000-000000000001');
-select throws_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000000000007', 'completion') $$,
-  'P0001', 'The trainee has not passed the final exam with at least 70 percent', 'no certificate with a failing final exam score');
-select set_config('role', 'postgres', true);
-select set_config('request.jwt.claims', '', true);
-insert into public.exam_attempts (exam_id, user_id, attempt_no, submitted_at, score, passed, status)
-  values ('c8000000-0000-0000-0000-0000000000c1', 'c1000000-0000-0000-0000-000000000007', 2, now(), 75, true, 'submitted');
-select pg_temp.as_user('c1000000-0000-0000-0000-000000000001');
+-- no conditions: a registered trainee can be certified before doing any lesson or exam
 select lives_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000000000007', 'completion') $$,
-  'a completion certificate is issued once lessons are done and the final exam is passed');
+  'a completion certificate needs only a confirmed registration');
+select lives_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000000000007', 'attendance') $$,
+  'so does an attendance certificate');
 
 -- ---------------------------------------------------------------- others cannot issue
 select pg_temp.as_user('c1000000-0000-0000-0000-000000000005');

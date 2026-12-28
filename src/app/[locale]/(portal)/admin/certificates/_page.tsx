@@ -61,7 +61,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
   const [eligible, courses, designs] = await Promise.all([
     supabase.rpc("certificate_eligible"),
     supabase.from("courses").select("id, code, title_ar, title_en, duration_hours").order("sort_order"),
-    supabase.from("certificate_designs").select("course_id, enabled, auto_issue, require_domain_exams, show_verification, design"),
+    supabase.from("certificate_designs").select("course_id, enabled, auto_issue, show_verification, design"),
   ]);
   // The instructors a certificate can be signed by, as their names print on it (English).
   const trainerRoles = await supabase.from("user_roles").select("user_id").eq("role_code", "trainer");
@@ -82,7 +82,6 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
       hours: c.duration_hours,
       enabled: d?.enabled ?? true,
       autoIssue: d?.auto_issue ?? false,
-      requireDomains: d?.require_domain_exams ?? false,
       showVerification: d?.show_verification ?? true,
       design: (d?.design ?? {}) as Partial<Design>,
     };

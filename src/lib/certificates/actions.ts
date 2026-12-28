@@ -14,7 +14,6 @@ const HINTS: Record<string, string> = {
   holder_name_missing: "holderName",
   certificate_exists: "certificateExists",
   certificate_not_eligible: "notEligible",
-  certificate_requirements_unmet: "requirementsUnmet",
   certificate_disabled: "certificateDisabled",
 };
 

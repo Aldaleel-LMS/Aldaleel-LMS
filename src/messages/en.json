@@ -289,7 +289,6 @@
       "trainerCode": "This trainer has no code. The system manager sets it on the trainer's page.",
       "trainerCodeFormat": "The trainer code is 1 to 3 English letters.",
       "trainerCodeTaken": "Another trainer uses this code.",
-      "requirementsUnmet": "The trainee has not met the completion requirements.",
       "certificateDisabled": "Certificates are turned off for this course.",
       "groupUnavailable": "This group is not available for the course and trainer."
     },
@@ -1933,7 +1932,6 @@
     "rules": "Rules",
     "enabled": "Certificate turned on for this course",
     "autoIssue": "Issue on its own when the trainee completes the course",
-    "requireDomains": "Require passing the domain exams",
     "showVerification": "Show the verification link at the bottom",
     "colors": "Colours",
     "outer": "Outer frame",

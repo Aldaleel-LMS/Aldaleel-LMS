@@ -26,7 +26,6 @@ export type CourseSettings = {
   hours: number | null;
   enabled: boolean;
   autoIssue: boolean;
-  requireDomains: boolean;
   showVerification: boolean;
   design: Partial<Design>;
 };
@@ -75,7 +74,6 @@ export function CertificateSettings({ courses, trainers }: { courses: CourseSett
         course_id: course.id,
         enabled: course.enabled,
         auto_issue: course.autoIssue,
-        require_domain_exams: course.requireDomains,
         show_verification: course.showVerification,
         design: course.design,
         updated_at: new Date().toISOString(),
@@ -90,7 +88,6 @@ export function CertificateSettings({ courses, trainers }: { courses: CourseSett
             course_id: c.id,
             enabled: c.enabled,
             auto_issue: c.autoIssue,
-            require_domain_exams: c.requireDomains,
             show_verification: c.showVerification,
             design: { ...c.design, ...company },
             updated_at: new Date().toISOString(),
@@ -102,7 +99,7 @@ export function CertificateSettings({ courses, trainers }: { courses: CourseSett
     setState("saved");
   }
 
-  const check = (key: "enabled" | "autoIssue" | "requireDomains" | "showVerification") => (
+  const check = (key: "enabled" | "autoIssue" | "showVerification") => (
     <label className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3 text-sm">
       <input type="checkbox" checked={course[key]} onChange={(e) => change({ [key]: e.target.checked })} />
       {t(key)}
@@ -220,7 +217,6 @@ export function CertificateSettings({ courses, trainers }: { courses: CourseSett
           {heading("rules")}
           {check("enabled")}
           {check("autoIssue")}
-          {check("requireDomains")}
           {check("showVerification")}
           {heading("colors")}
           <div className="flex flex-wrap gap-4">

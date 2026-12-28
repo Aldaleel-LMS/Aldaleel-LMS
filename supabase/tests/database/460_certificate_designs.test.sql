@@ -29,7 +29,7 @@ set local request.jwt.claims = '{"sub":"e1111111-4600-1111-1111-111111111111","r
 select throws_ok($$select public.issue_certificate('e6000000-4600-0000-0000-000000000001', 'attendance')$$,
   'P0001', 'Certificates are turned off for this course', 'a course can turn certificates off');
 update public.certificate_designs set enabled = true where course_id = 'e4000000-4600-0000-0000-000000000001';
-select is((select count(*)::int from public.certificate_eligible() where course_en = 'One'), 0, 'not eligible before finishing');
+select is((select count(*)::int from public.certificate_eligible() where course_en = 'One'), 1, 'eligible as soon as registered');
 
 reset role;
 insert into public.lesson_progress (user_id, lesson_id, completed_at) values
