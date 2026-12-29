@@ -22,7 +22,7 @@ export async function CourseGroups({ courseId }: { courseId: string }) {
     supabase
       .from("course_groups")
       .select(
-        "id, code, starts_on, ends_on, capacity, status, group_trainers(trainer_id), enrollments(id, status, reg_no, trainee_code, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en))",
+        "id, code, starts_on, ends_on, capacity, status, sent_to_trainer_at, group_trainers(trainer_id), enrollments(id, status, reg_no, trainee_code, profiles!enrollments_user_id_fkey(full_name_ar, full_name_en))",
       )
       .eq("course_id", courseId)
       .order("created_at", { ascending: false }),
@@ -85,8 +85,13 @@ export async function CourseGroups({ courseId }: { courseId: string }) {
                 ))}
               </ol>
             )}
-            {(people.data ?? []).some((p) => p.id === trainerId && p.trainer_code === "A") ? (
-              <SendGroup groupId={g.id} count={members.filter((e) => e.status === "confirmed" || e.status === "completed").length} />
+            {g.sent_to_trainer_at ? <p className="text-sm text-muted">{t("send.sentOn", { date: day(g.sent_to_trainer_at) })}</p> : null}
+            {trainerId ? (
+              <SendGroup
+                groupId={g.id}
+                count={members.filter((e) => e.status === "confirmed" || e.status === "completed").length}
+                external={(people.data ?? []).some((p) => p.id === trainerId && p.trainer_code === "A")}
+              />
             ) : null}
           </GroupCard>
         );

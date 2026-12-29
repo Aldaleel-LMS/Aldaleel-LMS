@@ -18,6 +18,7 @@ export type CertificateRecord = {
   issued: string;
   status: "issued" | "revoked" | "replaced";
   code: string;
+  sent: string;
 };
 
 const COLUMNS = ["number", "name", "user", "course", "trainer", "reg", "issued", "status"] as const;
@@ -48,7 +49,7 @@ export function CertificateRegistry({ records, trainers }: { records: Certificat
     { id: "", name: t("noTrainer"), code: "", has: (r: CertificateRecord) => !known.has(r.trainerId) },
   ];
 
-  const table = (rows: CertificateRecord[], canSend: boolean) => (
+  const table = (rows: CertificateRecord[], canSend: boolean, external: boolean) => (
     <div className="overflow-x-auto rounded-xl border border-line bg-white">
       <table className="w-full text-sm">
         <thead className="bg-surface text-brand">
@@ -80,7 +81,10 @@ export function CertificateRegistry({ records, trainers }: { records: Certificat
                 {r.status === "issued" ? <Link href={`/learn/certificate?id=${r.id}`}>{t("view")}</Link> : "—"}
               </td>
               {canSend ? (
-                <td className="p-3">{r.status === "issued" ? <SendCertificate id={r.id} name={r.name} number={r.number} /> : "—"}</td>
+                <td className="p-3">
+                  {r.status === "issued" ? <SendCertificate id={r.id} name={r.name} number={r.number} external={external} /> : "—"}
+                  {r.sent ? <span className="mt-1 block text-xs text-muted">{t("send.sentOn", { date: r.sent })}</span> : null}
+                </td>
               ) : null}
             </tr>
           ))}
@@ -133,7 +137,7 @@ export function CertificateRegistry({ records, trainers }: { records: Certificat
             {rows.length === 0 ? (
               <p className="text-sm text-muted">{t("noRecords")}</p>
             ) : (
-              table(rows, g.code === LINKED_TRAINER)
+              table(rows, !!g.id, g.code === LINKED_TRAINER)
             )}
           </div>
         );

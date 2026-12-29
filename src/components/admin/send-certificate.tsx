@@ -12,7 +12,7 @@ import { elementToPdfBase64 } from "@/lib/certificates/pdf";
 import { publicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/client";
 
-const KNOWN = ["no_key", "unauthorized", "not_configured", "wrong_trainer", "unknown_course", "number_used", "already_delivered", "too_large", "network", "notAllowed"];
+const KNOWN = ["no_key", "unauthorized", "not_configured", "wrong_trainer", "unknown_course", "number_used", "already_delivered", "too_large", "no_trainer", "network", "notAllowed"];
 
 /** The certificate exactly as its view page shows it, as a PDF. */
 async function certificatePdf(id: string) {
@@ -68,17 +68,31 @@ async function certificatePdf(id: string) {
   }
 }
 
-/** Sends one certificate, with its PDF, to the trainer's own platform. */
-export function SendCertificate({ id, name, number }: { id: string; name: string; number: string }) {
+/** Sends one certificate to its trainer's panel, and also, with its PDF, to the trainer's own platform when `external`. */
+export function SendCertificate({ id, name, number, external = false }: { id: string; name: string; number: string; external?: boolean }) {
   const t = useTranslations("Certificates.send");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function send() {
-    if (!window.confirm(t("confirm", { name, number }))) return;
+    if (!window.confirm(t(external ? "confirm" : "confirmPanel", { name, number }))) return;
     setBusy(true);
     setResult(null);
+    let panel = "";
     try {
+      const sent = await createClient().rpc("send_certificate_to_trainer", { p_certificate_id: id });
+      if (sent.error) {
+        const { code, hint } = sent.error;
+        setResult({ ok: false, text: t(`errors.${code === "42501" ? "notAllowed" : hint === "no_trainer" ? "no_trainer" : "network"}`) });
+        setBusy(false);
+        return;
+      }
+      panel = t("toPanel");
+      if (!external) {
+        setResult({ ok: true, text: panel });
+        setBusy(false);
+        return;
+      }
       const pdf = await certificatePdf(id);
       const { data } = await createClient().auth.getSession();
       const res = await fetch(`${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/send-certificate`, {
@@ -92,9 +106,10 @@ export function SendCertificate({ id, name, number }: { id: string; name: string
       });
       const reply = (await res.json()) as { ok?: boolean; error?: string };
       const code = reply.error ?? "";
-      setResult(reply.ok ? { ok: true, text: t("sent") } : { ok: false, text: KNOWN.includes(code) ? t(`errors.${code}`) : t("failed", { code }) });
+      const outcome = reply.ok ? t("sent") : KNOWN.includes(code) ? t(`errors.${code}`) : t("failed", { code });
+      setResult({ ok: !!reply.ok, text: `${panel} ${outcome}` });
     } catch {
-      setResult({ ok: false, text: t("errors.network") });
+      setResult({ ok: false, text: [panel, t("errors.network")].filter(Boolean).join(" ") });
     }
     setBusy(false);
   }

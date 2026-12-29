@@ -9,6 +9,7 @@ import { pick } from "@/lib/i18n/pick";
 import { StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
+import { TrainerInbox } from "@/components/portal/trainer-inbox";
 import { NoAccess } from "@/components/portal/no-access";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/trainer">): Promise<Metadata> {
@@ -61,6 +62,7 @@ export default async function TrainerPage({ params }: PageProps<"/[locale]/train
           ))}
         </Table>
       )}
+      <TrainerInbox locale={l} trainerId={mine ? user.id : null} />
     </>
   );
 }

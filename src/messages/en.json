@@ -1549,8 +1549,12 @@
           "no_trainees": "The group has no confirmed trainees.",
           "missing_name": "A trainee has no name. Add it, then send again.",
           "network": "Could not connect. Try again.",
-          "notAllowed": "You are not allowed to send."
-        }
+          "notAllowed": "You are not allowed to send.",
+          "no_trainer": "This group has no trainer."
+        },
+        "confirmPanel": "The group ({count} trainees) will reach the trainer panel. Continue?",
+        "toPanel": "The group reached the trainer panel.",
+        "sentOn": "Sent to the trainer: {date}"
       }
     },
     "users": "Users",
@@ -1872,8 +1876,12 @@
         "already_delivered": "The trainee already has the certificate. Ask the trainer to change it.",
         "too_large": "The certificate file is over the size limit.",
         "network": "Could not connect. Try again.",
-        "notAllowed": "Only the system admin can send."
-      }
+        "notAllowed": "Only the system admin can send.",
+        "no_trainer": "This certificate has no trainer."
+      },
+      "confirmPanel": "{name}'s certificate ({number}) will reach the trainer panel. Continue?",
+      "toPanel": "The certificate reached the trainer panel.",
+      "sentOn": "Sent {date}"
     }
   },
   "Player": {
@@ -1998,5 +2006,16 @@
     "search": "Search by number, name or trainer",
     "count": "Subscriptions: {count}",
     "none": "No subscribers."
+  },
+  "TrainerPanel": {
+    "groups": "Groups sent to you",
+    "empty": "No groups or certificates have been sent to you yet.",
+    "certificates": "Certificates",
+    "number": "Certificate number",
+    "name": "Trainee",
+    "issued": "Issued",
+    "view": "View",
+    "dates": "From {start} to {end}",
+    "trainees": "Trainees"
   }
 }

@@ -322,6 +322,7 @@ export type Database = {
       };
       course_groups: {
         Row: {
+          sent_to_trainer_at: string | null;
           id: string;
           course_id: string;
           delivery_option_id: string | null;
@@ -339,6 +340,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          sent_to_trainer_at?: string | null;
           id?: string;
           course_id: string;
           delivery_option_id?: string | null;
@@ -356,6 +358,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          sent_to_trainer_at?: string | null;
           id?: string;
           course_id?: string;
           delivery_option_id?: string | null;
@@ -1317,6 +1320,7 @@ export type Database = {
       };
       issued_certificates: {
         Row: {
+          sent_to_trainer_at: string | null;
           id: string;
           enrollment_id: string;
           type: string;
@@ -1338,6 +1342,7 @@ export type Database = {
           revoke_reason: string | null;
         };
         Insert: {
+          sent_to_trainer_at?: string | null;
           id?: string;
           enrollment_id: string;
           type: string;
@@ -1359,6 +1364,7 @@ export type Database = {
           revoke_reason?: string | null;
         };
         Update: {
+          sent_to_trainer_at?: string | null;
           id?: string;
           enrollment_id?: string;
           type?: string;
@@ -2462,6 +2468,14 @@ export type Database = {
       my_course_progress: {
         Args: { p_course_ids: string[] };
         Returns: { course_id: string; total: number; completed: number }[];
+      };
+      send_group_to_trainer: {
+        Args: { p_group_id: string };
+        Returns: undefined;
+      };
+      send_certificate_to_trainer: {
+        Args: { p_certificate_id: string };
+        Returns: undefined;
       };
       trainer_groups: {
         Args: { p_all?: boolean };

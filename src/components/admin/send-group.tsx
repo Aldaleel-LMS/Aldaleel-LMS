@@ -7,10 +7,13 @@ import { Button } from "@/components/ui/button";
 import { publicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/client";
 
-const KNOWN = ["no_key", "unauthorized", "not_configured", "wrong_trainer", "unknown_course", "no_trainees", "missing_name", "network", "notAllowed"];
+const KNOWN = ["no_key", "unauthorized", "not_configured", "wrong_trainer", "unknown_course", "no_trainees", "missing_name", "no_trainer", "network", "notAllowed"];
 
-/** Sends a group to the trainer's own platform; without a group, two made-up trainees to try the link. */
-export function SendGroup({ groupId, count = 0 }: { groupId?: string; count?: number }) {
+/**
+ * Sends a group to its trainer's panel, and also to the trainer's own platform when `external`.
+ * Without a group, sends two made-up trainees to try that link.
+ */
+export function SendGroup({ groupId, count = 0, external = false }: { groupId?: string; count?: number; external?: boolean }) {
   const t = useTranslations("Admin.groups.send");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ tone: "success" | "error"; text: string } | null>(null);
@@ -19,6 +22,21 @@ export function SendGroup({ groupId, count = 0 }: { groupId?: string; count?: nu
     setBusy(true);
     setResult(null);
     try {
+      let panel = "";
+      if ("groupId" in body) {
+        const { error } = await createClient().rpc("send_group_to_trainer", { p_group_id: body.groupId });
+        if (error) {
+          setResult({ tone: "error", text: t(`errors.${error.code === "42501" ? "notAllowed" : error.hint === "no_trainer" ? "no_trainer" : "network"}`) });
+          setBusy(false);
+          return;
+        }
+        panel = t("toPanel");
+        if (!external) {
+          setResult({ tone: "success", text: panel });
+          setBusy(false);
+          return;
+        }
+      }
       const { data } = await createClient().auth.getSession();
       const res = await fetch(`${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/send-group`, {
         method: "POST",
@@ -32,10 +50,10 @@ export function SendGroup({ groupId, count = 0 }: { groupId?: string; count?: nu
       const reply = (await res.json()) as { ok?: boolean; error?: string; count?: number; warnings?: number };
       if (reply.ok) {
         const sent = t("sent", { count: reply.count ?? 0 });
-        setResult({ tone: "success", text: reply.warnings ? `${sent} ${t("warnings")}` : sent });
+        setResult({ tone: "success", text: [panel, sent, reply.warnings ? t("warnings") : ""].filter(Boolean).join(" ") });
       } else {
         const code = reply.error ?? "";
-        setResult({ tone: "error", text: KNOWN.includes(code) ? t(`errors.${code}`) : t("failed", { code }) });
+        setResult({ tone: "error", text: [panel, KNOWN.includes(code) ? t(`errors.${code}`) : t("failed", { code })].filter(Boolean).join(" ") });
       }
     } catch {
       setResult({ tone: "error", text: t("errors.network") });
@@ -47,7 +65,7 @@ export function SendGroup({ groupId, count = 0 }: { groupId?: string; count?: nu
     <div className="flex flex-col gap-2">
       <div>
         {groupId ? (
-          <Button type="button" disabled={busy || count === 0} onClick={() => window.confirm(t("confirm", { count })) && send({ groupId })}>
+          <Button type="button" disabled={busy || count === 0} onClick={() => window.confirm(t(external ? "confirm" : "confirmPanel", { count })) && send({ groupId })}>
             {t("button")}
           </Button>
         ) : (

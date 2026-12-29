@@ -40,7 +40,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
   const registry = await supabase
     .from("issued_certificates")
     .select(
-      "id, cert_no, reg_no, trainer_name, verification_code, holder_name_en, course_title_ar, course_title_en, issued_at, revoked_at, replaces_id, enrollments(trainer_id, profiles!enrollments_user_id_fkey(member_code))",
+      "id, cert_no, reg_no, trainer_name, verification_code, holder_name_en, course_title_ar, course_title_en, issued_at, revoked_at, replaces_id, sent_to_trainer_at, enrollments(trainer_id, profiles!enrollments_user_id_fkey(member_code))",
     )
     .order("issued_at", { ascending: false })
     .limit(1000);
@@ -57,6 +57,7 @@ export default async function CertificatesPage({ params, searchParams }: PagePro
     issued: c.issued_at.slice(0, 10),
     status: replaced.has(c.id) ? ("replaced" as const) : c.revoked_at ? ("revoked" as const) : ("issued" as const),
     code: c.verification_code,
+    sent: c.sent_to_trainer_at?.slice(0, 10) ?? "",
   }));
   const [eligible, courses, designs] = await Promise.all([
     supabase.rpc("certificate_eligible"),
