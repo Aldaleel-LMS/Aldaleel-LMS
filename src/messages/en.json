@@ -2039,6 +2039,8 @@
     "title": "Trainers",
     "intro": "Choose the courses each trainer presents. They open them in the trainer panel, and each trainer has their own content.",
     "none": "No trainers yet. Give a user the trainer type in the Users tab.",
-    "save": "Save courses"
+    "save": "Save courses",
+    "noGroups": "No groups of theirs in this course.",
+    "noTrainees": "No trainees."
   }
 }
