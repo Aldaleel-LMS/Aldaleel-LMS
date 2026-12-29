@@ -183,11 +183,11 @@ export function SubscribersTable({
             <tbody>
               {shown.map((r) => (
                 <tr key={r.id} className="border-t border-line align-top">
-                  <td className="whitespace-nowrap p-3 font-semibold" dir="ltr">{r.code || "—"}</td>
+                  <td className="whitespace-nowrap p-3 font-semibold"><bdi dir="ltr">{r.code || "—"}</bdi></td>
                   <td className="p-3 font-semibold">{r.name}</td>
                   <td className="p-3">{r.course}</td>
                   <td className="p-3">{r.trainer}</td>
-                  <td className="whitespace-nowrap p-3" dir="ltr">{r.date}</td>
+                  <td className="whitespace-nowrap p-3"><bdi dir="ltr">{r.date}</bdi></td>
                   <td className="whitespace-nowrap p-3">
                     {r.until ? <bdi dir="ltr">{r.until}</bdi> : r.months ? t("months", { count: r.months }) : "—"}
                   </td>

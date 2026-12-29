@@ -48,8 +48,8 @@ export async function CourseStudents({ courseId, locale }: { courseId: string; l
           const n = finished.get(r.user_id) ?? 0;
           return (
             <tr key={r.id}>
-              <td className="whitespace-nowrap px-4 py-3 font-semibold" dir="ltr">
-                {r.reg_no ?? r.trainee_code}
+              <td className="whitespace-nowrap px-4 py-3 font-semibold">
+                <bdi dir="ltr">{r.reg_no ?? r.trainee_code}</bdi>
               </td>
               <td className="px-4 py-3">
                 <Link href={`/admin/users/edit?id=${r.user_id}`}>
