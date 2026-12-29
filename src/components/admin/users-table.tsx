@@ -249,10 +249,19 @@ export function UsersTable({
           </h2>
           {/* Wide screens: a table that fits without sideways scrolling. */}
           <div className="hidden rounded-xl border border-line bg-white lg:block">
-            <table className="w-full">
+            <table className="w-full table-fixed [&_td]:break-words">
+              {/* The same widths in all three lists, so their columns line up. */}
+              <colgroup>
+                <col className="w-12" />
+                <col className="w-[20%]" />
+                <col />
+                <col className="w-[18%]" />
+                <col className="w-[18%]" />
+                <col className="w-16" />
+              </colgroup>
               <thead className={`${TINT[g.key]} [&_th:first-child]:rounded-ss-xl [&_th:last-child]:rounded-se-xl [&_th]:bg-inherit`}>
                 <tr>
-                  <th className="p-2 text-start">{selectAll(g.all)}</th>
+                  <th className="p-3 text-start">{selectAll(g.all)}</th>
                   {sortHead("number", g.key === "trainers" ? t("trainerNo") : undefined)}
                   {sortHead("name")}
                   {sortHead("type")}
@@ -265,14 +274,14 @@ export function UsersTable({
               <tbody>
                 {g.rows.map((u) => (
                   <tr key={u.id} className="border-t border-line align-top">
-                    <td className="p-2">{tick(u)}</td>
-                    <td className="whitespace-nowrap p-2 font-semibold" dir="ltr">
-                      {u.code ?? ""}
+                    <td className="p-3">{tick(u)}</td>
+                    <td className="whitespace-nowrap p-3 font-semibold">
+                      <bdi dir="ltr">{u.code ?? ""}</bdi>
                     </td>
-                    <td className="p-2">{who(u)}</td>
+                    <td className="p-3">{who(u)}</td>
                     <td className="whitespace-nowrap p-3">{typeName(u.type)}</td>
-                    <td className="whitespace-nowrap p-3" dir="ltr">
-                      {u.registered}
+                    <td className="whitespace-nowrap p-3">
+                      <bdi dir="ltr">{u.registered}</bdi>
                     </td>
                     <td className="p-2">
                       <ItemMenu items={menu(u)} />

@@ -197,8 +197,8 @@ export default async function ExamPage({ params }: PageProps<"/[locale]/admin/ex
           >
             {(attempts ?? []).map((a) => (
               <tr key={a.id}>
-                <td className="whitespace-nowrap px-4 py-3 font-semibold" dir="ltr">
-                  {codes.get(a.user_id) ?? "—"}
+                <td className="whitespace-nowrap px-4 py-3 font-semibold">
+                  <bdi dir="ltr">{codes.get(a.user_id) ?? "—"}</bdi>
                 </td>
                 <td className="px-4 py-3">{personName(a.profiles, l) ?? "—"}</td>
                 <td className="px-4 py-3 font-latin">{a.attempt_no}</td>
