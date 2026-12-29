@@ -1,5 +1,6 @@
 "use client";
 
+import { EditOnly } from "@/components/ui/read-only";
 import { useCallback, useEffect, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Alert } from "@/components/ui/alert";
@@ -93,15 +94,17 @@ export function CourseFilesAdmin({ courseId }: { courseId: string }) {
       <Card className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-brand">{t("documents")}</h2>
-          <Button
-            onClick={() => {
-              setNotice(null);
-              setEditing(null);
-              setAdding(true);
-            }}
-          >
-            {t("addDocument")}
-          </Button>
+          <EditOnly>
+            <Button
+              onClick={() => {
+                setNotice(null);
+                setEditing(null);
+                setAdding(true);
+              }}
+            >
+              {t("addDocument")}
+            </Button>
+          </EditOnly>
         </div>
         <p className="max-w-3xl text-sm text-muted">{t("documentIntro")}</p>
         {adding ? (

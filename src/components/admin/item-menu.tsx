@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useReadOnly } from "@/components/ui/read-only";
 
 export type MenuItem = { label: string; onSelect: () => void; danger?: boolean; disabled?: boolean };
 
@@ -10,6 +11,7 @@ export function ItemMenu({ items }: { items: MenuItem[] }) {
   const t = useTranslations("Forms");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const readOnly = useReadOnly();
 
   useEffect(() => {
     if (!open) return;
@@ -27,6 +29,7 @@ export function ItemMenu({ items }: { items: MenuItem[] }) {
     };
   }, [open]);
 
+  if (readOnly) return null;
   return (
     <div ref={ref} className="relative">
       <button

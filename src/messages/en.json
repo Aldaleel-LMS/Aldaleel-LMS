@@ -1494,7 +1494,8 @@
       "hideLesson": "Hide the lesson",
       "showLesson": "Publish the lesson",
       "hidden": "Hidden",
-      "regNo": "Trainee ID"
+      "regNo": "Trainee ID",
+      "viewOnly": "View only: the course's trainer edits its content."
     },
     "requestKinds": {
       "contact": "Contact messages",
@@ -2016,6 +2017,11 @@
     "issued": "Issued",
     "view": "View",
     "dates": "From {start} to {end}",
-    "trainees": "Trainees"
+    "trainees": "Trainees",
+    "publish": "Publish course",
+    "unpublish": "Unpublish",
+    "confirmPublish": "The course will be visible to everyone. Continue?",
+    "confirmUnpublish": "The course will be hidden from visitors. Continue?",
+    "publishFailed": "Could not save. Try again."
   }
 }
