@@ -24,7 +24,7 @@ function FileList({ files, locale }: { files: Awaited<ReturnType<typeof courseFi
     <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-white px-4">
       {files.map((f) => (
         <li key={f.id} className="py-3">
-          <OpenFile title={fileTitle(f, locale) || "—"} url={f.url} path={f.storage_path} />
+          <OpenFile title={fileTitle(f, locale) || "—"} url={f.url} path={f.storage_path} fileName={f.file_name} />
         </li>
       ))}
     </ul>

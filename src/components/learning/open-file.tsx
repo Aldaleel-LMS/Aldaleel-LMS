@@ -28,7 +28,18 @@ async function stampedCopy(address: string, notice: (name: string, date: string)
 }
 
 /** A link, or an uploaded file opened through a short-lived address. A document is stamped first. */
-export function OpenFile({ title, url, path }: { title: string; url: string | null; path: string | null }) {
+export function OpenFile({
+  title,
+  url,
+  path,
+  fileName,
+}: {
+  title: string;
+  url: string | null;
+  path: string | null;
+  /** The name the file was uploaded with; the download keeps it. */
+  fileName?: string | null;
+}) {
   const t = useTranslations("Trainee");
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -43,31 +54,38 @@ export function OpenFile({ title, url, path }: { title: string; url: string | nu
 
   async function open() {
     setFailed(false);
-    // Opened at once, so the browser does not treat it as a pop-up.
-    const tab = window.open("", "_blank");
+    const document_ = !!path?.toLowerCase().endsWith(".pdf");
+    // Opened at once, so the browser does not treat it as a pop-up. A document is saved instead.
+    const tab = document_ ? null : window.open("", "_blank");
     const { data } = path
       ? await createClient().storage.from(COURSE_FILE_BUCKET).createSignedUrl(path, 3600)
       : { data: null };
-    if (!data || !tab) {
+    if (!data || (!document_ && !tab)) {
       tab?.close();
       setFailed(true);
       return;
     }
-    tab.opener = null;
-    if (!path?.toLowerCase().endsWith(".pdf")) {
+    if (tab) {
+      tab.opener = null;
       tab.location.href = data.signedUrl;
       return;
     }
     setBusy(true);
     try {
       // \u2068 and \u2069 keep a Latin name and the date from reordering the Arabic sentence.
-      tab.location.href = await stampedCopy(
+      const copy = await stampedCopy(
         data.signedUrl,
         (name, date) => t("stamp", { name: `\u2068${name}\u2069`, date: `\u2068${date}\u2069` }),
         rtl,
       );
+      const save = window.document.createElement("a");
+      save.href = copy;
+      const name = fileName?.trim() || title;
+      save.download = /\.pdf$/i.test(name) ? name : `${name}.pdf`;
+      save.click();
+      // Left a moment for the browser to take the file.
+      setTimeout(() => URL.revokeObjectURL(copy), 60_000);
     } catch {
-      tab.close();
       setFailed(true);
     }
     setBusy(false);
