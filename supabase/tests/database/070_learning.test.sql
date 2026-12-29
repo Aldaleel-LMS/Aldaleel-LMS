@@ -1,5 +1,12 @@
 -- Course content access and progress (migration 0006).
 begin;
+
+-- This file tests other rules; who may edit content is covered by 530_trainer_only_content.
+do $$ declare p record; begin
+  for p in select schemaname, tablename, policyname from pg_policies where policyname like '%: trainer only %' loop
+    execute format('drop policy %I on %I.%I', p.policyname, p.schemaname, p.tablename);
+  end loop;
+end $$;
 select plan(18);
 
 insert into auth.users (id, email) values

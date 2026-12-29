@@ -28,8 +28,8 @@ const HELP: Record<string, Both> = {
     ["Result", "Your score and a review of your answers.", ["Read each question with its explanation when the exam allows review."]],
   ),
   "/trainer": h(
-    ["لوحة المدرب", "الدورات التي تقدمها، والمجموعات والشهادات التي ترسلها لك الإدارة.", ["اضغط اسم الدورة لإدارة فيديوهاتها وملفاتها وأسئلتها واختباراتها.", "تظهر المجموعات المرسلة بأسماء متدربيها، وتحتها شهادات كل دورة؛ اضغط «عرض» لفتح الشهادة."]],
-    ["Trainer panel", "The courses you present, and the groups and certificates the administration sends you.", ["Press a course name to manage its videos, files, questions and exams.", "Sent groups list their trainees, with each course's certificates below; press View to open one."]],
+    ["لوحة المدرب", "الدورات التي تقدمها، والمجموعات والشهادات التي ترسلها لك الإدارة.", ["اضغط اسم الدورة لإدارة فيديوهاتها وملفاتها وأسئلتها واختباراتها.", "زر «نشر الدورة» يظهرها للجميع.", "تظهر المجموعات المرسلة بأسماء متدربيها، وتحتها شهادات كل دورة؛ اضغط «عرض» لفتح الشهادة."]],
+    ["Trainer panel", "The courses you present, and the groups and certificates the administration sends you.", ["Press a course name to manage its videos, files, questions and exams.", "Publish course makes it visible to everyone.", "Sent groups list their trainees, with each course's certificates below; press View to open one."]],
   ),
   "/account": h(
     ["حسابي", "بياناتك الشخصية وكلمة المرور.", ["عدّل الاسم ورقم الهاتف ثم اضغط حفظ.", "غيّر كلمة المرور في أي وقت: اكتب الحالية ثم الجديدة مرتين.", "اختر لغة الموقع التي تفضلها.", "يستطيع المدير تفعيل تسجيل الدخول بخطوتين: امسح رمز QR بتطبيق مصادقة ثم اكتب أول رمز."]],
@@ -53,8 +53,8 @@ const HELP: Record<string, Both> = {
     ["New course", "Enter the course details and save.", ["Write the course name.", "Save, then add the price, image and content."]],
   ),
   "/admin/courses/edit": h(
-    ["الدورة", "كل ما يخص الدورة في تبويبات.", ["«الفيديوهات التعليمية»: الوحدات ودروسها.", "«الملفات التعليمية»: ملفات الدورة.", "«بنك الأسئلة» و«الاختبارات» و«المتدربون».", "«المجموعات التدريبية»: مواعيد كل مجموعة ومقاعدها وحالتها.", "«إعدادات الدورة»: الاسم والوصف والصورة والمدرب والحالة والسعر والحذف."]],
-    ["Course", "Everything about the course, in tabs.", ["“Training videos”: units and their lessons.", "“Training files”: the course files.", "Question bank, Exams and Trainees.", "Training groups: each group's dates, seats and status.", "Course settings: name, description, image, trainer, status, price, delete."]],
+    ["الدورة", "كل ما يخص الدورة في تبويبات.", ["محتوى الدورة يعدّله مدربها؛ الإدارة تطّلع فقط، وتعيّن المدرب من «إعدادات الدورة».", "«الفيديوهات التعليمية»: الوحدات ودروسها.", "«الملفات التعليمية»: ملفات الدورة.", "«بنك الأسئلة» و«الاختبارات» و«المتدربون».", "«المجموعات التدريبية»: مواعيد كل مجموعة ومقاعدها وحالتها.", "«إعدادات الدورة»: الاسم والوصف والصورة والمدرب والحالة والسعر والحذف."]],
+    ["Course", "Everything about the course, in tabs.", ["The course's trainer edits its content; the administration views it and assigns the trainer in Course settings.", "“Training videos”: units and their lessons.", "“Training files”: the course files.", "Question bank, Exams and Trainees.", "Training groups: each group's dates, seats and status.", "Course settings: name, description, image, trainer, status, price, delete."]],
   ),
   "/admin/courses/lesson": h(
     ["الدرس", "محتوى الدرس والفيديو ومرفقاته.", ["عدّل الدرس ثم احفظ.", "أضف رابط مرفق إن لزم."]],

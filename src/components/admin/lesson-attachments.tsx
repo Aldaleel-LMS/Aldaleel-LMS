@@ -1,5 +1,6 @@
 "use client";
 
+import { EditOnly } from "@/components/ui/read-only";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Alert } from "@/components/ui/alert";
@@ -141,47 +142,49 @@ export function LessonAttachments({
           ))}
         </ul>
       )}
-      <form key={formKey} onSubmit={(e) => void add(e)} className="flex flex-col gap-3 border-t border-line pt-3" noValidate>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="attachment-title" className="text-sm font-medium">
-            {t("title")}
-          </label>
-          <input id="attachment-title" name="title" dir="auto" maxLength={200} disabled={busy} className="min-h-11 w-full rounded-lg border border-line bg-white px-3" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="attachment-file" className="text-sm font-medium">
-            {t("file")}
-          </label>
-          <input
-            id="attachment-file"
-            name="file"
-            type="file"
-            accept={`${COURSE_FILE_ACCEPT.document},${COURSE_FILE_ACCEPT.video}`}
-            disabled={busy}
-            className="min-h-11 text-sm"
-          />
-          <p className="text-xs text-muted">{t("fileHint")}</p>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="attachment-url" className="text-sm font-medium">
-            {t("url")}
-          </label>
-          <input
-            id="attachment-url"
-            name="url"
-            type="url"
-            dir="ltr"
-            maxLength={1000}
-            placeholder="https://"
-            disabled={busy}
-            className="min-h-11 w-full rounded-lg border border-line bg-white px-3"
-          />
-        </div>
-        {error ? <Alert tone="error">{error}</Alert> : null}
-        <Button type="submit" disabled={busy} className="self-start">
-          {busy ? t("uploading") : t("add")}
-        </Button>
-      </form>
+      <EditOnly>
+        <form key={formKey} onSubmit={(e) => void add(e)} className="flex flex-col gap-3 border-t border-line pt-3" noValidate>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="attachment-title" className="text-sm font-medium">
+              {t("title")}
+            </label>
+            <input id="attachment-title" name="title" dir="auto" maxLength={200} disabled={busy} className="min-h-11 w-full rounded-lg border border-line bg-white px-3" />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="attachment-file" className="text-sm font-medium">
+              {t("file")}
+            </label>
+            <input
+              id="attachment-file"
+              name="file"
+              type="file"
+              accept={`${COURSE_FILE_ACCEPT.document},${COURSE_FILE_ACCEPT.video}`}
+              disabled={busy}
+              className="min-h-11 text-sm"
+            />
+            <p className="text-xs text-muted">{t("fileHint")}</p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="attachment-url" className="text-sm font-medium">
+              {t("url")}
+            </label>
+            <input
+              id="attachment-url"
+              name="url"
+              type="url"
+              dir="ltr"
+              maxLength={1000}
+              placeholder="https://"
+              disabled={busy}
+              className="min-h-11 w-full rounded-lg border border-line bg-white px-3"
+            />
+          </div>
+          {error ? <Alert tone="error">{error}</Alert> : null}
+          <Button type="submit" disabled={busy} className="self-start">
+            {busy ? t("uploading") : t("add")}
+          </Button>
+        </form>
+      </EditOnly>
     </div>
   );
 }

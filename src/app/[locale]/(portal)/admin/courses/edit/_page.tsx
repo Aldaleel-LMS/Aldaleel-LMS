@@ -23,6 +23,7 @@ import {
 } from "@/components/admin/forms";
 import { UnitSection } from "@/components/admin/course-content";
 import { Card } from "@/components/ui/card";
+import { EditOnly } from "@/components/ui/read-only";
 import { CourseFilesAdmin } from "@/components/training-files/admin-files";
 import { CourseLogo } from "@/components/content/course-logo";
 import { CourseStudents } from "@/components/admin/course-students";
@@ -161,7 +162,9 @@ export default async function EditCoursePage({
                 }))}
               />
             ))}
-            <ModuleForm courseId={c.id} nextOrder={(mods.at(-1)?.sort_order ?? 0) + 1} />
+            <EditOnly>
+              <ModuleForm courseId={c.id} nextOrder={(mods.at(-1)?.sort_order ?? 0) + 1} />
+            </EditOnly>
           </Card>
         </>
       )}
