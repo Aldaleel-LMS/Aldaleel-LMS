@@ -102,6 +102,9 @@ select pg_temp.as_user('c1000000-0000-0000-0000-000000000005');
 select throws_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000000000001', 'completion') $$,
   '42501', null, 'a trainer cannot issue certificates');
 select is((select count(*)::int from public.issued_certificates), 0, 'a trainer cannot read certificates');
+-- Delivery by the trainer is tested in 550_groups_and_delivery.
+reset role;
+update public.issued_certificates set sent_to_trainee_at = now();
 select pg_temp.as_user('c1000000-0000-0000-0000-000000000002');
 select throws_ok($$ select public.issue_certificate('c5000000-0000-0000-0000-000000000001', 'completion') $$,
   '42501', null, 'a trainee cannot issue certificates');

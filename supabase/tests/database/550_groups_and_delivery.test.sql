@@ -37,9 +37,9 @@ select lives_ok($$ select public.assign_group_trainer('e5000000-5500-0000-0000-0
 select lives_ok($$ select public.send_group_to_trainer('e5000000-5500-0000-0000-000000000001') $$, 'and sends it');
 
 reset role;
-insert into public.issued_certificates (id, enrollment_id, type, verification_code, holder_name_en, course_title_en, sent_to_trainer_at)
+insert into public.issued_certificates (id, enrollment_id, type, verification_code, holder_name_ar, holder_name_en, course_title_ar, course_title_en, sent_to_trainer_at)
 values ('e8000000-5500-0000-0000-000000000001', 'e6000000-5500-0000-0000-000000000001', 'completion',
-  'GDTEST234567', 'Trainee', 'Course', now());
+  'GDTEST234567', 'متدرب', 'Trainee', 'دورة', 'Course', now());
 
 select pg_temp.as_user('e1000000-5500-0000-0000-000000000004');
 select is((select count(*)::int from public.issued_certificates where id = 'e8000000-5500-0000-0000-000000000001'), 0,
