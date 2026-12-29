@@ -33,6 +33,7 @@ describe("homePortal", () => {
   it("sends admins to the dashboard and everyone else to their account", () => {
     expect(homePortal(["student", "admin"])).toBe("/admin");
     expect(homePortal(["student", "trainer"])).toBe("/learn");
+    expect(homePortal(["trainer"])).toBe("/trainer");
     expect(homePortal(["student"])).toBe("/learn");
     expect(homePortal([])).toBe("/learn");
   });

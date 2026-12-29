@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import type { Role } from "@/lib/auth/roles";
+import { type Role, studiesNot } from "@/lib/auth/roles";
 
 const ITEMS: {
   href: string;
@@ -21,7 +21,7 @@ export function PortalNav({ roles }: { roles: Role[] }) {
   const pathname = usePathname().replace(/(.)\/$/, "$1");
   // The administrator sees every panel but the trainee one, which is for those who study.
   const visible = ITEMS.filter((i) =>
-    roles.includes("admin") ? i.href !== "/learn" && (i.href !== "/trainer" || roles.includes("trainer")) : i.roles === "all" || i.roles.some((r) => roles.includes(r)),
+    roles.includes("admin") ? i.href !== "/learn" && (i.href !== "/trainer" || roles.includes("trainer")) : !(i.href === "/learn" && studiesNot(roles)) && (i.roles === "all" || i.roles.some((r) => roles.includes(r))),
   );
   return (
     <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto md:flex-col">
