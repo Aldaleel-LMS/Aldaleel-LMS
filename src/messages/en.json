@@ -1539,7 +1539,6 @@
       "noMembers": "No members yet.",
       "send": {
         "button": "Send group to trainer",
-        "test": "Test the link with sample trainees",
         "confirm": "The names, emails and phones of {count} trainees will be sent to the trainer's platform. Continue?",
         "sent": "Sent. Trainees: {count}.",
         "warnings": "Some trainee numbers belong to other people on the trainer's platform; tell the trainer.",
