@@ -52,12 +52,13 @@ export function SubscribersTable({
   const [adding, setAdding] = useState(startUser !== "");
   const [editing, setEditing] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [by, setBy] = useState<"" | "code" | "name" | "trainer">("");
   const [course, setCourse] = useState("");
   const [failed, setFailed] = useState("");
   const statusName = (s: string) => ts(s as "confirmed");
   const wanted = text.trim().toLowerCase();
   const shown = rows.filter(
-    (r) => (!course || r.courseId === course) && (!wanted || `${r.code} ${r.name} ${r.trainer}`.toLowerCase().includes(wanted)),
+    (r) => (!course || r.courseId === course) && (!wanted || (by ? r[by] : `${r.code} ${r.name} ${r.trainer}`).toLowerCase().includes(wanted)),
   );
   const head = [t("number"), t("trainee"), t("course"), t("trainer"), t("date"), t("until"), t("status")];
 
@@ -132,6 +133,15 @@ export function SubscribersTable({
         </div>
       ) : null}
       <div role="search" className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t("searchBy")}
+          <select value={by} onChange={(e) => setBy(e.target.value as typeof by)} className={field}>
+            <option value="">{t("allFields")}</option>
+            <option value="code">{t("number")}</option>
+            <option value="name">{t("trainee")}</option>
+            <option value="trainer">{t("trainer")}</option>
+          </select>
+        </label>
         <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-medium">
           {t("search")}
           <input type="search" value={text} onChange={(e) => setText(e.target.value)} dir="auto" className={field} />

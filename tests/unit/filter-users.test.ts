@@ -23,3 +23,10 @@ describe("filterUsers", () => {
     expect(ids({ course: "a", status: "pending" })).toEqual([]);
   });
 });
+
+describe("search by one thing", () => {
+  it("looks only in the chosen field", () => {
+    expect(ids({ text: "zzz-no-match", by: "email" })).toEqual([]);
+    expect(filterUsers(rows, { ...NO_FILTER, by: "email", text: rows[0].email }).map((u) => u.id)).toContain(rows[0].id);
+  });
+});

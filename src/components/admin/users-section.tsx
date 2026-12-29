@@ -75,6 +75,8 @@ export async function UsersSection({
             code: codeOf.get(u.id),
             ...placeOf.get(u.id),
             search: [codeOf.get(u.id), ...theirs.map((e) => e.reg_no ?? e.trainee_code), u.full_name_ar, u.full_name_en, u.email, u.phone].filter(Boolean).join(" "),
+            numbers: [codeOf.get(u.id), ...theirs.map((e) => e.reg_no ?? e.trainee_code)].filter(Boolean).join(" "),
+            names: [u.full_name_ar, u.full_name_en].filter(Boolean).join(" "),
             self: own.has(u.id),
             registered: day(u.created_at),
             email: u.email,

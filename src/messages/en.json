@@ -769,7 +769,7 @@
     },
     "create": "Create account",
     "created": "Account created.",
-    "search": "Search by name, email or phone",
+    "search": "Search for",
     "count": "Results: {count}",
     "none": "No matching users.",
     "inactive": "Disabled",
@@ -859,7 +859,14 @@
       "trainers": "Trainers",
       "users": "Users"
     },
-    "trainerNo": "Trainer number"
+    "trainerNo": "Trainer number",
+    "searchBy": "Search in",
+    "by": {
+      "number": "User number",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone"
+    }
   },
   "TrainingFiles": {
     "tab": "Training files",
@@ -2005,9 +2012,11 @@
     "confirmDelete": "Delete {name}'s subscription to {course} for good? This cannot be undone, and its number is not given again.",
     "save": "Save",
     "close": "Close",
-    "search": "Search by number, name or trainer",
+    "search": "Search for",
     "count": "Subscriptions: {count}",
-    "none": "No subscribers."
+    "none": "No subscribers.",
+    "searchBy": "Search in",
+    "allFields": "All"
   },
   "TrainerPanel": {
     "groups": "Groups sent to you",
