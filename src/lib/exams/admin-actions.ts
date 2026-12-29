@@ -19,9 +19,10 @@ import {
 
 // Every action re-checks the caller; RLS and the triggers check again (exams.manage).
 
+// Also the presenting trainer's; the database decides for which course.
 async function guard() {
   try {
-    return await requireRoleForAction(["admin"]);
+    return await requireRoleForAction(["trainer"]);
   } catch (e) {
     if (e instanceof NotAllowedError) return null;
     throw e;

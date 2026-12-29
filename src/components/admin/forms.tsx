@@ -67,17 +67,12 @@ export function CourseForm({ course, trainers }: { course?: Tables<"courses">; t
           defaultValue={course?.status ?? "draft"}
           options={statuses}
         />
-        {trainers.length ? (
-          <SelectInput
-            name="trainer_id"
-            label={t("trainer")}
-            defaultValue={course?.trainer_id ?? ""}
-            options={[{ value: "", label: t("none") }, ...trainers]}
-          />
-        ) : (
-          // Without the list (a trainer cannot read accounts) the course keeps its trainer.
-          <input type="hidden" name="trainer_id" value={course?.trainer_id ?? ""} />
-        )}
+        <SelectInput
+          name="trainer_id"
+          label={t("trainer")}
+          defaultValue={course?.trainer_id ?? ""}
+          options={[{ value: "", label: t("none") }, ...trainers]}
+        />
         <TextInput
           name="access_days"
           type="number"

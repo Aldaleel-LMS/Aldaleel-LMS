@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
-import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
+import { StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
 import { NoAccess } from "@/components/portal/no-access";
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/trainer"
   return { title: t("trainer") };
 }
 
-/** The courses as the admin panel lists them; a trainer manages them. */
+/** The courses a trainer presents (those where they teach a group); the admin sees all. */
 export default async function TrainerPage({ params }: PageProps<"/[locale]/trainer">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
@@ -25,15 +25,21 @@ export default async function TrainerPage({ params }: PageProps<"/[locale]/train
   const user = await requireUser(l, `/${locale}/trainer`);
   if (!user.roles.includes("trainer") && !user.roles.includes("admin")) return <NoAccess roles={user.roles} />;
   const [p, t, supabase] = await Promise.all([getTranslations("Portal"), getTranslations("Admin"), createClient()]);
-  const { data: courses } = await supabase
+  const mine = user.roles.includes("admin")
+    ? null
+    : ((await supabase.from("group_trainers").select("course_groups(course_id)").eq("trainer_id", user.id)).data ?? []).flatMap(
+        (x) => (x.course_groups ? [x.course_groups.course_id] : []),
+      );
+  const query = supabase
     .from("courses")
     .select("id, title_ar, title_en, status, course_groups(enrollments(status))")
     .order("sort_order")
     .order("title_en");
+  const { data: courses } = await (mine ? query.in("id", mine) : query);
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{p("trainer")}</h1>
-      <AdminHeader title={t("courses")} action={{ href: "/admin/courses/new", label: t("newCourse") }} />
+      <h2 className="text-lg font-bold text-brand">{t("courses")}</h2>
       {(courses ?? []).length === 0 ? (
         <EmptyState>{t("list.empty")}</EmptyState>
       ) : (

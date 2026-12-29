@@ -40,9 +40,9 @@ export default async function EditCoursePage({
   const l = locale as Locale;
   const sp = await searchParams;
   const tab: CourseTab = COURSE_TABS.find((x) => x === sp.tab) ?? "content";
-  // Prices, trainees and groups stay with the administration.
+  // Course settings, trainees and groups stay with the administration.
   const isAdmin = !!(await getCurrentUser())?.roles.includes("admin");
-  if (!isAdmin && (tab === "students" || tab === "groups")) notFound();
+  if (!isAdmin && (tab === "students" || tab === "groups" || tab === "details")) notFound();
   if (tab !== "details" && tab !== "content")
     return <CourseSection id={id} locale={locale} tab={tab} sp={sp} />;
   const supabase = await createClient();
@@ -103,7 +103,6 @@ export default async function EditCoursePage({
             <DeliveryModesForm courseId={c.id} selected={modeRows.map((x) => x.mode)} />
           </Card>
 
-          {isAdmin ? (
           <Card className="flex flex-col gap-4">
             <h2 className="text-lg font-bold text-brand">{t("course.pricing")}</h2>
             {prices.data && prices.data.length > 0 ? (
@@ -133,7 +132,6 @@ export default async function EditCoursePage({
             <PriceForm courseId={c.id} modes={modeRows} />
             <PaymentSplitForm courseId={c.id} percent={c.first_payment_percent} />
           </Card>
-          ) : null}
 
           <Card className="flex flex-col gap-3">
             <h2 className="text-lg font-bold text-brand">{t("course.delete")}</h2>

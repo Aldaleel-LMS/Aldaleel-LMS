@@ -183,7 +183,6 @@ select set_eq($$ select role_code, permission_code from public.role_permissions 
   $$ values ('student', 'profile.update_own'), ('student', 'enrollments.self'), ('student', 'exams.take'),
             ('trainer', 'profile.update_own'), ('trainer', 'groups.teach'), ('trainer', 'attendance.record'),
             ('trainer', 'ai_tutor.use'), ('trainer', 'questions.propose'),
-            ('trainer', 'catalog.manage'), ('trainer', 'exams.manage'),
             ('org_admin', 'profile.update_own'), ('org_admin', 'organizations.view_own') $$,
   'student, trainer and org_admin permissions are exactly as before');
 

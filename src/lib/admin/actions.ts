@@ -26,6 +26,16 @@ async function guard() {
   }
 }
 
+/** Course content is also the presenting trainer's; the database decides for which course. */
+async function contentGuard() {
+  try {
+    return await requireRoleForAction(["trainer"]);
+  } catch (e) {
+    if (e instanceof NotAllowedError) return null;
+    throw e;
+  }
+}
+
 function localeFrom(raw: Record<string, unknown>): Locale {
   const v = raw.locale;
   return typeof v === "string" && hasLocale(routing.locales, v) ? v : routing.defaultLocale;
@@ -37,7 +47,7 @@ function refreshPublic() {
 
 // ------------------------------------------------------------------ delete
 export async function deleteRow(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
+  const ctx = await contentGuard();
   if (!ctx) return { error: "notAllowed" };
   const raw = formToObject(formData);
   const tables = [
@@ -228,7 +238,7 @@ export async function setPricePublished(_prev: FormState, formData: FormData): P
 
 /** Adds a unit, or renames and reorders one when an id is given. */
 export async function saveModule(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
+  const ctx = await contentGuard();
   if (!ctx) return { error: "notAllowed" };
   const raw = formToObject(formData);
   const courseId = uuid.safeParse(raw.course_id);
@@ -247,7 +257,7 @@ export async function saveModule(_prev: FormState, formData: FormData): Promise<
 
 /** Adds a lesson, or updates it when an id is given. */
 export async function saveLesson(_prev: FormState, formData: FormData): Promise<FormState> {
-  const ctx = await guard();
+  const ctx = await contentGuard();
   if (!ctx) return { error: "notAllowed" };
   const raw = formToObject(formData);
   const parsed = lessonSchema.safeParse(raw);
