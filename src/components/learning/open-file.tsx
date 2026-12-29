@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { COURSE_FILE_BUCKET } from "@/lib/training-files/course-files";
 import { safeHttpsUrl } from "@/lib/learning/embed";
+import { DocumentViewer } from "./document-viewer";
 import { noticeImage } from "@/lib/learning/notice-image";
 
 /** An address of a copy of the document with the reader's name and today's date on every page. */
@@ -43,6 +44,7 @@ export function OpenFile({
   const t = useTranslations("Trainee");
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState<{ src: string; name: string } | null>(null);
   const rtl = useLocale() === "ar";
   const link = safeHttpsUrl(url);
   if (link)
@@ -55,7 +57,7 @@ export function OpenFile({
   async function open() {
     setFailed(false);
     const document_ = !!path?.toLowerCase().endsWith(".pdf");
-    // Opened at once, so the browser does not treat it as a pop-up. A document is saved instead.
+    // Opened at once, so the browser does not treat it as a pop-up. A document is shown here instead.
     const tab = document_ ? null : window.open("", "_blank");
     const { data } = path
       ? await createClient().storage.from(COURSE_FILE_BUCKET).createSignedUrl(path, 3600)
@@ -78,13 +80,8 @@ export function OpenFile({
         (name, date) => t("stamp", { name: `\u2068${name}\u2069`, date: `\u2068${date}\u2069` }),
         rtl,
       );
-      const save = window.document.createElement("a");
-      save.href = copy;
       const name = fileName?.trim() || title;
-      save.download = /\.pdf$/i.test(name) ? name : `${name}.pdf`;
-      save.click();
-      // Left a moment for the browser to take the file.
-      setTimeout(() => URL.revokeObjectURL(copy), 60_000);
+      setShown({ src: copy, name: /\.pdf$/i.test(name) ? name : `${name}.pdf` });
     } catch {
       setFailed(true);
     }
@@ -97,6 +94,16 @@ export function OpenFile({
         {title}
       </button>
       {failed ? <span className="ms-2 text-sm text-danger">{t("openFailed")}</span> : null}
+      {shown ? (
+        <DocumentViewer
+          src={shown.src}
+          name={shown.name}
+          onClose={() => {
+            URL.revokeObjectURL(shown.src);
+            setShown(null);
+          }}
+        />
+      ) : null}
     </span>
   );
 }

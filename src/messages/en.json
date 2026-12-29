@@ -1690,7 +1690,9 @@
     "ended": "Subscription ended on {date}",
     "regNo": "Trainee ID",
     "viewCertificate": "View and print the certificate",
-    "stamp": "Training material of trainer Daw Zainelabideen - Al Daleel Digital company - downloaded for trainee {name} - {date}"
+    "stamp": "Training material of trainer Daw Zainelabideen - Al Daleel Digital company - downloaded for trainee {name} - {date}",
+    "download": "Download",
+    "noViewer": "This device's browser cannot show the document. Use Download."
   },
   "LessonAttachments": {
     "none": "No files or videos yet.",

@@ -25,7 +25,8 @@ function contentSecurityPolicy() {
     `connect-src 'self' ${api} ${ws}`,
     // Course videos come from the private storage bucket or a direct https link.
     "media-src 'self' https:",
-    "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://iframe.mediadelivery.net",
+    // blob: is the stamped copy of a document, shown inside the page.
+    "frame-src blob: https://www.youtube-nocookie.com https://player.vimeo.com https://iframe.mediadelivery.net",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
