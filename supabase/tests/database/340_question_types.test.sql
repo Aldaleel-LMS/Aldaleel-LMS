@@ -1,5 +1,12 @@
 -- Each question type is approved only when it has what it needs.
 begin;
+
+-- This file tests other rules; who may edit content is covered by 530_trainer_only_content.
+do $$ declare p record; begin
+  for p in select schemaname, tablename, policyname from pg_policies where policyname like '%: trainer only %' loop
+    execute format('drop policy %I on %I.%I', p.policyname, p.schemaname, p.tablename);
+  end loop;
+end $$;
 select plan(7);
 
 insert into auth.users (id, email) values ('a1111111-3400-1111-1111-111111111111', 'qt-admin@test.local');
