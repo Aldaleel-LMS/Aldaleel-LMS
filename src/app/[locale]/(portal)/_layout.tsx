@@ -26,7 +26,7 @@ export default async function PortalLayout({ children, params }: LayoutProps<"/[
       <div className="flex flex-1 flex-col md:flex-row">
         <aside className="bg-brand-deep p-3 text-sm md:w-60 md:shrink-0 md:p-4">
           {/* The column keeps its full height; the menu inside stays on screen below the header. */}
-          <div className="md:sticky md:top-36 lg:top-24">
+          <div className="md:sticky md:top-48 lg:top-32">
             <span className="mb-3 hidden px-3 text-base font-bold text-white md:block">{t("siteName")}</span>
             <PortalNav roles={user.roles} />
             <form action={signOut} className="md:mt-1">
