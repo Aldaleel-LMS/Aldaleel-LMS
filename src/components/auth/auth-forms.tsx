@@ -155,7 +155,8 @@ export function ForgotPasswordForm() {
   );
 }
 
-export function ResetPasswordForm() {
+/** `first`: the temporary password is being replaced, so it is asked for too. */
+export function ResetPasswordForm({ first = false }: { first?: boolean }) {
   const t = useTranslations("Auth");
   const err = useAuthErrorText();
   const locale = useLocale();
@@ -165,6 +166,16 @@ export function ResetPasswordForm() {
     <form action={action} noValidate className="flex flex-col gap-4">
       <input type="hidden" name="locale" value={locale} />
       <FormError state={state} />
+      {first ? (
+        <Field
+          name="current"
+          type="password"
+          label={t("temporaryPassword")}
+          autoComplete="current-password"
+          required
+          error={err(state.fieldErrors?.current)}
+        />
+      ) : null}
       <Field
         name="password"
         type="password"

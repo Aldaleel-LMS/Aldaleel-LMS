@@ -24,7 +24,7 @@ export default async function ResetPasswordPage({ params, searchParams }: PagePr
   return (
     <AuthCard title={first ? t("firstTitle") : t("resetTitle")} subtitle={first ? t("firstSubtitle") : t("resetSubtitle")}>
       {user ? (
-        <ResetPasswordForm />
+        <ResetPasswordForm first={first} />
       ) : (
         <>
           <Alert tone="info">{t("resetNeedsLink")}</Alert>

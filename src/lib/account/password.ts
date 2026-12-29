@@ -49,6 +49,8 @@ export async function changeOwnPassword(_prev: FormState, formData: FormData): P
 
   const { error } = await supabase.auth.updateUser({
     password: parsed.data.password,
+    // The database service refuses a new password without the current one.
+    current_password: parsed.data.current,
     data: { must_change_password: false },
   });
   if (error) {

@@ -182,8 +182,22 @@ export async function updatePassword(_prev: AuthState, formData: FormData): Prom
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims?.sub) return { error: "linkExpired" };
 
+  // Replacing a temporary password: it is asked for and sent along. A reset link has none.
+  const current = formData.has("current") ? str(formData, "current") : null;
+  if (current !== null) {
+    if (!current) return { fieldErrors: { current: "required" } };
+    if (current === parsed.data.password) return { fieldErrors: { password: "passwordSame" } };
+    const email = typeof data.claims.email === "string" ? data.claims.email : "";
+    const check = await supabase.auth.signInWithPassword({ email, password: current });
+    if (check.error) {
+      const key = authErrorKey(check.error);
+      return key === "invalidCredentials" ? { fieldErrors: { current: "currentWrong" } } : { error: key };
+    }
+  }
+
   const { error } = await supabase.auth.updateUser({
     password: parsed.data.password,
+    ...(current !== null ? { current_password: current } : {}),
     data: { must_change_password: false },
   });
   if (error) {

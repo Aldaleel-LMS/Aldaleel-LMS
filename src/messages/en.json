@@ -111,7 +111,8 @@
       "mfaWrong": "The code is not correct. Try the current one.",
       "nameLatin": "Write the name in English letters.",
       "phoneInvalid": "Enter a valid phone number, digits only.",
-      "placeLong": "This text is too long."
+      "placeLong": "This text is too long.",
+      "currentWrong": "The current password is not correct."
     },
     "confirmingTitle": "Confirming your link",
     "confirmingBody": "Confirming your link, one moment…",
@@ -126,7 +127,8 @@
     "nameHint": "Write the name as in the passport.",
     "phone": "Phone number",
     "country": "Country",
-    "city": "City"
+    "city": "City",
+    "temporaryPassword": "Temporary password"
   },
   "Portal": {
     "systemAdmin": "System admin",
