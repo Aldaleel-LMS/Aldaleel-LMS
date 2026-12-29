@@ -27,6 +27,7 @@ import { CourseFilesAdmin } from "@/components/training-files/admin-files";
 import { CourseLogo } from "@/components/content/course-logo";
 import { CourseStudents } from "@/components/admin/course-students";
 import { CourseGroups } from "@/components/admin/course-groups";
+import { TrainerCourseSection } from "@/components/portal/trainer-inbox";
 import { getCurrentUser } from "@/lib/auth/dal";
 
 export default async function EditCoursePage({
@@ -42,7 +43,8 @@ export default async function EditCoursePage({
   const roles = (await getCurrentUser())?.roles ?? [];
   const isAdmin = roles.includes("admin");
   const tab: CourseTab = COURSE_TABS.find((x) => x === sp.tab) ?? (roles.includes("trainer") ? "content" : "details");
-  if (!isAdmin && (tab === "students" || tab === "groups" || tab === "details")) notFound();
+  if (!isAdmin && tab === "details") notFound();
+  if (isAdmin && tab === "certificates") notFound();
   if (tab !== "details" && tab !== "content")
     return <CourseSection id={id} locale={locale} tab={tab} sp={sp} />;
   const supabase = await createClient();
@@ -203,6 +205,18 @@ async function CourseSection({
       </>
     );
   }
+  if (tab === "groups" || tab === "students" || tab === "certificates") {
+    if (!(await getCurrentUser())?.roles.includes("admin")) {
+      return (
+        <>
+          <AdminHeader title={pick(c, "title", l) ?? ""} logo={<CourseLogo id={c.id} size="md" />} />
+          <CourseTabs courseId={c.id} active={tab} />
+          <TrainerCourseSection courseId={c.id} tab={tab} />
+        </>
+      );
+    }
+  }
+  if (tab === "certificates") notFound();
   if (tab === "groups") {
     return (
       <>

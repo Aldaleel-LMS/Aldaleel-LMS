@@ -5,11 +5,17 @@ import { getCurrentUser } from "@/lib/auth/dal";
 
 export async function CourseTabs({ courseId, active }: { courseId: string; active: CourseTab }) {
   const [t, user] = await Promise.all([getTranslations("Admin.course"), getCurrentUser()]);
-  // A trainer manages the content; settings, trainees and groups belong to the administration.
+  // A trainer works on the content and on what the administration sent them; settings stay with the administration,
+  // and so does sending certificates to trainers.
   const roles = user?.roles ?? [];
-  const tabs = COURSE_TABS.filter((x) =>
-    x === "students" || x === "groups" || x === "details" ? roles.includes("admin") : roles.includes("trainer"),
-  );
+  const admin = roles.includes("admin");
+  const trainer = roles.includes("trainer");
+  const tabs = COURSE_TABS.filter((x) => {
+    if (x === "details") return admin;
+    if (x === "students" || x === "groups") return admin || trainer;
+    if (x === "certificates") return trainer && !admin;
+    return trainer;
+  });
   return (
     <nav aria-label={t("tabsNav")} className="flex gap-1 overflow-x-auto border-b border-line">
       {tabs.map((tab) => (

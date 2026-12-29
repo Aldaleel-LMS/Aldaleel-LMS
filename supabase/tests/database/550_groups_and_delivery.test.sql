@@ -1,6 +1,6 @@
 -- A group goes to a trainer of its course; a certificate reaches the trainee through that trainer.
 begin;
-select plan(7);
+select plan(13);
 
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$
 begin
@@ -53,6 +53,17 @@ select lives_ok($$ select public.send_certificate_to_trainee('e8000000-5500-0000
 select pg_temp.as_user('e1000000-5500-0000-0000-000000000004');
 select is((select count(*)::int from public.issued_certificates where id = 'e8000000-5500-0000-0000-000000000001'), 1,
   'now the trainee has it');
+
+-- The trainer adds what was sent to their course.
+select pg_temp.as_user('e1000000-5500-0000-0000-000000000003');
+select throws_ok($$ select public.accept_group('e5000000-5500-0000-0000-000000000001') $$, '42501', null,
+  'another trainer cannot take the group');
+select pg_temp.as_user('e1000000-5500-0000-0000-000000000002');
+select is(public.trainer_inbox() #>> '{groups,0,pending}', 'true', 'a sent group waits');
+select lives_ok($$ select public.accept_group('e5000000-5500-0000-0000-000000000001') $$, 'its trainer adds it');
+select is(public.trainer_inbox() #>> '{groups,0,pending}', 'false', 'and it is in the course');
+select lives_ok($$ select public.accept_certificate('e8000000-5500-0000-0000-000000000001') $$, 'and the certificate');
+select is(public.trainer_inbox() #>> '{certificates,0,pending}', 'false', 'which is in the course too');
 
 select * from finish();
 rollback;

@@ -1,7 +1,7 @@
 import { uuid } from "@/lib/validation/common";
 
 /** Tabs shown inside an admin course page, in order. "details" is the course settings. */
-export const COURSE_TABS = ["content", "files", "questions", "exams", "students", "groups", "details"] as const;
+export const COURSE_TABS = ["content", "files", "questions", "exams", "groups", "students", "certificates", "details"] as const;
 export type CourseTab = (typeof COURSE_TABS)[number];
 
 type Search = Record<string, string | string[] | undefined>;

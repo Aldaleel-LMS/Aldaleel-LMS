@@ -2476,6 +2476,8 @@ export type Database = {
         Returns: { course_id: string; total: number; completed: number }[];
       };
       assign_group_trainer: { Args: { p_group_id: string; p_trainer_id: string }; Returns: undefined };
+      accept_certificate: { Args: { p_certificate_id: string }; Returns: undefined };
+      accept_group: { Args: { p_group_id: string }; Returns: undefined };
       send_certificate_to_trainee: { Args: { p_certificate_id: string }; Returns: undefined };
       send_group_to_trainer: {
         Args: { p_group_id: string };

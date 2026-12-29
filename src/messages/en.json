@@ -1479,7 +1479,8 @@
         "exams": "Exams",
         "students": "Trainees",
         "groups": "Training groups",
-        "details": "Course settings"
+        "details": "Course settings",
+        "certificates": "Certificates"
       },
       "noStudents": "No trainees are registered in this course.",
       "studentCount": "Trainees: {count}",
@@ -2017,8 +2018,6 @@
     "allFields": "All"
   },
   "TrainerPanel": {
-    "groups": "Groups sent to you",
-    "empty": "No groups or certificates have been sent to you yet.",
     "certificates": "Certificates",
     "number": "Certificate number",
     "name": "Trainee",
@@ -2034,7 +2033,15 @@
     "delivery": "Trainee account",
     "deliver": "Send to trainee",
     "confirmDeliver": "The certificate will appear in {name}'s account. Continue?",
-    "delivered": "Sent {date}"
+    "delivered": "Sent {date}",
+    "incoming": "From the company",
+    "noIncoming": "Nothing new has arrived.",
+    "addGroup": "Add the group and its trainees to the course",
+    "addCertificate": "Add to the course certificates",
+    "noGroups": "No groups have been added to this course.",
+    "noTrainees": "No trainees have been added to this course.",
+    "noCertificates": "No certificates for this course.",
+    "group": "Group"
   },
   "Trainers": {
     "title": "Trainers",

@@ -28,8 +28,8 @@ const HELP: Record<string, Both> = {
     ["Result", "Your score and a review of your answers.", ["Read each question with its explanation when the exam allows review."]],
   ),
   "/trainer": h(
-    ["لوحة المدرب", "الدورات التي تقدمها، والمجموعات والشهادات التي ترسلها لك الإدارة.", ["اضغط اسم الدورة لإدارة فيديوهاتها وملفاتها وأسئلتها واختباراتها.", "زر «نشر الدورة» يظهرها للجميع.", "تظهر المجموعات المرسلة بأسماء متدربيها، وتحتها شهادات كل دورة؛ اضغط «عرض» لفتح الشهادة."]],
-    ["Trainer panel", "The courses you present, and the groups and certificates the administration sends you.", ["Press a course name to manage its videos, files, questions and exams.", "Publish course makes it visible to everyone.", "Sent groups list their trainees, with each course's certificates below; press View to open one."]],
+    ["لوحة المدرب", "الدورات التي تقدمها، وما ترسله لك الشركة.", ["اضغط اسم الدورة لإدارة فيديوهاتها وملفاتها وأسئلتها واختباراتها.", "زر «نشر الدورة» يظهرها للجميع.", "ما ترسله الشركة يظهر تحت «وارد من الشركة»؛ أضفه إلى دورته فتجده في تبويبات «المجموعات التدريبية» و«المتدربون» و«الشهادات»."]],
+    ["Trainer panel", "The courses you present, and what the company sends you.", ["Press a course name to manage its videos, files, questions and exams.", "Publish course makes it visible to everyone.", "What the company sends appears under From the company; add it to its course and find it in the Training groups, Trainees and Certificates tabs."]],
   ),
   "/account": h(
     ["حسابي", "بياناتك الشخصية وكلمة المرور.", ["عدّل الاسم ورقم الهاتف ثم اضغط حفظ.", "غيّر كلمة المرور في أي وقت: اكتب الحالية ثم الجديدة مرتين.", "اختر لغة الموقع التي تفضلها.", "يستطيع المدير تفعيل تسجيل الدخول بخطوتين: امسح رمز QR بتطبيق مصادقة ثم اكتب أول رمز."]],
