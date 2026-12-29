@@ -26,6 +26,8 @@ export async function SiteHeader() {
   const [t, locale, user] = await Promise.all([getTranslations("Nav"), getLocale(), getCurrentUser()]);
   const name = user ? (user.profile && pick(user.profile, "full_name", locale === "en" ? "en" : "ar")) || user.email : null;
 
+  const code = user?.profile?.member_code;
+
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-3 px-4 py-3 sm:px-6">
@@ -91,6 +93,12 @@ export async function SiteHeader() {
       {name ? (
         <p className="mx-auto max-w-7xl px-4 pb-2 text-start font-semibold text-brand sm:px-6">
           {t.rich("welcome", { name: () => <bdi>{name}</bdi> })}
+          {code ? (
+            <>
+              {" - "}
+              {t("userNumber")}: <bdi dir="ltr">{code}</bdi>
+            </>
+          ) : null}
         </p>
       ) : null}
     </header>

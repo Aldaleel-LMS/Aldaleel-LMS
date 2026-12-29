@@ -34,7 +34,8 @@
     "corporate": "Corporate",
     "more": "More",
     "atp": "ATP Partner",
-    "welcome": "Welcome, <name></name>"
+    "welcome": "Welcome, <name></name>",
+    "userNumber": "User number"
   },
   "Footer": {
     "rights": "All rights reserved.",
@@ -1664,8 +1665,6 @@
   },
   "Trainee": {
     "title": "Trainee dashboard",
-    "welcome": "Welcome, {name}",
-    "welcomeNoName": "Welcome",
     "noCourses": "You are not registered in any course yet.",
     "courseExams": "Course",
     "noExams": "No exams are open for this course yet.",
@@ -1688,7 +1687,6 @@
     "verifyCertificate": "Verify the certificate",
     "until": "Subscribed until {date}",
     "ended": "Subscription ended on {date}",
-    "userId": "User ID",
     "regNo": "Trainee ID",
     "viewCertificate": "View and print the certificate"
   },

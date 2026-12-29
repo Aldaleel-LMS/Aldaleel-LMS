@@ -34,7 +34,8 @@
     "corporate": "التدريب المؤسسي",
     "more": "المزيد",
     "atp": "شريك ATP",
-    "welcome": "مرحباً، <name></name>"
+    "welcome": "مرحباً بك، <name></name>",
+    "userNumber": "رقم المستخدم"
   },
   "Footer": {
     "rights": "جميع الحقوق محفوظة.",
@@ -1664,8 +1665,6 @@
   },
   "Trainee": {
     "title": "لوحة المتدرب",
-    "welcome": "مرحباً بك، {name}",
-    "welcomeNoName": "مرحباً بك",
     "noCourses": "لا توجد دورات مسجّلة لك بعد.",
     "courseExams": "الدورة",
     "noExams": "لا توجد اختبارات متاحة لهذه الدورة بعد.",
@@ -1688,7 +1687,6 @@
     "verifyCertificate": "التحقق من الشهادة",
     "until": "الاشتراك حتى {date}",
     "ended": "انتهى الاشتراك في {date}",
-    "userId": "رقم المستخدم",
     "regNo": "رقم المتدرب",
     "viewCertificate": "عرض وطباعة الشهادة"
   },

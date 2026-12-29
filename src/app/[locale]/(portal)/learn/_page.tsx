@@ -54,17 +54,9 @@ export default async function TraineePage({ params }: PageProps<"/[locale]/learn
   }
   const now = new Date().toISOString();
 
-  const name = user.profile ? pick(user.profile, "full_name", l) : null;
-
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{t("title")}</h1>
-      <p className="text-lg">{name ? t("welcome", { name }) : t("welcomeNoName")}</p>
-      {user.profile ? (
-        <p className="text-sm text-muted">
-          {t("userId")}: <bdi dir="ltr">{user.profile.member_code}</bdi>
-        </p>
-      ) : null}
       <TraineeTabs />
       {(courses ?? []).length === 0 ? (
         <EmptyState>{t("noCourses")}</EmptyState>
