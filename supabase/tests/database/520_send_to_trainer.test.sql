@@ -31,7 +31,7 @@ insert into public.group_trainers (group_id, trainer_id) values
 insert into public.enrollments (id, user_id, group_id, status) values
   ('d6000000-5200-0000-0000-000000000001', 'd1000000-5200-0000-0000-000000000004', 'd5000000-5200-0000-0000-000000000001', 'confirmed');
 insert into public.issued_certificates (id, enrollment_id, type, verification_code, holder_name_en, course_title_ar, course_title_en) values
-  ('d7000000-5200-0000-0000-000000000001', 'd6000000-5200-0000-0000-000000000001', 'completion', 'ABCDEFGHJKLM5200', 'Test Trainee', 'دورة', 'Course');
+  ('d7000000-5200-0000-0000-000000000001', 'd6000000-5200-0000-0000-000000000001', 'completion', 'ABCDEFGHJKMN5222', 'Test Trainee', 'دورة', 'Course');
 
 select pg_temp.as_user('d1000000-5200-0000-0000-000000000002');
 select is((select count(*)::int from public.issued_certificates), 0, 'nothing before it is sent');
