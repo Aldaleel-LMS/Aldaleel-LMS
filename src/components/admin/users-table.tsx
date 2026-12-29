@@ -36,11 +36,11 @@ export type UserRow = {
 };
 
 const PAGE = 25;
-// Each list has its own colour, on its heading and the head of its table.
+// Three shades of one blue, darkest for the admins, on each list's heading and the head of its table.
 const TINT = {
   staff: "bg-[#1e3a8a] text-white",
-  trainers: "bg-[#d1d5db] text-[#111827]",
-  users: "bg-[#e0f2fe] text-[#0c4a6e]",
+  trainers: "bg-[#3b64c4] text-white",
+  users: "bg-[#c7d7f5] text-[#1e3a8a]",
 } as const;
 const GROUPS = ["student", "registered", "alumni", "trainer", "registrar", "admin", "inactive"] as const;
 const field = "min-h-11 rounded-lg border border-line bg-white px-3 font-normal";
