@@ -33,7 +33,8 @@
     "news": "الأخبار",
     "corporate": "التدريب المؤسسي",
     "more": "المزيد",
-    "atp": "شريك ATP"
+    "atp": "شريك ATP",
+    "welcome": "مرحباً، <name></name>"
   },
   "Footer": {
     "rights": "جميع الحقوق محفوظة.",

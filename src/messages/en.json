@@ -33,7 +33,8 @@
     "news": "News",
     "corporate": "Corporate",
     "more": "More",
-    "atp": "ATP Partner"
+    "atp": "ATP Partner",
+    "welcome": "Welcome, <name></name>"
   },
   "Footer": {
     "rights": "All rights reserved.",

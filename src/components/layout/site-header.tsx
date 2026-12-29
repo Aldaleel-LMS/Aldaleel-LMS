@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { homePortal } from "@/lib/auth/roles";
 import { signOut } from "@/lib/auth/actions";
+import { pick } from "@/lib/i18n/pick";
 import { buttonStyles } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { LocaleSwitcher } from "./locale-switcher";
@@ -23,6 +24,7 @@ const SECONDARY = [
 
 export async function SiteHeader() {
   const [t, locale, user] = await Promise.all([getTranslations("Nav"), getLocale(), getCurrentUser()]);
+  const name = user ? (user.profile && pick(user.profile, "full_name", locale === "en" ? "en" : "ar")) || user.email : null;
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
@@ -85,6 +87,12 @@ export async function SiteHeader() {
           )}
         </div>
       </div>
+      {/* Who is signed in, on every screen. */}
+      {name ? (
+        <p className="mx-auto max-w-7xl px-4 pb-2 text-start font-semibold text-brand sm:px-6">
+          {t.rich("welcome", { name: () => <bdi>{name}</bdi> })}
+        </p>
+      ) : null}
     </header>
   );
 }
