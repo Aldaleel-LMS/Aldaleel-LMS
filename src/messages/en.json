@@ -35,7 +35,8 @@
     "more": "More",
     "atp": "ATP Partner",
     "welcome": "Welcome, <name></name>",
-    "userNumber": "User number"
+    "userNumber": "User number",
+    "back": "Back"
   },
   "Footer": {
     "rights": "All rights reserved.",

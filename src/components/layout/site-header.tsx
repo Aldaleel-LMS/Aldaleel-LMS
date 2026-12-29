@@ -8,6 +8,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { LocaleSwitcher } from "./locale-switcher";
 import { NavMore } from "./nav-more";
+import { BackButton } from "./back-button";
 import { FeatureSearch } from "./feature-search";
 
 const PRIMARY = [
@@ -89,18 +90,21 @@ export async function SiteHeader() {
           )}
         </div>
       </div>
-      {/* Who is signed in, on every screen. */}
-      {name ? (
-        <p className="mx-auto max-w-7xl px-4 pb-2 text-start font-semibold text-brand sm:px-6">
-          {t.rich("welcome", { name: () => <bdi>{name}</bdi> })}
-          {code ? (
-            <>
-              {" - "}
-              {t("userNumber")}: <bdi dir="ltr">{code}</bdi>
-            </>
-          ) : null}
-        </p>
-      ) : null}
+      {/* The way back, and who is signed in, on every screen. */}
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-2 empty:hidden sm:px-6">
+        <BackButton />
+        {name ? (
+          <p className="font-semibold text-brand">
+            {t.rich("welcome", { name: () => <bdi>{name}</bdi> })}
+            {code ? (
+              <>
+                {" - "}
+                {t("userNumber")}: <bdi dir="ltr">{code}</bdi>
+              </>
+            ) : null}
+          </p>
+        ) : null}
+      </div>
     </header>
   );
 }
