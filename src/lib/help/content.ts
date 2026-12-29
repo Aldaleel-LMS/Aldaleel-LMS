@@ -28,12 +28,8 @@ const HELP: Record<string, Both> = {
     ["Result", "Your score and a review of your answers.", ["Read each question with its explanation when the exam allows review."]],
   ),
   "/trainer": h(
-    ["لوحة المدرب", "قائمة الدورات كما تظهر في لوحة الإدارة، للاطلاع.", ["اضغط اسم الدورة لفتح فيديوهاتها وملفاتها."]],
-    ["Trainer panel", "The courses as the admin panel lists them, to read.", ["Press a course name to open its videos and files."]],
-  ),
-  "/trainer/course": h(
-    ["الدورة", "فيديوهات الدورة وملفاتها التعليمية.", ["يظهر محتوى الدورات التي أنت مدرب إحدى مجموعاتها."]],
-    ["Course", "The course's training videos and files.", ["Content shows for courses where you teach a group."]],
+    ["لوحة المدرب", "الدورات كما في لوحة الإدارة، وتديرها أنت.", ["أضف دورة من «إضافة دورة جديدة».", "اضغط اسم الدورة لإدارة محتواها وملفاتها وأسئلتها واختباراتها."]],
+    ["Trainer panel", "The courses of the admin panel, yours to manage.", ["Use Add a new course.", "Press a course name to manage its content, files, questions and exams."]],
   ),
   "/account": h(
     ["حسابي", "بياناتك الشخصية وكلمة المرور.", ["عدّل الاسم ورقم الهاتف ثم اضغط حفظ.", "غيّر كلمة المرور في أي وقت: اكتب الحالية ثم الجديدة مرتين.", "اختر لغة الموقع التي تفضلها.", "يستطيع المدير تفعيل تسجيل الدخول بخطوتين: امسح رمز QR بتطبيق مصادقة ثم اكتب أول رمز."]],

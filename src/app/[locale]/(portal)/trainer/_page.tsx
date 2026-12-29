@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
-import { StatusBadge, Table } from "@/components/admin/ui";
+import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
 import { NoAccess } from "@/components/portal/no-access";
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/trainer"
   return { title: t("trainer") };
 }
 
-/** The courses as the admin panel lists them, to open and read. Editing stays with the admin. */
+/** The courses as the admin panel lists them; a trainer manages them. */
 export default async function TrainerPage({ params }: PageProps<"/[locale]/trainer">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
@@ -33,7 +33,7 @@ export default async function TrainerPage({ params }: PageProps<"/[locale]/train
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{p("trainer")}</h1>
-      <h2 className="text-lg font-bold text-brand">{t("courses")}</h2>
+      <AdminHeader title={t("courses")} action={{ href: "/admin/courses/new", label: t("newCourse") }} />
       {(courses ?? []).length === 0 ? (
         <EmptyState>{t("list.empty")}</EmptyState>
       ) : (
@@ -41,7 +41,7 @@ export default async function TrainerPage({ params }: PageProps<"/[locale]/train
           {(courses ?? []).map((c) => (
             <tr key={c.id}>
               <td className="px-4 py-3">
-                <Link href={`/trainer/course?id=${c.id}`}>
+                <Link href={`/admin/courses/edit?id=${c.id}`}>
                   <CourseName id={c.id} title={pick(c, "title", l)} size="sm" />
                 </Link>
               </td>

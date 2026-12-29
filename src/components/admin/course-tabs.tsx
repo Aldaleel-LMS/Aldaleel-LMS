@@ -1,12 +1,15 @@
 import { getTranslations } from "@/lib/runtime/intl-server";
 import { Link } from "@/i18n/navigation";
 import { COURSE_TABS, type CourseTab } from "@/lib/admin/course-scope";
+import { getCurrentUser } from "@/lib/auth/dal";
 
 export async function CourseTabs({ courseId, active }: { courseId: string; active: CourseTab }) {
-  const t = await getTranslations("Admin.course");
+  const [t, user] = await Promise.all([getTranslations("Admin.course"), getCurrentUser()]);
+  // Trainees and training groups belong to the administration.
+  const tabs = user?.roles.includes("admin") ? COURSE_TABS : COURSE_TABS.filter((x) => x !== "students" && x !== "groups");
   return (
     <nav aria-label={t("tabsNav")} className="flex gap-1 overflow-x-auto border-b border-line">
-      {COURSE_TABS.map((tab) => (
+      {tabs.map((tab) => (
         <Link
           key={tab}
           href={`/admin/courses/edit?id=${courseId}${tab === "content" ? "" : `&tab=${tab}`}`}

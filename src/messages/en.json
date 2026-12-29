@@ -177,9 +177,7 @@
       "enrollments": "Enrollments"
     },
     "registration": "Registration and collection",
-    "trainer": "Trainer panel",
-    "videos": "Training videos",
-    "documents": "Training files"
+    "trainer": "Trainer panel"
   },
   "Account": {
     "title": "My account",

@@ -26,7 +26,9 @@ export function PortalNav({ roles }: { roles: Role[] }) {
   return (
     <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto md:flex-col">
       {visible.map((item) => {
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        // A trainer's course screens live under /admin; they belong to the trainer panel.
+        const borrowed = item.href === "/trainer" && !roles.includes("admin") && pathname.startsWith("/admin/");
+        const active = borrowed || pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
           <Link
             key={item.href}

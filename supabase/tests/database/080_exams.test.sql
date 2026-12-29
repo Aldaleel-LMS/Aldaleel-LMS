@@ -88,12 +88,12 @@ select throws_ok($$ select * from public.exams $$, '42501', null, 'visitors cann
 select pg_temp.as_user('b5555555-5555-5555-5555-555555555555');
 select lives_ok($$ insert into public.question_bank (id, stem_en, status) values
   ('d1000000-0000-0000-0000-000000000050', 'Proposal', 'review') $$, 'a trainer proposes a question for review');
-select is((select count(*)::int from public.question_bank), 1, 'a trainer sees only their own proposals');
-select throws_ok($$ update public.question_bank set status = 'approved' where id = 'd1000000-0000-0000-0000-000000000050' $$,
-  '42501', null, 'a trainer cannot approve');
-select is((select count(*)::int from public.question_answers where question_id = 'd1000000-0000-0000-0000-000000000001'), 0,
-  'a trainer cannot read approved answer keys');
-select is((select count(*)::int from public.exams), 2, 'a trainer sees their course''s published exams, not drafts');
+select ok((select count(*) from public.question_bank) > 1, 'a trainer manages the whole question bank');
+select lives_ok($$ update public.question_bank set stem_en = 'Proposal edited' where id = 'd1000000-0000-0000-0000-000000000050' $$,
+  'a trainer edits a question');
+select ok((select count(*) from public.question_answers where question_id = 'd1000000-0000-0000-0000-000000000001') > 0,
+  'a trainer reads the answer keys they manage');
+select ok((select count(*) from public.exams) > 2, 'a trainer sees draft exams too');
 
 -- ---------------------------------------------------------------- outsiders
 select pg_temp.as_user('b4444444-4444-4444-4444-444444444444');
