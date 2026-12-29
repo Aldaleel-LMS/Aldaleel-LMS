@@ -11,8 +11,8 @@ insert into public.programs (id, slug, title_ar, title_en, status) values
 insert into public.courses (id, program_id, slug, title_ar, title_en, status) values
   ('c4000000-5100-0000-0000-000000000001', 'c3000000-5100-0000-0000-000000000001', 'tc-mine', 'دورتي', 'Mine', 'draft'),
   ('c4000000-5100-0000-0000-000000000002', 'c3000000-5100-0000-0000-000000000001', 'tc-other', 'أخرى', 'Other', 'draft');
-insert into public.course_groups (id, course_id, code) values
-  ('c5000000-5100-0000-0000-000000000001', 'c4000000-5100-0000-0000-000000000001', 'TC-G-01');
+insert into public.course_groups (id, course_id, code, capacity) values
+  ('c5000000-5100-0000-0000-000000000001', 'c4000000-5100-0000-0000-000000000001', 'TC-G-01', 10);
 insert into public.group_trainers (group_id, trainer_id) values
   ('c5000000-5100-0000-0000-000000000001', 'c1000000-5100-0000-0000-000000000001');
 
@@ -35,8 +35,8 @@ select lives_ok($$ update public.question_bank set status = 'approved' where id 
   'and approves it');
 select throws_ok($$ insert into public.question_bank (course_id, stem_en, status) values
   ('c4000000-5100-0000-0000-000000000002', 'Q', 'draft') $$, '42501', null, 'not in another course bank');
-select throws_ok($$ insert into public.course_groups (course_id, code) values
-  ('c4000000-5100-0000-0000-000000000001', 'TC-G-02') $$, '42501', null, 'groups stay with the administration');
+select throws_ok($$ insert into public.course_groups (course_id, code, capacity) values
+  ('c4000000-5100-0000-0000-000000000001', 'TC-G-02', 10) $$, '42501', null, 'groups stay with the administration');
 
 select * from finish();
 rollback;
