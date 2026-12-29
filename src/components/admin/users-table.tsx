@@ -36,6 +36,12 @@ export type UserRow = {
 };
 
 const PAGE = 25;
+// Each list has its own blue, darkest for the admins; on its heading and the head of its table.
+const TINT = {
+  staff: "bg-[#1e3a8a] text-white",
+  trainers: "bg-[#7dd3fc] text-[#0c4a6e]",
+  users: "bg-[#e0f2fe] text-[#0c4a6e]",
+} as const;
 const GROUPS = ["student", "registered", "alumni", "trainer", "registrar", "admin", "inactive"] as const;
 const field = "min-h-11 rounded-lg border border-line bg-white px-3 font-normal";
 
@@ -134,7 +140,7 @@ export function UsersTable({
       <th scope="col" className="p-3 text-start font-semibold" aria-sort={active ? (sort.descending ? "descending" : "ascending") : "none"}>
         <button type="button" onClick={() => sortBy(column)} className="inline-flex min-h-8 items-center gap-1 whitespace-nowrap font-semibold">
           {title}
-          <span aria-hidden="true" className={active ? "" : "text-muted"}>
+          <span aria-hidden="true" className={active ? "" : "opacity-70"}>
             {active ? (sort.descending ? "▼" : "▲") : "↕"}
           </span>
         </button>
@@ -238,13 +244,13 @@ export function UsersTable({
       ) : (
         groups.map((g) => (
         <section key={g.key} aria-labelledby={`users-${g.key}`} className="flex flex-col gap-2">
-          <h2 id={`users-${g.key}`} className="text-lg font-bold text-brand">
+          <h2 id={`users-${g.key}`} className={`rounded-lg px-3 py-2 text-lg font-bold ${TINT[g.key]}`}>
             {t(`list.${g.key}`)} ({g.all.length})
           </h2>
           {/* Wide screens: a table that fits without sideways scrolling. */}
           <div className="hidden rounded-xl border border-line bg-white lg:block">
             <table className="w-full">
-              <thead className="bg-brand-light text-brand">
+              <thead className={`${TINT[g.key]} [&_th:first-child]:rounded-ss-xl [&_th:last-child]:rounded-se-xl [&_th]:bg-inherit`}>
                 <tr>
                   <th className="p-2 text-start">{selectAll(g.all)}</th>
                   {sortHead("number", g.key === "trainers" ? t("trainerNo") : undefined)}
