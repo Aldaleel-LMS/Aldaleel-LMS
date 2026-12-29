@@ -1689,7 +1689,8 @@
     "until": "Subscribed until {date}",
     "ended": "Subscription ended on {date}",
     "regNo": "Trainee ID",
-    "viewCertificate": "View and print the certificate"
+    "viewCertificate": "View and print the certificate",
+    "stamp": "Training material of trainer Daw Zainelabideen - Al Daleel Digital company - downloaded for trainee {name} - {date}"
   },
   "LessonAttachments": {
     "none": "No files or videos yet.",

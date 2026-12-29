@@ -1,15 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { COURSE_FILE_BUCKET } from "@/lib/training-files/course-files";
 import { safeHttpsUrl } from "@/lib/learning/embed";
+import { noticeImage } from "@/lib/learning/notice-image";
 
-/** A link, or an uploaded file opened through a short-lived address. */
+/** An address of a copy of the document with the reader's name and today's date on every page. */
+async function stampedCopy(address: string, notice: (name: string, date: string) => string, rtl: boolean) {
+  const supabase = createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const { data: me } = await supabase
+    .from("profiles")
+    .select("full_name_ar, full_name_en")
+    .eq("id", auth?.claims?.sub ?? "")
+    .single();
+  const name = me?.full_name_en || me?.full_name_ar;
+  if (!name) throw new Error("reader");
+  const file = await fetch(address);
+  if (!file.ok) throw new Error("file");
+  const date = new Date().toLocaleDateString("en-CA");
+  // Loaded only when a document is opened.
+  const { stampPdf } = await import("@/lib/learning/stamp-pdf");
+  const bytes = await stampPdf(await file.arrayBuffer(), await noticeImage(notice(name, date), rtl));
+  return URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
+}
+
+/** A link, or an uploaded file opened through a short-lived address. A document is stamped first. */
 export function OpenFile({ title, url, path }: { title: string; url: string | null; path: string | null }) {
   const t = useTranslations("Trainee");
   const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const rtl = useLocale() === "ar";
   const link = safeHttpsUrl(url);
   if (link)
     return (
@@ -31,12 +54,28 @@ export function OpenFile({ title, url, path }: { title: string; url: string | nu
       return;
     }
     tab.opener = null;
-    tab.location.href = data.signedUrl;
+    if (!path?.toLowerCase().endsWith(".pdf")) {
+      tab.location.href = data.signedUrl;
+      return;
+    }
+    setBusy(true);
+    try {
+      // \u2068 and \u2069 keep a Latin name and the date from reordering the Arabic sentence.
+      tab.location.href = await stampedCopy(
+        data.signedUrl,
+        (name, date) => t("stamp", { name: `\u2068${name}\u2069`, date: `\u2068${date}\u2069` }),
+        rtl,
+      );
+    } catch {
+      tab.close();
+      setFailed(true);
+    }
+    setBusy(false);
   }
 
   return (
     <span>
-      <button type="button" onClick={open} className="text-start text-brand underline">
+      <button type="button" onClick={open} disabled={busy} className="text-start text-brand underline disabled:opacity-50">
         {title}
       </button>
       {failed ? <span className="ms-2 text-sm text-danger">{t("openFailed")}</span> : null}
