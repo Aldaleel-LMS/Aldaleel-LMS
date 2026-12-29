@@ -44,8 +44,8 @@ delete from public.course_modules where title_en = 'First';
 reset role;
 select is((select count(*)::int from public.course_modules where course_id = 'e4000000-5400-0000-0000-000000000001'), 2,
   'both units remain');
-insert into public.course_groups (id, course_id, code, starts_on, status) values
-  ('e5000000-5400-0000-0000-000000000001', 'e4000000-5400-0000-0000-000000000001', 'OWN-1', current_date, 'open');
+insert into public.course_groups (id, course_id, code, starts_on, status, capacity) values
+  ('e5000000-5400-0000-0000-000000000001', 'e4000000-5400-0000-0000-000000000001', 'OWN-1', current_date, 'open', 10);
 insert into public.group_trainers (group_id, trainer_id) values
   ('e5000000-5400-0000-0000-000000000001', 'e1000000-5400-0000-0000-000000000003');
 insert into public.enrollments (user_id, group_id, status) values

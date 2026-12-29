@@ -36,6 +36,10 @@ const HELP: Record<string, Both> = {
     ["My account", "Your personal details and password.", ["Edit your name and phone, then press Save.", "Change your password any time: type the current one, then the new one twice.", "Pick the site language you prefer.", "Administrators can turn on two-step sign-in: scan the QR code with an authenticator app and type the first code."]],
   ),
 
+  "/admin/trainers": h(
+    ["المدربون", "تخصيص الدورات للمدربين.", ["ضع علامة على الدورات التي يقدمها المدرب ثم اضغط «حفظ الدورات».", "يدخل المدرب دوراته من «لوحة المدرب»، ولكل مدرب فيديوهاته وملفاته وأسئلته واختباراته."]],
+    ["Trainers", "Give courses to trainers.", ["Tick the courses a trainer presents, then press Save courses.", "The trainer opens them in the trainer panel; each has their own videos, files, questions and exams."]],
+  ),
   "/admin": h(
     ["لوحة الإدارة: المستخدمون", "قائمة الحسابات، مع البحث والإضافة.", ["أضف مستخدماً من «إضافة مستخدم جديد».", "ابحث بالاسم أو البريد أو الهاتف.", "اضغط «تعديل» لفتح المستخدم.", "اضغط عنوان أي عمود لترتيب القائمة به.", "اضغط «تصدير» بصيغة Excel أو PDF، أو حدّد مستخدمين أولاً لتصديرهم وحدهم."]],
     ["Dashboard: users", "The list of accounts, with search and adding.", ["Use Add a new user to create an account.", "Search by name, email or phone.", "Press Edit to open a user.", "Press a column title to sort by it.", "Press Export for Excel or PDF, or tick users first to export only them."]],

@@ -37,7 +37,7 @@ function LocaleField() {
 }
 
 // ------------------------------------------------------------------ courses
-export function CourseForm({ course, trainers }: { course?: Tables<"courses">; trainers: Option[] }) {
+export function CourseForm({ course }: { course?: Tables<"courses"> }) {
   const t = useTranslations("Admin.fields");
   const c = useTranslations("Catalog.levels");
   const f = useTranslations("Forms");
@@ -66,12 +66,6 @@ export function CourseForm({ course, trainers }: { course?: Tables<"courses">; t
           label={t("status")}
           defaultValue={course?.status ?? "draft"}
           options={statuses}
-        />
-        <SelectInput
-          name="trainer_id"
-          label={t("trainer")}
-          defaultValue={course?.trainer_id ?? ""}
-          options={[{ value: "", label: t("none") }, ...trainers]}
         />
         <TextInput
           name="access_days"

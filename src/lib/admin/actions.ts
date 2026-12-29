@@ -45,6 +45,33 @@ function refreshPublic() {
   revalidatePath("/", "layout");
 }
 
+/** The courses a trainer presents: ticked ones are added, unticked ones removed. */
+export async function saveTrainerCourses(_prev: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await guard();
+  if (!ctx) return { error: "notAllowed" };
+  const raw = formToObject(formData);
+  const trainer = uuid.safeParse(raw.trainer_id);
+  const ticked = uuid.array().safeParse([raw.course ?? []].flat());
+  if (!trainer.success || !ticked.success) return { error: "invalid" };
+  const held = await ctx.supabase.from("course_trainers").select("course_id").eq("trainer_id", trainer.data);
+  if (held.error) return { error: dbErrorKey(held.error) };
+  const current = held.data.map((x) => x.course_id);
+  const removed = current.filter((c) => !ticked.data.includes(c));
+  const added = ticked.data.filter((c) => !current.includes(c));
+  if (removed.length) {
+    const { error } = await ctx.supabase.from("course_trainers").delete().eq("trainer_id", trainer.data).in("course_id", removed);
+    if (error) return { error: dbErrorKey(error) };
+  }
+  if (added.length) {
+    const { error } = await ctx.supabase
+      .from("course_trainers")
+      .insert(added.map((course_id) => ({ course_id, trainer_id: trainer.data })));
+    if (error) return { error: dbErrorKey(error) };
+  }
+  refreshPublic();
+  return { ok: true };
+}
+
 // ------------------------------------------------------------------ delete
 export async function deleteRow(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await contentGuard();

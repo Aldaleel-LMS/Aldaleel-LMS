@@ -28,7 +28,6 @@ import { CourseFilesAdmin } from "@/components/training-files/admin-files";
 import { CourseLogo } from "@/components/content/course-logo";
 import { CourseStudents } from "@/components/admin/course-students";
 import { CourseGroups } from "@/components/admin/course-groups";
-import { trainerOptions } from "@/lib/admin/trainer-options";
 import { getCurrentUser } from "@/lib/auth/dal";
 
 export default async function EditCoursePage({
@@ -47,7 +46,7 @@ export default async function EditCoursePage({
   if (tab !== "details" && tab !== "content")
     return <CourseSection id={id} locale={locale} tab={tab} sp={sp} />;
   const supabase = await createClient();
-  const [t, m, format, course, modes, prices, modules, trainers] = await Promise.all([
+  const [t, m, format, course, modes, prices, modules] = await Promise.all([
     getTranslations("Admin"),
     getTranslations("Catalog.modes"),
     getFormatter(),
@@ -61,7 +60,6 @@ export default async function EditCoursePage({
       )
       .eq("course_id", id)
       .order("sort_order"),
-    trainerOptions(l),
   ]);
   if (!course.data) notFound();
   const c = course.data;
@@ -96,7 +94,7 @@ export default async function EditCoursePage({
           <Card className="flex flex-col gap-3">
             <h2 className="text-lg font-bold text-brand">{t("course.details")}</h2>
             <CourseImageForm courseId={c.id} path={c.logo_path} />
-            <CourseForm course={c} trainers={trainers} />
+            <CourseForm course={c} />
           </Card>
 
           <Card className="flex flex-col gap-3">
@@ -149,6 +147,7 @@ export default async function EditCoursePage({
                 key={mod.id}
                 courseId={c.id}
                 unit={mod}
+                number={i + 1}
                 title={pick(mod, "title", l) ?? ""}
                 previous={mods[i - 1]}
                 next={mods[i + 1]}

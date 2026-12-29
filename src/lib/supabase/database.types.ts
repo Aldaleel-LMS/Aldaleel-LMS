@@ -392,6 +392,12 @@ export type Database = {
           },
         ];
       };
+      course_trainers: {
+        Row: { course_id: string; trainer_id: string; created_at: string };
+        Insert: { course_id: string; trainer_id: string; created_at?: string };
+        Update: { course_id?: string; trainer_id?: string; created_at?: string };
+        Relationships: [];
+      };
       course_modules: {
         Row: {
           id: string;

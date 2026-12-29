@@ -31,7 +31,6 @@ export function sameTitle(input: unknown) {
 }
 
 export const courseSchema = z.preprocess(sameTitle, z.object({
-  trainer_id: optionalUuid,
   access_days: optionalInt(1, 3650),
   level: optionalLevel,
   audience_ar: optionalText(2000),

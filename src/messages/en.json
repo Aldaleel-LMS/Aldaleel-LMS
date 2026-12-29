@@ -1597,7 +1597,8 @@
     "certificates": "Certificates",
     "instructors": "Instructor statistics",
     "statistics": "Company statistics",
-    "subscribers": "Subscribers"
+    "subscribers": "Subscribers",
+    "trainers": "Trainers"
   },
   "ExamPlayer": {
     "title": "Exam",
@@ -2023,5 +2024,11 @@
     "confirmPublish": "The course will be visible to everyone. Continue?",
     "confirmUnpublish": "The course will be hidden from visitors. Continue?",
     "publishFailed": "Could not save. Try again."
+  },
+  "Trainers": {
+    "title": "Trainers",
+    "intro": "Choose the courses each trainer presents. They open them in the trainer panel, and each trainer has their own content.",
+    "none": "No trainers yet. Give a user the trainer type in the Users tab.",
+    "save": "Save courses"
   }
 }

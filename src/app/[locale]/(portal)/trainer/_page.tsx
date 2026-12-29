@@ -33,7 +33,7 @@ export default async function TrainerPage({ params }: PageProps<"/[locale]/train
         ...((await supabase.from("group_trainers").select("course_groups(course_id)").eq("trainer_id", user.id)).data ?? []).flatMap(
           (x) => (x.course_groups ? [x.course_groups.course_id] : []),
         ),
-        ...((await supabase.from("courses").select("id").eq("trainer_id", user.id)).data ?? []).map((x) => x.id),
+        ...((await supabase.from("course_trainers").select("course_id").eq("trainer_id", user.id)).data ?? []).map((x) => x.course_id),
       ];
   const query = supabase
     .from("courses")

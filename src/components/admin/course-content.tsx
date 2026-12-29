@@ -45,6 +45,7 @@ export function UnitSection({
   courseId,
   title,
   unit,
+  number,
   previous,
   next,
   lessons,
@@ -53,6 +54,7 @@ export function UnitSection({
   courseId: string;
   title: string;
   unit: Unit;
+  number: number;
   previous?: Ordered;
   next?: Ordered;
   lessons: UnitLesson[];
@@ -72,7 +74,7 @@ export function UnitSection({
     <section className="flex flex-col gap-3 rounded-lg border border-line p-4">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold text-brand">
-          {t("unit", { n: unit.sort_order })}: {title}
+          {t("unit", { n: number })}: {title}
         </h3>
         <DeleteButton
           table="course_modules"
