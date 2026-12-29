@@ -2,6 +2,13 @@
 begin;
 select plan(10);
 
+create function pg_temp.as_user(p uuid) returns void language plpgsql as $$
+begin
+  perform set_config('role', 'authenticated', true);
+  perform set_config('request.jwt.claims', json_build_object('sub', p, 'role', 'authenticated')::text, true);
+end $$;
+grant execute on all functions in schema pg_temp to anon, authenticated;
+
 insert into auth.users (id, email) values
   ('c1000000-5100-0000-0000-000000000001', 'presenter@test.local');
 insert into public.user_roles (user_id, role_code) values
