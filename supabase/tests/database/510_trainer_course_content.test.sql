@@ -41,7 +41,7 @@ select lives_ok($$ insert into public.question_answers (question_id, label_en, i
 select lives_ok($$ update public.question_bank set status = 'approved' where id = 'c9000000-5100-0000-0000-000000000001' $$,
   'and approves it');
 select throws_ok($$ insert into public.question_bank (course_id, stem_en, status) values
-  ('c4000000-5100-0000-0000-000000000002', 'Q', 'draft') $$, '42501', null, 'not in another course bank');
+  ('c4000000-5100-0000-0000-000000000002', 'Q', 'approved') $$, '42501', null, 'cannot approve in another course bank');
 select throws_ok($$ insert into public.course_groups (course_id, code, capacity) values
   ('c4000000-5100-0000-0000-000000000001', 'TC-G-02', 10) $$, '42501', null, 'groups stay with the administration');
 
