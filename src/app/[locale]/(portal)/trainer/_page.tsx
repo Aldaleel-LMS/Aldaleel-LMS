@@ -9,6 +9,7 @@ import { pick } from "@/lib/i18n/pick";
 import { StatusBadge, Table } from "@/components/admin/ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
+import { PublishCourse } from "@/components/portal/publish-course";
 import { TrainerInbox } from "@/components/portal/trainer-inbox";
 import { NoAccess } from "@/components/portal/no-access";
 
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/trainer"
   return { title: t("trainer") };
 }
 
-/** The courses a trainer presents (those where they teach a group); the admin sees all. */
+/** The courses a trainer presents (assigned to them, or with a group they teach); the admin sees all. */
 export default async function TrainerPage({ params }: PageProps<"/[locale]/trainer">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
@@ -28,9 +29,12 @@ export default async function TrainerPage({ params }: PageProps<"/[locale]/train
   const [p, t, supabase] = await Promise.all([getTranslations("Portal"), getTranslations("Admin"), createClient()]);
   const mine = user.roles.includes("admin")
     ? null
-    : ((await supabase.from("group_trainers").select("course_groups(course_id)").eq("trainer_id", user.id)).data ?? []).flatMap(
-        (x) => (x.course_groups ? [x.course_groups.course_id] : []),
-      );
+    : [
+        ...((await supabase.from("group_trainers").select("course_groups(course_id)").eq("trainer_id", user.id)).data ?? []).flatMap(
+          (x) => (x.course_groups ? [x.course_groups.course_id] : []),
+        ),
+        ...((await supabase.from("courses").select("id").eq("trainer_id", user.id)).data ?? []).map((x) => x.id),
+      ];
   const query = supabase
     .from("courses")
     .select("id, title_ar, title_en, status, course_groups(enrollments(status))")
@@ -46,7 +50,7 @@ export default async function TrainerPage({ params }: PageProps<"/[locale]/train
       {(courses ?? []).length === 0 ? (
         <EmptyState>{t("list.empty")}</EmptyState>
       ) : (
-        <Table head={[t("list.courseName"), t("list.status"), t("list.students")]}>
+        <Table head={[t("list.courseName"), t("list.status"), t("list.students"), ...(mine ? [""] : [])]}>
           {(courses ?? []).map((c) => (
             <tr key={c.id}>
               <td className="px-4 py-3">
@@ -62,6 +66,11 @@ export default async function TrainerPage({ params }: PageProps<"/[locale]/train
                   ? taught.filter((g) => g.course_id === c.id).reduce((n, g) => n + g.active_trainees, 0)
                   : c.course_groups.flatMap((g) => g.enrollments).filter((e) => e.status !== "cancelled").length}
               </td>
+              {mine ? (
+                <td className="px-4 py-3">
+                  {c.status === "archived" ? null : <PublishCourse courseId={c.id} published={c.status === "published"} />}
+                </td>
+              ) : null}
             </tr>
           ))}
         </Table>

@@ -4,6 +4,7 @@ import { createContext, useActionState, useContext, useRef, useState, startTrans
 import { useTranslations } from "next-intl";
 import type { FormState } from "@/lib/forms";
 import { Alert } from "./alert";
+import { useReadOnly } from "./read-only";
 import { usePendingSignal } from "@/components/layout/loading-bar";
 import { translateText } from "@/lib/translate/client";
 import { fillPairs, formPairs, type Pair } from "@/lib/translate/fill-pairs";
@@ -45,6 +46,7 @@ export function ActionForm({ action, children, successMessage, resetOnSuccess, c
     return next;
   }, {} as FormState);
   usePendingSignal(pending);
+  const readOnly = useReadOnly();
 
   return (
     <form
@@ -77,7 +79,10 @@ export function ActionForm({ action, children, successMessage, resetOnSuccess, c
       ) : null}
       {untranslated ? <Alert tone="info">{t("translationFailed")}</Alert> : null}
       <FieldErrorContext.Provider value={state.fieldErrors}>
-        <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
+        <fieldset
+          disabled={pending || readOnly}
+          className={`flex min-w-0 flex-col gap-4 ${readOnly ? "[&_button[type=submit]]:hidden" : ""}`}
+        >
           {children}
         </fieldset>
       </FieldErrorContext.Provider>

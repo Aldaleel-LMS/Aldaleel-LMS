@@ -2485,6 +2485,10 @@ export type Database = {
         Args: Record<string, never>;
         Returns: unknown;
       };
+      set_course_published: {
+        Args: { p_course_id: string; p_published: boolean };
+        Returns: undefined;
+      };
       trainer_groups: {
         Args: { p_all?: boolean };
         Returns: {
