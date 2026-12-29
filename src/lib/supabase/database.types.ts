@@ -2477,6 +2477,14 @@ export type Database = {
         Args: { p_certificate_id: string };
         Returns: undefined;
       };
+      sent_certificate_course: {
+        Args: { p_certificate_id: string };
+        Returns: { course_id: string; course_code: string }[];
+      };
+      trainer_inbox: {
+        Args: Record<string, never>;
+        Returns: unknown;
+      };
       trainer_groups: {
         Args: { p_all?: boolean };
         Returns: {

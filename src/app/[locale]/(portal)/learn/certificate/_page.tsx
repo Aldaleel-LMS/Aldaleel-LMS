@@ -19,7 +19,7 @@ export default async function CertificatePage({ params, searchParams }: PageProp
   const sp = await searchParams;
   const id = typeof sp.id === "string" ? sp.id : "";
   const [t, supabase] = await Promise.all([getTranslations("Certificates"), createClient()]);
-  // The database shows a trainee their own certificates only.
+  // The database shows a trainee their own certificates, and a trainer those sent to them.
   const { data: c } = await supabase
     .from("issued_certificates")
     .select(
@@ -28,7 +28,12 @@ export default async function CertificatePage({ params, searchParams }: PageProp
     .eq("id", id)
     .maybeSingle();
   if (!c || c.revoked_at) return <EmptyState>{t("noRecords")}</EmptyState>;
-  const course = c.enrollments?.course_groups?.courses;
+  let course = c.enrollments?.course_groups?.courses;
+  if (!course) {
+    // A trainer opening a certificate sent to them does not read the registration itself.
+    const sent = (await supabase.rpc("sent_certificate_course", { p_certificate_id: id })).data?.[0];
+    if (sent) course = { id: sent.course_id, code: sent.course_code };
+  }
   const { data: settings } = await supabase
     .from("certificate_designs")
     .select("design, show_verification")

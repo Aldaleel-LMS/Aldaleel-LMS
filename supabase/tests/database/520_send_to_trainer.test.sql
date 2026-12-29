@@ -1,6 +1,6 @@
 -- A trainer sees a certificate only after the administration sends it, and only for their group.
 begin;
-select plan(8);
+select plan(11);
 
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$
 begin
@@ -48,9 +48,13 @@ select lives_ok($$ select public.send_certificate_to_trainer('d7000000-5200-0000
 
 select pg_temp.as_user('d1000000-5200-0000-0000-000000000002');
 select is((select count(*)::int from public.issued_certificates), 1, 'the group trainer now sees it');
+select is(public.trainer_inbox() #>> '{groups,0,members,0,name_en}', 'Test Trainee', 'with the group and its names');
+select is((select count(*)::int from public.sent_certificate_course('d7000000-5200-0000-0000-000000000001')), 1,
+  'and the course of the certificate');
 
 select pg_temp.as_user('d1000000-5200-0000-0000-000000000003');
 select is((select count(*)::int from public.issued_certificates), 0, 'another trainer does not');
+select is(jsonb_array_length(public.trainer_inbox() -> 'groups'), 0, 'nor the group');
 
 select * from finish();
 rollback;

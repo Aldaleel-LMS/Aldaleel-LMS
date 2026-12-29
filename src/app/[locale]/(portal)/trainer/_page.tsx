@@ -37,6 +37,8 @@ export default async function TrainerPage({ params }: PageProps<"/[locale]/train
     .order("sort_order")
     .order("title_en");
   const { data: courses } = await (mine ? query.in("id", mine) : query);
+  // Trainers do not read registrations, so their trainee counts come from their groups.
+  const taught = mine ? ((await supabase.rpc("trainer_groups")).data ?? []) : null;
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{p("trainer")}</h1>
@@ -56,13 +58,15 @@ export default async function TrainerPage({ params }: PageProps<"/[locale]/train
                 <StatusBadge status={c.status} />
               </td>
               <td className="px-4 py-3">
-                {c.course_groups.flatMap((g) => g.enrollments).filter((e) => e.status !== "cancelled").length}
+                {taught
+                  ? taught.filter((g) => g.course_id === c.id).reduce((n, g) => n + g.active_trainees, 0)
+                  : c.course_groups.flatMap((g) => g.enrollments).filter((e) => e.status !== "cancelled").length}
               </td>
             </tr>
           ))}
         </Table>
       )}
-      <TrainerInbox locale={l} trainerId={mine ? user.id : null} />
+      <TrainerInbox locale={l} />
     </>
   );
 }
