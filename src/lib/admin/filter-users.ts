@@ -1,7 +1,7 @@
 import type { UserRow } from "@/components/admin/users-table";
 
 /** What narrows the users list; an empty value narrows nothing. */
-export const SEARCH_BY = ["number", "name", "email", "phone"] as const;
+export const SEARCH_BY = ["number", "name", "email", "phone", "type"] as const;
 export type SearchBy = (typeof SEARCH_BY)[number];
 
 export type UserFilter = {
@@ -24,7 +24,8 @@ function searched(u: UserRow, by: UserFilter["by"]) {
   if (by === "name") return u.names ?? u.name;
   if (by === "email") return u.email;
   if (by === "phone") return u.phone;
-  return u.search ?? `${u.name} ${u.email} ${u.phone}`;
+  if (by === "type") return u.typeName ?? u.type;
+  return `${u.search ?? `${u.name} ${u.email} ${u.phone}`} ${u.typeName ?? ""}`;
 }
 
 export function filterUsers(rows: UserRow[], f: UserFilter) {

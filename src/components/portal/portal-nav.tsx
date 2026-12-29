@@ -21,7 +21,7 @@ export function PortalNav({ roles }: { roles: Role[] }) {
   const pathname = usePathname().replace(/(.)\/$/, "$1");
   // The administrator sees every panel but the trainee one, which is for those who study.
   const visible = ITEMS.filter((i) =>
-    roles.includes("admin") ? i.href !== "/learn" : i.roles === "all" || i.roles.some((r) => roles.includes(r)),
+    roles.includes("admin") ? i.href !== "/learn" && (i.href !== "/trainer" || roles.includes("trainer")) : i.roles === "all" || i.roles.some((r) => roles.includes(r)),
   );
   return (
     <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto md:flex-col">

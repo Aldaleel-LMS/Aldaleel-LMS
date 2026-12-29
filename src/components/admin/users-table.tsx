@@ -31,6 +31,8 @@ export type UserRow = {
   search?: string;
   /** Every number and both names, to search one of them alone. */
   numbers?: string;
+  /** The type as the list shows it, to search by it. */
+  typeName?: string;
   names?: string;
   /** Signed up on their own, not added by staff. */
   self?: boolean;
@@ -83,7 +85,7 @@ export function UsersTable({
   };
   const statusName = (s: string) => t(`status.${s}` as "status.confirmed");
   const typeName = (s: string) => t(`type.${s}` as "type.student");
-  const shown = sortUsers(filterUsers(rows, filter), sort, locale, (column, value) =>
+  const shown = sortUsers(filterUsers(rows.map((u) => ({ ...u, typeName: typeName(u.type) })), filter), sort, locale, (column, value) =>
     column === "type" ? typeName(value) : statusName(value),
   );
   // A new search can drop ticked users from the list: only those still shown count.

@@ -865,7 +865,8 @@
       "number": "User number",
       "name": "Name",
       "email": "Email",
-      "phone": "Phone"
+      "phone": "Phone",
+      "type": "Type"
     }
   },
   "TrainingFiles": {
