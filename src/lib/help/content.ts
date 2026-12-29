@@ -57,8 +57,8 @@ const HELP: Record<string, Both> = {
     ["New course", "Enter the course details and save.", ["Write the course name.", "Save, then add the price, image and content."]],
   ),
   "/admin/courses/edit": h(
-    ["الدورة", "كل ما يخص الدورة في تبويبات.", ["محتوى الدورة يعدّله مدربها؛ الإدارة تطّلع فقط، وتعيّن المدرب من «إعدادات الدورة».", "«الفيديوهات التعليمية»: الوحدات ودروسها.", "«الملفات التعليمية»: ملفات الدورة.", "«بنك الأسئلة» و«الاختبارات» و«المتدربون».", "«المجموعات التدريبية»: مواعيد كل مجموعة ومقاعدها وحالتها.", "«إعدادات الدورة»: الاسم والوصف والصورة والمدرب والحالة والسعر والحذف."]],
-    ["Course", "Everything about the course, in tabs.", ["The course's trainer edits its content; the administration views it and assigns the trainer in Course settings.", "“Training videos”: units and their lessons.", "“Training files”: the course files.", "Question bank, Exams and Trainees.", "Training groups: each group's dates, seats and status.", "Course settings: name, description, image, trainer, status, price, delete."]],
+    ["الدورة", "كل ما يخص الدورة في تبويبات.", ["محتوى الدورة خاص بمدربها؛ الإدارة ترى المتدربين والمجموعات والإعدادات، وتعيّن المدرب من تبويبة «المدربون».", "«الفيديوهات التعليمية»: الوحدات ودروسها.", "«الملفات التعليمية»: ملفات الدورة.", "«بنك الأسئلة» و«الاختبارات» و«المتدربون».", "«المجموعات التدريبية»: مواعيد كل مجموعة ومقاعدها وحالتها.", "«إعدادات الدورة»: الاسم والوصف والصورة والمدرب والحالة والسعر والحذف."]],
+    ["Course", "Everything about the course, in tabs.", ["The course content belongs to its trainer; the dashboard shows trainees, groups and settings, and trainers are chosen in the Trainers tab.", "“Training videos”: units and their lessons.", "“Training files”: the course files.", "Question bank, Exams and Trainees.", "Training groups: each group's dates, seats and status.", "Course settings: name, description, image, trainer, status, price, delete."]],
   ),
   "/admin/courses/lesson": h(
     ["الدرس", "محتوى الدرس والفيديو ومرفقاته.", ["عدّل الدرس ثم احفظ.", "أضف رابط مرفق إن لزم."]],

@@ -6,9 +6,10 @@ import { getCurrentUser } from "@/lib/auth/dal";
 export async function CourseTabs({ courseId, active }: { courseId: string; active: CourseTab }) {
   const [t, user] = await Promise.all([getTranslations("Admin.course"), getCurrentUser()]);
   // A trainer manages the content; settings, trainees and groups belong to the administration.
-  const tabs = user?.roles.includes("admin")
-    ? COURSE_TABS
-    : COURSE_TABS.filter((x) => x !== "students" && x !== "groups" && x !== "details");
+  const roles = user?.roles ?? [];
+  const tabs = COURSE_TABS.filter((x) =>
+    x === "students" || x === "groups" || x === "details" ? roles.includes("admin") : roles.includes("trainer"),
+  );
   return (
     <nav aria-label={t("tabsNav")} className="flex gap-1 overflow-x-auto border-b border-line">
       {tabs.map((tab) => (

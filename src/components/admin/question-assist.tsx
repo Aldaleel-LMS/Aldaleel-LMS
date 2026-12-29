@@ -1,6 +1,5 @@
 "use client";
 
-import { useReadOnly } from "@/components/ui/read-only";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ActionForm } from "@/components/ui/action-form";
@@ -21,7 +20,6 @@ const MODES: AssistMode[] = ["translate", "explain"];
  * Nothing is saved until the admin reviews a draft and saves it.
  */
 export function QuestionAssist({ questions, selected }: { questions: AssistItem[]; selected: string[] }) {
-  const readOnly = useReadOnly();
   const t = useTranslations("Exams.assist");
   const [drafts, setDrafts] = useState<{ key: string; id: string; title: string; draft: AssistDraft }[]>([]);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -47,7 +45,6 @@ export function QuestionAssist({ questions, selected }: { questions: AssistItem[
     setProgress(null);
   }
 
-  if (readOnly) return null;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">

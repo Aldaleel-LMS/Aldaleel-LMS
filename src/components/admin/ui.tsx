@@ -1,5 +1,4 @@
 import { getTranslations } from "@/lib/runtime/intl-server";
-import { EditOnly } from "@/components/ui/read-only";
 import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { STATUS_STYLES } from "./status-styles";
@@ -28,11 +27,9 @@ export function AdminHeader({
         )}
       </div>
       {action ? (
-        <EditOnly>
-          <Link href={action.href} className={buttonStyles.primary}>
-            {action.label}
-          </Link>
-        </EditOnly>
+        <Link href={action.href} className={buttonStyles.primary}>
+          {action.label}
+        </Link>
       ) : null}
     </div>
   );

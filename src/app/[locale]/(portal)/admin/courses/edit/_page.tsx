@@ -23,7 +23,6 @@ import {
 } from "@/components/admin/forms";
 import { UnitSection } from "@/components/admin/course-content";
 import { Card } from "@/components/ui/card";
-import { EditOnly } from "@/components/ui/read-only";
 import { CourseFilesAdmin } from "@/components/training-files/admin-files";
 import { CourseLogo } from "@/components/content/course-logo";
 import { CourseStudents } from "@/components/admin/course-students";
@@ -39,9 +38,10 @@ export default async function EditCoursePage({
   if (!uuid.safeParse(id).success) notFound();
   const l = locale as Locale;
   const sp = await searchParams;
-  const tab: CourseTab = COURSE_TABS.find((x) => x === sp.tab) ?? "content";
-  // Course settings, trainees and groups stay with the administration.
-  const isAdmin = !!(await getCurrentUser())?.roles.includes("admin");
+  // Course settings, trainees and groups are the administration's; the content is the trainer's.
+  const roles = (await getCurrentUser())?.roles ?? [];
+  const isAdmin = roles.includes("admin");
+  const tab: CourseTab = COURSE_TABS.find((x) => x === sp.tab) ?? (roles.includes("trainer") ? "content" : "details");
   if (!isAdmin && (tab === "students" || tab === "groups" || tab === "details")) notFound();
   if (tab !== "details" && tab !== "content")
     return <CourseSection id={id} locale={locale} tab={tab} sp={sp} />;
@@ -161,9 +161,7 @@ export default async function EditCoursePage({
                 }))}
               />
             ))}
-            <EditOnly>
-              <ModuleForm courseId={c.id} nextOrder={(mods.at(-1)?.sort_order ?? 0) + 1} />
-            </EditOnly>
+            <ModuleForm courseId={c.id} nextOrder={(mods.at(-1)?.sort_order ?? 0) + 1} />
           </Card>
         </>
       )}

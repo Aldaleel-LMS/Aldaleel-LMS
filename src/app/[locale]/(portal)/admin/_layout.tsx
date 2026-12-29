@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth/dal";
 import { NoAccess } from "@/components/portal/no-access";
 import { AdminTabs } from "@/components/admin/admin-tabs";
-import { ViewOnlyContent } from "@/components/admin/view-only-content";
+import { NoContent } from "@/components/admin/no-content";
 import { CourseArea } from "@/components/admin/course-area";
 
 export default async function AdminLayout({ children, params }: LayoutProps<"/[locale]/admin">) {
@@ -16,7 +16,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   return (
     <>
       <AdminTabs />
-      {user.roles.includes("trainer") ? children : <ViewOnlyContent>{children}</ViewOnlyContent>}
+      {user.roles.includes("trainer") ? children : <NoContent>{children}</NoContent>}
     </>
   );
 }

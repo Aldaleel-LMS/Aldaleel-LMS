@@ -1503,7 +1503,7 @@
       "showLesson": "Publish the lesson",
       "hidden": "Hidden",
       "regNo": "Trainee ID",
-      "viewOnly": "View only: the course's trainer edits its content."
+      "trainerOnly": "The course content belongs to its trainer and is not shown in the dashboard."
     },
     "requestKinds": {
       "contact": "Contact messages",
