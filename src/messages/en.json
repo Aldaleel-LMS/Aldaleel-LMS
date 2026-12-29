@@ -176,7 +176,10 @@
       "account": "My account",
       "enrollments": "Enrollments"
     },
-    "registration": "Registration and collection"
+    "registration": "Registration and collection",
+    "trainer": "Trainer panel",
+    "videos": "Training videos",
+    "documents": "Training files"
   },
   "Account": {
     "title": "My account",

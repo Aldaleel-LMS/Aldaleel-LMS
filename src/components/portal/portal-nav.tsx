@@ -6,10 +6,11 @@ import type { Role } from "@/lib/auth/roles";
 
 const ITEMS: {
   href: string;
-  label: "admin" | "registration" | "student" | "account";
+  label: "admin" | "trainer" | "registration" | "student" | "account";
   roles: Role[] | "all";
 }[] = [
   { href: "/admin", label: "admin", roles: ["admin"] },
+  { href: "/trainer", label: "trainer", roles: ["trainer"] },
   { href: "/registration", label: "registration", roles: ["admin", "registrar"] },
   { href: "/learn", label: "student", roles: "all" },
   { href: "/account", label: "account", roles: "all" },
@@ -18,8 +19,9 @@ const ITEMS: {
 export function PortalNav({ roles }: { roles: Role[] }) {
   const t = useTranslations("Portal");
   const pathname = usePathname().replace(/(.)\/$/, "$1");
-  const visible = ITEMS.filter(
-    (i) => i.roles === "all" || roles.includes("admin") || i.roles.some((r) => roles.includes(r)),
+  // The administrator sees every panel but the trainee one, which is for those who study.
+  const visible = ITEMS.filter((i) =>
+    roles.includes("admin") ? i.href !== "/learn" : i.roles === "all" || i.roles.some((r) => roles.includes(r)),
   );
   return (
     <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto md:flex-col">

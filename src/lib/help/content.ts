@@ -27,6 +27,14 @@ const HELP: Record<string, Both> = {
     ["النتيجة", "درجتك ومراجعة إجاباتك.", ["راجع كل سؤال مع شرحه إن كان الاختبار يسمح بذلك."]],
     ["Result", "Your score and a review of your answers.", ["Read each question with its explanation when the exam allows review."]],
   ),
+  "/trainer": h(
+    ["لوحة المدرب", "قائمة الدورات كما تظهر في لوحة الإدارة، للاطلاع.", ["اضغط اسم الدورة لفتح فيديوهاتها وملفاتها."]],
+    ["Trainer panel", "The courses as the admin panel lists them, to read.", ["Press a course name to open its videos and files."]],
+  ),
+  "/trainer/course": h(
+    ["الدورة", "فيديوهات الدورة وملفاتها التعليمية.", ["يظهر محتوى الدورات التي أنت مدرب إحدى مجموعاتها."]],
+    ["Course", "The course's training videos and files.", ["Content shows for courses where you teach a group."]],
+  ),
   "/account": h(
     ["حسابي", "بياناتك الشخصية وكلمة المرور.", ["عدّل الاسم ورقم الهاتف ثم اضغط حفظ.", "غيّر كلمة المرور في أي وقت: اكتب الحالية ثم الجديدة مرتين.", "اختر لغة الموقع التي تفضلها.", "يستطيع المدير تفعيل تسجيل الدخول بخطوتين: امسح رمز QR بتطبيق مصادقة ثم اكتب أول رمز."]],
     ["My account", "Your personal details and password.", ["Edit your name and phone, then press Save.", "Change your password any time: type the current one, then the new one twice.", "Pick the site language you prefer.", "Administrators can turn on two-step sign-in: scan the QR code with an authenticator app and type the first code."]],
