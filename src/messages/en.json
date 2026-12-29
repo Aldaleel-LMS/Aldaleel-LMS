@@ -402,13 +402,15 @@
     "privacyNote": "We use your details only to answer your request."
   },
   "Groups": {
-    "title": "Upcoming groups",
+    "title": "Groups",
     "none": "No open groups for this course yet. Register your interest below and we'll contact you.",
     "starts": "Starts {date}",
     "dates": "{start} – {end}",
     "datesTbd": "Dates to be announced",
     "seatsLeft": "{count, plural, =0 {Full} one {# seat left} other {# seats left}}",
-    "enroll": "Register in this group"
+    "enroll": "Register in this group",
+    "intro": "Create a group for a course, and once it is full send it to one of the course's trainers.",
+    "course": "Course"
   },
   "Learning": {
     "contents": "Course contents",
@@ -1555,7 +1557,9 @@
         },
         "confirmPanel": "The group ({count} trainees) will reach the trainer panel. Continue?",
         "toPanel": "The group reached the trainer panel.",
-        "sentOn": "Sent to the trainer: {date}"
+        "sentOn": "Sent to the trainer: {date}",
+        "to": "Send to trainer",
+        "choose": "— Choose a trainer —"
       }
     },
     "users": "Users",
@@ -1598,7 +1602,8 @@
     "instructors": "Instructor statistics",
     "statistics": "Company statistics",
     "subscribers": "Subscribers",
-    "trainers": "Trainers"
+    "trainers": "Trainers",
+    "groups": "Groups"
   },
   "ExamPlayer": {
     "title": "Exam",
@@ -2025,7 +2030,11 @@
     "unpublish": "Unpublish",
     "confirmPublish": "The course will be visible to everyone. Continue?",
     "confirmUnpublish": "The course will be hidden from visitors. Continue?",
-    "publishFailed": "Could not save. Try again."
+    "publishFailed": "Could not save. Try again.",
+    "delivery": "Trainee account",
+    "deliver": "Send to trainee",
+    "confirmDeliver": "The certificate will appear in {name}'s account. Continue?",
+    "delivered": "Sent {date}"
   },
   "Trainers": {
     "title": "Trainers",

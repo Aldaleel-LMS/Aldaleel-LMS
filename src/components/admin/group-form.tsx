@@ -29,7 +29,6 @@ export function GroupForm({
           label={t("trainer")}
           defaultValue={group?.trainerId ?? ""}
           options={[{ value: "", label: t("chooseTrainer") }, ...trainers]}
-          required
         />
         <TextInput name="starts_on" type="date" label={t("startsOn")} dir="ltr" defaultValue={group?.starts_on ?? ""} />
         <TextInput name="ends_on" type="date" label={t("endsOn")} dir="ltr" defaultValue={group?.ends_on ?? ""} />

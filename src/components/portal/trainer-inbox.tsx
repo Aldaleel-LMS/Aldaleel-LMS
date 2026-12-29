@@ -5,12 +5,13 @@ import { createClient } from "@/lib/supabase/server";
 import { pick } from "@/lib/i18n/pick";
 import { Table } from "@/components/admin/ui";
 import { Card } from "@/components/ui/card";
+import { DeliverCertificate } from "@/components/portal/deliver-certificate";
 
 type Course = { course_id: string; title_ar: string; title_en: string };
 type Member = { id: string; no: string | null; status: string; name_ar: string | null; name_en: string | null };
 type Inbox = {
   groups: (Course & { id: string; code: string; starts_on: string | null; ends_on: string | null; members: Member[] })[];
-  certificates: (Course & { id: string; cert_no: string | null; name_ar: string | null; name_en: string | null; issued_at: string })[];
+  certificates: (Course & { id: string; cert_no: string | null; name_ar: string | null; name_en: string | null; issued_at: string; delivered_at: string | null })[];
 };
 
 /** The groups and certificates the administration sent, under their course. The database returns a trainer's own only. */
@@ -61,7 +62,7 @@ export async function TrainerInbox({ locale }: { locale: Locale }) {
             {sent.length ? (
               <>
                 <p className="text-sm font-semibold">{t("certificates")}</p>
-                <Table head={[t("number"), t("name"), t("issued"), t("view")]}>
+                <Table head={[t("number"), t("name"), t("issued"), t("view"), t("delivery")]}>
                   {sent.map((c) => (
                     <tr key={c.id}>
                       <td className="px-4 py-3">
@@ -73,6 +74,13 @@ export async function TrainerInbox({ locale }: { locale: Locale }) {
                       <td className="px-4 py-3">{day(c.issued_at)}</td>
                       <td className="px-4 py-3">
                         <Link href={`/learn/certificate?id=${c.id}`}>{t("view")}</Link>
+                      </td>
+                      <td className="px-4 py-3">
+                        {c.delivered_at ? (
+                          <span className="text-sm text-muted">{t("delivered", { date: day(c.delivered_at) })}</span>
+                        ) : (
+                          <DeliverCertificate id={c.id} name={name(c)} />
+                        )}
                       </td>
                     </tr>
                   ))}

@@ -40,6 +40,10 @@ const HELP: Record<string, Both> = {
     ["المدربون", "تخصيص الدورات للمدربين.", ["ضع علامة على الدورات التي يقدمها المدرب ثم اضغط «حفظ الدورات».", "يدخل المدرب دوراته من «لوحة المدرب»، ولكل مدرب فيديوهاته وملفاته وأسئلته واختباراته."]],
     ["Trainers", "Give courses to trainers.", ["Tick the courses a trainer presents, then press Save courses.", "The trainer opens them in the trainer panel; each has their own videos, files, questions and exams."]],
   ),
+  "/admin/groups": h(
+    ["المجموعات", "إنشاء مجموعات الدورات وإرسالها للمدربين.", ["اختر الدورة.", "أضف مجموعة، ثم سجّل متدربيها من «المشتركون».", "اختر المدرب تحت المجموعة واضغط «إرسال المجموعة إلى المدرب»، فتظهر في «لوحة المدرب»."]],
+    ["Groups", "Create course groups and send them to trainers.", ["Choose the course.", "Add a group, then register its trainees under Subscribers.", "Choose the trainer under the group and press Send group; it appears in the trainer panel."]],
+  ),
   "/admin": h(
     ["لوحة الإدارة: المستخدمون", "قائمة الحسابات، مع البحث والإضافة.", ["أضف مستخدماً من «إضافة مستخدم جديد».", "من قائمة «عرض» اختر المدراء أو المدربين أو المستخدمين أو شخصاً بعينه.", "اضغط «تعديل» لفتح المستخدم.", "اضغط عنوان أي عمود لترتيب القائمة به.", "اضغط «تصدير» بصيغة Excel أو PDF، أو حدّد مستخدمين أولاً لتصديرهم وحدهم."]],
     ["Dashboard: users", "The list of accounts, with search and adding.", ["Use Add a new user to create an account.", "Use the Show list to pick admins, trainers, users or one person.", "Press Edit to open a user.", "Press a column title to sort by it.", "Press Export for Excel or PDF, or tick users first to export only them."]],
