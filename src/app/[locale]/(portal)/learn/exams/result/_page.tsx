@@ -1,4 +1,5 @@
 import type { PageProps } from "@/lib/runtime/types";
+import { ProtectContent } from "@/components/learning/protect-content";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -50,6 +51,7 @@ export default async function ResultPage({ params }: Props) {
 
   return (
     <>
+      <ProtectContent />
       <div className="flex flex-col gap-1">
         <Link href="/learn" className="text-sm">
           {t("back")}

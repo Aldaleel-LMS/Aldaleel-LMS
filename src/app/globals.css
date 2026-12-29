@@ -107,3 +107,19 @@
     opacity: 0.6;
   }
 }
+
+/* View-only lesson and question pages (see ProtectContent). */
+html.protected body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html.protected :is(textarea, input[type="text"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+@media print {
+  html.protected body {
+    display: none;
+  }
+}

@@ -1,4 +1,5 @@
 import type { PageProps } from "@/lib/runtime/types";
+import { ProtectContent } from "@/components/learning/protect-content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -43,6 +44,7 @@ export default async function PreviewPage({ params }: Props) {
 
   return (
     <PageContainer>
+      <ProtectContent />
       <PageHeader
         eyebrow={
           <Link href={`/courses/view?slug=${slug}`}>
