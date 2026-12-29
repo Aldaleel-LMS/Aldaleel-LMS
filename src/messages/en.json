@@ -2041,7 +2041,9 @@
     "noGroups": "No groups have been added to this course.",
     "noTrainees": "No trainees have been added to this course.",
     "noCertificates": "No certificates for this course.",
-    "group": "Group"
+    "group": "Group",
+    "notifications": "Notifications",
+    "noNotifications": "No notifications."
   },
   "Trainers": {
     "title": "Trainers",

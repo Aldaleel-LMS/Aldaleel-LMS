@@ -64,3 +64,32 @@ returns jsonb language sql stable security definer set search_path to '' as $$
       join mine m on m.id = e.group_id
       where i.sent_to_trainer_at is not null and i.revoked_at is null), '[]'::jsonb));
 $$;
+
+-- The group's trainer is told when a group or one of its certificates arrives.
+create or replace function private.notify_group_sent()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.notifications (user_id, kind, title_ar, title_en, body_ar, body_en, link)
+  select t.trainer_id, 'group_sent', 'وصلتك مجموعة جديدة', 'A new group has arrived', new.code, new.code, '/trainer'
+  from public.group_trainers t where t.group_id = new.id;
+  return new;
+end $$;
+
+create trigger notify_group_sent after update of sent_to_trainer_at on public.course_groups
+  for each row when (new.sent_to_trainer_at is distinct from old.sent_to_trainer_at and new.sent_to_trainer_at is not null)
+  execute function private.notify_group_sent();
+
+create or replace function private.notify_certificate_sent()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.notifications (user_id, kind, title_ar, title_en, body_ar, body_en, link)
+  select t.trainer_id, 'certificate_sent', 'وصلتك شهادة جديدة', 'A new certificate has arrived',
+    new.holder_name_ar, new.holder_name_en, '/trainer'
+  from public.enrollments e join public.group_trainers t on t.group_id = e.group_id
+  where e.id = new.enrollment_id;
+  return new;
+end $$;
+
+create trigger notify_certificate_sent after update of sent_to_trainer_at on public.issued_certificates
+  for each row when (new.sent_to_trainer_at is distinct from old.sent_to_trainer_at and new.sent_to_trainer_at is not null)
+  execute function private.notify_certificate_sent();

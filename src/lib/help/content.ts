@@ -28,8 +28,8 @@ const HELP: Record<string, Both> = {
     ["Result", "Your score and a review of your answers.", ["Read each question with its explanation when the exam allows review."]],
   ),
   "/trainer": h(
-    ["لوحة المدرب", "الدورات التي تقدمها، وما ترسله لك الشركة.", ["اضغط اسم الدورة لإدارة فيديوهاتها وملفاتها وأسئلتها واختباراتها.", "زر «نشر الدورة» يظهرها للجميع.", "ما ترسله الشركة يظهر تحت «وارد من الشركة»؛ أضفه إلى دورته فتجده في تبويبات «المجموعات التدريبية» و«المتدربون» و«الشهادات»."]],
-    ["Trainer panel", "The courses you present, and what the company sends you.", ["Press a course name to manage its videos, files, questions and exams.", "Publish course makes it visible to everyone.", "What the company sends appears under From the company; add it to its course and find it in the Training groups, Trainees and Certificates tabs."]],
+    ["لوحة المدرب", "الدورات التي تقدمها، وما ترسله لك الشركة.", ["اضغط اسم الدورة لإدارة فيديوهاتها وملفاتها وأسئلتها واختباراتها.", "زر «نشر الدورة» يظهرها للجميع.", "زر «الإشعارات» ينبهك عند وصول مجموعة أو شهادة جديدة.", "ما ترسله الشركة يظهر تحت «وارد من الشركة»؛ أضفه إلى دورته فتجده في تبويبات «المجموعات التدريبية» و«المتدربون» و«الشهادات»."]],
+    ["Trainer panel", "The courses you present, and what the company sends you.", ["Press a course name to manage its videos, files, questions and exams.", "Publish course makes it visible to everyone.", "Notifications tells you when a new group or certificate arrives.", "What the company sends appears under From the company; add it to its course and find it in the Training groups, Trainees and Certificates tabs."]],
   ),
   "/account": h(
     ["حسابي", "بياناتك الشخصية وكلمة المرور.", ["عدّل الاسم ورقم الهاتف ثم اضغط حفظ.", "غيّر كلمة المرور في أي وقت: اكتب الحالية ثم الجديدة مرتين.", "اختر لغة الموقع التي تفضلها.", "يستطيع المدير تفعيل تسجيل الدخول بخطوتين: امسح رمز QR بتطبيق مصادقة ثم اكتب أول رمز."]],

@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
 import { PublishCourse } from "@/components/portal/publish-course";
 import { TrainerInbox } from "@/components/portal/trainer-inbox";
+import { TrainerNotifications } from "@/components/portal/trainer-notifications";
 import { NoAccess } from "@/components/portal/no-access";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/trainer">): Promise<Metadata> {
@@ -46,6 +47,7 @@ export default async function TrainerPage({ params }: PageProps<"/[locale]/train
   return (
     <>
       <h1 className="text-2xl font-bold text-brand">{p("trainer")}</h1>
+      {user.roles.includes("trainer") ? <TrainerNotifications /> : null}
       <h2 className="text-lg font-bold text-brand">{t("courses")}</h2>
       {(courses ?? []).length === 0 ? (
         <EmptyState>{t("list.empty")}</EmptyState>

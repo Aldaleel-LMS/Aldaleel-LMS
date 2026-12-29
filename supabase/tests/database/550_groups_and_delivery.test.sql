@@ -1,6 +1,6 @@
 -- A group goes to a trainer of its course; a certificate reaches the trainee through that trainer.
 begin;
-select plan(13);
+select plan(15);
 
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$
 begin
@@ -64,6 +64,14 @@ select lives_ok($$ select public.accept_group('e5000000-5500-0000-0000-000000000
 select is(public.trainer_inbox() #>> '{groups,0,pending}', 'false', 'and it is in the course');
 select lives_ok($$ select public.accept_certificate('e8000000-5500-0000-0000-000000000001') $$, 'and the certificate');
 select is(public.trainer_inbox() #>> '{certificates,0,pending}', 'false', 'which is in the course too');
+
+-- Both arrivals were announced to the trainer. (A certificate inserted already sent is not an arrival.)
+select is((select count(*)::int from public.notifications where kind = 'group_sent'), 1, 'told of the group');
+reset role;
+update public.issued_certificates set sent_to_trainer_at = now() + interval '1 second'
+where id = 'e8000000-5500-0000-0000-000000000001';
+select pg_temp.as_user('e1000000-5500-0000-0000-000000000002');
+select is((select count(*)::int from public.notifications where kind = 'certificate_sent'), 1, 'and of the certificate');
 
 select * from finish();
 rollback;
