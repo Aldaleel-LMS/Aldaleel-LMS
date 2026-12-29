@@ -12,8 +12,10 @@ const rows = [
 const ids = (more: Partial<typeof NO_FILTER>) => filterUsers(rows, { ...NO_FILTER, ...more }).map((u) => u.id);
 
 describe("filterUsers", () => {
-  it("narrows by text, group and self-registration", () => {
-    expect(ids({ text: " OMAR@ " })).toEqual(["Omar"]);
+  it("narrows by pick, group and self-registration", () => {
+    expect(ids({ pick: "users" })).toEqual(["Omar"]);
+    expect(ids({ pick: "trainers" })).toEqual(["Sami"]);
+    expect(ids({ pick: "Sami" })).toEqual(["Sami"]);
     expect(ids({ group: "trainer" })).toEqual(["Sami"]);
     expect(ids({ group: "inactive" })).toEqual(["Sami"]);
     expect(ids({ selfOnly: true })).toEqual(["Sami"]);
@@ -21,12 +23,5 @@ describe("filterUsers", () => {
   it("matches course and status on the same registration", () => {
     expect(ids({ course: "b", status: "pending" })).toEqual(["Omar"]);
     expect(ids({ course: "a", status: "pending" })).toEqual([]);
-  });
-});
-
-describe("search by one thing", () => {
-  it("looks only in the chosen field", () => {
-    expect(ids({ text: "zzz-no-match", by: "email" })).toEqual([]);
-    expect(filterUsers(rows, { ...NO_FILTER, by: "email", text: rows[0].email }).map((u) => u.id)).toContain(rows[0].id);
   });
 });

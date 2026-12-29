@@ -8,7 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ItemMenu, type MenuItem } from "@/components/admin/item-menu";
 import { UserCard } from "@/components/admin/user-card";
-import { SEARCH_BY, filterUsers, inGroup, NO_FILTER, type UserFilter } from "@/lib/admin/filter-users";
+import { LISTS, filterUsers, inGroup, listOf, NO_FILTER, type UserFilter } from "@/lib/admin/filter-users";
 import { setUserActive } from "@/lib/admin/users";
 import { ExportButtons } from "@/components/ui/export-buttons";
 import { sortUsers, type UserColumn, type UserSort } from "@/lib/admin/sort-users";
@@ -27,13 +27,6 @@ export type UserRow = {
   phone: string;
   type: string;
   active: boolean;
-  /** Everything the search box looks in: both names, email, phone. */
-  search?: string;
-  /** Every number and both names, to search one of them alone. */
-  numbers?: string;
-  /** The type as the list shows it, to search by it. */
-  typeName?: string;
-  names?: string;
   /** Signed up on their own, not added by staff. */
   self?: boolean;
   /** Course registrations, newest first. */
@@ -50,7 +43,7 @@ const TINT = {
 const GROUPS = ["student", "registered", "alumni", "trainer", "registrar", "admin", "inactive"] as const;
 const field = "min-h-11 rounded-lg border border-line bg-white px-3 font-normal";
 
-/** The users, filtered as you type; the ticked ones (or all shown) can be exported to PDF, Word or Excel. */
+/** The users, narrowed to a list or a person; the ticked ones (or all shown) can be exported to PDF, Word or Excel. */
 export function UsersTable({
   rows,
   me,
@@ -85,19 +78,17 @@ export function UsersTable({
   };
   const statusName = (s: string) => t(`status.${s}` as "status.confirmed");
   const typeName = (s: string) => t(`type.${s}` as "type.student");
-  const shown = sortUsers(filterUsers(rows.map((u) => ({ ...u, typeName: typeName(u.type) })), filter), sort, locale, (column, value) =>
+  const shown = sortUsers(filterUsers(rows, filter), sort, locale, (column, value) =>
     column === "type" ? typeName(value) : statusName(value),
   );
   // A new search can drop ticked users from the list: only those still shown count.
   const selected = shown.filter((r) => picked.includes(r.id));
   const exported = selected.length > 0 ? selected : shown;
   // Three lists: the admins, the trainers, and everyone else. Only the last one grows enough to need pages.
-  const groupOf = (u: UserRow) => (u.type === "admin" || u.type === "registrar" ? "staff" : u.type === "trainer" ? "trainers" : "users");
-  const members = (key: string) => shown.filter((u) => groupOf(u) === key);
+  const members = (key: string) => shown.filter((u) => listOf(u) === key);
   const pages = Math.max(1, Math.ceil(members("users").length / PAGE));
   const current = Math.min(page, pages - 1);
-  const groups = (["staff", "trainers", "users"] as const)
-    .map((key) => {
+  const groups = LISTS.map((key) => {
       const all = members(key);
       return { key, all, rows: key === "users" ? all.slice(current * PAGE, (current + 1) * PAGE) : all };
     })
@@ -210,20 +201,26 @@ export function UsersTable({
         })}
       </div>
       <div role="search" className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          {t("searchBy")}
-          <select value={filter.by} onChange={(e) => narrow({ by: e.target.value as UserFilter["by"] })} className={field}>
+        <label className="flex w-full max-w-xl flex-col gap-1 text-sm font-medium">
+          {t("show")}
+          <select value={filter.pick} onChange={(e) => narrow({ pick: e.target.value })} className={field}>
             <option value="">{t("everyone")}</option>
-            {SEARCH_BY.map((k) => (
-              <option key={k} value={k}>
-                {t(`by.${k}` as "by.name")}
-              </option>
-            ))}
+            {LISTS.map((key) => {
+              const people = rows.filter((u) => listOf(u) === key);
+              return people.length === 0 ? null : (
+                <optgroup key={key} label={t(`list.${key}`)}>
+                  <option value={key}>
+                    {t(`list.${key}`)} ({people.length})
+                  </option>
+                  {people.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {[u.name || u.email, u.code].filter(Boolean).join(" — ")}
+                    </option>
+                  ))}
+                </optgroup>
+              );
+            })}
           </select>
-        </label>
-        <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-medium">
-          {t("search")}
-          <input type="search" value={filter.text} onChange={(e) => narrow({ text: e.target.value })} dir="auto" className={field} />
         </label>
         {base === "/registration" ? (
           <label className="flex min-h-11 items-center gap-2 text-sm font-medium">

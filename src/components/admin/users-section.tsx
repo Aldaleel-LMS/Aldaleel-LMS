@@ -19,7 +19,7 @@ async function all<T>(page: (from: number) => PromiseLike<{ data: T[] | null }>,
   return out;
 }
 
-/** The list of users with everything done on it: add, search, filter, sort, edit and export. */
+/** The list of users with everything done on it: add, filter, sort, edit and export. */
 export async function UsersSection({
   locale,
   sp,
@@ -74,9 +74,6 @@ export async function UsersSection({
             number: numberOf.get(u.id),
             code: codeOf.get(u.id),
             ...placeOf.get(u.id),
-            search: [codeOf.get(u.id), ...theirs.map((e) => e.reg_no ?? e.trainee_code), u.full_name_ar, u.full_name_en, u.email, u.phone].filter(Boolean).join(" "),
-            numbers: [codeOf.get(u.id), ...theirs.map((e) => e.reg_no ?? e.trainee_code)].filter(Boolean).join(" "),
-            names: [u.full_name_ar, u.full_name_en].filter(Boolean).join(" "),
             self: own.has(u.id),
             registered: day(u.created_at),
             email: u.email,

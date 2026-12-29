@@ -41,12 +41,12 @@ const HELP: Record<string, Both> = {
     ["Trainers", "Give courses to trainers.", ["Tick the courses a trainer presents, then press Save courses.", "The trainer opens them in the trainer panel; each has their own videos, files, questions and exams."]],
   ),
   "/admin": h(
-    ["لوحة الإدارة: المستخدمون", "قائمة الحسابات، مع البحث والإضافة.", ["أضف مستخدماً من «إضافة مستخدم جديد».", "ابحث بالاسم أو البريد أو الهاتف.", "اضغط «تعديل» لفتح المستخدم.", "اضغط عنوان أي عمود لترتيب القائمة به.", "اضغط «تصدير» بصيغة Excel أو PDF، أو حدّد مستخدمين أولاً لتصديرهم وحدهم."]],
-    ["Dashboard: users", "The list of accounts, with search and adding.", ["Use Add a new user to create an account.", "Search by name, email or phone.", "Press Edit to open a user.", "Press a column title to sort by it.", "Press Export for Excel or PDF, or tick users first to export only them."]],
+    ["لوحة الإدارة: المستخدمون", "قائمة الحسابات، مع البحث والإضافة.", ["أضف مستخدماً من «إضافة مستخدم جديد».", "من قائمة «عرض» اختر المدراء أو المدربين أو المستخدمين أو شخصاً بعينه.", "اضغط «تعديل» لفتح المستخدم.", "اضغط عنوان أي عمود لترتيب القائمة به.", "اضغط «تصدير» بصيغة Excel أو PDF، أو حدّد مستخدمين أولاً لتصديرهم وحدهم."]],
+    ["Dashboard: users", "The list of accounts, with search and adding.", ["Use Add a new user to create an account.", "Use the Show list to pick admins, trainers, users or one person.", "Press Edit to open a user.", "Press a column title to sort by it.", "Press Export for Excel or PDF, or tick users first to export only them."]],
   ),
   "/registration": h(
-    ["التسجيل والتحصيل: المستخدمون", "قائمة الحسابات، مع البحث والإضافة.", ["أضف مستخدماً من «إضافة مستخدم جديد».", "ابحث بالاسم أو البريد أو الهاتف.", "اضغط «تعديل» لفتح المستخدم.", "اضغط «تصدير» بصيغة Excel أو PDF."]],
-    ["Registration and collection: users", "The list of accounts, with search and adding.", ["Use Add a new user to create an account.", "Search by name, email or phone.", "Press Edit to open a user.", "Press Export for Excel or PDF."]],
+    ["التسجيل والتحصيل: المستخدمون", "قائمة الحسابات، مع البحث والإضافة.", ["أضف مستخدماً من «إضافة مستخدم جديد».", "من قائمة «عرض» اختر المدراء أو المدربين أو المستخدمين أو شخصاً بعينه.", "اضغط «تعديل» لفتح المستخدم.", "اضغط «تصدير» بصيغة Excel أو PDF."]],
+    ["Registration and collection: users", "The list of accounts, with search and adding.", ["Use Add a new user to create an account.", "Use the Show list to pick admins, trainers, users or one person.", "Press Edit to open a user.", "Press Export for Excel or PDF."]],
   ),
   "/admin/courses": h(
     ["الدورات", "قائمة الدورات مع البحث والتصفية.", ["أضف دورة من «إضافة دورة جديدة».", "ابحث بالاسم أو اختر الحالة.", "اضغط اسم الدورة لفتحها."]],

@@ -769,7 +769,6 @@
     },
     "create": "Create account",
     "created": "Account created.",
-    "search": "Search for",
     "count": "Results: {count}",
     "none": "No matching users.",
     "inactive": "Disabled",
@@ -860,14 +859,7 @@
       "users": "Users"
     },
     "trainerNo": "Trainer number",
-    "searchBy": "Search in",
-    "by": {
-      "number": "User number",
-      "name": "Name",
-      "email": "Email",
-      "phone": "Phone",
-      "type": "Type"
-    }
+    "show": "Show"
   },
   "TrainingFiles": {
     "tab": "Training files",
