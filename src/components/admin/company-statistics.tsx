@@ -46,17 +46,18 @@ export function CompanyStatistics({
   return (
     <>
       <h1 className="text-xl font-bold text-brand">{t("companyTitle")}</h1>
-      <StatisticsFilters value={filters} onChange={setFilters} trainers={trainers} programs={programs} />
-      <label className="flex w-fit flex-col gap-1 text-sm font-medium">
-        {t("certificateStatus")}
-        <select value={certStatus} onChange={(e) => setCertStatus(e.target.value)} className={field}>
-          {(["", "revoked", "replaced"] as const).map((s) => (
-            <option key={s} value={s}>
-              {t(`certificateStatuses.${s || "issued"}`)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <StatisticsFilters value={filters} onChange={setFilters} trainers={trainers} programs={programs}>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t("certificateStatus")}
+          <select value={certStatus} onChange={(e) => setCertStatus(e.target.value)} className={field}>
+            {(["", "revoked", "replaced"] as const).map((s) => (
+              <option key={s} value={s}>
+                {t(`certificateStatuses.${s || "issued"}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </StatisticsFilters>
       <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {cards.map(([label, value]) => (
           <div key={label} className="rounded-xl border border-line bg-white p-4">

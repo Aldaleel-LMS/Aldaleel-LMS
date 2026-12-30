@@ -12,11 +12,14 @@ export function StatisticsFilters({
   onChange,
   trainers,
   programs,
+  children,
 }: {
   value: Filters;
   onChange: (next: Filters) => void;
   trainers: { id: string; name: string }[];
   programs: string[];
+  /** An extra filter, placed after the registration status. */
+  children?: React.ReactNode;
 }) {
   const t = useTranslations("Statistics");
   const select = (key: "trainer" | "program" | "status", options: [string, string][]) => (
@@ -37,6 +40,7 @@ export function StatisticsFilters({
       {select("trainer", trainers.map((x) => [x.id, x.name]))}
       {select("program", programs.map((p) => [p, p]))}
       {select("status", STATUSES.map((s) => [s, t(`statuses.${s}`)]))}
+      {children}
       {(["from", "to"] as const).map((key) => (
         <label key={key} className="flex flex-col gap-1 text-sm font-medium">
           {t(key)}

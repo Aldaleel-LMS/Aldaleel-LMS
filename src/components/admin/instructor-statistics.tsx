@@ -25,7 +25,6 @@ export function InstructorStatistics({ rows, trainers }: { rows: Registration[];
 
   return (
     <>
-      <h1 className="text-xl font-bold text-brand">{t("instructorsTitle")}</h1>
       <StatisticsFilters value={filters} onChange={setFilters} trainers={trainers} programs={programs} />
       <ReportTable
         title={t("instructorsTitle")}

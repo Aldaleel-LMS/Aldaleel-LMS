@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { trainerOptions } from "@/lib/admin/trainer-options";
 import { pick } from "@/lib/i18n/pick";
 import { TrainerCourses } from "@/components/admin/trainer-courses";
+import { InstructorStatistics } from "@/components/admin/instructor-statistics";
+import { loadStatistics } from "@/lib/statistics/load";
 import { EmptyState } from "@/components/ui/empty-state";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin/trainers">): Promise<Metadata> {
@@ -14,13 +16,13 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/admin/tr
   return { title: t("title") };
 }
 
-/** Which courses each trainer presents. */
+/** Which courses each trainer presents, and their registrations. */
 export default async function TrainersPage({ params }: PageProps<"/[locale]/admin/trainers">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const l = locale as Locale;
   const [t, supabase, trainers] = await Promise.all([getTranslations("Trainers"), createClient(), trainerOptions(l)]);
-  const [courses, assigned, groups, u] = await Promise.all([
+  const [courses, assigned, groups, u, statistics] = await Promise.all([
     supabase.from("courses").select("id, code, title_ar, title_en").neq("status", "archived").order("sort_order"),
     supabase.from("course_trainers").select("course_id, trainer_id"),
     supabase
@@ -30,6 +32,7 @@ export default async function TrainersPage({ params }: PageProps<"/[locale]/admi
       )
       .order("code"),
     getTranslations("Users.status"),
+    loadStatistics(l),
   ]);
   const options = (courses.data ?? []).map((c) => ({ id: c.id, label: pick(c, "title", l) ?? c.code ?? "" }));
   return (
@@ -90,6 +93,7 @@ export default async function TrainersPage({ params }: PageProps<"/[locale]/admi
           </TrainerCourses>
         ))
       )}
+      <InstructorStatistics {...statistics} />
     </>
   );
 }

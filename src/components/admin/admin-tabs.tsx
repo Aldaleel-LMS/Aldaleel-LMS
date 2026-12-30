@@ -13,7 +13,6 @@ export function AdminTabs() {
   const trainers = path.startsWith("/admin/trainers");
   const groups = path.startsWith("/admin/groups");
   const certificates = path.startsWith("/admin/certificates");
-  const instructors = path.startsWith("/admin/instructors");
   const statistics = path.startsWith("/admin/statistics");
   return (
     <div className="flex flex-wrap gap-2 border-b border-line">
@@ -23,9 +22,8 @@ export function AdminTabs() {
           ["/admin/subscribers", "subscribers", subscribers],
           ["/admin/trainers", "trainers", trainers],
           ["/admin/groups", "groups", groups],
-          ["/admin/courses", "courses", !users && !trainers && !groups && !subscribers && !settings && !certificates && !instructors && !statistics],
+          ["/admin/courses", "courses", !users && !trainers && !groups && !subscribers && !settings && !certificates && !statistics],
           ["/admin/certificates", "certificates", certificates],
-          ["/admin/instructors", "instructors", instructors],
           ["/admin/statistics", "statistics", statistics],
           ["/admin/settings", "settings", settings],
         ] as const

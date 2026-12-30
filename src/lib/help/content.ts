@@ -37,8 +37,8 @@ const HELP: Record<string, Both> = {
   ),
 
   "/admin/trainers": h(
-    ["المدربون", "تخصيص الدورات للمدربين.", ["ضع علامة على الدورات التي يقدمها المدرب ثم اضغط «حفظ الدورات».", "يدخل المدرب دوراته من «لوحة المدرب»، ولكل مدرب فيديوهاته وملفاته وأسئلته واختباراته."]],
-    ["Trainers", "Give courses to trainers.", ["Tick the courses a trainer presents, then press Save courses.", "The trainer opens them in the trainer panel; each has their own videos, files, questions and exams."]],
+    ["المدربون", "تخصيص الدورات للمدربين.", ["ضع علامة على الدورات التي يقدمها المدرب ثم اضغط «حفظ الدورات».", "يدخل المدرب دوراته من «لوحة المدرب»، ولكل مدرب فيديوهاته وملفاته وأسئلته واختباراته.", "في أسفل الصفحة إحصائيات المدربين؛ اضغط على رقم لرؤية أصحابه."]],
+    ["Trainers", "Give courses to trainers.", ["Tick the courses a trainer presents, then press Save courses.", "The trainer opens them in the trainer panel; each has their own videos, files, questions and exams.", "Trainer statistics are at the bottom; press a number to see the people behind it."]],
   ),
   "/admin/groups": h(
     ["المجموعات", "إنشاء مجموعات الدورات وإرسالها للمدربين.", ["اختر الدورة.", "أضف مجموعة، ثم سجّل متدربيها من «المشتركون».", "اختر المدرب تحت المجموعة واضغط «إرسال المجموعة إلى المدرب»، فتظهر في «لوحة المدرب»."]],
