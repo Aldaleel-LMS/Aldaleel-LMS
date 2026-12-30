@@ -7,6 +7,8 @@ export type FormState = {
   fieldErrors?: Record<string, string>;
   /** What a bulk action did, to tell the user. */
   counts?: Record<string, number>;
+  /** More to say about a success. */
+  notice?: string;
 };
 
 export function formToObject(formData: FormData): Record<string, string | string[]> {

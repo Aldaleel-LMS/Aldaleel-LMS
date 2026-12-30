@@ -4,11 +4,14 @@
 // The service key stays here (Supabase provides it to every function) and is used only to create
 // the account. The staff role is granted with the caller's own session, so the database applies
 // the same rules as the Users page (the service role has no grant on user_roles).
-// Active admins may call it, and the registration manager for trainee accounts only; and the password is neither stored nor logged by this function.
+// Active admins may call it, and the registration manager for trainee accounts only; and the password is neither stored nor logged by this function: it goes to Auth and into the welcome email only.
 //
-// Secrets: ALLOWED_ORIGIN.
+// The new holder is emailed a welcome with the temporary password (see welcome.ts).
+//
+// Secrets: ALLOWED_ORIGIN, RESEND_API_KEY, EMAIL_FROM.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { corsHeaders, json, ok, originAllowed } from "../_shared/cors.ts";
+import { sendWelcome } from "./welcome.ts";
 
 const ROLES = ["student", "trainer", "registrar", "admin"] as const;
 type Role = (typeof ROLES)[number];
@@ -93,5 +96,6 @@ Deno.serve(async (request) => {
       return json(request, 500, "generic");
     }
   }
-  return ok(request, { id: created.user.id });
+  // The account stands even when the email cannot go; the caller is told.
+  return ok(request, { id: created.user.id, email: await sendWelcome(parsed) });
 });

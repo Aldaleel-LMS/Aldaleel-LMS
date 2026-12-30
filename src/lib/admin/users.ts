@@ -51,7 +51,12 @@ function failure(error: DbError): FormState {
 }
 
 /** Calls an Edge Function with the admin's session; nothing returned means it worked. */
-async function callFunction(ctx: Context, name: "create-user" | "manage-user", body: object): Promise<FormState | void> {
+async function callFunction(
+  ctx: Context,
+  name: "create-user" | "manage-user",
+  body: object,
+  onOk?: (reply: { email?: string }) => void,
+): Promise<FormState | void> {
   const { data } = await ctx.supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) return { error: "notAllowed" };
@@ -65,7 +70,10 @@ async function callFunction(ctx: Context, name: "create-user" | "manage-user", b
       },
       body: JSON.stringify(body),
     });
-    if (res.ok) return;
+    if (res.ok) {
+      onOk?.((await res.json().catch(() => ({}))) as { email?: string });
+      return;
+    }
     const { error } = (await res.json().catch(() => ({}))) as { error?: string };
     if (error === "emailTaken") return { fieldErrors: { email: error } };
     if (error === "passwordWeak" || error === "passwordShort") return { fieldErrors: { password: error } };
@@ -89,8 +97,14 @@ export const createUser = adminAction(
   z.object({ fullName, email, password, phone: optionalPhone, role: userType, locale: z.enum(["ar", "en"]).catch("ar") }),
   async (ctx, { fullName: name, phone, ...rest }) => {
     if (!isAdmin(ctx) && rest.role !== "student") return { error: "notAllowed" };
-    const failed = await callFunction(ctx, "create-user", { name, ...rest });
-    if (failed || !phone) return failed;
+    let emailed = "";
+    const failed = await callFunction(ctx, "create-user", { name, ...rest }, (reply) => (emailed = reply.email ?? ""));
+    if (failed) return failed;
+    const done = (): FormState => {
+      revalidatePath("/", "layout");
+      return { ok: true, notice: emailed };
+    };
+    if (!phone) return done();
     // The account exists now; its phone is saved as a second step.
     const found = await ctx.supabase.rpc("admin_list_users", { p_search: rest.email });
     const made = found.data?.find((u) => u.email.toLowerCase() === rest.email.toLowerCase());
@@ -108,6 +122,7 @@ export const createUser = adminAction(
       revalidatePath("/", "layout");
       return { error: "phoneNotSaved" };
     }
+    return done();
   },
   true,
 );

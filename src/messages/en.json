@@ -770,7 +770,6 @@
       "registrar": "Registration and collection manager"
     },
     "create": "Create account",
-    "created": "Account created.",
     "count": "Results: {count}",
     "none": "No matching users.",
     "inactive": "Disabled",
@@ -861,7 +860,10 @@
       "users": "Users"
     },
     "trainerNo": "Trainer number",
-    "show": "Show"
+    "show": "Show",
+    "createdEmailed": "Account created; the welcome message and temporary password were emailed.",
+    "createdEmailFailed": "Account created, but the email could not be sent. Give them the temporary password yourself, or set a new one on their page.",
+    "createdNoEmail": "Account created. Email is not set up yet, so give them the temporary password yourself, or set a new one on their page."
   },
   "TrainingFiles": {
     "tab": "Training files",

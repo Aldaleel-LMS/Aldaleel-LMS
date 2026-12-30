@@ -47,7 +47,9 @@ export function AddUserForm({ limited = false }: { limited?: boolean }) {
         <span aria-hidden="true">+</span>
         {t("add")}
       </summary>
-      <ActionForm action={createUser} resetOnSuccess successMessage={t("created")} className="mt-3 rounded-xl border border-line bg-white p-4">
+      <ActionForm action={createUser} resetOnSuccess successMessage={(s) =>
+          t(s.notice === "sent" ? "createdEmailed" : s.notice === "failed" ? "createdEmailFailed" : "createdNoEmail")
+        } className="mt-3 rounded-xl border border-line bg-white p-4">
         <input type="hidden" name="locale" value={locale} />
         {limited ? <input type="hidden" name="role" value="student" /> : null}
         <div className="grid gap-4 md:grid-cols-2">
