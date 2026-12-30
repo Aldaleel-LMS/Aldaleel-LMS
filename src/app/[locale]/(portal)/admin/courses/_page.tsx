@@ -9,6 +9,8 @@ import { AdminHeader, StatusBadge, Table } from "@/components/admin/ui";
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CourseName } from "@/components/content/course-logo";
+import { CourseMenu } from "@/components/admin/course-menu";
+import { getCurrentUser } from "@/lib/auth/dal";
 
 const STATUSES = ["published", "draft", "archived"] as const;
 
@@ -25,11 +27,13 @@ export default async function AdminCoursesPage({ params, searchParams }: PagePro
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100).toLowerCase() : "";
   const status = STATUSES.find((s) => s === sp.status);
-  const [t, s, supabase] = await Promise.all([
+  const [t, s, supabase, user] = await Promise.all([
     getTranslations("Admin"),
     getTranslations("Admin.status"),
     createClient(),
+    getCurrentUser(),
   ]);
+  const trains = !!user?.roles.includes("trainer");
   let query = supabase
     .from("courses")
     .select("id, title_ar, title_en, status, course_groups(enrollments(status))")
@@ -69,9 +73,17 @@ export default async function AdminCoursesPage({ params, searchParams }: PagePro
           {rows.map((c) => (
             <tr key={c.id}>
               <td className="px-4 py-3">
-                <Link href={`/admin/courses/edit?id=${c.id}`}>
-                  <CourseName id={c.id} title={pick(c, "title", l)} size="sm" />
-                </Link>
+                <div className="flex items-center gap-2">
+                  {/* The name opens the content, which only a trainer sees; settings are under the dots. */}
+                  {trains ? (
+                    <Link href={`/admin/courses/edit?id=${c.id}`}>
+                      <CourseName id={c.id} title={pick(c, "title", l)} size="sm" />
+                    </Link>
+                  ) : (
+                    <CourseName id={c.id} title={pick(c, "title", l)} size="sm" />
+                  )}
+                  <CourseMenu courseId={c.id} />
+                </div>
               </td>
               <td className="px-4 py-3">
                 <StatusBadge status={c.status} />

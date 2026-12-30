@@ -1484,11 +1484,6 @@
         "details": "Course settings",
         "certificates": "Certificates"
       },
-      "noStudents": "No trainees are registered in this course.",
-      "studentCount": "Trainees: {count}",
-      "student": "Trainee",
-      "registration": "Registration",
-      "progress": "Progress",
       "unit": "Unit {n}",
       "editModule": "Edit unit name",
       "menuVideo": "Add a video",
@@ -1499,7 +1494,6 @@
       "hideLesson": "Hide the lesson",
       "showLesson": "Publish the lesson",
       "hidden": "Hidden",
-      "regNo": "Trainee ID",
       "trainerOnly": "The course content belongs to its trainer and is not shown in the dashboard."
     },
     "requestKinds": {

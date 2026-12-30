@@ -53,16 +53,16 @@ const HELP: Record<string, Both> = {
     ["Registration and collection: users", "The list of accounts, with search and adding.", ["Use Add a new user to create an account.", "Use the Show list to pick admins, trainers, users or one person.", "Press Edit to open a user.", "Press Export for Excel or PDF."]],
   ),
   "/admin/courses": h(
-    ["الدورات", "قائمة الدورات مع البحث والتصفية.", ["أضف دورة من «إضافة دورة جديدة».", "ابحث بالاسم أو اختر الحالة.", "اضغط اسم الدورة لفتحها."]],
-    ["Courses", "The list of courses, with search and filtering.", ["Use Add a new course.", "Search by name or pick a status.", "Press a course name to open it."]],
+    ["الدورات", "قائمة الدورات مع البحث والتصفية.", ["أضف دورة من «إضافة دورة جديدة».", "ابحث بالاسم أو اختر الحالة.", "من النقاط الثلاث بعد اسم الدورة ادخل «إعدادات الدورة»."]],
+    ["Courses", "The list of courses, with search and filtering.", ["Use Add a new course.", "Search by name or pick a status.", "Open Course settings from the three dots after the course name."]],
   ),
   "/admin/courses/new": h(
     ["دورة جديدة", "أدخل بيانات الدورة واحفظها.", ["اكتب اسم الدورة.", "احفظ، ثم أضف السعر والصورة والمحتوى."]],
     ["New course", "Enter the course details and save.", ["Write the course name.", "Save, then add the price, image and content."]],
   ),
   "/admin/courses/edit": h(
-    ["الدورة", "كل ما يخص الدورة في تبويبات.", ["محتوى الدورة خاص بمدربها؛ الإدارة ترى المتدربين والمجموعات والإعدادات، وتعيّن المدرب من تبويبة «المدربون».", "«الفيديوهات التعليمية»: الوحدات ودروسها.", "«الملفات التعليمية»: ملفات الدورة.", "«بنك الأسئلة» و«الاختبارات» و«المتدربون».", "«المجموعات التدريبية»: مواعيد كل مجموعة ومقاعدها وحالتها.", "«إعدادات الدورة»: الاسم والوصف والصورة والمدرب والحالة والسعر والحذف."]],
-    ["Course", "Everything about the course, in tabs.", ["The course content belongs to its trainer; the dashboard shows trainees, groups and settings, and trainers are chosen in the Trainers tab.", "“Training videos”: units and their lessons.", "“Training files”: the course files.", "Question bank, Exams and Trainees.", "Training groups: each group's dates, seats and status.", "Course settings: name, description, image, trainer, status, price, delete."]],
+    ["الدورة", "إعدادات الدورة للإدارة، ومحتواها لمدربها.", ["الإدارة: «إعدادات الدورة» من النقاط الثلاث: الاسم والوصف والصورة والحالة والسعر والحذف.", "المجموعات والمتدربون لهما تبويبتان في لوحة الإدارة، والمدرب يُعيَّن من تبويبة «المدربون».", "المدرب: «الفيديوهات التعليمية» و«الملفات التعليمية» و«بنك الأسئلة» و«الاختبارات»، وما أرسلته الشركة."]],
+    ["Course", "Settings for the administration, content for the trainer.", ["Administration: open Course settings from the three dots: name, description, image, status, price, delete.", "Groups and trainees have their own tabs in the dashboard; trainers are chosen in the Trainers tab.", "Trainer: videos, files, question bank, exams, and what the company sent."]],
   ),
   "/admin/courses/lesson": h(
     ["الدرس", "محتوى الدرس والفيديو ومرفقاته.", ["عدّل الدرس ثم احفظ.", "أضف رابط مرفق إن لزم."]],

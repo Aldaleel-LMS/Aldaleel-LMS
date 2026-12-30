@@ -8,8 +8,11 @@ export function AdminHeader({
   action,
   sub,
   logo,
+  menu,
 }: {
   title: string;
+  /** Shown after the title (its three-dots menu). */
+  menu?: React.ReactNode;
   /** Shown before the title (a course logo). */
   logo?: React.ReactNode;
   action?: { href: string; label: string };
@@ -25,6 +28,7 @@ export function AdminHeader({
         ) : (
           <h1 className="text-2xl font-bold text-brand">{title}</h1>
         )}
+        {menu}
       </div>
       {action ? (
         <Link href={action.href} className={buttonStyles.primary}>
@@ -48,7 +52,7 @@ export async function StatusBadge({ status, label }: { status: string; label?: s
 
 export function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-white">
+    <div className="overflow-x-auto rounded-xl border border-line bg-white lg:overflow-visible">
       <table className="w-full min-w-[36rem] border-collapse text-sm">
         <thead>
           <tr className="text-muted">

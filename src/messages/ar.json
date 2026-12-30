@@ -1484,11 +1484,6 @@
         "details": "إعدادات الدورة",
         "certificates": "الشهادات"
       },
-      "noStudents": "لا يوجد متدربون مسجلون في هذه الدورة.",
-      "studentCount": "عدد المتدربين: {count}",
-      "student": "المتدرب",
-      "registration": "حالة التسجيل",
-      "progress": "التقدم",
       "unit": "الوحدة {n}",
       "editModule": "تعديل اسم الوحدة",
       "menuVideo": "إضافة فيديو",
@@ -1499,7 +1494,6 @@
       "hideLesson": "إخفاء الدرس",
       "showLesson": "نشر الدرس",
       "hidden": "مخفي",
-      "regNo": "رقم المتدرب",
       "trainerOnly": "محتوى الدورة خاص بمدربها، ولا يظهر في لوحة الإدارة."
     },
     "requestKinds": {

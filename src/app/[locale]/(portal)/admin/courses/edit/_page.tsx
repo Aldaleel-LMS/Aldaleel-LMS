@@ -25,8 +25,7 @@ import { UnitSection } from "@/components/admin/course-content";
 import { Card } from "@/components/ui/card";
 import { CourseFilesAdmin } from "@/components/training-files/admin-files";
 import { CourseLogo } from "@/components/content/course-logo";
-import { CourseStudents } from "@/components/admin/course-students";
-import { CourseGroups } from "@/components/admin/course-groups";
+import { CourseMenu } from "@/components/admin/course-menu";
 import { TrainerCourseSection } from "@/components/portal/trainer-inbox";
 import { getCurrentUser } from "@/lib/auth/dal";
 
@@ -44,7 +43,8 @@ export default async function EditCoursePage({
   const isAdmin = roles.includes("admin");
   const tab: CourseTab = COURSE_TABS.find((x) => x === sp.tab) ?? (roles.includes("trainer") ? "content" : "details");
   if (!isAdmin && tab === "details") notFound();
-  if (isAdmin && tab === "certificates") notFound();
+  // Groups and trainees have their own tabs in the dashboard; here they are the trainer's.
+  if (isAdmin && (tab === "students" || tab === "groups" || tab === "certificates")) notFound();
   if (tab !== "details" && tab !== "content")
     return <CourseSection id={id} locale={locale} tab={tab} sp={sp} />;
   const supabase = await createClient();
@@ -83,6 +83,7 @@ export default async function EditCoursePage({
       <AdminHeader
         title={pick(c, "title", l) ?? ""}
         logo={<CourseLogo id={c.id} slug={c.slug} size="md" />}
+        menu={isAdmin ? <CourseMenu courseId={c.id} /> : null}
       />
       <CourseTabs courseId={c.id} active={tab === "content" ? "content" : "details"} />
       {tab === "details" ? (
@@ -206,32 +207,11 @@ async function CourseSection({
     );
   }
   if (tab === "groups" || tab === "students" || tab === "certificates") {
-    if (!(await getCurrentUser())?.roles.includes("admin")) {
-      return (
-        <>
-          <AdminHeader title={pick(c, "title", l) ?? ""} logo={<CourseLogo id={c.id} size="md" />} />
-          <CourseTabs courseId={c.id} active={tab} />
-          <TrainerCourseSection courseId={c.id} tab={tab} />
-        </>
-      );
-    }
-  }
-  if (tab === "certificates") notFound();
-  if (tab === "groups") {
     return (
       <>
         <AdminHeader title={pick(c, "title", l) ?? ""} logo={<CourseLogo id={c.id} size="md" />} />
         <CourseTabs courseId={c.id} active={tab} />
-        <CourseGroups courseId={c.id} />
-      </>
-    );
-  }
-  if (tab === "students") {
-    return (
-      <>
-        <AdminHeader title={pick(c, "title", l) ?? ""} logo={<CourseLogo id={c.id} size="md" />} />
-        <CourseTabs courseId={c.id} active={tab} />
-        <CourseStudents courseId={c.id} locale={l} />
+        <TrainerCourseSection courseId={c.id} tab={tab} />
       </>
     );
   }
