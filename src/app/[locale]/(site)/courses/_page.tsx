@@ -52,9 +52,9 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
           <EmptyState>{filtered ? t("noResults") : t("empty")}</EmptyState>
         </>
       ) : (
-        <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="flex flex-wrap items-start justify-center gap-4">
           {courses.map((p) => (
-            <li key={p.id}>
+            <li key={p.id} className="w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)]">
               <CourseCard course={p} locale={l} />
             </li>
           ))}

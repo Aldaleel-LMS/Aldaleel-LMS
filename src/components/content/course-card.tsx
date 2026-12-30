@@ -73,9 +73,9 @@ export async function CourseCard({
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <details className="group rounded-xl border border-line bg-white shadow-sm open:border-brand-2 open:shadow-md">
-      <summary className="flex cursor-pointer list-none items-center gap-4 rounded-xl p-4 hover:bg-brand-light [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-32 cursor-pointer list-none items-center gap-4 rounded-xl p-4 hover:bg-brand-light [&::-webkit-details-marker]:hidden">
         <CourseLogo id={course.id} slug={course.slug} />
-        <Heading className="flex-1 text-base font-bold leading-7 text-brand">{title}</Heading>
+        <Heading className="flex-1 text-center text-base font-bold leading-7 text-brand">{title}</Heading>
         <svg
           aria-hidden="true"
           viewBox="0 0 20 20"

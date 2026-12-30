@@ -93,9 +93,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <h2 id="home-courses" className={heading}>
               {s("heroPanel")}
             </h2>
-            <ol className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ol className="flex flex-wrap items-start justify-center gap-4">
               {catalog.map((c) => (
-                <li key={c.id}>
+                <li key={c.id} className="w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)]">
                   <CourseCard course={c} locale={l} headingLevel={3} />
                 </li>
               ))}
