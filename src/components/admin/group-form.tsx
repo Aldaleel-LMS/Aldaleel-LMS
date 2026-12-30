@@ -12,10 +12,13 @@ export function GroupForm({
   courseId,
   group,
   trainers,
+  defaultTrainerId = "",
 }: {
   courseId: string;
   group?: Pick<Tables<"course_groups">, "id" | "code" | "starts_on" | "ends_on" | "capacity" | "status"> & { trainerId: string };
   trainers: { value: string; label: string }[];
+  /** The trainer a new group starts with. */
+  defaultTrainerId?: string;
 }) {
   const t = useTranslations("Admin.groups");
   return (
@@ -27,7 +30,7 @@ export function GroupForm({
         <SelectInput
           name="trainer_id"
           label={t("trainer")}
-          defaultValue={group?.trainerId ?? ""}
+          defaultValue={group?.trainerId ?? defaultTrainerId}
           options={[{ value: "", label: t("chooseTrainer") }, ...trainers]}
         />
         <TextInput name="starts_on" type="date" label={t("startsOn")} dir="ltr" defaultValue={group?.starts_on ?? ""} />

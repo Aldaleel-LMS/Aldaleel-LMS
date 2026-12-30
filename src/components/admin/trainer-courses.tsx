@@ -12,13 +12,11 @@ export function TrainerCourses({
   name,
   courses,
   assigned,
-  children,
 }: {
   id: string;
   name: string;
   courses: { id: string; label: string }[];
   assigned: string[];
-  children?: React.ReactNode;
 }) {
   const t = useTranslations("Trainers");
   return (
@@ -35,7 +33,6 @@ export function TrainerCourses({
           {t("save")}
         </Button>
       </ActionForm>
-      {children}
     </Card>
   );
 }

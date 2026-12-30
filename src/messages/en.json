@@ -410,7 +410,9 @@
     "seatsLeft": "{count, plural, =0 {Full} one {# seat left} other {# seats left}}",
     "enroll": "Register in this group",
     "intro": "Create a group for a course, and once it is full send it to one of the course's trainers.",
-    "course": "Course"
+    "course": "Course",
+    "noTrainer": "No trainer",
+    "noCourses": "This trainer has no courses. Give them one under Trainers."
   },
   "Learning": {
     "contents": "Course contents",
@@ -2045,6 +2047,11 @@
     "none": "No trainers yet. Give a user the trainer type in the Users tab.",
     "save": "Save courses",
     "noGroups": "No groups of theirs in this course.",
-    "noTrainees": "No trainees."
+    "noTrainees": "No trainees.",
+    "tab": {
+      "courses": "Course assignment",
+      "groups": "Groups and trainees",
+      "statistics": "Statistics"
+    }
   }
 }

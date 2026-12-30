@@ -9,8 +9,8 @@ import { GroupForm } from "@/components/admin/group-form";
 import { Card } from "@/components/ui/card";
 import { GROUP_STATUSES } from "@/lib/validation/group";
 
-/** The course's training groups: each one's dates and seats, with a form to add or change them. */
-export async function CourseGroups({ courseId }: { courseId: string }) {
+/** One trainer's groups in a course: each one's dates and seats, with a form to add or change them. */
+export async function CourseGroups({ courseId, trainerId: only }: { courseId: string; trainerId: string }) {
   const [t, u, format, supabase] = await Promise.all([
     getTranslations("Admin.groups"),
     getTranslations("Users.status"),
@@ -33,13 +33,13 @@ export async function CourseGroups({ courseId }: { courseId: string }) {
     .select("id, full_name_ar, full_name_en, trainer_code")
     .in("id", (staff.data ?? []).map((r) => r.trainer_id));
   const trainers = (people.data ?? []).map((p) => ({ value: p.id, label: pick(p, "full_name", l) || "—" }));
-  const groups = data ?? [];
+  const groups = (data ?? []).filter((g) => (g.group_trainers[0]?.trainer_id ?? "") === only);
   const day = (d: string | null) => (d ? format.dateTime(new Date(d), { dateStyle: "medium" }) : "—");
   return (
     <>
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-brand">{t("add")}</h2>
-        <GroupForm courseId={courseId} trainers={trainers} />
+        <GroupForm courseId={courseId} trainers={trainers} defaultTrainerId={only} />
       </Card>
       {groups.length === 0 ? <p className="text-sm text-muted">{t("empty")}</p> : null}
       {groups.map((g) => {

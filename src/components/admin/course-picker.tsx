@@ -3,7 +3,15 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 
-export function CoursePicker({ courses, selected }: { courses: { id: string; label: string }[]; selected: string }) {
+export function CoursePicker({
+  courses,
+  selected,
+  trainer,
+}: {
+  courses: { id: string; label: string }[];
+  selected: string;
+  trainer: string;
+}) {
   const t = useTranslations("Groups");
   const router = useRouter();
   return (
@@ -11,7 +19,7 @@ export function CoursePicker({ courses, selected }: { courses: { id: string; lab
       {t("course")}
       <select
         value={selected}
-        onChange={(e) => router.push(`/admin/groups?course=${e.target.value}`)}
+        onChange={(e) => router.push(`/admin/groups?trainer=${trainer}&course=${e.target.value}`)}
         className="min-h-11 rounded-lg border border-line bg-white px-3 font-normal"
       >
         {courses.map((c) => (

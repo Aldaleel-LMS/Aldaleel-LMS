@@ -37,12 +37,12 @@ const HELP: Record<string, Both> = {
   ),
 
   "/admin/trainers": h(
-    ["المدربون", "تخصيص الدورات للمدربين.", ["ضع علامة على الدورات التي يقدمها المدرب ثم اضغط «حفظ الدورات».", "يدخل المدرب دوراته من «لوحة المدرب»، ولكل مدرب فيديوهاته وملفاته وأسئلته واختباراته.", "في أسفل الصفحة إحصائيات المدربين؛ اضغط على رقم لرؤية أصحابه."]],
-    ["Trainers", "Give courses to trainers.", ["Tick the courses a trainer presents, then press Save courses.", "The trainer opens them in the trainer panel; each has their own videos, files, questions and exams.", "Trainer statistics are at the bottom; press a number to see the people behind it."]],
+    ["المدربون", "تخصيص الدورات للمدربين.", ["من «تخصيص الدورات» ضع علامة على الدورات التي يقدمها المدرب ثم اضغط «حفظ الدورات».", "من «المجموعات والمتدربون» ترى مجموعات كل مدرب ومن فيها.", "يدخل المدرب دوراته من «لوحة المدرب»، ولكل مدرب فيديوهاته وملفاته وأسئلته واختباراته.", "من «الإحصائيات» ترى إحصائيات المدربين؛ اضغط على رقم لرؤية أصحابه."]],
+    ["Trainers", "Give courses to trainers.", ["Under Course assignment, tick the courses a trainer presents, then press Save courses.", "Groups and trainees shows each trainer's groups and who is in them.", "The trainer opens them in the trainer panel; each has their own videos, files, questions and exams.", "Statistics shows the trainer figures; press a number to see the people behind it."]],
   ),
   "/admin/groups": h(
-    ["المجموعات", "إنشاء مجموعات الدورات وإرسالها للمدربين.", ["اختر الدورة.", "أضف مجموعة، ثم سجّل متدربيها من «المشتركون».", "اختر المدرب تحت المجموعة واضغط «إرسال المجموعة إلى المدرب»، فتظهر في «لوحة المدرب»."]],
-    ["Groups", "Create course groups and send them to trainers.", ["Choose the course.", "Add a group, then register its trainees under Subscribers.", "Choose the trainer under the group and press Send group; it appears in the trainer panel."]],
+    ["المجموعات", "إنشاء مجموعات الدورات وإرسالها للمدربين.", ["اختر تبويبة المدرب ثم الدورة.", "أضف مجموعة، ثم سجّل متدربيها من «المشتركون».", "اختر المدرب تحت المجموعة واضغط «إرسال المجموعة إلى المدرب»، فتظهر في «لوحة المدرب»."]],
+    ["Groups", "Create course groups and send them to trainers.", ["Choose the trainer's tab, then the course.", "Add a group, then register its trainees under Subscribers.", "Choose the trainer under the group and press Send group; it appears in the trainer panel."]],
   ),
   "/admin": h(
     ["لوحة الإدارة: المستخدمون", "قائمة الحسابات، مع البحث والإضافة.", ["أضف مستخدماً من «إضافة مستخدم جديد».", "من قائمة «عرض» اختر المدراء أو المدربين أو المستخدمين أو شخصاً بعينه.", "اضغط «تعديل» لفتح المستخدم.", "اضغط عنوان أي عمود لترتيب القائمة به.", "اضغط «تصدير» بصيغة Excel أو PDF، أو حدّد مستخدمين أولاً لتصديرهم وحدهم."]],

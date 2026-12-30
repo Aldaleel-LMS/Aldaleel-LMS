@@ -69,12 +69,12 @@ export default async function AdminCoursesPage({ params, searchParams }: PagePro
       {rows.length === 0 ? (
         <EmptyState>{t("list.empty")}</EmptyState>
       ) : (
-        <Table head={[t("list.courseName"), t("list.status"), t("list.students")]}>
+        <Table head={[t("list.courseName"), t("list.status"), t("list.students"), t("course.tab.details")]}>
           {rows.map((c) => (
             <tr key={c.id}>
               <td className="px-4 py-3">
                 <div className="flex items-center gap-2">
-                  {/* The name opens the content, which only a trainer sees; settings are under the dots. */}
+                  {/* The name opens the content, which only a trainer sees; settings are under the dots in the last column. */}
                   {trains ? (
                     <Link href={`/admin/courses/edit?id=${c.id}`}>
                       <CourseName id={c.id} title={pick(c, "title", l)} size="sm" />
@@ -82,7 +82,6 @@ export default async function AdminCoursesPage({ params, searchParams }: PagePro
                   ) : (
                     <CourseName id={c.id} title={pick(c, "title", l)} size="sm" />
                   )}
-                  <CourseMenu courseId={c.id} />
                 </div>
               </td>
               <td className="px-4 py-3">
@@ -90,6 +89,9 @@ export default async function AdminCoursesPage({ params, searchParams }: PagePro
               </td>
               <td className="px-4 py-3">
                 {c.course_groups.flatMap((g) => g.enrollments).filter((e) => e.status !== "cancelled").length}
+              </td>
+              <td className="px-4 py-1">
+                <CourseMenu courseId={c.id} />
               </td>
             </tr>
           ))}
