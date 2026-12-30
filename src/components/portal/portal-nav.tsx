@@ -26,7 +26,7 @@ export function PortalNav({ roles }: { roles: Role[] }) {
     roles.includes("admin") ? i.href !== "/learn" && (i.href !== "/trainer" || roles.includes("trainer")) : !(i.href === "/learn" && studiesNot(roles)) && (i.roles === "all" || i.roles.some((r) => roles.includes(r))),
   );
   return (
-    <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto md:flex-col">
+    <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
       {visible.map((item) => {
         // A trainer's course screens live under /admin; they belong to the trainer panel.
         const borrowed = item.href === "/trainer" && !roles.includes("admin") && pathname.startsWith("/admin/");
@@ -36,7 +36,7 @@ export function PortalNav({ roles }: { roles: Role[] }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2.5 no-underline ${
+            className={`flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2.5 md:whitespace-normal no-underline ${
               active ? "bg-brand text-white hover:text-white" : "text-[#d7e2ef] hover:bg-white/10 hover:text-white"
             }`}
           >
