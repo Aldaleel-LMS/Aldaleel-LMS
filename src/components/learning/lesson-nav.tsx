@@ -36,7 +36,7 @@ export async function LessonNav({
                     ✓
                   </span>
                 ) : href ? (
-                  <span aria-hidden className="inline-block size-3 rounded-full border border-[#B4C4C7]" />
+                  <span aria-hidden className="inline-block size-3 rounded-full border border-[#b6c5d7]" />
                 ) : (
                   <span aria-label={t("lockedShort")}>🔒</span>
                 );
@@ -60,7 +60,7 @@ export async function LessonNav({
                         className={`flex items-center gap-2 px-3 py-2 no-underline ${
                           current
                             ? "bg-brand-light font-semibold text-brand-deep"
-                            : "text-ink hover:bg-[#F3F6F6]"
+                            : "text-ink hover:bg-[#f5f8fc]"
                         }`}
                       >
                         {row}

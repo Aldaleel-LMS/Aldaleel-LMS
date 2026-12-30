@@ -21,10 +21,10 @@ export function ReviewItem({ q, number, locale }: { q: ReviewQuestion; number: n
   };
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line bg-white p-5">
+    <li className="exam-text flex flex-col gap-3 rounded-xl border border-line bg-white p-5">
       {scenario ? <p className="whitespace-pre-line rounded-lg bg-canvas p-3 text-sm">{scenario}</p> : null}
       <div className="flex items-start justify-between gap-3">
-        <p className="whitespace-pre-line">
+        <p className="exam-question whitespace-pre-line">
           <span className="font-latin text-muted">{number}.</span> {pick(q, "stem", locale)}
         </p>
         <span className={q.is_correct ? "shrink-0 text-teal" : "shrink-0 text-danger"}>
@@ -47,7 +47,7 @@ export function ReviewItem({ q, number, locale }: { q: ReviewQuestion; number: n
         />
       ) : null}
       {q.type === "point_click" ? null : (
-        <ul className="flex flex-col gap-1.5 text-sm">
+        <ul className="exam-answer flex flex-col gap-1.5">
           {answers.map((a) => {
             const mine = q.selected.includes(a.id);
             const chosen = q.matches[a.id];

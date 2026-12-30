@@ -40,7 +40,7 @@ function SwitchLink({ query }: { query: string }) {
       lang={other}
       title={t("switchToLabel")}
       data-testid="locale-switcher"
-      className="inline-flex min-h-11 items-center rounded-lg border border-line bg-white px-2.5 text-sm sm:px-3 font-medium text-ink no-underline hover:border-brand-2"
+      className="inline-flex min-h-11 items-center rounded-lg border border-white/30 bg-white/5 px-2.5 text-sm sm:px-3 font-medium text-white no-underline hover:bg-white/15 hover:text-white"
     >
       {t("switchTo")}
     </Link>

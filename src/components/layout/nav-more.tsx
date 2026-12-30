@@ -10,7 +10,7 @@ export function NavMore({ items }: { items: { href: string; label: string }[] })
   const pathname = usePathname();
   return (
     <details key={pathname} className="relative hidden xl:block">
-      <summary className="flex cursor-pointer list-none items-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 hover:bg-brand-light">
+      <summary className="flex cursor-pointer list-none items-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 hover:bg-white/10">
         {t("more")}
         <span aria-hidden="true">▾</span>
       </summary>

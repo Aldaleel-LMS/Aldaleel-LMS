@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { MatchBoard } from "@/components/exams/match-board";
+import { answerMark } from "@/lib/site/appearance";
 import { ExamPicture } from "@/components/exams/exam-picture";
 
 export type AnswerableQuestion = {
@@ -20,9 +21,12 @@ export const isPairs = (q: { type: string }) => q.type === "matching" || q.type 
 /** The controls a trainee answers with, one kind per question type. */
 export function AnswerInput({
   q,
+  letters = "latin",
   onChange,
 }: {
   q: AnswerableQuestion;
+  /** How answers are marked: A, أ, 1 or nothing. */
+  letters?: string;
   onChange: (change: { selected?: string[]; matches?: Record<string, string> }) => void;
 }) {
   const t = useTranslations("ExamPlayer");
@@ -86,8 +90,8 @@ export function AnswerInput({
               onChange={() => choose(a.id)}
               className="mt-1 size-4 accent-brand"
             />
-            <span>
-              <span className="font-latin text-muted">{String.fromCharCode(65 + i)}.</span> {a.label}
+            <span className="exam-answer">
+              <span className="font-latin text-muted">{answerMark(letters, i)}</span> {a.label}
             </span>
           </label>
         );

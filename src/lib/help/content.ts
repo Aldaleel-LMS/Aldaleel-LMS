@@ -96,6 +96,10 @@ const HELP: Record<string, Both> = {
     ["استيراد وتصدير", "نقل الأسئلة من ملف وإليه.", ["اختر ملفاً وراجع المعاينة قبل الاستيراد."]],
     ["Import and export", "Move questions to and from files.", ["Pick a file and check the preview before importing."]],
   ),
+  "/admin/settings": h(
+    ["إعدادات المنصة", "التحكم في شكل المنصة ومحتواها العام.", ["«المظهر»: الألوان والخطوط وأحجامها، و«استعادة الأصل» تعيد تصميم الشركة.", "«الأسئلة والاختبارات»: خط الأسئلة وحجمه وترقيم الإجابات، والقيم الأولية للاختبار الجديد.", "«الصيانة والإعلانات»: أغلق المنصة أمام الزوار مؤقتاً، أو أظهر إعلاناً للجميع.", "«الصفحة الرئيسية» و«بيانات التواصل» و«صفحات الموقع»: ما يراه الزوار."]],
+    ["Platform settings", "Control the platform's look and public content.", ["Appearance: colours, fonts and sizes; Restore defaults brings back the company design.", "Questions and exams: question font, size and answer labels, and what a new exam starts with.", "Maintenance and announcements: close the platform to visitors for a while, or show everyone a notice.", "Home page, Contact details and Site pages: what visitors see."]],
+  ),
   "/admin/users/edit": h(
     ["تعديل مستخدم", "بيانات المستخدم وحسابه ودوراته.", ["عدّل البيانات ثم «حفظ».", "فعّل الحساب أو عطّله أو احذفه من قسم «الحساب».", "اختر دورة ثم «تسجيل في الدورة»، وغيّر حالة التسجيل أو ألغه."]],
     ["Edit user", "The user's details, account and courses.", ["Change the details, then Save.", "Enable, disable or delete from the Account section.", "Pick a course and register; change or cancel the registration."]],

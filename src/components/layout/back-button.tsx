@@ -14,7 +14,7 @@ export function BackButton() {
       type="button"
       // A page opened directly has nothing behind it, so it goes home instead.
       onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
-      className="flex min-h-9 items-center gap-1 rounded-lg border border-line bg-white px-3 font-semibold text-brand hover:bg-brand-light"
+      className="flex min-h-9 items-center gap-1 rounded-lg border border-white/30 bg-white/5 px-3 font-semibold text-white hover:bg-white/15"
     >
       <span aria-hidden="true" className="ltr:hidden">
         →

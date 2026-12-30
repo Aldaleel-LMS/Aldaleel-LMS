@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { AnswerInput, isPairs } from "@/components/exams/answer-input";
 import { Calculator } from "@/components/exams/calculator";
 import { Whiteboard } from "@/components/exams/whiteboard";
+import { usePlatform } from "@/lib/site/platform";
 import { ExamPicture } from "@/components/exams/exam-picture";
 
 export type PlayerQuestion = {
@@ -50,6 +51,9 @@ export function ExamPlayer({
 }) {
   const t = useTranslations("ExamPlayer");
   const locale = useLocale();
+  const { control, isOn } = usePlatform();
+  const warnMinutes = Number(control("exam.warn_minutes"));
+  const tools = (["calculator", "whiteboard"] as const).filter((x) => isOn(`exam.${x}`));
   const [questions, setQuestions] = useState(initial);
   const [index, setIndex] = useState(() =>
     Math.max(
@@ -177,7 +181,7 @@ export function ExamPlayer({
     return () => window.removeEventListener("beforeunload", onLeave);
   }, []);
 
-  const lowTime = left !== null && left <= 5 * 60 * 1000;
+  const lowTime = left !== null && left <= warnMinutes * 60 * 1000;
   const saveLabel = useMemo(
     () => ({ idle: "", saving: t("saving"), saved: t("saved"), error: t("notSaved") })[save],
     [save, t],
@@ -211,8 +215,8 @@ export function ExamPlayer({
           ) : null}
         </span>
       </div>
-      <div className="flex flex-wrap gap-2 text-sm">
-        {(["calculator", "whiteboard"] as const).map((name) => (
+      <div className="flex flex-wrap gap-2 text-sm empty:hidden">
+        {tools.map((name) => (
           <button
             key={name}
             type="button"
@@ -234,7 +238,7 @@ export function ExamPlayer({
       </div>
       {lowTime && left !== null && left > 0 ? (
         <p role="alert" className="text-sm text-danger">
-          {t("lowTime")}
+          {t("lowTime", { count: warnMinutes })}
         </p>
       ) : null}
 
@@ -242,10 +246,10 @@ export function ExamPlayer({
         {/* Question */}
         <section
           aria-labelledby="q-stem"
-          className="flex min-w-0 flex-col gap-4 rounded-xl border border-line bg-white p-5 sm:p-6"
+          className="exam-text flex min-w-0 flex-col gap-4 rounded-xl border border-line bg-white p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
-            <span>{t("questionOf", { n: index + 1, total: questions.length })}</span>
+            <span>{isOn("exam.numbers") ? t("questionOf", { n: index + 1, total: questions.length }) : null}</span>
             <button
               type="button"
               aria-pressed={q.flagged}
@@ -258,16 +262,16 @@ export function ExamPlayer({
             </button>
           </div>
           {q.scenario ? (
-            <p className="whitespace-pre-line rounded-lg bg-canvas p-4 leading-8">{q.scenario}</p>
+            <p className="whitespace-pre-line rounded-lg bg-canvas p-4 exam-answer">{q.scenario}</p>
           ) : null}
-          <p id="q-stem" className="whitespace-pre-line text-lg leading-8">
+          <p id="q-stem" className="exam-question whitespace-pre-line">
             {q.stem}
           </p>
           {q.image && q.type !== "point_click" ? <ExamPicture path={q.image} alt={t("picture")} /> : null}
           {multi && !isPairs(q) ? (
             <p className="text-sm font-semibold text-brand">{t("chooseN", { count: q.choose })}</p>
           ) : null}
-          <AnswerInput key={q.id} q={q} onChange={(change) => update({ ...q, ...change })} />
+          <AnswerInput key={q.id} q={q} letters={control("exam.letters")} onChange={(change) => update({ ...q, ...change })} />
           <div className="flex flex-wrap justify-between gap-2 pt-2">
             <Button variant="ghost" disabled={index === 0} onClick={() => setIndex(index - 1)}>
               {t("prev")}

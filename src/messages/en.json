@@ -296,7 +296,8 @@
       "trainerCodeFormat": "The trainer code is 1 to 3 English letters.",
       "trainerCodeTaken": "Another trainer uses this code.",
       "certificateDisabled": "Certificates are turned off for this course.",
-      "groupUnavailable": "This group is not available for the course and trainer."
+      "groupUnavailable": "This group is not available for the course and trainer.",
+      "lowContrast": "This colour is too light for white text. Choose a darker one."
     },
     "deleted": "Deleted.",
     "delete": "Delete",
@@ -1609,7 +1610,7 @@
     "saved": "Saved",
     "notSaved": "Not saved yet. Retrying…",
     "timeLeft": "Time left",
-    "lowTime": "Less than five minutes left. The exam is submitted automatically when time runs out.",
+    "lowTime": "Less than {count, plural, one {a minute} other {# minutes}} left. The exam is submitted automatically when time runs out.",
     "questionOf": "Question {n} of {total}",
     "flag": "Mark for review",
     "flagged": "Marked for review",
@@ -1785,14 +1786,20 @@
   },
   "Settings": {
     "title": "Platform settings",
-    "intro": "You write in the language of this page; switch the site language for the other one. A field left empty is not shown, or the built-in text is used.",
+    "intro": "Texts are written in this page's language; switch the site's language for the other. What you leave empty is hidden, or the built-in text shows instead.",
     "save": "Save",
     "saved": "Saved.",
     "group": {
       "contact": "Contact details",
       "social": "Social accounts",
       "pages": "Site pages",
-      "free": "Free content"
+      "free": "Free content",
+      "look": "Platform colours and fonts",
+      "exam": "Question display",
+      "exam_defaults": "Starting values for a new exam",
+      "maintenance": "Maintenance mode",
+      "announcement": "Announcement bar",
+      "home": "Home page sections"
     },
     "key": {
       "contact_email": "Email",
@@ -1815,7 +1822,77 @@
       "page_free_video": "Free video link",
       "page_free_content": "More free content",
       "page_free_quiz": "Free quiz",
-      "page_free_samples": "Free samples"
+      "page_free_samples": "Free samples",
+      "theme_brand": "Main colour",
+      "theme_deep": "Header and side menu colour",
+      "theme_accent": "Highlighted buttons colour",
+      "theme_canvas": "Background colour",
+      "theme_font": "Text font",
+      "theme_heading_font": "Heading font",
+      "theme_text_size": "Text size (pt)",
+      "theme_heading_scale": "Heading size (%)",
+      "platform_help": "Show the Help button",
+      "exam_font": "Question font",
+      "exam_question_size": "Question size (pt)",
+      "exam_answer_size": "Answer size (pt)",
+      "exam_letters": "Answer labels",
+      "exam_warn_minutes": "Low time warning (minutes)",
+      "exam_numbers": "Show the question number and total",
+      "exam_calculator": "Show the calculator",
+      "exam_whiteboard": "Show the whiteboard",
+      "exam_default_count": "Number of questions",
+      "exam_default_minutes": "Duration (minutes)",
+      "exam_default_pass": "Pass mark (%)",
+      "exam_default_attempts": "Number of attempts",
+      "platform_maintenance": "The platform is under maintenance",
+      "platform_maintenance_message": "Maintenance message for visitors",
+      "platform_maintenance_until": "Expected return",
+      "platform_announcement": "Show the announcement",
+      "platform_announcement_text": "Announcement text",
+      "home_atp": "PMI authorization",
+      "home_courses": "Courses",
+      "home_about": "About the platform",
+      "home_interest": "Register interest form",
+      "home_steps": "How to join",
+      "home_includes": "What courses include",
+      "home_free": "Free content",
+      "home_testimonials": "Trainee reviews",
+      "home_faq": "Frequently asked questions"
+    },
+    "reset": "Restore defaults",
+    "range": "{min} to {max}",
+    "tab": {
+      "look": "Appearance",
+      "exams": "Questions and exams",
+      "maintenance": "Maintenance and announcements",
+      "home": "Home page",
+      "contact": "Contact details",
+      "pages": "Site pages"
+    },
+    "hint": {
+      "look": "The original colours and fonts come from the company website. You see changes at once; others see them only after you save.",
+      "exam": "How questions look to the trainee during the exam and in the review.",
+      "exam_defaults": "What each new exam starts with; the trainer can change it. Existing exams stay as they are.",
+      "maintenance": "While on, visitors, trainees and trainers see the maintenance page instead of the platform. Administrators can still sign in.",
+      "announcement": "A bar on top of every page, for everyone.",
+      "home": "Choose the sections shown on the home page."
+    },
+    "option": {
+      "same": "Same as the platform",
+      "plex": "IBM Plex Sans Arabic",
+      "alexandria": "Alexandria",
+      "cairo": "Cairo",
+      "calibri": "Calibri",
+      "arial": "Arial",
+      "latin": "A, B, C",
+      "arabic": "أ, ب, ج",
+      "numbers": "1, 2, 3",
+      "none": "None"
+    },
+    "sample": {
+      "question": "Example: what is the first step when starting a project?",
+      "a": "Prepare the project charter",
+      "b": "Close the contracts"
     }
   },
   "Certificates": {
@@ -2053,5 +2130,14 @@
       "groups": "Groups and trainees",
       "statistics": "Statistics"
     }
+  },
+  "Maintenance": {
+    "title": "The platform is under maintenance",
+    "body": "We are improving the platform and will be back soon. Thank you for your patience.",
+    "until": "Expected return:",
+    "retry": "Try again",
+    "staff": "Staff sign-in",
+    "adminNotice": "The platform is under maintenance; only administrators can see it.",
+    "settings": "Maintenance settings"
   }
 }

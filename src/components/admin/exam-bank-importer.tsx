@@ -225,7 +225,7 @@ export function BankQuestionImporter({
         {shown.map((q) => {
           const ok = usable(q);
           return (
-            <li key={q.id} className="rounded px-2 py-1.5 hover:bg-[#F3F6F6]">
+            <li key={q.id} className="rounded px-2 py-1.5 hover:bg-[#f5f8fc]">
               <div className="flex items-start gap-3 text-sm">
                 <input
                   type="checkbox"

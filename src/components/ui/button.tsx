@@ -11,6 +11,13 @@ export const buttonStyles: Record<Variant, string> = {
   ghost: `${base} text-brand hover:bg-brand-light`,
 };
 
+/** The same buttons on the dark header. */
+export const darkButtonStyles = {
+  accent: `${base} bg-accent text-white hover:brightness-110 hover:text-white`,
+  outline: `${base} border border-white/30 bg-white/5 text-white hover:bg-white/15 hover:text-white`,
+  plain: `${base} text-white hover:bg-white/10 hover:text-white`,
+};
+
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant };
 
 export function Button({ variant = "primary", className = "", type = "button", ...rest }: Props) {

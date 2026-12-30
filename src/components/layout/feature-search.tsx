@@ -124,14 +124,14 @@ export function FeatureSearch({ roles }: { roles: Role[] | null }) {
         aria-keyshortcuts="Control+K Meta+K /"
         title={t("open")}
         data-testid="feature-search-open"
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-2.5 text-sm text-muted hover:border-brand-2 hover:text-brand"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 bg-white/5 px-2.5 text-sm text-white hover:bg-white/15"
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="8.5" cy="8.5" r="5.5" />
           <path d="m13 13 4.5 4.5" strokeLinecap="round" />
         </svg>
         <span className="sr-only">{t("open")}</span>
-        <kbd dir="ltr" className="hidden rounded border border-line bg-canvas px-1.5 py-0.5 font-sans text-xs 2xl:inline">
+        <kbd dir="ltr" className="hidden rounded border border-white/30 bg-white/10 px-1.5 py-0.5 font-sans text-xs 2xl:inline">
           {t("shortcut")}
         </kbd>
       </button>

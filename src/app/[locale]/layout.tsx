@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
+import { Alexandria, Cairo, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { hasLocale } from "next-intl";
 import { IntlProvider } from "@/lib/runtime/intl-provider";
 import { getTranslations, setRequestLocale } from "@/lib/runtime/intl-server";
 import { localeDirection, routing } from "@/i18n/routing";
+import { LOOK_SCRIPT } from "@/lib/site/look-script";
 import { publicEnv } from "@/lib/env";
 import "../globals.css";
 
@@ -34,13 +35,16 @@ function contentSecurityPolicy() {
 }
 
 const plexArabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic"],
+  subsets: ["arabic", "latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-plex-arabic",
   display: "swap",
 });
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-alexandria", display: "swap" });
+
+// Offered under Platform settings; downloaded only when chosen.
+const cairo = Cairo({ subsets: ["arabic", "latin"], variable: "--font-cairo", display: "swap", preload: false });
 
 // Only /ar and /en exist; anything else is a 404 page.
 export const dynamicParams = false;
@@ -62,7 +66,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0F6E6B" };
+export const viewport: Viewport = { themeColor: "#06152A" };
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
@@ -71,10 +75,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const t = await getTranslations("Common");
 
   return (
-    <html lang={locale} dir={localeDirection[locale]} className={`${plexArabic.variable} ${inter.variable}`}>
+    <html lang={locale} dir={localeDirection[locale]} className={`${plexArabic.variable} ${alexandria.variable} ${cairo.variable}`} suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy()} />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
+        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
       </head>
       <body className="min-h-dvh antialiased">
         <a

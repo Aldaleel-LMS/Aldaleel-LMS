@@ -383,8 +383,11 @@ export function ExamForm({
   exam,
   courses,
   defaultCourseId,
+  defaults,
 }: {
   exam?: Tables<"exams">;
+  /** What a new exam starts with (Platform settings). */
+  defaults?: { count: string; minutes: string; pass: string; attempts: string };
   courses: Option[];
   defaultCourseId?: string;
 }) {
@@ -437,7 +440,7 @@ export function ExamForm({
           min={1}
           label={t("questionCount")}
           hint={t("questionCountHint")}
-          defaultValue={exam?.question_count ?? ""}
+          defaultValue={(exam ? exam.question_count : defaults?.count) ?? ""}
         />
         <TextInput
           name="duration_min"
@@ -445,7 +448,7 @@ export function ExamForm({
           min={1}
           label={t("duration")}
           hint={t("durationHint")}
-          defaultValue={exam?.duration_min ?? ""}
+          defaultValue={(exam ? exam.duration_min : defaults?.minutes) ?? ""}
         />
         <TextInput
           name="pass_score"
@@ -454,7 +457,7 @@ export function ExamForm({
           max={100}
           label={t("passScore")}
           required
-          defaultValue={exam?.pass_score ?? 70}
+          defaultValue={exam?.pass_score ?? defaults?.pass ?? 70}
         />
         <TextInput
           name="max_attempts"
@@ -462,7 +465,7 @@ export function ExamForm({
           min={1}
           label={t("maxAttempts")}
           hint={t("maxAttemptsHint")}
-          defaultValue={exam?.max_attempts ?? ""}
+          defaultValue={(exam ? exam.max_attempts : defaults?.attempts) ?? ""}
         />
       </div>
       <Pair>

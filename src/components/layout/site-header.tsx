@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth/dal";
 import { homePortal } from "@/lib/auth/roles";
 import { signOut } from "@/lib/auth/actions";
 import { pick } from "@/lib/i18n/pick";
-import { buttonStyles } from "@/components/ui/button";
+import { darkButtonStyles } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { LocaleSwitcher } from "./locale-switcher";
 import { NavMore } from "./nav-more";
@@ -30,7 +30,7 @@ export async function SiteHeader() {
   const code = user?.profile?.member_code;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-brand-deep text-white shadow-lg">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-3 px-4 py-3 sm:px-6">
         <Logo />
         <nav
@@ -41,7 +41,7 @@ export async function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap rounded-lg px-3 py-2 text-ink no-underline hover:bg-brand-light"
+              className="whitespace-nowrap rounded-lg px-3 py-2 text-white no-underline hover:bg-white/10 hover:text-white"
             >
               {t(item.label)}
             </Link>
@@ -50,7 +50,7 @@ export async function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap rounded-lg px-3 py-2 text-ink no-underline hover:bg-brand-light xl:hidden"
+              className="whitespace-nowrap rounded-lg px-3 py-2 text-white no-underline hover:bg-white/10 hover:text-white xl:hidden"
             >
               {t(item.label)}
             </Link>
@@ -62,12 +62,12 @@ export async function SiteHeader() {
           <LocaleSwitcher />
           {user ? (
             <>
-              <Link href={homePortal(user.roles)} className={buttonStyles.secondary}>
+              <Link href={homePortal(user.roles)} className={darkButtonStyles.outline}>
                 {t("myPortal")}
               </Link>
               <form action={signOut}>
                 <input type="hidden" name="locale" value={locale} />
-                <button type="submit" className={buttonStyles.ghost}>
+                <button type="submit" className={darkButtonStyles.plain}>
                   {t("logout")}
                 </button>
               </form>
@@ -76,13 +76,13 @@ export async function SiteHeader() {
             <>
               <Link
                 href="/auth/login"
-                className={buttonStyles.ghost.replace("px-5", "px-2.5 text-sm sm:px-5 sm:text-base")}
+                className={darkButtonStyles.plain.replace("px-5", "px-2.5 text-sm sm:px-5 sm:text-base")}
               >
                 {t("login")}
               </Link>
               <Link
                 href="/auth/register"
-                className={buttonStyles.primary.replace("inline-flex", "hidden sm:inline-flex")}
+                className={darkButtonStyles.accent.replace("inline-flex", "hidden sm:inline-flex")}
               >
                 {t("register")}
               </Link>
@@ -94,7 +94,7 @@ export async function SiteHeader() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-2 empty:hidden sm:px-6">
         <BackButton />
         {name ? (
-          <p className="font-semibold text-brand">
+          <p className="font-semibold text-white">
             {t.rich("welcome", { name: () => <bdi>{name}</bdi> })}
             {code ? (
               <>

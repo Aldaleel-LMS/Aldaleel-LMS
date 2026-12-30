@@ -145,13 +145,13 @@ export async function writePdfReport({ title, head, rows, rightToLeft }: Report)
     lines.forEach((cell, i) => {
       const left = rightToLeft ? x - widths[i] : x;
       if (bold) {
-        ctx.fillStyle = "#e4f1f0";
+        ctx.fillStyle = "#eceef9";
         ctx.fillRect(left, y, widths[i], h);
       }
-      ctx.strokeStyle = "#d5dfe1";
+      ctx.strokeStyle = "#dce4ee";
       ctx.lineWidth = 0.6;
       ctx.strokeRect(left, y, widths[i], h);
-      ctx.fillStyle = "#17262b";
+      ctx.fillStyle = "#0a203c";
       ctx.font = font(SIZE, bold);
       const edge = rightToLeft ? left + widths[i] - PAD : left + PAD;
       cell.forEach((line, n) => text(line, edge, y + PAD + LINE * n + LINE / 2));
@@ -168,7 +168,7 @@ export async function writePdfReport({ title, head, rows, rightToLeft }: Report)
     ctx.fillRect(0, 0, width, height);
     y = MARGIN;
     if (pages.length === 0) {
-      ctx.fillStyle = "#0f6e6b";
+      ctx.fillStyle = "#3c439b";
       ctx.font = font(14, true);
       text(title, rightToLeft ? width - MARGIN : MARGIN, y + 8);
       y += 26;

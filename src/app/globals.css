@@ -1,29 +1,32 @@
 @import "tailwindcss";
 
-/* Platform tokens from the reference design document (applied 2026-12-23 at the owner's request):
-   primary #0f6e6b, side navigation #102a43, text #17262b, secondary text #4d6268, borders #d5dfe1,
-   page #f3f6f6, success #14713f, warning #9a4d00, danger #9b1c1c. The token names are unchanged. */
+/* The company website's identity (www.aldaleel.ly, applied 2026-12-30 at the owner's request):
+   indigo #3c439b, red #e23337, navy #06152a, text #0a203c, borders #dce4ee, page #f5f8fc.
+   The red is a shade deeper here so white text on it stays readable. The administrator can
+   change the main ones under Platform settings (src/lib/site/appearance.ts). */
 @theme {
-  --color-brand: #0f6e6b;
-  --color-brand-deep: #102a43;
-  --color-brand-2: #127a76;
-  --color-brand-light: #e4f1f0;
+  --color-brand: #3c439b;
+  --color-brand-deep: #06152a;
+  --color-brand-2: #4a52b0;
+  --color-brand-light: #eceef9;
+  --color-accent: #d92b2f;
   --color-teal: #14713f;
   --color-teal-light: #e5f3ec;
   --color-gold: #c8962e;
   --color-gold-text: #9a4d00;
   --color-gold-light: #fbf6ec;
-  --color-ink: #17262b;
-  --color-muted: #4d6268;
-  --color-line: #d5dfe1;
-  --color-canvas: #f3f6f6;
+  --color-ink: #0a203c;
+  --color-muted: #526681;
+  --color-line: #dce4ee;
+  --color-canvas: #f5f8fc;
   --color-danger: #9b1c1c;
   --color-danger-light: #fbeaea;
 
-  /* Calibri 14 pt across the platform (owner's request). Devices without Calibri use Carlito or the
-     web fonts. Nothing is smaller than 14 pt; headings step up from there. */
-  --font-sans: Calibri, Carlito, var(--font-plex-arabic), var(--font-inter), system-ui, sans-serif;
-  --font-latin: Calibri, Carlito, var(--font-inter), var(--font-plex-arabic), system-ui, sans-serif;
+  /* The company website's fonts: Alexandria for headings, IBM Plex Sans Arabic for text.
+     Nothing is smaller than 14 pt (owner's request); headings step up from there. */
+  --font-sans: var(--font-plex-arabic), "Segoe UI", Arial, sans-serif;
+  --font-latin: var(--font-plex-arabic), "Segoe UI", Arial, sans-serif;
+  --font-heading: var(--font-alexandria), var(--font-plex-arabic), sans-serif;
 
   --text-xs: 14pt;
   --text-xs--line-height: 1.5;
@@ -39,21 +42,25 @@
   --text-2xl--line-height: 1.35;
   --text-3xl: 24pt;
   --text-3xl--line-height: 1.3;
+  --text-4xl: 28pt;
+  --text-4xl--line-height: 1.25;
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
   }
-  html[lang="en"] body {
-    font-family: var(--font-latin);
-  }
   body {
     background: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 14pt;
+    font-size: var(--text-base);
     line-height: 1.7;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
   }
   a {
     color: var(--color-brand-2);
@@ -81,14 +88,14 @@
   z-index: 60;
   height: 3px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--color-brand, #3b3f96) 15%, transparent);
+  background: color-mix(in srgb, var(--color-brand) 15%, transparent);
   pointer-events: none;
 }
 .loading-bar > span {
   position: absolute;
   inset-block: 0;
   width: 40%;
-  background: var(--color-teal, #0f8b8d);
+  background: var(--color-accent);
   animation: loading-bar-slide 1.1s ease-in-out infinite;
 }
 @keyframes loading-bar-slide {
@@ -106,6 +113,19 @@
     inset-inline-start: 0;
     opacity: 0.6;
   }
+}
+
+/* Exam questions: font and sizes come from Platform settings. */
+.exam-text {
+  font-family: var(--exam-font, inherit);
+}
+.exam-question {
+  font-size: var(--exam-question-size, 16pt);
+  line-height: 1.8;
+}
+.exam-answer {
+  font-size: var(--exam-answer-size, 14pt);
+  line-height: 1.7;
 }
 
 /* View-only lesson and question pages (see ProtectContent). */

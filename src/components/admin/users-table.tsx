@@ -34,11 +34,11 @@ export type UserRow = {
 };
 
 const PAGE = 25;
-// Three shades of the brand teal, darkest for the admins, on each list's heading and the head of its table.
+// Three shades of the brand colour, darkest for the admins, on each list's heading and the head of its table.
 const TINT = {
   staff: "bg-brand text-white",
-  trainers: "bg-[#2b827d] text-white",
-  users: "bg-[#cbe6e4] text-brand",
+  trainers: "bg-[color-mix(in_srgb,var(--color-brand)_80%,white)] text-white",
+  users: "bg-[color-mix(in_srgb,var(--color-brand)_20%,white)] text-brand",
 } as const;
 const GROUPS = ["student", "registered", "alumni", "trainer", "registrar", "admin", "inactive"] as const;
 const field = "min-h-11 rounded-lg border border-line bg-white px-3 font-normal";

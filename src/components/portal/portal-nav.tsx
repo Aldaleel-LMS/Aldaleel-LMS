@@ -3,17 +3,19 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { type Role, studiesNot } from "@/lib/auth/roles";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 const ITEMS: {
   href: string;
   label: "admin" | "trainer" | "registration" | "student" | "account";
+  icon: IconName;
   roles: Role[] | "all";
 }[] = [
-  { href: "/admin", label: "admin", roles: ["admin"] },
-  { href: "/trainer", label: "trainer", roles: ["trainer"] },
-  { href: "/registration", label: "registration", roles: ["admin", "registrar"] },
-  { href: "/learn", label: "student", roles: "all" },
-  { href: "/account", label: "account", roles: "all" },
+  { href: "/admin", label: "admin", icon: "dashboard", roles: ["admin"] },
+  { href: "/trainer", label: "trainer", icon: "people", roles: ["trainer"] },
+  { href: "/registration", label: "registration", icon: "wallet", roles: ["admin", "registrar"] },
+  { href: "/learn", label: "student", icon: "book", roles: "all" },
+  { href: "/account", label: "account", icon: "user", roles: "all" },
 ];
 
 export function PortalNav({ roles }: { roles: Role[] }) {
@@ -34,10 +36,11 @@ export function PortalNav({ roles }: { roles: Role[] }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-lg px-3 py-2.5 no-underline ${
-              active ? "bg-brand text-white hover:text-white" : "text-[#D5DFE1] hover:bg-white/10 hover:text-white"
+            className={`flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2.5 no-underline ${
+              active ? "bg-brand text-white hover:text-white" : "text-[#d7e2ef] hover:bg-white/10 hover:text-white"
             }`}
           >
+            <Icon name={item.icon} />
             {t(item.label)}
           </Link>
         );

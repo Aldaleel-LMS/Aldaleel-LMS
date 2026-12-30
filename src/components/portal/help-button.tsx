@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
+import { usePlatform } from "@/lib/site/platform";
 import { helpFor } from "@/lib/help/content";
 
 /** A floating "Help" button on every portal screen; it opens the help for the screen you are on. */
@@ -15,6 +16,7 @@ export function HelpButton() {
   const open = openFor === pathname;
   const setOpen = (v: boolean) => setOpenFor(v ? pathname : null);
   const entry = helpFor(pathname, locale);
+  const shown = usePlatform().isOn("platform.help");
 
   useEffect(() => {
     if (!open) return;
@@ -23,7 +25,7 @@ export function HelpButton() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (!entry) return null;
+  if (!entry || !shown) return null;
   return (
     <>
       <button
